@@ -1,0 +1,68 @@
+{
+  "task": "2048_stochastic_long_horizon",
+  "n_unseen_games": 15,
+  "micro_jepa_depth1": {
+    "params_m": 13.63,
+    "branches_per_move": 4,
+    "avg_score": 1798.4,
+    "best_score": 2928,
+    "reach_256_pct": 40.0,
+    "reach_512_pct": 0.0,
+    "move_ms": 7.07,
+    "fps": 141.4
+  },
+  "micro_jepa_depth2": {
+    "params_m": 13.63,
+    "branches_per_move": 16,
+    "avg_score": 3348.5,
+    "best_score": 7208,
+    "reach_256_pct": 73.3,
+    "reach_512_pct": 33.3,
+    "move_ms": 11.25,
+    "fps": 88.9
+  },
+  "micro_jepa_depth3": {
+    "params_m": 13.63,
+    "branches_per_move": 64,
+    "avg_score": 3548.0,
+    "best_score": 6172,
+    "reach_256_pct": 73.3,
+    "reach_512_pct": 40.0,
+    "move_ms": 15.13,
+    "fps": 66.1
+  },
+  "flow_diff_4step_depth2": {
+    "params_m": 16.66,
+    "n_games": 15,
+    "branches_per_move": 16,
+    "avg_score": 5177.9,
+    "best_score": 12012,
+    "reach_256_pct": 86.7,
+    "reach_512_pct": 33.3,
+    "move_ms": 31.82,
+    "fps": 31.4,
+    "step1_psnr_db": 24.32
+  },
+  "flow_diff_4step_depth3": {
+    "params_m": 16.66,
+    "n_games": 8,
+    "branches_per_move": 64,
+    "avg_score": 4435.5,
+    "best_score": 11948,
+    "reach_256_pct": 100.0,
+    "reach_512_pct": 25.0,
+    "move_ms": 65.86,
+    "fps": 15.2,
+    "step1_psnr_db": 24.32
+  },
+  "vq_ar_depth2": {
+    "params_m": 15.31,
+    "n_games": 5,
+    "branches_per_move": 16,
+    "avg_score": 2980.8,
+    "best_score": 5236,
+    "reach_256_pct": 60.0,
+    "move_ms": 267.11,
+    "fps": 3.7
+  }
+}

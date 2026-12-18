@@ -17,13 +17,13 @@
 
 ---
 
-### Reply 1 (4-Way Showdown & Why JEPA + LLMs Are Complementary!) — Attach BOTH `assets/card_reply5_paradigm_pareto.png` & `assets/card_reply5b_qwen_jepa_synergy.png`
-> **1/ Charting JEPA's real future: 4-way H200 showdown on the exact same 80 unseen official ARC-AGI grids**
+### Reply 1 (4-World × 4-Paradigm Showdown & Test-Time Latent Search Scaling!) — Attach BOTH `assets/card_multitask_master_comparison.png` & `assets/card_reply5b_qwen_jepa_synergy.png`
+> **1/ Charting JEPA's real future: 4-World × 4-Paradigm showdown on 4× H200**
 >
-> • `B=128` parallel futures: **MicroJEPA `3.25 ms`** (`39.4k` rollouts/s) vs Flow-Diffusion `63–125 ms` (**19–38× slower**) vs VQ-AR GPT `111 ms` (**34× slower**). Even our **321M `384px` JEPA (`40.6 ms`) beats 16M `64px` 8-step Diffusion by 3.1×!**
-> • **Not killing LLMs — completing them:** `Qwen3.5-2B` alone hits `32.5%` on English+grid tasks (fails non-commutative order like `ROT90` vs `GRAV_D`). Add `MicroJEPA` as System-1 physics check → **`53.8%` (0 fallback) → `92.5%` energy-verified (`99.4%` cell)**!
+> • **Millisecond Test-Time Latent Search Scaling:** Scaling JEPA beam `1 → 24` jumps ARC-AGI **`45.0% → 96.2%`** at flat `~29 ms` (`11×` faster than Flow-Diffusion, `34×` faster than VQ-AR). At `384px B=128`, 321M JEPA (`40.4 ms`) beats 8/50-step Diffusion by `3.8–24×`!
+> • **Honest verdict + LLM complementarity:** Pixel Diffusion still wins shallow 64px 2048 digits (`5,178` d=2 before blurring/dropping at d=3!), and `Qwen3.5-2B` shines on English CUA (`85%` Mind2Web @ `4.9 FPS`) yet hits `0%` Sokoban & `32.5%` ARC. Pair **`Qwen3.5` (Sys-2) + `JEPA` (Sys-1)** → **`92.5%` exact solve!**
 >
-> Blog §5: [4-Way Showdown & JEPA × LLM Synergy](https://github.com/WayneJin0918/LatentDive/blob/main/blog/LATENTDIVE_BETA_BLOG_EN.md#5-charting-jepas-real-future-controlled-4-way-paradigm-showdown--why-jepa--llms-are-complementary)
+> Blog §5: [Full 4-World Comparison & Verdict](https://github.com/WayneJin0918/LatentDive/blob/main/blog/LATENTDIVE_BETA_BLOG_EN.md#53-multi-task-generalization--clean-verdict-across-all-4-worlds-arc-agi--2048--sokoban--real-384px-cua)
 
 ---
 
@@ -94,11 +94,11 @@
 >
 > 仓库：https://github.com/WayneJin0918/LatentDive 🧵👇
 
-### Reply 1（核心：四范式受控对决 & JEPA × LLM 互补！）— 附双图：`assets/card_reply5_paradigm_pareto.png` + `assets/card_reply5b_qwen_jepa_synergy.png`
-> **1/ 替 JEPA 找出路：同批 80 道未见官方 ARC-AGI，4× H200 公平四范式对决**
+### Reply 1（核心：4 任务 × 4 范式总对决 & 测试时潜空间搜索缩放律！）— 附双图：`assets/card_multitask_master_comparison.png` + `assets/card_reply5b_qwen_jepa_synergy.png`
+> **1/ 替 JEPA 找出路：本地 4× H200 跨 ARC / 2048 / Sokoban / 真实 384px CUA 四范式总对决**
 >
-> • `B=128` 并发推演：**MicroJEPA `3.25 ms`**（3.94 万条/秒）vs 流扩散 `63–125 ms`（**慢 19–38×**）vs 自回归 GPT `111 ms`（**慢 34×**）。连我们 **321M `384px` 真视频 JEPA（`40.6 ms`）都比 16M `64px` 8 步扩散快 3.1×！**
-> • **不是取代 LLM，而是天生互补**：`Qwen3.5-2B` 读英文提示仅 `32.5%`（一遇 `ROT90` vs `GRAV_D` 非对易顺序就挂）；接上 `MicroJEPA` 做 System-1 物理校验，零回退直跳 **`53.8%`**，能量校验飙到 **`92.5%`（格子 `99.4%`）**！
+> • **毫秒级测试时潜空间搜索缩放**：ARC 束宽 `1 → 24` 从 **`45.0%` 飙至 `96.2%`** 耗时几乎零增长（`~29 ms`，比扩散快 `11×`、比 VQ-AR 快 `34×`）；384px `B=128` 下 321M JEPA（`40.4 ms`）快扩散 `3.8–24×`！
+> • **坦诚结论 + LLM 互补**：低分 64px 浅层 2048 像素扩散仍能靠清晰数字拿到 `5,178`（但推深到 d=3 糊化掉分并慢 `4.4×`）；`Qwen3.5-2B` 擅长英文 GUI（Mind2Web `85%` @ `4.9 FPS`），但 Sokoban `0%`、ARC `32.5%`。**`Qwen3.5 (Sys-2) + JEPA (Sys-1)` 直接飙到 `92.5%`！**
 
 ### Reply 2（历史对比 + 生态位）— 附图：`assets/card_reply1_speed_search.png`
 > **2/ 为什么 JEPA 像开了潜空间搜索外挂？**

@@ -1,0 +1,92 @@
+{
+  "arc_test_time_scaling": [
+    {
+      "config": "policy_1step",
+      "beam_width": 1,
+      "exact_solve_pct": 45.0,
+      "avg_puzzle_ms": 14.16
+    },
+    {
+      "config": "beam_1_greedy",
+      "beam_width": 1,
+      "exact_solve_pct": 67.5,
+      "avg_puzzle_ms": 29.48
+    },
+    {
+      "config": "beam_2",
+      "beam_width": 2,
+      "exact_solve_pct": 76.2,
+      "avg_puzzle_ms": 28.96
+    },
+    {
+      "config": "beam_4",
+      "beam_width": 4,
+      "exact_solve_pct": 88.8,
+      "avg_puzzle_ms": 27.82
+    },
+    {
+      "config": "beam_8",
+      "beam_width": 8,
+      "exact_solve_pct": 92.5,
+      "avg_puzzle_ms": 28.1
+    },
+    {
+      "config": "beam_12",
+      "beam_width": 12,
+      "exact_solve_pct": 93.8,
+      "avg_puzzle_ms": 28.32
+    },
+    {
+      "config": "beam_24",
+      "beam_width": 24,
+      "exact_solve_pct": 96.2,
+      "avg_puzzle_ms": 28.87
+    },
+    {
+      "config": "beam_48",
+      "beam_width": 48,
+      "exact_solve_pct": 96.2,
+      "avg_puzzle_ms": 32.24
+    }
+  ],
+  "macro_384px_scaling": {
+    "hardware": "NVIDIA H200",
+    "macro_jepa_params_m": 321.1,
+    "latent_diff_384_params_m": 64.3,
+    "batches": [
+      1,
+      4,
+      16,
+      64,
+      128
+    ],
+    "macro_jepa_321m_ms": {
+      "1": 11.33,
+      "4": 11.29,
+      "16": 11.67,
+      "64": 22.14,
+      "128": 40.38
+    },
+    "latent_diff_384_4step_ms": {
+      "1": 14.1,
+      "4": 14.28,
+      "16": 15.94,
+      "64": 42.35,
+      "128": 77.25
+    },
+    "latent_diff_384_8step_ms": {
+      "1": 27.7,
+      "4": 28.34,
+      "16": 31.6,
+      "64": 84.57,
+      "128": 154.27
+    },
+    "latent_diff_384_50step_h3class_ms": {
+      "1": 173.1,
+      "4": 177.1,
+      "16": 197.5,
+      "64": 528.6,
+      "128": 964.2
+    }
+  }
+}

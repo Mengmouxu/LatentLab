@@ -1,0 +1,26 @@
+{
+  "vlm_model": "Qwen/Qwen3.5-2B",
+  "game_2048_zeroshot": {
+    "n_games": 5,
+    "max_steps_cap": 120,
+    "avg_score": 1089.6,
+    "best_score": 1252,
+    "max_tile_best": 128,
+    "move_ms": 191.2,
+    "fps": 5.23
+  },
+  "sokoban_zeroshot": {
+    "n_levels": 25,
+    "solve_rate_pct": 0.0,
+    "move_ms": 197.1,
+    "fps": 5.07
+  },
+  "real_mind2web_cua_heldout": {
+    "n_steps": 60,
+    "event_acc_with_english_task_pct": 85.0,
+    "event_acc_visual_only_pct": 93.3,
+    "inference_ms_384px": 205.3,
+    "fps_384px": 4.87,
+    "note": "Compare vs LatentDive 321M V-JEPA 2 CUA Skydive: 80.3% IDM / 78.0% Policy @ 0.48 ms (2,097 FPS)!"
+  }
+}

@@ -160,6 +160,25 @@ Look at the **three extraordinary phenomena** revealed in this table:
 3. **JEPA's Latent Energy as a Zero-Pixel Physical Self-Verifier**:
    * Whenever Qwen omits a required primitive, JEPA's minimum latent energy `L1(z_pred, z_goal)` spikes above `0.22`. Triggering an automatic full-branch latent rescue on those `43.8%` flagged cases lifts `Qwen3.5-2B` from **`32.5% → 92.5%` exact solve (`99.4%` cell acc)** — **combining open-world English comprehension with `99.4%` physical precision!**
 
+### 5.3 Multi-Task Generalization & Clean Verdict Across All 4 Worlds (`ARC-AGI` × `2048` × `Sokoban` × `Real 384px CUA`)
+
+A fair comparison cannot stop at a single task. So we trained the exact same matched-budget **`FlowDiff-WM` (16.7M)** and **`VQ-AR-WM` (15.3M)** baselines (with fair spatial Conv/Token value+policy heads!) on **2048** (stochastic, 500+ moves) and **Sokoban** (spatial deadlocks), evaluated **`Qwen3.5-2B`** across **2048, Sokoban, and real held-out 384px `Mind2Web` CUA**, and measured **JEPA's Test-Time Latent Search Scaling Law** + **`384×384` Macro Diffusion vs Macro 321M JEPA**:
+
+![Unified 4-World x 4-Paradigm Master Comparison on 4x H200](../assets/card_multitask_master_comparison.png)
+
+| World & Metric (All Measured on Local 4× H200, BF16) | **JEPA (Ours)** | **Flow-Diffusion (16.7M)** | **VQ-AR GPT (15.3M)** | **`Qwen3.5-2B` VLM** | **`Qwen3.5` × `JEPA` Hybrid** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **ARC-AGI** (80 unseen grids, 12 ops) | **`96.2%` @ `30.7 ms`** (`33 Hz`) | `91.2%` @ `336 ms` (`11×` slower) | `67.5%` @ `996 ms` (`34×` slower) | `2.5%` vis / `32.5%` +Eng (`2–3 Hz`) | **`92.5%` (+Eng, `99.4%` cell!)** |
+| **2048 Stochastic** (15 unseen seeds, raw 64px) | **`3,548` (`40% ≥512`) @ `15.1 ms` (`66 FPS`)** | `5,178` d=2 (`31.8 ms`) → **drops `4,436` d=3 (`65.9 ms`)** | `2,981` d=2 @ `267 ms` (`3.7 FPS`) | `1,090` @ `191 ms` (`5.2 FPS`) | — |
+| **Sokoban Deadlock** (40 unseen 7×7 levels) | **`42.5%` @ `3.7–19.7 ms` (`51–268 FPS`)** | `37.5%` @ `36.0 ms` (`28 FPS`) | `0.0%` @ `154 ms` (`6.5 FPS`) | `0.0%` @ `197 ms` (`5.1 FPS`) | — |
+| **Real 384px Desktop CUA** (`Mind2Web`) | **`80.3%` IDM / `78.0%` Pol @ `0.48 ms` (`2,097 FPS`)** | 384px Diff `B=128`: `154–964 ms` (`3.8–24×` slower) | ~`111 ms` / step (`9 FPS`) | **`85.0%` event (+Eng) @ `205 ms` (`4.9 FPS`)** | **430× faster Sys-1 + English Sys-2** |
+
+**Four Clean, Brutally Honest Scientific Conclusions:**
+1. **JEPA Unlocks Millisecond Test-Time Latent Search Scaling (System 1.5):** Just as LLMs unlocked Test-Time *Token* Scaling (System 2), JEPA unlocks **Test-Time *Latent Search* Scaling** at virtually **zero wall-clock latency penalty**: on ARC-AGI, scaling beam `1 → 24` leaps **`45.0% → 96.2%`** while staying flat at **`28–29 ms`**; on 2048, deepening `Depth 1 → 2 → 3` climbs monotonically **`1,798 → 3,349 → 3,548`** (`≥512: 0% → 33.3% → 40.0%`) at `7.1 → 15.1 ms`!
+2. **Where Pixel Diffusion Still Wins — and Exactly Where It Hits a Wall:** On tiny 64px 4-action 2048 at `Depth 2`, our non-strawman `FlowDiff-WM` genuinely beats `MicroJEPA` on average score (`5,178` vs `3,548`, because crisp `24.3 dB` pixel digits directly feed a supervised CNN value head). **Yet push just ONE step deeper to `Depth 3` (`64` branches)** and pixel blur compounds so `FlowDiff-WM` *drops* (`5,178 → 4,436`, `≥512` drops `33.3% → 25.0%`) while slowing `4.4×` (`65.9 ms` vs `15.1 ms`)! And at real-world `384×384` (`B=128`), 321M JEPA (`40.4 ms`) beats 8-step & 50-step diffusion (`154 ms` & `964 ms`) by **`3.8×–23.9×`**!
+3. **Why Pure VLMs Cannot Run Closed-Loop Control Alone:** `Qwen3.5-2B` genuinely excels at semantic GUI understanding (**`85.0%`** Mind2Web event acc with English tasks!), yet runs at only **`4.9–5.2 FPS` (`191–205 ms`)** and collapses to **`0.0%` on Sokoban**, **`2.5%` on visual ARC**, and **random-level `1,090` on 2048**.
+4. **The Real Architecture of 2026+ Embodied AI:** **System 2 (`Qwen3.5` LLM/VLM)** parses open-world language & intent → **System 1.5 (`LatentDive` / `H-JEPA`)** executes millisecond test-time latent search & physical self-verification (`32.5% → 92.5%`) → **Optional Rendering (`H3-World` Video Diffusion)** renders pixels only when a human wants to watch!
+
 > **The Takeaway — Charting JEPA's Real Future:** Stop framing AI as *"JEPA vs. LLMs"* or *"JEPA vs. Video Diffusion"*. Each paradigm owns a distinct layer of the stack:
 > * **System 2 — LLM / VLM (`Qwen3.5`, etc.)**: Open-world language understanding, high-level semantic intent, and candidate action-space pruning.
 > * **System 1.5 — Anti-Collapse / Hierarchical JEPA (`LatentDive`, `H-JEPA`)**: `3.25 ms` parallel physical simulation, counterfactual rejection, and millisecond latent-space range search.

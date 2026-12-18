@@ -1,0 +1,29 @@
+{
+  "task": "sokoban_spatial_deadlock",
+  "n_unseen_levels": 40,
+  "micro_jepa_1step_policy": {
+    "params_m": 13.89,
+    "solve_rate_pct": 42.5,
+    "move_ms": 3.74,
+    "fps": 267.7
+  },
+  "micro_jepa_3step_tree": {
+    "params_m": 13.89,
+    "solve_rate_pct": 42.5,
+    "move_ms": 19.65,
+    "fps": 50.9
+  },
+  "flow_diff_4step_2step_tree": {
+    "params_m": 16.66,
+    "solve_rate_pct": 37.5,
+    "move_ms": 36.0,
+    "fps": 27.8,
+    "step1_psnr_db": 27.12
+  },
+  "vq_ar_1step_tree": {
+    "params_m": 15.31,
+    "solve_rate_pct": 0.0,
+    "move_ms": 154.12,
+    "fps": 6.5
+  }
+}
