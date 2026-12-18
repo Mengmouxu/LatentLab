@@ -45,6 +45,12 @@ Yet Skydive is macOS-only, cloud-tethered, and powered by a massive proprietary 
 | **Pixel World Models** | Diffusion / Video Generation | Blurry UI text | Slow | Slow | Heavy | ~2–10 FPS |
 | **LatentDive (Ours)** | **Causal V-JEPA 2 + Action Predictor** | **✓ (Cross-OS)** | **✓** | **✓** | **100% Local** | **2,000+ FPS (Policy) / 5 Hz (K=128 MPPI)** |
 
+### Two-Pillar Research Agenda ([Collaborator Sync Doc](docs/COLLABORATOR_SYNC.md) · [Interactive Board & Param Sweeps](demo/collaborator_board.html))
+
+Every experiment, ablation, and hyperparameter sweep in this repository serves two concrete questions:
+1. **Pillar 1 — Positioning JEPA (*"Why JEPA?"*):** Quantify JEPA's irreplaceable niche in millisecond parallel latent search (`B=128` in `3.25 ms` / `40.4 ms`), fair Pareto frontiers against Flow-Diffusion, VQ-AR, and `Qwen3.5` (Zero-Shot & upcoming LoRA-SFT `S-06`), and System-2 × System-1.5 VLM+JEPA complementarity (`32.5% → 92.5%` ARC).
+2. **Pillar 2 — Diagnosing JEPA's Current Limits (*"How to Build Next-Gen JEPA?"*):** Dissect and systematically sweep solutions for collapse phase boundaries (`S-02`), Dense (`2048`) vs. Sparse (`Breakout`/`Snake`) representation duality (`S-01`), stochastic branching drift at `d=4` (`S-03`), long-horizon deadlocks (`S-04`, `H-JEPA` + MCTS), and single-frame 3D POMDP memory (`S-05`).
+
 ---
 
 ## Real Held-Out Tri-Domain Benchmark Results
