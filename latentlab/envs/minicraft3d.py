@@ -182,7 +182,7 @@ class MiniCraft3DEnv(BaseGameEnv):
             },
         )
 
-    def render_rgb(self, size: int = 64) -> np.ndarray:
+    def render_rgb(self, size: int = 64, draw_minimap: bool = True) -> np.ndarray:
         """Vectorized 3D first-person raycasted voxel view (sky, grass, shaded oak/diamond/stone, lava, HUD)."""
         w = h = size
         img = np.zeros((h, w, 3), dtype=np.uint8)
@@ -307,29 +307,30 @@ class MiniCraft3DEnv(BaseGameEnv):
         cv2.line(img, (x_p0 - w // 12, y_p0 + h // 22), (x_p0 + w // 12, y_p0 - h // 18), (48, 206, 228), max(2, w // 18))
 
         # 5. Authentic Minecraft Compass / Voxel Minimap HUD in top-right corner (100% pure RGB pixels!)
-        m_cell = max(1, w // 48)
-        msz = self.map_size * m_cell
-        mx0, my0 = w - msz - max(2, w // 32), max(2, h // 32)
-        # Subtle white frame around minimap
-        img[my0 - 1 : my0 + msz + 1, mx0 - 1 : mx0 + msz + 1] = (240, 244, 248)
-        cmap = {
-            AIR: (186, 214, 168),
-            STONE: (126, 132, 140),
-            WOOD: (126, 86, 48),
-            DIAMOND: (26, 210, 232),
-            LAVA: (242, 92, 24),
-        }
-        for r in range(self.map_size):
-            for c in range(self.map_size):
-                col_m = cmap[int(self.grid[r, c])]
-                img[my0 + r * m_cell : my0 + (r + 1) * m_cell, mx0 + c * m_cell : mx0 + (c + 1) * m_cell] = col_m
-        # Player cobalt marker + facing tip pixel on minimap
-        pr_m = min(self.map_size - 1, max(0, int(self.py)))
-        pc_m = min(self.map_size - 1, max(0, int(self.px)))
-        img[my0 + pr_m * m_cell : my0 + (pr_m + 1) * m_cell, mx0 + pc_m * m_cell : mx0 + (pc_m + 1) * m_cell] = (26, 115, 232)
-        fr_m = min(self.map_size - 1, max(0, int(self.py + math.sin(self.yaw) * 1.1)))
-        fc_m = min(self.map_size - 1, max(0, int(self.px + math.cos(self.yaw) * 1.1)))
-        img[my0 + fr_m * m_cell : my0 + (fr_m + 1) * m_cell, mx0 + fc_m * m_cell : mx0 + (fc_m + 1) * m_cell] = (255, 255, 255)
+        if draw_minimap:
+            m_cell = max(1, w // 48)
+            msz = self.map_size * m_cell
+            mx0, my0 = w - msz - max(2, w // 32), max(2, h // 32)
+            # Subtle white frame around minimap
+            img[my0 - 1 : my0 + msz + 1, mx0 - 1 : mx0 + msz + 1] = (240, 244, 248)
+            cmap = {
+                AIR: (186, 214, 168),
+                STONE: (126, 132, 140),
+                WOOD: (126, 86, 48),
+                DIAMOND: (26, 210, 232),
+                LAVA: (242, 92, 24),
+            }
+            for r in range(self.map_size):
+                for c in range(self.map_size):
+                    col_m = cmap[int(self.grid[r, c])]
+                    img[my0 + r * m_cell : my0 + (r + 1) * m_cell, mx0 + c * m_cell : mx0 + (c + 1) * m_cell] = col_m
+            # Player cobalt marker + facing tip pixel on minimap
+            pr_m = min(self.map_size - 1, max(0, int(self.py)))
+            pc_m = min(self.map_size - 1, max(0, int(self.px)))
+            img[my0 + pr_m * m_cell : my0 + (pr_m + 1) * m_cell, mx0 + pc_m * m_cell : mx0 + (pc_m + 1) * m_cell] = (26, 115, 232)
+            fr_m = min(self.map_size - 1, max(0, int(self.py + math.sin(self.yaw) * 1.1)))
+            fc_m = min(self.map_size - 1, max(0, int(self.px + math.cos(self.yaw) * 1.1)))
+            img[my0 + fr_m * m_cell : my0 + (fr_m + 1) * m_cell, mx0 + fc_m * m_cell : mx0 + (fc_m + 1) * m_cell] = (255, 255, 255)
 
         return img
 

@@ -14,7 +14,7 @@
 
 <br/>
 
-**[中文版 (README_ZH)](README_ZH.md) · [Collaborator Sync Doc (Start Here)](docs/COLLABORATOR_SYNC.md) · [Interactive Board & Param Sweeps](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Interactive Demo](demo/index.html)**
+**[中文版 (README_ZH)](README_ZH.md) · [v0.4 Latent Space Science Report](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync Doc (Start Here)](docs/COLLABORATOR_SYNC.md) · [Interactive Board & Param Sweeps](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Interactive Demo](demo/index.html)**
 
 <br/>
 
@@ -32,6 +32,7 @@
 
 ## Start Here — Collaborator & Code-Agent Docs
 
+- **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)** — **`v0.4` Research Synthesis (`15+` controlled experiments):** optimization reversal (`Micro +74.5%` on `2048 d=3`, `Macro LIBERO gain3 +38.7%`), fair tuned `FlowDiff-WM` check, `EMA=0.90` Death Valley, Fake `eRank`/Isotropy trap, `SIGReg+EMA`, `36×` policy-prior anchoring law, `WTA K=3` (`r=0.962`), `MiniCraft3D` GRU POMDP, `Pretrain → SFT → RL` reward hacking, and `Qwen3.5-2B` LoRA-SFT Pareto.
 - **[`AGENTS.md`](AGENTS.md)** — Fast onboarding contract for coding agents (repo identity, invariants, exact verified commands, file-scope rules).
 - **[`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md)** — `2023–2026` JEPA lineage (`I-JEPA` → `V-JEPA 2-AC` → `LeJEPA/SIGReg` → `LeWM` → `V-JEPA 2.1`): what's solved, what's still broken, and **whether LLM's `Pretrain → SFT → RL` transfers to JEPA**.
 - **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)** — Agent-ready Master Experiment State Ledger (`DONE` / `IN_PROGRESS` / `QUEUED` / `BLOCKED` / `OUT_OF_SCOPE`), **LR & Hyperparameter Sweeps (`S-00`, `S-00b`, `S-01`–`S-08`)**, Defect Registry (`D-01`–`D-12`), and **From-Scratch vs. Frozen vs. Zero-Shot (`0% Full SFT`)** provenance rules.
@@ -60,7 +61,7 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 | **`Live Desktop CUA OS Drivers`** (`latentlab/runtime/skydive.py`) | Downstream Community Track | **Interface / Dry-Run Ready** — human-yield safety hooks unit-tested; **no live OS screen capture/injection yet** |
 | **`Real MineRL / VPT` & `OSWorld` / `LIBERO` Sim Rollouts** | Downstream Community Track | **Codec / Bridge Ready** — `MinecraftActionCodec`, `MineRLBridge`, `parse_vpt_jsonl` unit-tested; **no real JVM/OS run yet** |
 
-> **Training Provenance (`0% Full SFT`):** Micro models (`MicroJEPA`, `JEPA-V`, `FlowDiff-WM`, `VQ-AR`) are **100% from scratch**. Macro `321.1M` freezes `facebook/vjepa2-vitg-fpc64-384` (`0` params tuned) and trains the predictor from scratch. `Qwen3.5-0.8B/2B` baselines are currently **pretrained zero-shot** (`S-06` LoRA-SFT is queued).
+> **Training Provenance (`0% Full SFT`):** Micro models (`MicroJEPA`, `JEPA-V`, `FlowDiff-WM`, `VQ-AR`) are **100% from scratch**. Macro `321.1M` freezes `facebook/vjepa2-vitg-fpc64-384` (`0` params tuned) and trains the predictor from scratch. `Qwen3.5-2B` is tested both **zero-shot** and **`S-06` LoRA-SFT** (`r=16`, `1,120` samples, `2` epochs, `0.067%` trainable params).
 
 ---
 
@@ -106,6 +107,20 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 | **3D FPS (`ViZDoom`)** | `+19.9%` | `+24.1%` | `50.4%` (`0.197`) | `41.5%` (`0.211`) | `2,098 FPS` | `199.2 ms` (`+2.8%`) |
 | **Desktop CUA (`Mind2Web+AC`)** | `+11.1%` | `+18.1%` | **`80.3%`** (`0.151`) | **`78.0%`** (`0.152`) | **`2,097 FPS`** (`0.48 ms`) | `398.3 ms` (`+17.5%`) |
 
+### 5. `v0.4` Latent Space Science Highlights ([Full Report](docs/LATENT_SPACE_SCIENCE_REPORT.md))
+
+<div align="center">
+<img src="assets/card_latent_sigreg_phase.png" alt="SIGReg vs VICReg, EMA Death Valley, and Fake eRank Trap" width="95%"/>
+<br/><br/>
+<img src="assets/card_latent_pretrain_rl.png" alt="Pretrain-SFT-RL, Dyna Reward Hacking, and Optimization Reversal" width="95%"/>
+</div>
+
+- **Optimization Reversal (`S-00`, `S-00-s2`, `S-00b-norm`, `WaveD-3`):** Switching MicroJEPA to `lr=8e-4, wu=0.10, wd=5e-2, β=(0.9,0.95)` lifted **`2048 d=3` `3,004 → 5,242.9` (`66.7% ≥512`, `15.1 ms`)**, **`Breakout` `13.69 → 18.51` (`peak 27`)**, **`Snake` `min_std 8.5×` (`13.12` apples)**, and **`Sokoban Pol-1` `48.3% → 60.0%`**. Macro `321M` at `lr=7.2e-4` lifted **`LIBERO gain3` `+9.08% → +12.59%`**, **`ViZDoom` `+21.65% → +23.58%`**, and **`Mind2Web+AC IDM` `79.79% → 82.28%`**. Fairly tuning `FlowDiff-WM` (`lr=4e-4, wu=0.10, β₂=0.95`) lifted `2048 d=3` `3,978 → 5,532.4 @ 66.2 ms` (`40.0% ≥512`) — leaving **tuned `MicroJEPA` statistically tied on score at `4.4×` lower latency**.
+- **Collapse Traps & `SIGReg+EMA` (`S-02`, `S-08`, `T-03`):** Discovered the **`EMA=0.90` Death Valley** (`0%–3.3%` across all `λ_vicreg`) and the **Fake `eRank`/Isotropy trap** (`eRank=57–69, iso=0.92–0.97` while `mean_std=0.0002`, solve `0%–3.8%`). **`SIGReg(0.10) + EMA(0.992)`** is the strongest balanced regularizer (`95.0%` clean, `92.5%` noisy, `15.99` Breakout).
+- **Unifying Anchoring Law (`WaveD-1`, `S-03`, `S-04`, `S-07`):** Unanchored imagined value search collapses on sparse tasks (`Breakout`: `18.06` w/ policy prior vs **`0.50`** without — **`36×` drop**; `Dyna H=3`: imag `0.942↑` vs real **`4.11↓`** vs BC-anchored **`15.73`**). On `2048`, `WTA K=3` calibrates at `Pearson r=0.962`, and policy-anchored `d=4` reaches **`4,909.3` (`peak 10,856`, `19.6 ms`)**.
+- **LoRA-SFT `Qwen3.5-2B` (`S-06`):** `r=16`, `1,120` in-domain samples → `5.0%` ARC-Ops (`241.5 ms`), `724.4` 2048 (`206.8 ms`), `7.5%` Sokoban (`206.4 ms`).
+- **3D POMDP Memory (`S-05`, `WaveD-2`):** Strictly no-minimap `MiniCraft3D` improves from `-1.69` (`FrameStack`) to **`+2.16` (`GRU n=4`, `20×` ore mined, `263 FPS`)**.
+
 ### Visual Demos (Luminous Editorial Suite)
 - **[Interactive Demo Page (`demo/index.html`)](demo/index.html)** · **[60s Uncut `2048` Mind's Eye (`10,172` score / `1024` tile)](assets/latentlab_2048_60s_demo.mp4)** · **[26s Multi-Domain Hook](assets/latentlab_x_demo.mp4)** · **[`v0.3` Games & MiniCraft3D](assets/latentlab_v03_games_demo.mp4)**
 
@@ -113,12 +128,11 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 
 ## Current Known Limitations (Transparent List)
 
-- **No LoRA-SFT VLM baseline yet** (`D-01` / `S-06`): `Qwen3.5-2B` is evaluated zero-shot only.
+- **Limited `S-06` LoRA budget** (`D-01`): `Qwen3.5-2B` LoRA-SFT used `1,120` samples (`0.067%` params, `2` epochs, `2048 cap=120`); accuracy can rise further with larger SFT/RLVR, though autoregressive latency remains `~207 ms/step`.
 - **No official ARC Prize few-shot induction yet** (`D-02`): current ARC-Ops gives `z_goal`.
-- **Clean `64px` 2048 `d=2` trails `FlowDiff-WM`** (`3,772` vs. `5,178`), and `d=4` degrades (`3,461`) due to deterministic rollouts (`D-03`, `D-04`).
-- **Single-frame POMDP blindness** in `MiniCraft3D` (`D-05`) and **`45%` Sokoban deadlock ceiling** (`D-06`).
-- **Single-seed variance** on several 40-puzzle ablation buckets (`D-08`).
-- **Checkpoints not yet hosted on HuggingFace Hub** (currently local; planned for the public release milestone).
+- **Behind-camera 3D memory still weak** (`D-05` partial): `GRU n=4..12` rescues short-term no-minimap navigation (`+2.16`, `20×` mined), yet shuffled behind-camera ore `R²` only climbs `-0.148 → -0.016` (needs explicit spatial SLAM-JEPA memory).
+- **`Sokoban` pure-L1 planning vs policy prior** (`D-06` partial): tuned `Pol-1` hits **`60.0%`**, while pure-`L1(z, z_g)` beam stalls at `0–1.7%` (needs hierarchical `H-JEPA` subgoals).
+- **Checkpoints not yet hosted on HuggingFace Hub** (`I-01`; currently local).
 
 Full registry + sweep grids: **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)**.
 
@@ -140,7 +154,10 @@ python scripts/run_tiny_benchmarks.py --task arc
 python scripts/run_paradigm_showdown.py --mode flow
 python scripts/run_bestpaper_ablations.py --group A
 python scripts/run_bestpaper_ablations.py --group B
-python scripts/run_v03_innovations.py --mode all
+python scripts/run_v03_innovations.py --mode innovations
+python scripts/run_v03_innovations.py --mode minicraft
+python scripts/run_v03_innovations.py --mode snake
+python scripts/run_v03_innovations.py --mode breakout
 ```
 
 ### Real 384px Tri-Domain Training (`4× GPUs`)

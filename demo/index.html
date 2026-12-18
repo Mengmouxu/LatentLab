@@ -526,6 +526,48 @@
       </div>
     </section>
 
+    <section id="v04">
+      <h2>v0.4 Science of Latent Space &amp; Fair Paradigm Check</h2>
+      <p>
+        Across <strong>15+ controlled micro- and macro-experiments</strong> (<a href="../docs/LATENT_SPACE_SCIENCE_REPORT.md">full report</a> · <a href="collaborator_board.html">interactive board</a>), we isolated why untuned defaults hid true ceilings on both <code>MicroJEPA</code> (<strong><code>2048 d=3: 5,242.9</code>, <code>66.7% ≥512</code>, <code>Breakout: 18.51</code>, <code>Sokoban Pol-1: 60.0%</code></strong>) and <code>Macro 321M</code> (<strong><code>LIBERO gain3 +38.7%</code>, <code>Mind2Web IDM 82.28%</code></strong>), while fairly tuning <code>FlowDiff-WM</code> too (<code>5,532.4 @ 66.2 ms</code> vs JEPA <code>5,242.9 @ 15.1 ms</code>, <strong>4.4× faster</strong>).
+      </p>
+
+      <figure class="poster">
+        <img src="../assets/card_latent_sigreg_phase.png" alt="SIGReg vs VICReg, EMA Death Valley Phase Map, and Fake eRank Trap" />
+        <figcaption>
+          <strong>Figure 7 — Latent Collapse Physics (<code>S-08</code>, <code>S-02</code>):</strong> Exact Cramér–Wold <code>SIGReg + EMA</code> achieves <code>95.0%</code> clean / <code>92.5%</code> noisy ARC-Ops (and <code>15.99</code> Breakout). Fast stop-grad <code>EMA=0.90</code> creates a 0% Death Valley across all <code>λ_VICReg</code>, and collapsed models can show fake <code>eRank=57–69</code> while <code>mean_std=0.0002</code>.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_latent_probes_duality.png" alt="Linear Probes, Alpha-Task Trade-off, and 36x Policy-Prior Anchoring Proof" />
+        <figcaption>
+          <strong>Figure 7b — Inside Latent Space (<code>S-01</code>, <code>WaveD-1</code>):</strong> Raising <code>α_task: 0 → 1</code> inflates <code>eRank</code> (<code>58.3 → 87.4</code>) while eroding <code>max_tile_log2 R²</code> (<code>0.779 → 0.630</code>); spatial scale peaks at <code>4×4</code> on 2048 (<code>eRank 92.7</code>). On Breakout, stripping the policy prior drops the exact same checkpoint <strong><code>36×</code></strong> (<code>18.06 → 0.50</code>).
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_latent_pretrain_rl.png" alt="Pretrain-SFT-RL, Dyna Reward Hacking, and Optimization Reversal" />
+        <figcaption>
+          <strong>Figure 8 — Paradigm Transfer &amp; Reward Hacking (<code>S-07</code>, <code>S-00</code>, <code>S-00b</code>):</strong> Passive pretraining → Action-SFT beats scratch BC by <code>+30%</code>. Unanchored imagined Dyna RL reward-hacks at <code>H=3</code> (imag <code>0.94↑</code> vs real <code>4.1↓</code>), while real-data BC anchoring restores <code>2.0×–3.8×</code> real score.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_latent_stoch_pomdp.png" alt="WTA K=3 Stochastic Ensemble on 2048 and GRU POMDP on MiniCraft3D" />
+        <figcaption>
+          <strong>Figure 9 — Stochastic Dynamics &amp; 3D POMDP Memory (<code>S-03</code>, <code>S-05</code>, <code>WaveD-2</code>):</strong> <code>WTA K=3</code> uncertainty calibrates at <code>Pearson r=0.962</code>; adding policy anchoring reaches <strong><code>2048 d=4 = 4,909.3</code> (peak <code>10,856</code>)</strong>. On strictly no-minimap <code>MiniCraft3D</code>, <code>GRU n=4</code> mines <code>20×</code> more ore than pixel FrameStack (<code>+2.16</code> vs <code>−1.69</code>).
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_latent_s06_s04.png" alt="Fair Multi-Paradigm Pareto with LoRA-SFT Qwen3.5-2B, LTT-A* vs MCTS, and LTT Dedup PR" />
+        <figcaption>
+          <strong>Figure 10 — Fair Pareto &amp; Search Geometry (<code>S-06</code>, <code>WaveD-3</code>, <code>S-04</code>, <code>L-02</code>):</strong> Even after LoRA-SFT (<code>r=16</code>, 1,120 samples), <code>Qwen3.5-2B</code> runs at <code>206–242 ms/step</code> (<code>5.0%</code> ARC-Ops, <code>724.4</code> 2048, <code>7.5%</code> Sokoban). On <code>ARC-Ops H=5</code>, batched <code>LTT-A*</code> (<code>70.0% @ 160 ms</code>) crushes sequential MCTS (<code>45.0% @ 1,709 ms</code>).
+        </figcaption>
+      </figure>
+    </section>
+
     <section id="reproduce">
       <h2>Reproduce on a Single GPU (&lt;4 GB VRAM for Micro Benchmarks)</h2>
       <pre>git clone https://github.com/WayneJin0918/LatentLab.git

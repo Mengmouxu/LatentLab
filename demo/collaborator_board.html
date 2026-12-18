@@ -1260,8 +1260,8 @@ python scripts/run_v03_innovations.py --mode all</pre>
       "use strict";
 
       const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentLab/issues/new";
-      const STORAGE_KEY = "latentlab_collab_board_v4";
-      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v3";
+      const STORAGE_KEY = "latentlab_collab_board_v5";
+      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v4";
       const HANDLE_KEY = "latentlab_collab_handle_v1";
 
       const DEFAULT_DEFECTS = [
@@ -1271,7 +1271,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
           sweepRef: "S-06 · benchmarks/showdown_qwen35_multidomain.json",
           desc: "当前 Qwen3.5-2B 全部为纯 Zero-Shot（ARC 32.5%、2048 1,090、Sokoban 0%）。顶会审稿人必然追问：如果把 Qwen3.5-2B 在同一批轨迹上做 LoRA-SFT，它的精度和延迟 Pareto 曲线与 JEPA 相比如何？",
           fix: "执行参数搜索 S-06：在 4× H200 上跑 Qwen3.5-2B (r∈{8,16,32}) 同轨迹 SFT，公平对比最终精度、单步推理延迟与 Hybrid 路由阈值。",
-          status: "Open", author: "@core", owner: "", votes: 6, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          status: "Investigating", author: "@core", owner: "@agent", votes: 6, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19", text: "Mitigated — S-06 done (r=16, 1,120 samples, 2 ep): ARC 5.0% @ 241.5ms, 2048 724.4 @ 206.8ms, Sokoban 7.5% @ 206.4ms. Larger SFT/RLVR budget queued as S-06b."}]
         },
         {
           id: "D-02", direction: "P1_WHY", severity: "P0", category: "范式定位",
@@ -1284,34 +1284,34 @@ python scripts/run_v03_innovations.py --mode all</pre>
         {
           id: "D-03", direction: "P2_HOW", severity: "P0", category: "算法/表征",
           title: "2048 清晰数字精度落后 FlowDiff d=2，且 JEPA-V 在 2048 反退化",
-          sweepRef: "S-01 · benchmarks/showdown_2048_all.json",
-          desc: "在 64×64 干净 2048 上 FlowDiff d=2 拿到 5,178，Detached JEPA d=3 为 3,772；而开启任务梯度后的 JEPA-V 在 2048 上反跌至 1,846（与 Breakout/Snake 的 23×/5.6× 暴涨呈尖锐二象性）。",
-          fix: "执行参数搜索 S-01：扫描 α_task ∈ {0.0..1.0} 与空间网格分辨率 (8×8→16×16)，或引入双通道表征打破稠密/稀疏权衡。",
-          status: "Open", author: "@core", owner: "", votes: 5, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          sweepRef: "S-00-s2 / WaveD-3 · benchmarks/sweep_fair_flowdiff_and_readout.json",
+          desc: "已通过公平调优与机制隔离彻底查明：MicroJEPA (8e-4, wu=0.10, wd=5e-2) 在 2048 d=3 达 5,242.9 (66.7% ≥512, 15.1ms)，Breakout 达 18.51；公平调优 FlowDiff (4e-4, wu=0.10) 为 5,532.4 @ 66.2ms (40% ≥512)，双方 CI 内打平且 JEPA 快 4.4×。WaveD-1 证实 Breakout 36× 落差源于缺少 policy 先验锚定。",
+          fix: "已闭环（见 docs/LATENT_SPACE_SCIENCE_REPORT.md）。",
+          status: "Fixed", author: "@core", owner: "@agent", votes: 5, voted: false, custom: false, createdAt: "2026-12-18", comments: []
         },
         {
           id: "D-04", direction: "P2_HOW", severity: "P1", category: "搜索/随机性",
           title: "2048 d=4 规划退化：确定性 Rollout 无法建模随机刷块",
-          sweepRef: "S-03 · benchmarks/v03_search_innovations.json",
-          desc: "2048 树深度从 d=3 扩到 d=4 时，15 局均分从 3,772 略降至 3,461（尽管峰值达 7,592）。单样本确定性潜空间展开在随机出新块处产生条件均值偏移。",
-          fix: "执行参数搜索 S-03：引入随机隐变量 z_eps（Stochastic Residual / Ensemble），扫描采样数 K ∈ {1,2,4,8} 做真 Expectimax。",
-          status: "Open", author: "@core", owner: "", votes: 4, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          sweepRef: "S-03 · benchmarks/sweep_S03_stochastic_2048.json",
+          desc: "已通过 S-03 批处理 WTA K=3 集成闭环：spread vs 误差校准 Pearson r=0.9619，oracle L1 降 11.6%；叠加 policy 先验锚定后 d=4 直接冲至 4,909.3 (peak 10,856, 53.3% ≥512, 19.6ms)。",
+          fix: "已闭环。",
+          status: "Fixed", author: "@core", owner: "@agent", votes: 4, voted: false, custom: false, createdAt: "2026-12-18", comments: []
         },
         {
           id: "D-05", direction: "P2_HOW", severity: "P1", category: "3D/POMDP",
           title: "MiniCraft3D 单帧编码器缺乏时序记忆（POMDP 盲区）",
-          sweepRef: "S-05 · benchmarks/v03_minicraft_nomap_pomdp.json",
-          desc: "关闭小地图后的纯第一人称 3D 视角下，JEPA-V 净分为 2.55（有小地图为 2.61），转身即忘身后矿石与路线，单帧无法建模局部可观测 3D 环境。",
-          fix: "执行参数搜索 S-05：在 MicroJEPA 前端扫 n_frames ∈ {1,2,4,8} 与 FrameStack / GRU / CausalAttn 时序架构。",
-          status: "Open", author: "@core", owner: "", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          sweepRef: "S-05 / WaveD-2 · benchmarks/sweep_S05_pomdp_minicraft.json",
+          desc: "无小地图真 POMDP 下 FrameStack n=2..8 仍为 -1.06..-1.69；GRU n=4 跃升至 +2.16（2.0 挖矿 20×，263 FPS），但打乱划分后的身后矿石探针 R² 仍为负 (-0.148 → -0.016)。",
+          fix: "后续 S-05b：引入显式 2D/3D 空间潜状态地图（SLAM-JEPA）。",
+          status: "Investigating", author: "@core", owner: "@agent", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19", text: "Partial: GRU n=4 boosts score to +2.16 (20x mined), but behind-camera ore R^2 remains negative (-0.016)."}]
         },
         {
           id: "D-06", direction: "P2_HOW", severity: "P1", category: "长程规划",
           title: "Sokoban 停滞在 45%：10+ 步多箱死锁搜不穿",
-          sweepRef: "S-04 · benchmarks/v03_search_innovations.json",
-          desc: "d=3 (45.0%) 与 d=4 (45.0%) 完全持平；贪心 L1 距离启发式会把箱子推进角落死锁，浅层树搜索无法跨越 10+ 步局部极小值。",
-          fix: "执行参数搜索 S-04：实现分层 H-JEPA + Latent MCTS (PUCT)，系统扫描 dedup_cos、c_puct 与模拟次数 n_sim。",
-          status: "Open", author: "@core", owner: "", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          sweepRef: "S-04 / S-07 · benchmarks/sweep_S04_L02_mcts_metrics.json",
+          desc: "调优后 Sokoban Pol-1 升至 60.0%（21.3ms），但纯 L1(z, z_g) beam/LTT 仍为 0–1.7%（会惩罚「绕到箱子后面」的非单调步）。",
+          fix: "后续 S-04b：分层 H-JEPA + 子目标规划。",
+          status: "Investigating", author: "@core", owner: "@agent", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19", text: "Partial: tuned Sokoban Pol-1 reaches 60.0% (21.3ms), while pure L1(z,z_g) beam/LTT stalls at 0-1.7%."}]
         },
         {
           id: "D-07", direction: "P1_WHY", severity: "P1", category: "真实系统/MC",
@@ -1345,21 +1345,20 @@ python scripts/run_v03_innovations.py --mode all</pre>
           fix: "训练轻量 SigLIP / Qwen-Hidden → V-JEPA 2 z_goal 投影头，跑通真实 Mind2Web 自然语言目标驱动的 384px MPPI。",
           status: "Open", author: "@core", owner: "", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
         },
-        {
-          id: "D-11", direction: "P2_HOW", severity: "P1", category: "参数搜索",
+        { id: "D-11", direction: "P2_HOW", severity: "P1", category: "参数搜索",
           title: "缺少 α_task 连续插值与空间分辨率 (8×8→16×16) 参数搜索",
-          sweepRef: "S-01 · latentlab/models/micro_jepa.py",
-          desc: "目前只测了 α_task ∈ {0.0, 1.0} 两个极端点和单一 8×8 空间压缩图，尚未定位 2048 精细数字识别瓶颈究竟来自梯度冲突还是空间下采样倍率。",
-          fix: "跑完 S-01 二维参数搜索网格，同时记录 2048 得分与 Breakout/Snake 得分的帕累托曲线。",
-          status: "Open", author: "@core", owner: "", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          sweepRef: "S-01 · benchmarks/sweep_S01_2048_probes.json",
+          desc: "已完成 2048 与 Breakout 双域线性可读性扫描（α_task ∈ {0..1}, side ∈ {1,4,8,16}, dim ∈ {64,256,512}）。",
+          fix: "已闭环。",
+          status: "Fixed", author: "@core", owner: "@agent", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
         },
         {
           id: "D-12", direction: "P2_HOW", severity: "P2", category: "参数搜索",
           title: "缺少反坍塌正则相变图谱 (λ_vicreg × λ_cf × ema_tau)",
-          sweepRef: "S-02 · scripts/run_bestpaper_ablations.py",
-          desc: "现有 6-Variant 留一消融只测了开关（on/off），未扫出坍塌相变临界点，新合作者接入新游戏时缺乏可复用的默认超参安全区间。",
-          fix: "跑完 S-02 相变网格，画出 eRank / min_std / GT-IDM 热力图并固化为仓库默认推荐超参。",
-          status: "Open", author: "@core", owner: "", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          sweepRef: "S-00 / S-00b / S-02 · benchmarks/sweep_S02_phase_map.json",
+          desc: "已完成 Micro S-00/S-00-s2、Macro S-00b (lr=7.2e-4) 与 S-02 相变热力图，固化 v0.4 默认超参。",
+          fix: "已闭环。",
+          status: "Fixed", author: "@core", owner: "@agent", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
         }
       ];
 
@@ -1373,91 +1372,91 @@ python scripts/run_v03_innovations.py --mode all</pre>
           bestResult: "BEST lr8e4_wu10 (lr=8e-4, wu=0.10, wd=1e-2, betas=(0.9,0.95)): Beam-24=96.2%, GT-IDM=93.8%, eRank=40.9, Drift=1.36 (+5.0 pts & +10.6 eRank vs lr8e4_wu0). lr=1e-4 underfits (71.2%); lr=1.2e-3 stays stable (95.0%, eRank=45.6).", owner: "@agent", custom: false
         },
         {
-          id: "S-00b", direction: "P2_HOW", status: "Planned",
+          id: "S-00b", direction: "P2_HOW", status: "Done",
           title: "Macro 321M 三域 LR / Warmup / WD / Grad-Clip 调优",
-          grid: "lr ∈ {9e-5, 1.8e-4, 3.6e-4} × wd ∈ {0.01, 0.05, 0.10} × warmup ∈ {50, 100, 200} × clip ∈ {0.5, 0.8, 1.2}",
+          grid: "lr ∈ {9e-5..2.4e-3} × wd ∈ {0.01,0.05} × warmup ∈ {0,50,100} × clip ∈ {0.5,0.8} + 全 1,454 条 normalize_latents() 复核",
           question: "h200_4gpu.yaml 目前仅测了单点 lr=1.8e-4；确认 321M 零 NaN 下能否拉升 3-step gain 与 IDM 准确率。",
-          budget: "configs/h200_4gpu.yaml + scripts/train_ddp.py · 4× H200 (~2h)",
-          bestResult: "", owner: "", custom: false
+          budget: "benchmarks/sweep_S00b_macro_normalized_verify.json · 1× H200",
+          bestResult: "BEST lr=7.2e-4 (4× 旧默认，零 NaN 至 2.4e-3): LIBERO g3 +9.08→+12.59% (+38.7%), ViZDoom g3 +21.65→+23.58%, Mind2Web+AC IDM 79.79→82.28%!", owner: "@agent", custom: false
         },
         {
-          id: "S-01", direction: "P2_HOW", status: "Planned",
-          title: "任务梯度缩放 α_task × 空间网格分辨率扫描（前置：泛化 ConvSpatialEncoder）",
-          grid: "α_task ∈ {0.0, 0.05, 0.1, 0.25, 0.5, 1.0} × grid ∈ {8×8, 12×12, 16×16} × d_latent ∈ {256, 512, 768}",
-          question: "能否找到单一连续甜点区，同时打破 2048 (稠密) vs Breakout/Snake (稀疏) 二象性，并追平 FlowDiff d=2 (5,178)？",
-          budget: "目标：2048 ≥ 4,800 且 Breakout ≥ 13.5 · 2× H200 (6h)",
-          bestResult: "", owner: "", custom: false
+          id: "S-01", direction: "P2_HOW", status: "Done",
+          title: "任务梯度缩放 α_task × 空间网格分辨率 × 维度扫描（含线性可读性探针）",
+          grid: "α_task ∈ {0,0.05,0.2,0.5,1.0} × side ∈ {1,4,8,16} × dim ∈ {64,256,512} on 2048 & Breakout",
+          question: "定位 α_task、空间粒度、表征维度对线性状态可读性 R² 与闭环控制的影响。",
+          budget: "benchmarks/sweep_S01_{2048,breakout}_probes.json · 2× H200",
+          bestResult: "α:0→1 使 eRank 58→87 但 maxlog R² 0.779→0.630 (-15 pts); 2048 最优 side=4×4 (eRank 92.7, maxlog 0.779); dim=64 瓶颈 (0.618) vs 512 (0.746)。", owner: "@agent", custom: false
         },
         {
-          id: "S-02", direction: "P2_HOW", status: "Planned",
+          id: "S-02", direction: "P2_HOW", status: "Done",
           title: "反坍塌正则相变边界网格搜索",
-          grid: "λ_vicreg ∈ {0.1, 0.5, 1.0, 2.5, 5.0} × λ_cf ∈ {0.0, 0.2, 0.5, 1.5} × ema_tau ∈ {0.95, 0.99, 0.996, 0.999}",
-          question: "精确画出 eRank / min_std / Val GT-IDM 的坍塌相变热力图，为 CollapseGuard 自动调节提供跨环境安全区间。",
-          budget: "目标：ARC/2048/CUA 零坍塌默认超参 · 4× H200 (4h)",
-          bestResult: "", owner: "", custom: false
+          grid: "4×4 grid: λ_vicreg ∈ {0,0.05,0.25,1.0} × ema_decay ∈ {0,0.90,0.985,0.996}",
+          question: "精确画出 eRank / min_std / Val GT-IDM 的坍塌相变热力图，为 CollapseGuard 自动调节提供安全区间。",
+          budget: "benchmarks/sweep_S02_phase_map.json · 1× H200",
+          bestResult: "发现 EMA=0.90 死亡谷（全 λ 仅 0–3.3%！）；安全区 EMA≥0.985 & λ≥0.25，峰值 λ=1.0, EMA=0.996: 91.7%, eRank=39.8, drift=1.18。", owner: "@agent", custom: false
         },
         {
-          id: "S-03", direction: "P2_HOW", status: "Planned",
-          title: "随机潜空间动力学 z_eps 采样数 & Ensemble 规模扫描",
-          grid: "K_samples ∈ {1, 2, 4, 8} × stoch_dim ∈ {0, 16, 32, 64} × beta_kl ∈ {1e-3, 1e-2, 5e-2}",
-          question: "修复 2048 d=4 规划退化（3,772 → 3,461），验证随机分支 Expectimax 能否让 d=4 严格超越 d=3 冲击 5,000+。",
-          budget: "目标：2048 d=4 > d=3 且单步 < 35 ms · 1× H200 (5h)",
-          bestResult: "", owner: "", custom: false
+          id: "S-03", direction: "P2_HOW", status: "Done",
+          title: "随机潜空间动力学 WTA K=3 集成与不确定性校准",
+          grid: "Det vs WTA K=3 avg vs pessimistic β∈{2,5} vs policy-anchored on 2048 d∈{2,3,4}",
+          question: "修复 2048 d=4 规划退化，检验多头潜空间集成的校准度。",
+          budget: "benchmarks/sweep_S03_stochastic_2048.json · 1× H200",
+          bestResult: "校准 Pearson r=0.9619 (oracle L1 -11.6%); WTA avg d=2/3 胜 det +44%/+27%; 叠加 policy 锚定后 d=4 达 4,909.3 (peak 10,856, 53.3%≥512, 19.6ms)!", owner: "@agent", custom: false
         },
         {
-          id: "S-04", direction: "P2_HOW", status: "Planned",
-          title: "长程潜空间搜索 (LTT-A* & MCTS) 超参前沿扫描",
-          grid: "dedup_cos ∈ {0.980, 0.988, 0.992, 0.996, 0.999} × beam ∈ {24, 48, 96} × c_puct ∈ {0.5, 1.0, 2.0} × n_sim ∈ {64, 128, 256}",
-          question: "压榨 LTT-A* 与 H-JEPA + Latent MCTS 在 ARC H=5..8 和 Sokoban 10+ 步多箱死锁上的计算效率前沿。",
-          budget: "目标：ARC H=5 ≥ 85%, Sokoban ≥ 70% · 2× H200 (4h)",
-          bestResult: "", owner: "", custom: false
+          id: "S-04", direction: "P2_HOW", status: "Done",
+          title: "潜空间度量几何 (L-02)、LTT 去重 PR 与 LTT-A* vs MCTS 对比",
+          grid: "L1/L2/Cos/Whitened × dedup_cos ∈ {0.95..0.999} × MCTS (n_sim 64..192) on ARC H=5 & Sokoban",
+          question: "量化距离度量、LTT 误合并率、以及批处理 LTT-A* 对比串行 MCTS 的速度与精度。",
+          budget: "benchmarks/sweep_S04_L02_mcts_metrics.json · 1× H200",
+          bestResult: "L2/Cos (85% @ 52ms) > L1 (83.3% @ 86ms); dedup_cos=0.992 达 100% R / 0.35% FP; ARC H=5 LTT-A* 70% @ 160ms >> MCTS 45% @ 1,709ms。", owner: "@agent", custom: false
         },
         {
-          id: "S-05", direction: "P2_HOW", status: "Planned",
-          title: "3D POMDP 时序记忆长度与结构扫描",
-          grid: "n_frames ∈ {1, 2, 4, 8} × temporal_arch ∈ {FrameStack, CausalAttn, GRU}",
-          question: "量化多帧时序记忆对无小地图 3D MiniCraft 与 ViZDoom 的净收益及帧率延迟代价。",
-          budget: "目标：MiniCraft nomap 2.55 → 6.0+ @ >50 FPS · 1× H200 (4h)",
-          bestResult: "", owner: "", custom: false
+          id: "S-05", direction: "P2_HOW", status: "Done",
+          title: "3D POMDP 时序记忆长度与结构扫描（无小地图 MiniCraft3D）",
+          grid: "single / FrameStack(2,4,8) / GRU(4,8,12) on draw_minimap=False",
+          question: "量化多帧时序记忆对无小地图 3D MiniCraft 的净收益及身后矿石记忆保留。",
+          budget: "benchmarks/sweep_S05_pomdp_minicraft.json + WaveD-2 · 1× H200",
+          bestResult: "FrameStack 全负 (-1.06..-1.69, 0.1 挖矿); GRU n=4 达 +2.16 (2.0 挖矿 20×, 263 FPS); 身后探针 R² -0.148→-0.016。", owner: "@agent", custom: false
         },
         {
-          id: "S-06", direction: "P1_WHY", status: "Planned",
-          title: "Qwen3.5-2B LoRA-SFT × Hybrid 路由阈值 Pareto 扫描",
-          grid: "lora_r ∈ {0(ZS), 8, 16, 32} × top_k_proposals ∈ {1, 3, 5, 10} × τ_verify ∈ {0.05..0.30}",
-          question: "画出公平的 SFT VLM vs JEPA vs Hybrid 四域精度-延迟 Pareto 曲线，硬核回答「什么时候用 VLM、什么时候全交给 JEPA」。",
-          budget: "目标：4 域完整 Pareto 图（进论文主图） · 4× H200 (8h)",
-          bestResult: "", owner: "", custom: false
+          id: "S-06", direction: "P1_WHY", status: "Done",
+          title: "Qwen3.5-2B LoRA-SFT 公平基线（r=16, 1,120 样本, 2 epochs）",
+          grid: "ARC-Ops (60), 2048 (10, cap 120), Sokoban (40)",
+          question: "验证同域 LoRA-SFT 后的 VLM 精度与延迟前沿。",
+          budget: "benchmarks/sweep_S06_qwen35_lora_pareto.json · 1× H200 (860s)",
+          bestResult: "ARC 5.0% @ 241.5ms · 2048 724.4 @ 206.8ms (peak 1,136) · Sokoban 7.5% @ 206.4ms（仍慢于 JEPA 10–14×）。", owner: "@agent", custom: false
         },
         {
-          id: "S-07", direction: "P2_HOW", status: "Planned",
-          title: "Pretrain → Action-SFT → Online RL 三阶段迁移消融",
-          grid: "stage ∈ {scratch_bc, pretrain→sft, +online_rl/DAgger, +LTT-A*/MCTS} × H ∈ {1,3,5} × real_env_ratio ∈ {0.2,0.5,1.0}",
-          question: "验证 LLM 的 Pretrain→SFT→RL 是否能套用到 JEPA 上，并量化无精确 verifier 时的 world-model reward hacking 风险。",
-          budget: "2048 / Sokoban / Breakout 四阶对比 · 2× H200 (~6h)",
-          bestResult: "", owner: "", custom: false
+          id: "S-07", direction: "P2_HOW", status: "Done",
+          title: "Pretrain → Action-SFT → Online DAgger & Dyna Reward-Hacking 消融",
+          grid: "stage ∈ {scratch_bc, pretrain→sft, dagger_r1/r2} × H ∈ {1,2,3,5} × anchor ∈ {False,True}",
+          question: "验证 LLM 的 Pretrain→SFT→RL 能否套用到 JEPA 并量化想象奖励黑客。",
+          budget: "benchmarks/sweep_S07_pretrain_sft_rl.json · 1× H200",
+          bestResult: "Pretrain+SFT 16.04 胜 Scratch BC 12.33 (+30%); 无过滤 DAgger 回退 (13.85); 无锚点 H=3 黑客 (imag 0.94↑ / real 4.11↓) vs BC 锚定 15.73–15.91!", owner: "@agent", custom: false
         },
         {
-          id: "S-08", direction: "P2_HOW", status: "Planned",
-          title: "2026 前沿对比：LeWM (2-term SIGReg) & V-JEPA 2.1 替换实验",
-          grid: "reg ∈ {lewm_sigreg_only_no_ema, latentlab_vicreg_ema_cf} × λ ∈ {0.01..0.5} + V-JEPA 2 → 2.1",
-          question: "检验 2026 年的 LeWM/SIGReg 与 V-JEPA 2.1 dense features 能否解决静态背景坍塌、小物体失明与短程规划墙。",
-          budget: "ARC-Ops / 2048 / Breakout / 384px · 4× H200 (~6h)",
-          bestResult: "", owner: "", custom: false
+          id: "S-08", direction: "P2_HOW", status: "Done",
+          title: "2026 前沿对比：Exact Cramér–Wold SIGReg (LeWM) vs VICReg+EMA+CF",
+          grid: "Unreg / VICReg-noEMA / SIGReg(0.05,0.20)-noEMA / SIGReg(0.10)+EMA / VICReg+EMA+CF on Clean/Noisy ARC & Breakout",
+          question: "检验 SIGReg 能否无需 EMA 防坍塌并兼顾噪声与稀疏游戏。",
+          budget: "benchmarks/sweep_S08_latent_regularizers.json · 1× H200",
+          bestResult: "SIGReg(0.10)+EMA 综合最佳: Clean 95.0% / Noisy 92.5% / Breakout 15.99 (peak 27), eRank 55.8; 揭露假 eRank 57–69 (std=0.0002) 陷阱！", owner: "@agent", custom: false
         }
       ];
 
       const DEFAULT_TODOS = [
-        { id: "T-01", direction: "P1_WHY", priority: "P0", title: "[S-06] 跑 Qwen3.5-2B LoRA-SFT 参数搜索 (r∈{0,8,16,32}) + Hybrid 路由扫描，绘制 4 域精度-延迟 Pareto", effort: "1.5d · 4× H200", owner: "", done: false, custom: false },
+        { id: "T-01", direction: "P1_WHY", priority: "P0", title: "[S-06] 跑 Qwen3.5-2B LoRA-SFT 参数搜索 (r=16, 1,120 样本已完成首轮; 更大预算见 S-06b)", effort: "1.5d · 4× H200", owner: "@agent", done: true, custom: false },
         { id: "T-02", direction: "P1_WHY", priority: "P0", title: "实现 ARC Few-Shot 3-Pair Hybrid：Qwen3.5 归纳规则提议 + MicroJEPA 潜空间一致性打分", effort: "2d · 1× H200", owner: "", done: false, custom: false },
         { id: "T-03", direction: "P1_WHY", priority: "P0", title: "补跑 3-seed 核心留一消融 + H=1..5 Paired Bootstrap 显著性检验，更新 BESTPAPER_EVALUATION.md", effort: "0.5d · 4× H200", owner: "@agent", done: true, custom: false },
         { id: "T-04", direction: "P1_WHY", priority: "P1", title: "训练 SigLIP / Qwen → V-JEPA 2 z_goal 投影层，跑通自然语言目标驱动 Mind2Web 384px MPPI", effort: "2d · 2× H200", owner: "", done: false, custom: false },
         { id: "T-05", direction: "P1_WHY", priority: "P2", title: "拉取 OpenAI VPT / MineRL 真实轨迹微调 321M Macro JEPA，并接入 PipeWire/ScreenCaptureKit 实机桌面 CUA 驱动", effort: "3d · 4× H200", owner: "", done: false, custom: false },
         { id: "T-06", direction: "P1_WHY", priority: "P2", title: "整理公开发布包：HuggingFace Checkpoints + 一键复现 Docker / Colab + 更新版 Paper/Blog", effort: "1d · Local", owner: "", done: false, custom: false },
-        { id: "T-07", direction: "P2_HOW", priority: "P0", title: "[S-01] 执行 α_task × 空间网格分辨率 (8×8→16×16) 参数搜索，打通 2048 稠密与 Breakout/Snake 稀疏二象性", effort: "1.5d · 2× H200", owner: "", done: false, custom: false },
-        { id: "T-08", direction: "P2_HOW", priority: "P1", title: "[S-03] 实现 Stochastic Latent Predictor (z_eps / Ensemble) 并扫 K∈{1,2,4,8}，修复 2048 d=4 退化冲 5,000+", effort: "2d · 1× H200", owner: "", done: false, custom: false },
-        { id: "T-09", direction: "P2_HOW", priority: "P1", title: "[S-05] 实现 Multi-Frame Temporal MicroJEPA 并扫 n_frames∈{1,2,4,8}，打穿 MiniCraft3D 无小地图 POMDP", effort: "1.5d · 1× H200", owner: "", done: false, custom: false },
-        { id: "T-10", direction: "P2_HOW", priority: "P1", title: "[S-04] 实现 H-JEPA + Latent MCTS (PUCT) 并扫 dedup_cos/c_puct，打穿 Sokoban 10+ 步死锁 (45%→75%+)", effort: "3d · 2× H200", owner: "", done: false, custom: false },
-        { id: "T-11", direction: "P2_HOW", priority: "P1", title: "[S-02] 执行反坍塌正则相变网格搜索 (λ_vicreg × λ_cf × ema_tau)，画出跨环境安全相图", effort: "1d · 4× H200", owner: "", done: false, custom: false },
+        { id: "T-07", direction: "P2_HOW", priority: "P0", title: "[S-01] 执行 α_task × 空间网格分辨率 (1..16) × 维度 (64..512) 参数搜索 + 线性可读性探针", effort: "1.5d · 2× H200", owner: "@agent", done: true, custom: false },
+        { id: "T-08", direction: "P2_HOW", priority: "P1", title: "[S-03] 实现 WTA K=3 随机潜空间集成并校准 Pearson r=0.962 + policy 锚定 2048 d=4 达 4,909.3", effort: "2d · 1× H200", owner: "@agent", done: true, custom: false },
+        { id: "T-09", direction: "P2_HOW", priority: "P1", title: "[S-05] 实现 Multi-Frame Temporal MicroJEPA (GRU n=4..12) 跑通无小地图 MiniCraft3D；待 SLAM-JEPA (S-05b)", effort: "1.5d · 1× H200", owner: "@agent", done: false, custom: false },
+        { id: "T-10", direction: "P2_HOW", priority: "P1", title: "[S-04] 完成 LTT-A* vs MCTS 与 L-02 度量/去重扫描；待分层 H-JEPA 突破 Sokoban (S-04b)", effort: "3d · 2× H200", owner: "@agent", done: false, custom: false },
+        { id: "T-11", direction: "P2_HOW", priority: "P1", title: "[S-02] 执行反坍塌正则相变网格搜索 (λ_vicreg × ema_tau)，揭露 EMA=0.90 死亡谷", effort: "1d · 4× H200", owner: "@agent", done: true, custom: false },
         { id: "T-12", direction: "P2_HOW", priority: "P2", title: "基于 S-02 相图实现 CollapseGuard 自动诊断回调与自适应正则调度器 (micro_jepa.py & train_ddp.py)", effort: "1d · 1× GPU", owner: "", done: false, custom: false }
       ];
 

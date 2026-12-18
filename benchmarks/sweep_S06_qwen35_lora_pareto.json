@@ -1,0 +1,31 @@
+{
+  "sweep": "S-06_qwen35_2b_lora_sft",
+  "vlm": "Qwen/Qwen3.5-2B",
+  "lora_r": 16,
+  "lora_lr": 0.00015,
+  "epochs": 2,
+  "n_train_samples": 1120,
+  "total_train_steps": 2240,
+  "train_time_s": 859.7,
+  "arc_ops_lora_sft": {
+    "n_puzzles": 60,
+    "step1_acc_pct": 13.3,
+    "closed_loop_solve_pct": 5.0,
+    "ms_per_step": 241.5,
+    "fps": 4.14
+  },
+  "game2048_lora_sft": {
+    "n_seeds": 10,
+    "max_moves_cap": 120,
+    "avg_score": 724.4,
+    "peak_score": 1136,
+    "ms_per_step": 206.8,
+    "fps": 4.84
+  },
+  "sokoban_lora_sft": {
+    "n_levels": 40,
+    "solve_pct": 7.5,
+    "ms_per_step": 206.4,
+    "fps": 4.85
+  }
+}

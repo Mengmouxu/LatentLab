@@ -1,0 +1,61 @@
+{
+  "sweep": "S-05_pomdp_minicraft",
+  "results": [
+    {
+      "tag": "single_frame_n1",
+      "arch": "single",
+      "n_frames": 1,
+      "train_time_s": 14.6,
+      "nomap_flag_used": true,
+      "behind_camera_ore_probe_r2": -0.5036,
+      "mean_score": -1.03,
+      "score_ci95": 0.35,
+      "mean_mined": 0.1,
+      "peak_mined": 1,
+      "ms_per_step": 1.23,
+      "fps": 809.8
+    },
+    {
+      "tag": "framestack_n2",
+      "arch": "framestack",
+      "n_frames": 2,
+      "train_time_s": 14.3,
+      "nomap_flag_used": true,
+      "behind_camera_ore_probe_r2": -0.6318,
+      "mean_score": -1.06,
+      "score_ci95": 0.43,
+      "mean_mined": 0.1,
+      "peak_mined": 1,
+      "ms_per_step": 1.18,
+      "fps": 845.6
+    },
+    {
+      "tag": "framestack_n4",
+      "arch": "framestack",
+      "n_frames": 4,
+      "train_time_s": 14.3,
+      "nomap_flag_used": true,
+      "behind_camera_ore_probe_r2": -0.6435,
+      "mean_score": -1.68,
+      "score_ci95": 0.46,
+      "mean_mined": 0.1,
+      "peak_mined": 1,
+      "ms_per_step": 1.48,
+      "fps": 674.4
+    },
+    {
+      "tag": "gru_recurrent_n4",
+      "arch": "gru",
+      "n_frames": 4,
+      "train_time_s": 28.6,
+      "nomap_flag_used": true,
+      "behind_camera_ore_probe_r2": -0.5687,
+      "mean_score": 2.16,
+      "score_ci95": 1.81,
+      "mean_mined": 2.0,
+      "peak_mined": 7,
+      "ms_per_step": 3.5,
+      "fps": 285.6
+    }
+  ]
+}

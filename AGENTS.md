@@ -14,13 +14,13 @@
 1. **Scientific Honesty & Provenance (`0% Full SFT`):**
    - `MicroJEPA` / `JEPA-V` / `FlowDiff-WM` / `VQ-AR`: **100% from scratch**.
    - Macro `321.1M`: **frozen** `facebook/vjepa2-vitg-fpc64-384` + from-scratch predictor.
-   - `Qwen3.5-0.8B/2B`: currently **pretrained zero-shot** (LoRA-SFT is queued as `S-06`).
+   - `Qwen3.5-2B`: tested both **zero-shot** and **`S-06` LoRA-SFT** (`r=16`, `1,120` samples, `2` epochs).
    - Always label ARC probe as **`Goal-Conditioned ARC-Ops`** (NOT official ARC Prize few-shot induction).
    - Always label `LIBERO`/`ViZDoom`/`Mind2Web+AC` results as **offline held-out metrics** (NOT closed-loop sim SR).
-2. **Never evaluate JEPA health by Step-1 L1 loss alone** — collapse *lowers* L1 by `2×–3×`. Always log `eRank`, `min_std`, `Val GT-IDM`, and closed-loop task accuracy.
+2. **Never evaluate JEPA health by Step-1 L1, `eRank`, OR `isotropy` alone** — collapse *lowers* L1 by `2×–3×` and dead models can hit fake `eRank=57–69, iso=0.92–0.97` with `mean_std=0.0002`! Always log `mean_std`, `min_std`, `Val GT-IDM`, `CF_ratio`, and closed-loop task accuracy.
 3. **Never commit secrets, `.pt`/`.safetensors` checkpoints, `data_cache/`, large videos, or hardcoded personal paths** (`/pfs/`, `/root/.cache/`, `/home/`). Use env vars, CLI flags, or `huggingface_hub.hf_hub_download`.
 4. **Never touch `benchmarks/*.json` retroactively** — write new experiments to new JSON filenames (e.g. `benchmarks/sweep_S00_*.json`).
-5. **Known Code Gotcha:** `ConvSpatialEncoder` in `latentlab/models/micro_jepa.py` currently hardcodes `64` spatial tokens (`8×8`). Generalize it before running `S-01` (`spatial_side ∈ {8, 12, 16}`).
+5. **Verified `v0.4` Defaults:** Micro AdamW `lr=8e-4, wu=0.10, wd=5e-2, β=(0.9,0.95)`, Macro `321M` `lr=7.2e-4`, regularizer `SIGReg(0.10)+EMA(0.992)` (never `EMA=0.90`!), search `L2/Cosine + dedup_cos=0.992`, and **always BC/policy-anchor imagined rollouts / Dyna RL**. See [`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md).
 
 ## 3. Verified Local Checks & Commands
 ```bash

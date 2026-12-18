@@ -13,7 +13,7 @@
 
 <br/>
 
-**[English README](README.md) · [合作者总对齐文档（必读）](docs/COLLABORATOR_SYNC.md) · [交互式缺陷与参数看板](demo/collaborator_board.html) · [顶会级评估报告](docs/BESTPAPER_EVALUATION.md) · [架构详解](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [交互演示页](demo/index.html)**
+**[English README](README.md) · [v0.4 潜空间科学报告（必看）](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式缺陷与参数看板](demo/collaborator_board.html) · [顶会级评估报告](docs/BESTPAPER_EVALUATION.md) · [架构详解](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [交互演示页](demo/index.html)**
 
 <br/>
 
@@ -44,13 +44,14 @@
 | **`Goal-Conditioned ARC-Ops`**（基于官方 `fchollet/ARC-AGI` 网格 + 12 算子） | 核心闭环探针 | **已验证**（注意：给定 `z_goal` 搜算子，**不是**官方 ARC Prize Few-Shot 规则归纳） | `100% From Scratch`（纯自监督动力学） |
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | 核心闭环探针 | **已验证**（纯 `64×64` RGB 闭环评测） | `100% From Scratch`（自监督 + 离线 BC/V） |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`**（`321.1M`, 384px） | 离线 Held-Out 探针 | **已验证（离线）**（1/3 步潜空间、IDM、Policy、KV-MPPI；**尚未接闭环模拟器 SR**） | `冻结 V-JEPA 2 主干 + 从头训 Predictor` |
-| **`Qwen3.5-0.8B / 2B`** | VLM 对照基线 | **纯 Zero-Shot**（补 LoRA-SFT 见 `S-06` / `D-01`） | `Pretrained Zero-Shot` |
+| **`Qwen3.5-2B`** | VLM 对照基线 | **Zero-Shot & `S-06` LoRA-SFT 已测**（`r=16`, 1,120 样本, 2 epochs） | `Pretrained + LoRA-SFT` |
 | **`桌面 CUA 实机驱动` / `真实 MineRL-VPT` / `OSWorld`** | 下游社区插件 Track | **接口 / Dry-run 已就绪**（无实机截屏与键鼠注入） | 社区认领待开发 |
 
 ---
 
 ## 核心文档与协作入口（置顶导航）
 
+- **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)**：`v0.4` 15+ 组受控实验终极报告（优化大反转、公平调优 `FlowDiff` 复赛、`EMA=0.90` 死亡谷、假 `eRank` 陷阱、`SIGReg+EMA`、`36×` policy 锚定定律、`WTA K=3`、`GRU` POMDP、Dyna Reward Hacking、`Qwen3.5-2B` LoRA-SFT Pareto）
 - **[`AGENTS.md`](AGENTS.md)**：给其他 Code Agent 的快速上手契约（唯一主定位、红线、验证命令、文件边界）
 - **[`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md)**：`2023–2026` JEPA 脉络复盘（`I-JEPA` → `V-JEPA 2-AC` → `LeJEPA/SIGReg` → `LeWM` → `V-JEPA 2.1`）+ **LLM 的 `Pretrain → SFT → RL` 能否套用到 JEPA** 深度分析
 - **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)**：Agent-Ready 实验状态总表（`DONE` / `IN_PROGRESS` / `QUEUED` / `BLOCKED` / `OUT_OF_SCOPE` + `S-00`/`S-00b` LR 调优与 `S-01`~`S-08` 实验矩阵 + `D-01`~`D-12` 缺陷簿）
@@ -65,10 +66,12 @@
 - **并行搜索速度护城河：** `MicroJEPA` `64px B=128` 仅 **`3.25 ms`**；`Macro 321M` `384px B=128` 仅 **`40.4 ms`**（比同分辨率 8/50-step Diffusion 快 `3.8×–23.9×`）。
 - **System 2 × System 1.5 互补：** `Qwen3.5-2B` 开放英文语义强（Mind2Web `85.0%`）但物理控制弱（ARC-Ops `2.5%`、Sokoban `0%`）；耦合 `MicroJEPA` 验证后英文+网格 ARC-Ops 从 **`32.5% → 92.5%`**。
 - **反坍塌实锤：** 去 `VICReg+SIGReg` 掉 `-20.0 pts`，去 `EMA Target` 使 `eRank 14.5 → 4.1`，去 `Decoupled GT-IDM` 使 `Val GT-IDM` 跌 `-52.5 pts`（隐写水印作弊），且严重坍塌时 Step-1 L1 反而低 `2×–3×`。
-- **`v0.3` 突破与诚实短板：**
-  - `LatentAStar-LTT` 零重训让 `ARC-Ops H=5` **`62.5% → 75.0%`**（`+12.5 pts`）。
-  - `JEPA-V` 让稀疏小物体游戏暴涨（Breakout **`23×`**、Snake **`5.6×`**、MiniCraft3D **`+65%` vs Random**），但在稠密 `2048` 上反不如 Detached（`1,846` vs `3,772`）。
-  - 诚实短板：干净 `64px` 2048 `d=2` 仍落后 `FlowDiff-WM`（`3,772` vs `5,178`），`d=4` 因确定性 rollout 退化至 `3,461`，`Sokoban` 停滞在 `45%`，权重尚未上传 HuggingFace Hub。
+- **`v0.4` 潜空间科学突破（[完整报告](docs/LATENT_SPACE_SCIENCE_REPORT.md)）：**
+  - **优化大反转（双方公平调优）：** `MicroJEPA` 切至 `lr=8e-4, wu=0.10, wd=5e-2, β₂=0.95` 后 **`2048 d=3` `3,004 → 5,242.9`（`66.7% ≥512`, `15.1 ms`）**、**`Breakout` `18.51`**、**`Snake min_std 8.5×`**、**`Sokoban Pol-1` `60.0%`**；Macro `321M`（`lr=7.2e-4`）三域全涨（**`LIBERO g3 +9.1% → +12.6%`, `Mind2Web IDM 79.8% → 82.3%`**）。公平调优 **`FlowDiff-WM` (`lr=4e-4, wu=0.10`)** 也涨至 `5,532.4 @ 66.2 ms`（`40.0% ≥512`）——**双方 CI 内打平，但 `MicroJEPA` 快 `4.4×`**。
+  - **两条新坍塌陷阱 + `SIGReg+EMA`：** `EMA=0.90` 构成全参数 **`0%` 死亡谷**；坍塌表征会出现**假 `eRank=57–69` / 假各向同性 `0.92–0.97`**（`mean_std=0.0002`）。**`SIGReg(0.10)+EMA(0.992)`** 是最佳均衡默认（Clean `95.0%` / Noisy `92.5%` / Breakout `15.99`）。
+  - **统一锚定定律（`36×` 差距）：** 去掉 policy/BC 先验锚定，纯想象优化在 Breakout（`18.06 → 0.50`）、Sokoban（`60% → 0%`）、Dyna RL `H=3`（`15.73 → 4.11` 奖励黑客）全面失效；`2048` 加上 policy 锚定后 **`d=4` 冲至 `4,909.3`（峰值 `10,856`）**。
+  - **公平 `Qwen3.5-2B` LoRA-SFT (`S-06`) & 3D POMDP：** LoRA-SFT（`1,120` 样本）仅得 ARC `5.0%` / 2048 `724.4` / Sokoban `7.5%`（`206–242 ms/step`）；无小地图 `MiniCraft3D` 上 **`GRU n=4` 挖矿提升 `20×`（`+2.16` vs `FrameStack -1.69`）**。
+- **诚实局限：** `S-06` 仅微调 `0.067%` LoRA 参数；`GRU` 身后矿石记忆 `R²` 仍为负（`-0.016`）；`ARC-Ops` 非官方 Few-Shot 归纳；权重尚未上传 HuggingFace Hub。
 
 ---
 
@@ -87,7 +90,10 @@ pytest -v tests/
 python scripts/run_tiny_benchmarks.py --task arc
 python scripts/run_bestpaper_ablations.py --group A
 python scripts/run_bestpaper_ablations.py --group B
-python scripts/run_v03_innovations.py --mode all
+python scripts/run_v03_innovations.py --mode innovations
+python scripts/run_v03_innovations.py --mode minicraft
+python scripts/run_v03_innovations.py --mode snake
+python scripts/run_v03_innovations.py --mode breakout
 ```
 
 完整开源协议见 [Apache License 2.0](LICENSE)。
