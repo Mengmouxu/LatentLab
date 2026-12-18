@@ -5,13 +5,13 @@
     "avg_puzzle_ms": 0.22
   },
   "jepa_policy_1step": {
-    "exact_solve_pct": 20.0,
-    "avg_cell_acc_pct": 80.2,
-    "avg_puzzle_ms": 2.93
+    "exact_solve_pct": 45.0,
+    "avg_cell_acc_pct": 90.8,
+    "avg_puzzle_ms": 3.56
   },
   "jepa_latent_beam_3step": {
-    "exact_solve_pct": 95.0,
-    "avg_cell_acc_pct": 99.9,
-    "avg_puzzle_ms": 20.23
+    "exact_solve_pct": 96.2,
+    "avg_cell_acc_pct": 99.8,
+    "avg_puzzle_ms": 19.73
   }
 }

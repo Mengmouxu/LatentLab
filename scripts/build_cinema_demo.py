@@ -194,18 +194,18 @@ def render_beat1(bg_base: Image.Image, prog: float) -> Image.Image:
 
     # Bottom latency badge inside tree card
     d.rounded_rectangle([lx + 24, ly + lh - 64, lx + lw - 24, ly + lh - 18], radius=10, fill=(11, 34, 44), outline=EMERALD, width=1)
-    d.text((lx + 40, ly + lh - 50), "ARC-AGI 3-Step Beam: 20.2 ms (95.0% Exact)  |  K=128 MPPI: 199 ms", font=font(FONT_MONO_BOLD, 13), fill=EMERALD)
+    d.text((lx + 34, ly + lh - 50), "ARC-AGI Beam: 19.7 ms (96.2% Exact)  |  B=128 Rollouts: 3.25 ms", font=font(FONT_MONO_BOLD, 13), fill=EMERALD)
 
     # Right Card: Dramatic Speed & Search Power Comparison
     rx, ry, rw, rh = 684, 192, 540, 468
     d.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=18, fill=CARD, outline=BORDER, width=2)
-    d.text((rx + 26, ry + 20), "CONTROL SPEED COMPARISON", font=f_card_t, fill=CYAN)
+    d.text((rx + 26, ry + 20), "H200 SPEED & PARALLEL SEARCH SHOWDOWN", font=f_card_t, fill=CYAN)
 
     bars = [
         ("Cloud VLM CUA (Screenshot Loop)", "0.3 FPS  (3,000 ms)", 0.04, PINK),
-        ("Pixel / Diffusion World Models", "~5 FPS   (200 ms)", 0.14, INDIGO),
-        ("OpenAI Skydive (Cloud, macOS only)", "~18 FPS  (55 ms)", 0.28, AMBER),
-        ("LatentDive MicroJEPA (Closed-Loop)", "53–226 FPS (4–18 ms)", 0.72, CYAN),
+        ("Qwen3.5-2B Ultra-Small VLM (H200)", "2.0–2.7 FPS (378–496 ms)", 0.14, AMBER),
+        ("FlowDiff-WM 8-step / VQ-AR (B=128)", "111–125 ms (34–38x slower)", 0.28, INDIGO),
+        ("MicroJEPA Latent Search (B=128!)", "3.25 ms (39.4k rollouts/s)", 0.78, CYAN),
         ("LatentDive 321M Policy (Local H200)", "2,095 FPS (0.48 ms)", 1.00, EMERALD),
     ]
     by = ry + 62
@@ -243,9 +243,13 @@ def render_beat2_arc(bg_base: Image.Image, arc_demos: List[Dict], prog: float, r
     step_k = min(n_acts, int(local_p * (n_acts + 1.4)))
     solved = step_k >= n_acts
 
+    p1_pct = rep_arc["jepa_policy_1step"]["exact_solve_pct"]
+    b3_pct = rep_arc["jepa_latent_beam_3step"]["exact_solve_pct"]
+    b3_ms = rep_arc["jepa_latent_beam_3step"]["avg_puzzle_ms"]
+
     draw_pill(d, (56, 32), "PROOF #1  //  OFFICIAL fchollet/ARC-AGI (UNSEEN evaluation/ GRIDS)", (14, 42, 40), EMERALD, font(FONT_MONO_BOLD, 14))
-    d.text((56, 74), "Latent Beam Search: 20.0%  ->  95.0% Exact Solve", font=font(FONT_SANS_BOLD, 38), fill=WHITE)
-    d.text((56, 122), "Zero symbolic grid access. Pure 64x64 RGB pixels -> 3-step JEPA search in 20.2 ms / puzzle.", font=font(FONT_SANS, 18), fill=MUTED)
+    d.text((56, 74), f"Latent Beam Search: {p1_pct:.1f}%  ->  {b3_pct:.1f}% Exact Solve", font=font(FONT_SANS_BOLD, 38), fill=WHITE)
+    d.text((56, 122), f"Zero symbolic grid access. Pure 64x64 RGB pixels -> 3-step JEPA search in {b3_ms:.1f} ms / puzzle.", font=font(FONT_SANS, 18), fill=MUTED)
 
     # 3 Spacious Hero Panels (330 x 330 each!)
     p_sz = 326
@@ -285,8 +289,8 @@ def render_beat2_arc(bg_base: Image.Image, arc_demos: List[Dict], prog: float, r
     by = 576
     d.rounded_rectangle([56, by, W - 56, H - 28], radius=16, fill=CARD_ALT, outline=BORDER, width=1)
     stats = [
-        ("RANDOM BASELINE", "1.2%", MUTED),
-        ("1-STEP JEPA POLICY", "20.0%", AMBER),
+        ("RANDOM BASELINE", f"{rep_arc['random']['exact_solve_pct']:.1f}%", MUTED),
+        ("1-STEP JEPA POLICY", f"{rep_arc['jepa_policy_1step']['exact_solve_pct']:.1f}%", AMBER),
         ("3-STEP JEPA LATENT BEAM", f"{rep_arc['jepa_latent_beam_3step']['exact_solve_pct']:.1f}%", EMERALD),
         ("CELL ACCURACY", f"{rep_arc['jepa_latent_beam_3step']['avg_cell_acc_pct']:.1f}%", CYAN),
         ("PLANNING LATENCY", f"{rep_arc['jepa_latent_beam_3step']['avg_puzzle_ms']:.1f} ms", WHITE),
@@ -419,6 +423,85 @@ def render_beat4_realworld(bg_base: Image.Image, macro_panels: List[Dict], macro
 
 
 # ==============================================================================
+# BEAT 4.5: 4-WAY PARADIGM SHOWDOWN & SYSTEM-2 QWEN3.5 x SYSTEM-1 JEPA SYNERGY
+# ==============================================================================
+def render_beat_showdown(bg_base: Image.Image, prog: float) -> Image.Image:
+    W, H = bg_base.size
+    im = bg_base.copy()
+    d = ImageDraw.Draw(im)
+    t_anim = ease_out(min(1.0, prog * 1.5))
+
+    draw_pill(d, (56, 32), "SHOWDOWN  //  JEPA vs FLOW-DIFFUSION vs AR-TOKEN vs QWEN3.5-2B", (22, 34, 64), INDIGO, font(FONT_MONO_BOLD, 14))
+    d.text((56, 74), "Faster Than Diffusion & AR — Complementary With LLMs", font=font(FONT_SANS_BOLD, 35), fill=WHITE)
+    d.text((56, 122), "Controlled H200 showdown on the same 80 unseen official ARC-AGI grids. Not killing LLMs — giving them a 3.25ms physics engine.", font=font(FONT_SANS, 16), fill=MUTED)
+
+    # Left Card: Controlled ~15M World Model Showdown
+    lx, ly, lw, lh = 56, 174, 578, 502
+    d.rounded_rectangle([lx, ly, lx + lw, ly + lh], radius=18, fill=CARD, outline=BORDER, width=2)
+    d.text((lx + 24, ly + 20), "SAME-DATA ~15M WORLD MODEL SHOWDOWN", font=font(FONT_MONO_BOLD, 14), fill=EMERALD)
+    d.text((lx + 24, ly + 44), "80 unseen official ARC-AGI grids · Exact solve & B=128 parallel latency", font=font(FONT_SANS, 13), fill=MUTED)
+
+    models = [
+        ("MicroJEPA 13.9M (beam=24)", "96.2%  |  30.7ms  |  B128: 3.25ms", 0.962, EMERALD),
+        ("FlowDiff-WM 16.7M (8-step)", "91.2%  |  336ms   |  B128: 125ms (38x)", 0.912, INDIGO),
+        ("FlowDiff-WM 16.7M (4-step)", "90.0%  |  186ms   |  B128: 63ms (19x)", 0.900, CYAN),
+        ("VQ-AR-WM 15.3M (64 tokens)", "67.5%  |  996ms   |  B128: 111ms (34x)", 0.675, PINK),
+        ("Qwen3.5-2B VLM (Vis-Only)", " 2.5%  |  378ms   |  2.65 FPS", 0.05, AMBER),
+    ]
+    by = ly + 82
+    bw_max = lw - 48
+    for name, meta, pct, col in models:
+        d.text((lx + 24, by), name, font=font(FONT_SANS_BOLD, 14), fill=WHITE if col == EMERALD else MUTED)
+        mb = d.textbbox((0, 0), meta, font=font(FONT_MONO_BOLD, 12))
+        d.text((lx + lw - 24 - (mb[2] - mb[0]), by + 1), meta, font=font(FONT_MONO_BOLD, 12), fill=col)
+        fw = max(10, int(bw_max * pct * t_anim))
+        d.rounded_rectangle([lx + 24, by + 24, lx + 24 + bw_max, by + 40], radius=7, fill=(22, 33, 54))
+        d.rounded_rectangle([lx + 24, by + 24, lx + 24 + fw, by + 40], radius=7, fill=col)
+        by += 64
+
+    d.rounded_rectangle([lx + 20, ly + lh - 74, lx + lw - 20, ly + lh - 18], radius=10, fill=(16, 26, 48), outline=(54, 74, 114), width=1)
+    d.text((lx + 34, ly + lh - 64), "NOTE: 33B Video-Diffusion (H3-World, 50 steps) excels at 24fps", font=font(FONT_MONO_BOLD, 12), fill=WHITE)
+    d.text((lx + 34, ly + lh - 43), "human playback — JEPA excels at 128-branch closed-loop tree search.", font=font(FONT_MONO, 12), fill=MUTED)
+
+    # Right Card: Why JEPA + LLM Are Complementary (System 2 x System 1)
+    rx, ry, rw, rh = 656, 174, 568, 502
+    d.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=18, fill=CARD, outline=CYAN, width=2)
+    d.text((rx + 24, ry + 20), "WHY JEPA & LLMs ARE COMPLEMENTARY", font=font(FONT_MONO_BOLD, 14), fill=CYAN)
+    d.text((rx + 24, ry + 44), "System 2 (Qwen3.5) reads English  +  System 1 (JEPA) verifies physics", font=font(FONT_SANS, 13), fill=MUTED)
+
+    # Live Task #31 Non-Commutative Flow Box
+    bx, by0, bw = rx + 22, ry + 78, rw - 44
+    d.rounded_rectangle([bx, by0, bx + bw, by0 + 180], radius=12, fill=(10, 22, 40), outline=(42, 74, 118), width=1)
+    d.text((bx + 16, by0 + 12), "REAL EXAMPLE  //  ARC-AGI TASK #31 (NON-COMMUTATIVE PHYSICS)", font=font(FONT_MONO_BOLD, 12), fill=AMBER)
+    d.text((bx + 16, by0 + 36), 'User: "Turn sideways 90 deg; drop colored blocks under gravity."', font=font(FONT_SANS, 14), fill=WHITE)
+    d.text((bx + 16, by0 + 68), "System 2 (Qwen3.5-2B Alone):  GRAV_D -> ROT90", font=font(FONT_MONO_BOLD, 13), fill=PINK)
+    d.text((bx + 16, by0 + 90), "  Right words (74% recall), WRONG spatial order -> FAIL", font=font(FONT_SANS, 13), fill=MUTED)
+    d.line([(bx + 16, by0 + 116), (bx + bw - 16, by0 + 116)], fill=(34, 54, 86), width=1)
+    d.text((bx + 16, by0 + 126), "+ System 1 (JEPA 15.3ms check): ROT90 -> GRAV_D", font=font(FONT_MONO_BOLD, 13), fill=EMERALD)
+    d.text((bx + 16, by0 + 148), "  Simulates both orders in latent space -> EXACT SOLVE!", font=font(FONT_SANS, 13), fill=EMERALD)
+
+    # Synergy Accuracy Ladder (80 unseen language+grid ARC tasks)
+    sy = ry + 278
+    d.text((rx + 24, sy), "80 UNSEEN ENGLISH + GRID ARC-AGI TASKS (QWEN3.5-2B)", font=font(FONT_MONO_BOLD, 12), fill=MUTED)
+    ladder = [
+        ("Qwen3.5-2B Alone (+English Hint)", "32.5%  (496 ms)", 0.325, AMBER),
+        ("+ JEPA Strict Order Search (0 Fallback)", "53.8%  (+21.3 pts, 22 ms)", 0.538, CYAN),
+        ("+ JEPA Latent Energy-Verified Hybrid", "92.5%  (99.4% cell acc!)", 0.925, EMERALD),
+    ]
+    ly2 = sy + 26
+    lbw = rw - 48
+    for lbl, val, pct, col in ladder:
+        d.text((rx + 24, ly2), lbl, font=font(FONT_SANS_BOLD, 13), fill=WHITE if col != AMBER else MUTED)
+        vb = d.textbbox((0, 0), val, font=font(FONT_MONO_BOLD, 13))
+        d.text((rx + rw - 24 - (vb[2] - vb[0]), ly2), val, font=font(FONT_MONO_BOLD, 13), fill=col)
+        fw = max(12, int(lbw * pct * t_anim))
+        d.rounded_rectangle([rx + 24, ly2 + 23, rx + 24 + lbw, ly2 + 39], radius=7, fill=(22, 33, 54))
+        d.rounded_rectangle([rx + 24, ly2 + 23, rx + 24 + fw, ly2 + 39], radius=7, fill=col)
+        ly2 += 56
+    return im
+
+
+# ==============================================================================
 # BEAT 5: MINIMALIST CLOSING CARD
 # ==============================================================================
 def render_beat5_outro(bg_base: Image.Image) -> Image.Image:
@@ -434,22 +517,22 @@ def render_beat5_outro(bg_base: Image.Image) -> Image.Image:
     b2 = d.textbbox((0, 0), t2, font=font(FONT_SANS_BOLD, 28))
     d.text(((W - (b2[2] - b2[0])) // 2, 248), t2, font=font(FONT_SANS_BOLD, 28), fill=CYAN)
 
-    t3 = "Still has rough edges today — and 100% worth pushing forward."
+    t3 = "Not replacing LLMs — giving them a 3.25ms latent physics engine."
     b3 = d.textbbox((0, 0), t3, font=font(FONT_SANS, 21))
     d.text(((W - (b3[2] - b3[0])) // 2, 298), t3, font=font(FONT_SANS, 21), fill=MUTED)
 
     pills = [
-        ("ARC-AGI: 95.0% Exact", EMERALD),
+        ("ARC-AGI: 96.2% Exact", EMERALD),
+        ("B=128 Rollouts: 3.25ms (38x)", CYAN),
+        ("Qwen3.5xJEPA: 32.5->92.5%", CYAN),
         ("2048: 3,672 Avg (1024 Peak)", AMBER),
-        ("Sokoban: 48.3% (14.6x)", CYAN),
         ("CUA Skydive: 80.3% Acc", PINK),
         ("ViZDoom: +24.1% Rollout", EMERALD),
-        ("LIBERO: +17.1% MPPI", CYAN),
     ]
     # Two centered rows of 3 pills
     for row_i in range(2):
         row = pills[row_i * 3 : row_i * 3 + 3]
-        rx = 168
+        rx = 148
         ry = 376 + row_i * 54
         for txt, col in row:
             w_p = draw_pill(d, (rx, ry), txt, CARD_ALT, col, font(FONT_MONO_BOLD, 16), pad_x=18, pad_y=8)
@@ -588,33 +671,37 @@ def main() -> None:
     W, H, FPS = 1280, 720, 30
     bg = make_studio_bg(W, H)
 
-    # Render all 5 cinematic beats smoothly at 30 FPS!
-    b1 = [render_beat1(bg, i / 104.0) for i in range(105)]            # 3.5s
-    b2 = [render_beat2_arc(bg, tr_arc, i / 149.0, rep_arc) for i in range(150)]  # 5.0s
-    b3 = [render_beat3_2048(bg, tr_2048, rep_2048, i / 149.0) for i in range(150)]  # 5.0s
-    b4 = [render_beat4_realworld(bg, macro_panels, macro_rep, i / 149.0) for i in range(150)]  # 5.0s
-    b5 = [render_beat5_outro(bg) for _ in range(75)]                  # 2.5s
+    # Render all 6 cinematic beats smoothly at 30 FPS! (~24.8s total — tight X/Twitter sweet spot!)
+    b1 = [render_beat1(bg, i / 95.0) for i in range(96)]                           # 3.2s
+    b2 = [render_beat2_arc(bg, tr_arc, i / 134.0, rep_arc) for i in range(135)]    # 4.5s
+    b3 = [render_beat3_2048(bg, tr_2048, rep_2048, i / 134.0) for i in range(135)] # 4.5s
+    b4 = [render_beat4_realworld(bg, macro_panels, macro_rep, i / 134.0) for i in range(135)]  # 4.5s
+    b45 = [render_beat_showdown(bg, i / 134.0) for i in range(135)]                # 4.5s
+    b5 = [render_beat5_outro(bg) for _ in range(72)]                               # 2.4s
 
     all_frames: List[Image.Image] = []
     all_frames.extend(b1)
-    all_frames.extend(crossfade(b1[-1], b2[0], 8))
+    all_frames.extend(crossfade(b1[-1], b2[0], 7))
     all_frames.extend(b2)
-    all_frames.extend(crossfade(b2[-1], b3[0], 8))
+    all_frames.extend(crossfade(b2[-1], b3[0], 7))
     all_frames.extend(b3)
-    all_frames.extend(crossfade(b3[-1], b4[0], 8))
+    all_frames.extend(crossfade(b3[-1], b4[0], 7))
     all_frames.extend(b4)
-    all_frames.extend(crossfade(b4[-1], b5[0], 8))
+    all_frames.extend(crossfade(b4[-1], b45[0], 7))
+    all_frames.extend(b45)
+    all_frames.extend(crossfade(b45[-1], b5[0], 7))
     all_frames.extend(b5)
 
     out_mp4 = assets / "latentdive_x_demo.mp4"
     encode_h264_ffmpeg(all_frames, out_mp4, fps=FPS)
     print(f"[CinemaDemo] Encoded {len(all_frames)} frames ({len(all_frames)/FPS:.1f}s H.264 30fps) -> {out_mp4}")
 
-    # Save 5 high-craft studio Reply Cards directly from peak keyframes (exact 50/50 split on Beat 4!)
+    # Save high-craft studio Reply Cards directly from peak keyframes (exact 50/50 split on Beat 4!)
     b1[-1].save(assets / "card_reply1_speed_search.png")
     render_beat4_realworld(bg, macro_panels, macro_rep, 0.175).save(assets / "card_reply2_realworld_v2.png")
     b2[int(len(b2) * 0.48)].save(assets / "card_reply3_arc_proof.png")
     b3[int(len(b3) * 0.72)].save(assets / "card_reply3b_2048_mindseye.png")
+    b45[-1].save(assets / "card_reply5b_qwen_jepa_synergy.png")
     render_card4_anticollapse(
         Path("./outputs/latentdive_tri_domain_h200/train_history.json"),
         assets / "card_reply4_anticollapse_v2.png",

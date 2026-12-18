@@ -1,0 +1,24 @@
+{
+  "params_m": 16.66,
+  "train_time_s": 141.6,
+  "eval_4step_beam12": {
+    "exact_solve_pct": 90.0,
+    "avg_cell_acc_pct": 99.1,
+    "step1_imagination_ms": 14.867,
+    "batch64_parallel_ms": 159.18,
+    "puzzle_plan_ms": 186.37,
+    "imagination_psnr_db": 32.1,
+    "beam_width": 12,
+    "denoise_steps": 4
+  },
+  "eval_8step_beam12": {
+    "exact_solve_pct": 91.2,
+    "avg_cell_acc_pct": 99.3,
+    "step1_imagination_ms": 29.123,
+    "batch64_parallel_ms": 67.89,
+    "puzzle_plan_ms": 336.06,
+    "imagination_psnr_db": 32.86,
+    "beam_width": 12,
+    "denoise_steps": 8
+  }
+}

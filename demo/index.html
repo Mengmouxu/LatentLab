@@ -145,8 +145,14 @@
 
     <section class="card showcase">
       <h2>Closed-Loop Pixel-to-Latent MicroJEPA (2048 × Official ARC-AGI × Sokoban)</h2>
-      <p class="sub" style="margin-bottom:14px;">Trained end-to-end from raw 64×64 RGB pixels (zero symbolic grid access): <strong>95.0% exact solve</strong> on 80 unseen official ARC-AGI evaluation grids, <strong>3,672 avg score (36.7% ≥512, peak 10,064 / 1024 tile!)</strong> on 2048, and <strong>48.3% solve rate (14.6× Random)</strong> on unseen Sokoban levels.</p>
+      <p class="sub" style="margin-bottom:14px;">Trained end-to-end from raw 64×64 RGB pixels (zero symbolic grid access): <strong>96.2% exact solve</strong> (45.0% 1-step → 96.2% 3-step in 19.7 ms) on 80 unseen official ARC-AGI evaluation grids, <strong>3,672 avg score (36.7% ≥512, peak 10,064 / 1024 tile!)</strong> on 2048, and <strong>48.3% solve rate (14.6× Random)</strong> on unseen Sokoban levels.</p>
       <img src="../assets/tiny_benchmarks_demo.gif" alt="LatentDive Tiny Closed-Loop Demo" />
+    </section>
+
+    <section class="card showcase">
+      <h2>Controlled 4-Way Paradigm Showdown &amp; System-2 Qwen3.5 × System-1 JEPA Synergy</h2>
+      <p class="sub" style="margin-bottom:14px;">Same 80 unseen official ARC-AGI grids on NVIDIA H200 (BF16): <strong>MicroJEPA 13.9M</strong> hits <strong>96.2% @ 30.7 ms</strong> with flat <strong>3.25 ms</strong> latency for <code>B=128</code> parallel rollouts (<strong>38.4× faster</strong> than 8-step Flow-Diffusion &amp; <strong>34.1× faster</strong> than VQ-AR GPT) — and pairing <strong>Qwen3.5-2B (System 2)</strong> with <strong>JEPA (System 1)</strong> jumps open-world English planning from <strong>32.5% → 53.8% (zero fallback) → 92.5% (energy-verified)</strong>!</p>
+      <img src="../assets/card_reply5_paradigm_pareto.png" alt="4-Way Paradigm Showdown and Qwen3.5 x JEPA Synergy" />
     </section>
 
     <section class="card showcase">

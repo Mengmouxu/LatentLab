@@ -1,0 +1,146 @@
+{
+  "vlm_model": "Qwen/Qwen3.5-0.8B",
+  "n_unseen_tasks": 80,
+  "pure_vlm_vision_only": {
+    "n_tasks": 40,
+    "exact_solve_pct": 0.0,
+    "avg_inference_ms": 299.5,
+    "effective_fps": 3.34
+  },
+  "pure_vlm_with_english_hint": {
+    "exact_solve_pct": 26.2,
+    "avg_cell_acc_pct": 79.9,
+    "avg_inference_ms": 353.5,
+    "effective_fps": 2.83,
+    "semantic_primitive_recall_pct": 65.3,
+    "full_action_set_recall_pct": 32.5
+  },
+  "pure_jepa_visual_only": {
+    "understands_english_alone": false,
+    "exact_solve_with_visual_goal_pct": 96.2,
+    "avg_search_ms": 22.0
+  },
+  "hybrid_strict_pruned_no_fallback": {
+    "understands_english": true,
+    "exact_solve_pct": 47.5,
+    "avg_cell_acc_pct": 88.1,
+    "sys1_jepa_search_ms": 20.71,
+    "jepa_search_speedup_from_qwen_pruning_x": 1.06
+  },
+  "hybrid_qwen_sys2_plus_jepa_sys1_verified": {
+    "understands_english": true,
+    "exact_solve_pct": 86.2,
+    "avg_cell_acc_pct": 98.7,
+    "sys1_jepa_search_ms": 24.71,
+    "sys2_qwen_once_ms": 353.5,
+    "energy_verifier_fallback_pct": 45.0,
+    "jepa_search_speedup_from_qwen_pruning_x": 0.89
+  },
+  "qualitative_noncommutative_examples": [
+    {
+      "task_idx": 2,
+      "depth": 2,
+      "english_prompt": "To reach the target grid on the right, combine these ideas (pick the right order!): rotate the pattern 90 degrees counter-clockwise; nudge the pattern upward by one row.",
+      "ground_truth_order": [
+        "SHIFT_U",
+        "ROT90"
+      ],
+      "qwen_raw_output": "ROT90, SHIFT_U",
+      "qwen_parsed_order": [
+        "ROT90",
+        "SHIFT_U"
+      ],
+      "qwen_solved": false,
+      "hybrid_jepa_executed_order": [
+        "SHIFT_U",
+        "ROT90"
+      ],
+      "hybrid_jepa_search_ms": 15.9,
+      "hybrid_solved": true
+    },
+    {
+      "task_idx": 6,
+      "depth": 2,
+      "english_prompt": "To reach the target grid on the right, combine these ideas (pick the right order!): let the tiles fall to the bottom; hollow out solid blocks to leave only their outline.",
+      "ground_truth_order": [
+        "GRAV_D",
+        "OUTLINE"
+      ],
+      "qwen_raw_output": "GRAV_D, RECOLOR, OUTLINE",
+      "qwen_parsed_order": [
+        "GRAV_D",
+        "RECOLOR"
+      ],
+      "qwen_solved": false,
+      "hybrid_jepa_executed_order": [
+        "GRAV_D",
+        "OUTLINE"
+      ],
+      "hybrid_jepa_search_ms": 32.65,
+      "hybrid_solved": true
+    },
+    {
+      "task_idx": 30,
+      "depth": 2,
+      "english_prompt": "To reach the target grid on the right, combine these ideas (pick the right order!): rotate the pattern 90 degrees counter-clockwise; shift everything left by one column.",
+      "ground_truth_order": [
+        "SHIFT_L",
+        "ROT90"
+      ],
+      "qwen_raw_output": "ROT90, SHIFT_L",
+      "qwen_parsed_order": [
+        "ROT90",
+        "SHIFT_L"
+      ],
+      "qwen_solved": false,
+      "hybrid_jepa_executed_order": [
+        "SHIFT_L",
+        "ROT90"
+      ],
+      "hybrid_jepa_search_ms": 14.41,
+      "hybrid_solved": true
+    },
+    {
+      "task_idx": 35,
+      "depth": 2,
+      "english_prompt": "To reach the target grid on the right, combine these ideas (pick the right order!): move the pattern one row down; move the pattern one row down.",
+      "ground_truth_order": [
+        "SHIFT_D",
+        "SHIFT_D"
+      ],
+      "qwen_raw_output": "SHIFT_U, SHIFT_D",
+      "qwen_parsed_order": [
+        "SHIFT_U",
+        "SHIFT_D"
+      ],
+      "qwen_solved": false,
+      "hybrid_jepa_executed_order": [
+        "SHIFT_D",
+        "SHIFT_D"
+      ],
+      "hybrid_jepa_search_ms": 14.47,
+      "hybrid_solved": true
+    },
+    {
+      "task_idx": 39,
+      "depth": 2,
+      "english_prompt": "To reach the target grid on the right, combine these ideas (pick the right order!): rotate the pattern 90 degrees counter-clockwise; let the tiles fall to the bottom.",
+      "ground_truth_order": [
+        "GRAV_D",
+        "ROT90"
+      ],
+      "qwen_raw_output": "ROT90, GRAV_D",
+      "qwen_parsed_order": [
+        "ROT90",
+        "GRAV_D"
+      ],
+      "qwen_solved": false,
+      "hybrid_jepa_executed_order": [
+        "GRAV_D",
+        "ROT90"
+      ],
+      "hybrid_jepa_search_ms": 14.34,
+      "hybrid_solved": true
+    }
+  ]
+}

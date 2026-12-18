@@ -25,7 +25,7 @@
 
 <img src="assets/latentdive_beta_hero.gif" alt="LatentDive v0.2.0-beta 6-Domain Live Showcase" width="95%"/>
 
-*All 6 worlds running simultaneously in JEPA latent space — **Left:** Real-World `321M` V-JEPA 2 (`LIBERO Robotics` · `ViZDoom 3D FPS` · `Mind2Web Desktop CUA Skydive`). **Right:** End-to-End Closed-Loop `13.8M` Pixel MicroJEPA (`2048` · `Official ARC-AGI 95%` · `Sokoban`).*
+*All 6 worlds running simultaneously in JEPA latent space — **Left:** Real-World `321M` V-JEPA 2 (`LIBERO Robotics` · `ViZDoom 3D FPS` · `Mind2Web Desktop CUA Skydive`). **Right:** End-to-End Closed-Loop `13.9M` Pixel MicroJEPA (`2048` · `Official ARC-AGI 96.2%` · `Sokoban`) + Controlled 4-Way Showdown vs Flow-Diffusion, VQ-AR GPT & `Qwen3.5-2B`.*
 
 </div>
 
@@ -74,15 +74,42 @@ To prove our Anti-Collapse JEPA architecture works **end-to-end from raw pixels*
 | Closed-Loop Benchmark (Raw `64×64` RGB Only) | Random Baseline | JEPA 1-Step Policy | **JEPA Multi-Step Latent Planning** | Closed-Loop Speed |
 | :--- | :---: | :---: | :---: | :---: |
 | **2048** (30 full unseen games) | `1,084.5` avg (`10%` ≥256) | `2,751.5` avg (Peak `10,064` / **`1024` tile!**) | **`3,672.0` avg (`70%` ≥256, `36.7%` ≥512)** | **53–159 FPS** |
-| **ARC-AGI** (80 unseen official `evaluation/` grids) | `1.2%` exact (`70.6%` cell) | `20.0%` exact (`80.2%` cell) | **`95.0%` Exact Grid Solve (`99.9%` cell acc)** | **20.2 ms / puzzle** |
+| **ARC-AGI** (80 unseen official `evaluation/` grids) | `1.2%` exact (`70.6%` cell) | **`45.0%` exact (`90.8%` cell)** | **`96.2%` Exact Grid Solve (`99.8%` cell acc)** | **19.7 ms / puzzle** |
 | **Sokoban** (60 unseen 7×7 levels) | `3.3%` solved | **`48.3%` solved (14.6× Random)** | `45.0%` solved (3-step tree) | **79–226 FPS** |
 
+---
+
+## Controlled 4-Way Paradigm Showdown & Why JEPA + LLMs Are Complementary
+
+To chart a genuine future for JEPA (*not* strawmanning baselines!), we ran a strictly controlled **same-data (`22k` transitions), same-budget (`~15M`), same-test-split (`80` unseen official ARC-AGI evaluation grids)** showdown on local H200s against a cleanly trained **Rectified Flow Pixel Diffusion WM (`32.9 dB` PSNR!)**, a **KV-Cached VQ-AR GPT (`99.7%` train tok acc!)**, and **Qwen's latest ultra-small SOTA VLMs (`Qwen3.5-0.8B` & `Qwen3.5-2B`)**:
+
+<div align="center">
+<img src="assets/card_reply5_paradigm_pareto.png" alt="Controlled 4-Way Paradigm Showdown & System-2 Qwen3.5 x System-1 JEPA Synergy" width="96%"/>
+</div>
+
+| Paradigm (Same 80 Unseen Official ARC-AGI Grids, H200 BF16) | Params | Exact Solve | Puzzle Latency | `B=128` Parallel Rollouts | English Intent? |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`MicroJEPA` (Ours, `beam=12` / `beam=24`)** | `13.9M` | **`93.8%` / `96.2%`** | **`29.6` / `30.7 ms`** | **`3.25 ms` (`39.4k` rollouts/s!)** | No *(visual goal)* |
+| **`FlowDiff-WM` (Rectified Flow, 4-step / 8-step, `beam=12`)** | `16.7M` | `90.0%` / `91.2%` (`32.9 dB`) | `186` / `336 ms` (`6–11×`) | `62.5` / `124.9 ms` (`19–38×`) | No |
+| **`VQ-AR-WM` (VQ-Tok + KV-GPT, 64 tok/frame, `beam=12`)** | `15.3M` | `67.5%` | `996 ms` (`34×` slower) | `110.9 ms` (`34×` slower) | No |
+| **`Macro LatentDive V-JEPA 2` (`384×384` real video!)** | **`321M`** | *(3 real domains)* | — | **`40.6 ms` (`3.1×` faster than 16M Flow8!)** | No |
+| **`Qwen3.5-0.8B` / `Qwen3.5-2B`** (Vis-Only → +English Hint) | `0.8B / 2B` | `0.0–2.5%` → `26.2–32.5%` | `300–496 ms` (`2–3 FPS`) | Sequential token gen | **Yes** |
+| **`Qwen3.5-2B (Sys-2)` + `JEPA (Sys-1)` Strict *(0 Fallback)*** | `2B + 13.9M` | **`53.8%` (`+21.3 pts`)** | `+22.1 ms` JEPA | **`3.25 ms` Sys-1** | **Yes** |
+| **`Qwen3.5-2B (Sys-2)` × `JEPA (Sys-1)` Energy-Verified** | `2B + 13.9M` | **`92.5%` (`99.4%` cell!)** | `+26.9 ms` Sys-1 | **`3.25 ms` Sys-1** | **Yes** |
+
+* **Not replacing LLMs, and not competing with 33B video generators like `H3-World` on 24fps human rendering:** System-2 LLMs (`Qwen3.5`) parse open-world English (`74.1%` primitive recall) while System-1 JEPA verifies non-commutative physics in milliseconds (e.g. Task #31: `Qwen3.5-2B` guesses `GRAV_D → ROT90` ❌, `+JEPA` simulates both in `15.3 ms` → `ROT90 → GRAV_D` ✅!).
+
 ```bash
-# Reproduce all 3 closed-loop pixel-to-latent benchmarks in parallel (~5 min on 3 GPUs)
+# Reproduce all 3 closed-loop pixel benchmarks + 4-way paradigm showdown (~5 min/model on 1 GPU)
 CUDA_VISIBLE_DEVICES=0 python scripts/run_tiny_benchmarks.py --task 2048 &
 CUDA_VISIBLE_DEVICES=1 python scripts/run_tiny_benchmarks.py --task arc &
 CUDA_VISIBLE_DEVICES=2 python scripts/run_tiny_benchmarks.py --task sokoban &
-wait && python scripts/render_tiny_showcase.py
+wait
+python scripts/run_paradigm_showdown.py --mode flow
+python scripts/run_paradigm_showdown.py --mode ar
+python scripts/run_paradigm_showdown.py --mode jepa
+python scripts/bench_batch_scaling.py
+python scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-2B --n-tasks 80
 ```
 
 ---

@@ -1,0 +1,53 @@
+{
+  "params_m": 13.9,
+  "eval_beam1_greedy": {
+    "exact_solve_pct": 67.5,
+    "avg_cell_acc_pct": 95.7,
+    "step1_imagination_ms": 6.69,
+    "batch64_parallel_ms": 122.68,
+    "puzzle_plan_ms": 28.92,
+    "imagination_psnr_db": 22.8,
+    "beam_width": 1,
+    "denoise_steps": null
+  },
+  "eval_beam4": {
+    "exact_solve_pct": 88.8,
+    "avg_cell_acc_pct": 98.6,
+    "step1_imagination_ms": 6.098,
+    "batch64_parallel_ms": 3.46,
+    "puzzle_plan_ms": 29.47,
+    "imagination_psnr_db": 22.8,
+    "beam_width": 4,
+    "denoise_steps": null
+  },
+  "eval_beam12": {
+    "exact_solve_pct": 93.8,
+    "avg_cell_acc_pct": 99.4,
+    "step1_imagination_ms": 6.135,
+    "batch64_parallel_ms": 3.51,
+    "puzzle_plan_ms": 29.62,
+    "imagination_psnr_db": 22.8,
+    "beam_width": 12,
+    "denoise_steps": null
+  },
+  "eval_beam24": {
+    "exact_solve_pct": 96.2,
+    "avg_cell_acc_pct": 99.8,
+    "step1_imagination_ms": 6.192,
+    "batch64_parallel_ms": 3.51,
+    "puzzle_plan_ms": 30.68,
+    "imagination_psnr_db": 22.8,
+    "beam_width": 24,
+    "denoise_steps": null
+  },
+  "eval_beam48": {
+    "exact_solve_pct": 96.2,
+    "avg_cell_acc_pct": 99.8,
+    "step1_imagination_ms": 6.147,
+    "batch64_parallel_ms": 3.5,
+    "puzzle_plan_ms": 32.98,
+    "imagination_psnr_db": 22.8,
+    "beam_width": 48,
+    "denoise_steps": null
+  }
+}

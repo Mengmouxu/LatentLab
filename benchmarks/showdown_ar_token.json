@@ -1,0 +1,14 @@
+{
+  "params_m": 15.31,
+  "train_time_s": 40.9,
+  "eval_beam12": {
+    "exact_solve_pct": 67.5,
+    "avg_cell_acc_pct": 95.2,
+    "step1_imagination_ms": 128.59,
+    "batch64_parallel_ms": 3749.39,
+    "puzzle_plan_ms": 996.15,
+    "imagination_psnr_db": 18.76,
+    "beam_width": 12,
+    "denoise_steps": null
+  }
+}
