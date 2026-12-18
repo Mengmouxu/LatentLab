@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+checkpoints/
+data_cache/
+outputs/
+wandb/
+*.safetensors
+*.pt
+*.mp4
+!assets/latentdive_fancy_demo.mp4
+.DS_Store

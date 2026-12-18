@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LatentDive — One JEPA World Model for Desktops, Games & Robots</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f1626;
+      --border: #1e2c48;
+      --text: #e8f0ff;
+      --muted: #8fa5cc;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --pink: #fb7185;
+      --indigo: #818cf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top center, #111c36 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px 80px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .hero { text-align: center; margin-bottom: 42px; }
+    .pill-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .pill {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--cyan);
+    }
+    .pill.green { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: var(--green); }
+    .pill.pink { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.35); color: var(--pink); }
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #fff 10%, var(--cyan) 55%, var(--indigo) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .slogan { font-size: 1.2rem; color: var(--muted); max-width: 740px; margin: 0 auto 24px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .showcase img { width: 100%; border-radius: 12px; border: 1px solid #223557; display: block; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .stat-card {
+      background: linear-gradient(160deg, #131d33, #0c1220);
+      border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .stat-card h3 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+    .stat-card.robo h3 { color: var(--cyan); }
+    .stat-card.game h3 { color: var(--green); }
+    .stat-card.cua h3 { color: var(--pink); }
+    .big-num { font-size: 2.1rem; font-weight: 800; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    h2 { font-size: 1.4rem; margin-bottom: 14px; color: #f4f8ff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; }
+    .bar-wrap { margin-top: 10px; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
+    .bar-track { height: 12px; background: #162238; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.8s ease; }
+    footer { text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 32px; }
+    a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill">V-JEPA 2 ViT-g (384px)</span>
+        <span class="pill green">4× NVIDIA H200 (564GB HBM3e)</span>
+        <span class="pill pink">Anti-Collapse Suite v0.2</span>
+      </div>
+      <h1>LatentDive</h1>
+      <p class="slogan">
+        <strong>Stop predicting pixels. Dive in latent space.</strong><br/>
+        One 321M JEPA Action-Conditioned World Model spanning Robotics, 3D FPS Gaming, and CUA Skydive — running locally at <strong>2,000+ FPS</strong> with zero cloud tokens.
+      </p>
+    </section>
+
+    <section class="card showcase">
+      <h2>Tri-Domain "Mind's Eye" Command Center</h2>
+      <img src="../assets/tri_domain_showcase.gif" alt="LatentDive Tri-Domain Demo" />
+    </section>
+
+    <section class="grid3">
+      <div class="stat-card robo">
+        <h3>Robotics // LIBERO</h3>
+        <div class="big-num">+13.5%</div>
+        <div class="sub">3-Step Rollout Gain vs Copy-Last · 0.9575 CosSim · <strong>+17.1%</strong> MPPI Goal Gain · 2,085 FPS</div>
+      </div>
+      <div class="stat-card game">
+        <h3>Gaming // ViZDoom 3D FPS</h3>
+        <div class="big-num">+24.1%</div>
+        <div class="sub">3-Step Rollout Gain vs Copy-Last · 50.4% 18-Way IDM Acc · <strong>199ms</strong> KV-MPPI (K=128) · 2,098 FPS</div>
+      </div>
+      <div class="stat-card cua">
+        <h3>CUA Skydive // Mind2Web + AC</h3>
+        <div class="big-num">80.3% Acc</div>
+        <div class="sub">IDM Event Acc (78.0% Policy Acc) · +18.1% Rollout Gain · <strong>+17.5%</strong> MPPI Gain · 2,097 FPS</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Control Speed Comparison (Log Scale Intuition)</h2>
+      <div class="bar-wrap">
+        <div class="bar-row">
+          <div class="bar-label"><span>LatentDive Reactive Policy (Local H200, JEPA Latent Space)</span><strong>~2,095 FPS (0.48 ms)</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%; background:linear-gradient(90deg, var(--cyan), var(--green));"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>OpenAI Skydive (Cloud AR Multimodal Stream, macOS Only)</span><span>~15–20 FPS</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:18%; background:var(--indigo);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Classic Screenshot VLM CUA (Cloud LLM Loop)</span><span>~0.3 FPS (3,000 ms)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:3%; background:var(--pink);"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4-Pillar Anti-Collapse Ablation (v0.1 → v0.2)</h2>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>v0.1 Naive JEPA</th><th>v0.2 4-Pillar Anti-Collapse</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>900-Step 4× H200 Stability</td><td>Exploded to NaN @ Step 475</td><td><strong>Zero NaN · Smooth Convergence</strong></td></tr>
+          <tr><td>Robotics Val IDM Loss</td><td>0.0885</td><td><strong>0.0432 (-51%)</strong></td></tr>
+          <tr><td>Gaming Val IDM Loss</td><td>1.4588</td><td><strong>0.8861 (-39%)</strong></td></tr>
+          <tr><td>CUA Val IDM Loss</td><td>2.0176</td><td><strong>1.1501 (-43%)</strong></td></tr>
+          <tr><td>Counterfactual Action Sensitivity</td><td>Unconstrained</td><td><strong>CF Loss 0.0033 · CF-Sens 4.2–7.7</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card showcase">
+      <h2>4× H200 Training & Strictly Held-Out Validation Curves</h2>
+      <img src="../assets/training_curves.png" alt="Training Curves" />
+    </section>
+
+    <footer>
+      Built on 4× NVIDIA H200 · Apache 2.0 · <a href="https://github.com/WayneJin0918/LatentDive">github.com/WayneJin0918/LatentDive</a>
+    </footer>
+  </div>
+</body>
+</html>

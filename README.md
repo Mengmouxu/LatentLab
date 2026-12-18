@@ -1,0 +1,176 @@
+<div align="center">
+
+# LatentDive
+
+### *Stop predicting pixels. Dive in latent space.*
+
+**One 321M JEPA Action-Conditioned World Model for Desktops (CUA / Skydive), 3D FPS Gaming, and Robotics — forged on 4 local NVIDIA H200 GPUs.**
+
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![CI](https://img.shields.io/badge/Tests-4%2F4_pytest_passing-brightgreen.svg)](tests/test_latentdive.py)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.10+-ee4c2c.svg)](https://pytorch.org/)
+[![Backbone](https://img.shields.io/badge/Backbone-V--JEPA_2_ViT--g-8A2BE2.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
+[![Hardware](https://img.shields.io/badge/Forged_On-4x_NVIDIA_H200-76B900.svg)](#reproduce-on-4-gpus)
+
+<br/>
+
+<img src="assets/tri_domain_showcase.gif" alt="LatentDive Tri-Domain Mind's Eye Showcase" width="92%"/>
+
+*Live held-out inference across **LIBERO Robotics (7-DoF)**, **ViZDoom 3D FPS**, and **Mind2Web Desktop CUA (Skydive)** from a single shared 321M JEPA predictor — zero pixel autoregression, zero cloud API calls.*
+
+</div>
+
+---
+
+## Why LatentDive?
+
+OpenAI's **Skydive** proved that real-time computer use requires streaming perception and sub-second reflexes — not 3-to-5 second screenshot-to-VLM loops.  
+Yet Skydive is macOS-only, cloud-tethered, and powered by a massive proprietary autoregressive model.
+
+**LatentDive** bets on the opposite thesis (**JEPA — Joint-Embedding Predictive Architecture**): predict future world states directly inside **`V-JEPA 2` spatial latent space** (`12×12×1408`), never waste compute generating pixels, and unify **Desktop CUA**, **Gaming**, and **Robotics** under one cross-embodiment dynamics engine.
+
+| System | Paradigm | Desktop CUA | Gaming | Robotics | Local / Private | Control Speed |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Classic VLM CUA** | Screenshot → Autoregressive LLM | Slow (2–5s/step) | ✗ | ✗ | Cloud / Heavy | ~0.3 FPS |
+| **OpenAI Skydive** | Cloud Audio-Visual AR Stream | Fast (macOS only) | ✗ | ✗ | Cloud Only | ~10–20 FPS |
+| **Pixel World Models** | Diffusion / Video Generation | Blurry UI text | Slow | Slow | Heavy | ~2–10 FPS |
+| **LatentDive (Ours)** | **Causal V-JEPA 2 + Action Predictor** | **✓ (Cross-OS)** | **✓** | **✓** | **100% Local** | **2,000+ FPS (Policy) / 5 Hz (K=128 MPPI)** |
+
+---
+
+## Real Held-Out Tri-Domain Benchmark Results
+
+Trained jointly on **5,883 real 6-step trajectories** (`35,298` frames) and evaluated on **1,454 strictly held-out real test trajectories** (zero episode overlap) using frozen `facebook/vjepa2-vitg-fpc64-384` + 321M `LatentDiveWorldModel` on **4× NVIDIA H200**:
+
+| Domain (Real Held-Out Test Set) | 1-Step Gain vs Copy-Last | 3-Step Rollout Gain | 1-Step CosSim | IDM MAE / Acc | Policy MAE / Acc | Reactive Speed | KV-MPPI (`K=128`) | MPPI Gain vs Random |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Robotics** (`LIBERO` 16 unseen eps) | **+10.9%** | **+13.5%** | `0.9575` | `0.183` (7-DoF) | `0.162` (7-DoF) | **2,085 FPS** | `606.5 ms` | **+17.1%** |
+| **Gaming** (`ViZDoom` 6 unseen eps) | **+19.9%** | **+24.1%** | `0.8523` | `0.197` / **50.4%** | `0.211` / **41.5%** | **2,098 FPS** | **`199.2 ms`** | **+2.8%** |
+| **CUA Skydive** (`Mind2Web` + `AndroidControl`) | **+11.1%** | **+18.1%** | `0.8090` | `0.151` / **80.3%** | `0.152` / **78.0%** | **2,097 FPS** | `398.3 ms` | **+17.5%** |
+
+<div align="center">
+<img src="assets/training_curves.png" alt="LatentDive 4x H200 Training & Held-Out Validation Curves" width="90%"/>
+</div>
+
+---
+
+## Solving JEPA Collapse: The 4-Pillar Anti-Collapse Suite (`v0.2`)
+
+Training a multi-domain JEPA world model naively fails in two subtle ways:
+1. **Steganographic IDM Collusion & AR Explosion**: Feeding predicted latents `ẑ_{t+1}` into an auxiliary Inverse Dynamics head lets the predictor hide action watermarks inside `ẑ_{t+1}`, spiking rollout activations to `NaN` in BF16 (our `v0.1` run blew up at Step 475!).
+2. **Static-Background / Mean-Shrinkage Collapse**: Because 90% of desktop/tabletop pixels stay static between frames, plain L1 regression copies `z_t` and shrinks latent variance.
+
+**LatentDive v0.2** eliminates both with four explicit mechanisms (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)):
+
+| Stability / Anti-Collapse Pillar | What It Prevents | Measured Impact (`v0.1` → `v0.2`) |
+| :--- | :--- | :--- |
+| **1. QK-Norm + `tanh`-Bounded AdaLN + Hypersphere Norm** | BF16 attention explosion & AR drift | `NaN @ Step 475` → **Zero NaN over 900 steps** |
+| **2. Decoupled Ground-Truth IDM + Spatial Attn Pool** | Steganographic shortcut collusion | Val IDM Loss cut nearly in half (`2.02 → 1.15` CUA, `0.088 → 0.043` Robo) |
+| **3. Delta-Vector Cosine + VICReg Std Matching** | Background-copy & variance collapse | Variance gap stabilized at `0.04`, crisp spatial delta heatmaps locked onto cursors/arms |
+| **4. Action-Counterfactual Margin Loss** | Action-ignoring world model | Counterfactual loss `0.0033`, strong action divergence (`CF-Sens: 4.2–7.7`) |
+
+---
+
+## Architecture
+
+```text
+RGB Stream x_t ──► CUA Cursor Ring ──► Frozen V-JEPA 2 ViT-g (384px, Causal [x_t, x_t]) ──► z_t (12×12×1408)
+                                                                                                    │
+Unified Action Adapter (ROBO 7-DoF | GAME 9-DoF+18cls | CUA xy+Event+Key) ──────────────────────────┼─► 321M Causal Predictor (QK-Norm + KV-Cache)
+                                                                                                    │         ├──► Multi-Step Latent Rollout (MPPI)
+                                                                                                    │         ├──► Decoupled GT-IDM Head
+                                                                                                    │         └──► 2,000+ FPS Reactive Policy
+```
+
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/WayneJin0918/LatentDive.git
+cd LatentDive
+pip install -e ".[dev,bench]"
+
+# Verify core predictor, KV-Cache equivalence, MPPI & Skydive human-yield safety
+pytest -v tests/
+```
+
+### Reproduce on 4 GPUs
+
+```bash
+# 1. Download real LIBERO + ViZDoom + Mind2Web + AndroidControl & extract causal V-JEPA 2 latents
+OMP_NUM_THREADS=4 torchrun --nproc_per_node=4 scripts/prepare_tri_domain_data.py --output-dir ./data_cache
+
+# 2. Train 321M Anti-Collapse LatentDive across 4 GPUs (BF16 + torch.compile)
+OMP_NUM_THREADS=4 torchrun --nproc_per_node=4 scripts/train_ddp.py \
+  --config configs/h200_4gpu.yaml \
+  --train-dir ./data_cache/train \
+  --val-dir ./data_cache/val \
+  --max-steps 900
+
+# 3. Evaluate on strictly held-out tri-domain test sets
+python benchmarks/eval_tri_domain.py \
+  --checkpoint ./outputs/latentdive_tri_domain_h200/best.pt \
+  --val-dir ./data_cache/val \
+  --history-json ./outputs/latentdive_tri_domain_h200/train_history.json
+
+# 4. Render the 'Mind's Eye' Tri-Domain Mission-Control Demo (MP4 + GIF + Hero PNG)
+PYTHONPATH=. python scripts/generate_fancy_demo.py \
+  --checkpoint ./outputs/latentdive_tri_domain_h200/best.pt \
+  --manifest ./data_cache/manifest.json \
+  --report-json ./outputs/tri_domain_real_report.json
+```
+
+> **Single-GPU / CPU Smoke Test**: Run `python scripts/train_ddp.py --synthetic --max-steps 20 --no-compile` on any single GPU or open [`demo/index.html`](demo/index.html) locally to explore the interactive telemetry showcase.
+
+---
+
+## Repository Layout
+
+```text
+LatentDive/
+├── latentdive/
+│   ├── encoders/vjepa2.py       # Strictly causal V-JEPA 2 ViT-g encoder + CUA cursor ring
+│   ├── adapters/actions.py      # Unified ROBO / GAMING / CUA embodiment action codec
+│   ├── models/predictor.py      # 321M AdaLN-Zero QK-Norm Predictor + KV-Cache + 4-Pillar Anti-Collapse
+│   ├── planner/mppi.py          # GPU-parallel KV-Cached Latent MPPI planner
+│   ├── runtime/skydive.py       # Real-time desktop Skydive runtime with instant human-yield
+│   ├── visualizer/render.py     # Spatial latent delta heatmap & showcase composer
+│   └── data/dataset.py          # Fast .safetensors latent shard loader + synthetic test suite
+├── scripts/
+│   ├── prepare_tri_domain_data.py
+│   ├── train_ddp.py
+│   └── generate_fancy_demo.py   # 'Mind's Eye' diagnostic RGB probe + HD dashboard renderer
+├── benchmarks/eval_tri_domain.py
+├── docs/                        # ARCHITECTURE.md & BENCHMARKS.md
+├── demo/index.html              # Interactive project page & benchmark explorer
+├── assets/                      # Showcase GIF, hero PNG, MP4 & training curves
+└── tests/test_latentdive.py
+```
+
+---
+
+## Roadmap
+
+- [x] Strictly causal `V-JEPA 2 ViT-g (384px)` 4× H200 tri-domain pipeline
+- [x] 4-Pillar Anti-Collapse Suite (`QK-Norm`, `Decoupled IDM`, `Delta-Cos + VICReg`, `Counterfactual Margin`)
+- [x] KV-Cached GPU-parallel Latent MPPI + 2,000+ FPS Reactive Policy
+- [x] "Mind's Eye" Diagnostic RGB Probe & Tri-Domain Mission-Control Demo
+- [ ] Live macOS / Linux / Windows OS execution backend + click-through Skydive overlay
+- [ ] Closed-loop `LIBERO` & `ViZDoom` simulator online rollouts + `OSWorld` full evaluation
+- [ ] Text/Voice Goal Encoder (`SigLIP` / `Whisper-Streaming`) for zero-shot language-to-latent-goal Skydive
+
+---
+
+## Citation & License
+
+Released under the [Apache 2.0 License](LICENSE). Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```bibtex
+@software{jin2026latentdive,
+  title   = {LatentDive: One JEPA Action-Conditioned World Model for Desktops, Games, and Robots},
+  author  = {Jin, Weiyang},
+  year    = {2026},
+  url     = {https://github.com/WayneJin0918/LatentDive}
+}
+```

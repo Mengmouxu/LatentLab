@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "latentdive"
+version = "0.1.0"
+description = "One JEPA World Model to Dive into Desktops (CUA), Games, and Robots — Forged on 4 Local H200 GPUs."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = [
+    "torch>=2.4.0",
+    "transformers>=4.55.0",
+    "safetensors>=0.4.0",
+    "einops>=0.8.0",
+    "pyyaml>=6.0",
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+bench = ["wandb", "opencv-python", "datasets"]
+
+[tool.setuptools.packages.find]
+include = ["latentdive*"]

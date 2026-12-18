@@ -1,0 +1,61 @@
+# LatentDive 4x H200 (564GB HBM3e) Anti-Collapse Real Tri-Domain Configuration
+project:
+  name: "LatentDive"
+  seed: 42
+  output_dir: "./outputs/latentdive_tri_domain_h200"
+
+encoder:
+  backbone: "facebook/vjepa2-vitg-fpc64-384"
+  resolution: 384
+  patch_grid: [24, 24]
+  latent_dim: 1408
+  freeze: true
+  cua_cursor_overlay: true
+
+model:
+  d_model: 1024
+  n_layers: 16
+  n_heads: 16
+  mlp_ratio: 4.0
+  dropout: 0.05
+  context_frames: 3
+  rollout_horizon: 3
+  spatial_pool_stride: 2  # 24x24 -> 12x12 spatial tokens (144 tokens/frame)
+
+domains:
+  mix_weights:
+    cua: 0.40
+    robo: 0.30
+    gaming: 0.30
+  robo_action_dim: 7
+  game_num_actions: 18
+  cua_num_events: 6
+  cua_num_keys: 128
+
+training:
+  precision: "bf16"
+  compile: true
+  batch_size_per_gpu: 40   # 160 global batch size across 4x H200 (leaves headroom for CF pass)
+  lr: 1.8e-4
+  weight_decay: 0.05
+  warmup_steps: 100
+  max_steps: 1200
+  grad_clip: 0.8
+  loss_weights:
+    one_step: 1.0
+    rollout: 0.5
+    delta_cos: 0.25
+    var: 0.20
+    cf: 0.15
+    idm: 0.35
+    policy: 0.5
+  log_every: 25
+  eval_every: 150
+  save_every: 400
+
+planner:
+  method: "mppi"
+  num_samples: 128
+  horizon: 3
+  iterations: 3
+  temperature: 0.1
