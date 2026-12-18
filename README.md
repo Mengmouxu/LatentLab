@@ -68,7 +68,9 @@ Trained jointly on **5,883 real 6-step trajectories** (`35,298` frames) and eval
 To prove our Anti-Collapse JEPA architecture works **end-to-end from raw pixels** (no pretrained vision backbone, zero symbolic grid access!) in **real closed-loop environments**, we trained 13.5M-param `MicroJEPA` world models (`VICReg + EMA + QK-Norm + Spatial ConvPool + Counterfactual Margin + Stop-Grad Mind's Eye Probe`) across **2048**, **official `fchollet/ARC-AGI` (`evaluation/` held-out grids)**, and **Sokoban**:
 
 <div align="center">
-<img src="assets/tiny_benchmarks_demo.gif" alt="LatentDive MicroJEPA Closed-Loop 2048 ARC-AGI Sokoban Demo" width="92%"/>
+<img src="assets/card_2048_60s_climax.png" alt="LatentDive 60-Second Uncut 2048 Live Mind's Eye Demo (10,172 Score / 1024 Tile)" width="94%"/>
+
+*Watch the full **[60-second uncut 2048 live Mind's Eye demo (`assets/latentdive_2048_60s_demo.mp4`)](assets/latentdive_2048_60s_demo.mp4)** — Seed `#1020`, `588` uncut moves from `2 → 1024` (`10,172` score, `14.7 ms/move`), dreaming all 4 directions in parallel via Stop-Grad Probe before acting!*
 </div>
 
 | Closed-Loop Benchmark (Raw `64×64` RGB Only) | Random Baseline | JEPA 1-Step Policy | **JEPA Multi-Step Latent Planning** | Closed-Loop Speed |

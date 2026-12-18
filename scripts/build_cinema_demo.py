@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from latentdive.envs.arc_agi import ARC_ACTION_NAMES
 from latentdive.envs.game2048 import ACTION_NAMES_2048
+from scripts.build_2048_60s_demo import ARROWS_SHORT, draw_hd_2048_board
 
 FONT_SANS_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -266,9 +267,14 @@ def render_beat2_arc(bg_base: Image.Image, arc_demos: List[Dict], prog: float, r
     st_txt = "SOLVED  EXACT MATCH!" if solved else f"STEP {step_k + 1}/{n_acts}  ->  {ARC_ACTION_NAMES[dm['acts'][step_k]]}"
     d.text((xs[0] + 6, y_card + p_sz + 16), st_txt, font=font(FONT_MONO_BOLD, 16), fill=EMERALD if solved else CYAN)
 
-    # Glowing arrows between panels
-    draw_glow_line(im, [(xs[0] + p_sz + 24, y_card + p_sz // 2), (xs[1] - 24, y_card + p_sz // 2)], CYAN, width=4)
-    draw_glow_line(im, [(xs[1] + p_sz + 24, y_card + p_sz // 2), (xs[2] - 24, y_card + p_sz // 2)], EMERALD if solved else AMBER, width=4)
+    # Glowing chevron arrows between panels
+    for ax_l, ax_r, a_col in [
+        (xs[0] + p_sz + 20, xs[1] - 20, CYAN),
+        (xs[1] + p_sz + 20, xs[2] - 20, EMERALD if solved else AMBER),
+    ]:
+        ay_m = y_card + p_sz // 2
+        draw_glow_line(im, [(ax_l, ay_m), (ax_r, ay_m)], a_col, width=4)
+        draw_glow_line(im, [(ax_r - 11, ay_m - 9), (ax_r, ay_m), (ax_r - 11, ay_m + 9)], a_col, width=3)
     d = ImageDraw.Draw(im)
 
     # Panel 2: JEPA Mind's Eye Imagined Next Grid (Stop-Grad Probe!)
@@ -304,70 +310,104 @@ def render_beat2_arc(bg_base: Image.Image, arc_demos: List[Dict], prog: float, r
 
 
 # ==============================================================================
-# BEAT 3: HERO CLOSE-UP #2 — 2048 LIVE MIND'S EYE MERGE & 3-STEP TREE
+# BEAT 3: HERO CLOSE-UP #2 — 2048 HD CLIMAX + 4-FUTURE MIND'S EYE GRID
 # ==============================================================================
-def render_beat3_2048(bg_base: Image.Image, tr_2048: Dict, rep_2048: Dict, prog: float) -> Image.Image:
+def render_beat3_2048(bg_base: Image.Image, tr_hero: Dict, rep_2048: Dict, prog: float) -> Image.Image:
     W, H = bg_base.size
     im = bg_base.copy()
     d = ImageDraw.Draw(im)
 
-    n = len(tr_2048["real"])
-    start_i = max(0, n - min(n, 48))
-    idx = int(start_i + prog * (n - 1 - start_i))
-    idx = min(n - 1, max(0, idx))
+    # Focus squarely on the climax window leading straight through the peak merge (e.g. 512+512 -> 1024!)
+    n_moves = int(tr_hero["n_moves"])
+    peak_i = int(np.argmax(tr_hero["rewards"]))
+    w_start = max(0, peak_i - 16)
+    w_end = min(n_moves - 1, peak_i + 8)
+    span = max(1, w_end - w_start)
+    f_pos = w_start + prog * span
+    idx = min(w_end, max(w_start, int(f_pos)))
+    frac = f_pos - idx
+    show_post = frac >= 0.40 or idx == w_end
 
-    act = tr_2048["acts"][idx]
-    sc = tr_2048["scores"][idx]
-    q_vals = tr_2048["q_vals"][idx]
+    board = tr_hero["boards"][idx + 1] if show_post else tr_hero["boards"][idx]
+    sc = int(tr_hero["scores"][idx + 1] if show_post else tr_hero["scores"][idx])
+    act = int(tr_hero["acts"][idx])
+    rew = int(tr_hero["rewards"][idx])
+    q_probs = tr_hero["q_probs"][idx]
+    legal = tr_hero["legal"][idx]
+    dreams4 = tr_hero["dreams4"][idx]
+    m_mask = tr_hero["merged_masks"][idx] if show_post else None
+    pulse = max(0.0, 1.0 - (frac - 0.40) / 0.60) if (show_post and rew >= 8) else 0.0
 
-    draw_pill(d, (56, 32), "PROOF #2  //  2048 CLOSED-LOOP PIXEL-TO-LATENT TREE (ZERO PIXEL LOSS)", (52, 38, 12), AMBER, font(FONT_MONO_BOLD, 14))
-    d.text((56, 74), "JEPA Imagines Tile Merges Inside Latent Space", font=font(FONT_SANS_BOLD, 38), fill=WHITE)
-    d.text((56, 122), "Raw 64x64 RGB -> 3-Step 64-Branch Latent Tree Search -> 3,672 Avg Score (Peak 10,064 / 1024 Tile!).", font=font(FONT_SANS, 18), fill=MUTED)
+    draw_pill(d, (56, 30), f"PROOF #2  //  2048 CLIMAX RUN (PEAK TILE {tr_hero['max_tile']} · SCORE {tr_hero['final_score']:,})", (52, 38, 12), AMBER, font(FONT_MONO_BOLD, 14))
+    d.text((56, 70), "JEPA Dreams All 4 Moves Before Merging in Real Time", font=font(FONT_SANS_BOLD, 36), fill=WHITE)
+    d.text((56, 116), f"Raw 64x64 RGB only -> 3-Step 64-Branch Latent Tree ({tr_hero['avg_plan_ms']:.1f} ms/move) -> 3,672 Avg Score (Peak 1024 Tile!).", font=font(FONT_SANS, 17), fill=MUTED)
 
-    # Two HUGE crisp 376x376 boards side-by-side + Right Q-Value / Benchmark Card
-    bsz = 376
-    by = 176
-    d.rounded_rectangle([56 - 10, by - 10, 56 + bsz + 10, by + bsz + 52], radius=18, fill=CARD, outline=AMBER, width=2)
-    paste_rounded(im, tr_2048["real"][idx], (56, by), (bsz, bsz), radius=12, nearest=False)
+    # Left: Crisp HD Vector 2048 Board (424x424)
+    bsz = 424
+    by = 166
+    draw_hd_2048_board(im, board, (56, by), size=bsz, merged_mask=m_mask, pulse=pulse)
     d = ImageDraw.Draw(im)
-    d.text((62, by + bsz + 16), f"LIVE BOARD  |  SCORE {sc}  |  MOVE: {ACTION_NAMES_2048[act]}", font=font(FONT_MONO_BOLD, 15), fill=AMBER)
+    if idx == peak_i and rew >= 256:
+        btxt = f"★ MERGED +{rew} -> {int(board.max())} TILE!" if show_post else f">> PREDICTING +{rew} MERGE ({ACTION_NAMES_2048[act]})"
+        draw_pill(d, (124, by - 14), btxt, (10, 52, 40) if show_post else (56, 38, 10), EMERALD if show_post else AMBER, font(FONT_MONO_BOLD, 13), pad_x=12, pad_y=4)
+    d.rounded_rectangle([56, by + bsz + 10, 56 + bsz, by + bsz + 52], radius=12, fill=CARD, outline=AMBER, width=1)
+    d.text((72, by + bsz + 22), f"LIVE SCORE {sc:,}   |   MOVE: {ACTION_NAMES_2048[act]}   |   SEED #{tr_hero['seed']}", font=font(FONT_MONO_BOLD, 14), fill=AMBER)
 
-    x2 = 468
-    d.rounded_rectangle([x2 - 10, by - 10, x2 + bsz + 10, by + bsz + 52], radius=18, fill=CARD, outline=CYAN, width=2)
-    paste_rounded(im, tr_2048["dream"][idx], (x2, by), (bsz, bsz), radius=12, nearest=True)
-    d = ImageDraw.Draw(im)
-    d.text((x2 + 6, by + bsz + 16), "JEPA MIND'S EYE  (Stop-Grad Probe on z_hat)", font=font(FONT_MONO_BOLD, 14), fill=CYAN)
+    # Center: 2x2 ALL-4 JEPA MIND'S EYE IMAGINED FUTURES
+    cx, cy, cw, ch = 504, 166, 382, 476
+    d.rounded_rectangle([cx, cy, cx + cw, cy + ch], radius=18, fill=CARD, outline=CYAN, width=2)
+    d.text((cx + 18, cy + 14), "MIND'S EYE: 4 PARALLEL DREAMS", font=font(FONT_MONO_BOLD, 14), fill=CYAN)
+    d.text((cx + 18, cy + 36), "Stop-Grad Probe (z.detach()) — zero pixel loss", font=font(FONT_SANS, 12), fill=MUTED)
+
+    pos4 = [(cx + 16, cy + 64), (cx + 198, cy + 64), (cx + 16, cy + 272), (cx + 198, cy + 272)]
+    for ai in range(4):
+        px, py = pos4[ai]
+        win = ai == act
+        leg = bool(legal[ai])
+        d.rounded_rectangle([px, py, px + 168, py + 194], radius=12, fill=(10, 34, 38) if win else (15, 22, 38), outline=EMERALD if win else (BORDER if leg else PINK), width=3 if win else 1)
+        d.text((px + 10, py + 6), f"{ARROWS_SHORT[ai]} {ACTION_NAMES_2048[ai]}", font=font(FONT_MONO_BOLD, 12), fill=EMERALD if win else (WHITE if leg else PINK))
+        if win:
+            draw_pill(d, (px + 114, py + 4), "WIN", (10, 56, 42), EMERALD, font(FONT_MONO_BOLD, 10), pad_x=6, pad_y=2)
+        arr_d = dreams4[ai] if leg else (dreams4[ai].astype(np.float32) * 0.42).astype(np.uint8)
+        paste_rounded(im, arr_d, (px + 16, py + 28), (136, 136), radius=8, nearest=True)
+        d = ImageDraw.Draw(im)
+        pr = float(q_probs[ai]) if leg else 0.0
+        d.rounded_rectangle([px + 16, py + 172, px + 152, py + 182], radius=4, fill=(22, 32, 52))
+        d.rounded_rectangle([px + 16, py + 172, px + 16 + max(4, int(136 * pr)), py + 182], radius=4, fill=EMERALD if win else CYAN)
 
     # Right Sleek Telemetry Panel
-    rx = 882
+    rx = 908
     rw = W - rx - 46
-    d.rounded_rectangle([rx, by - 10, rx + rw, by + bsz + 52], radius=18, fill=CARD, outline=BORDER, width=2)
-    d.text((rx + 22, by + 12), "3-STEP LATENT TREE Q-VALUES", font=font(FONT_MONO_BOLD, 14), fill=CYAN)
-    d.text((rx + 22, by + 34), "64 parallel future branches / move", font=font(FONT_SANS, 13), fill=MUTED)
+    d.rounded_rectangle([rx, by, rx + rw, by + 476], radius=18, fill=CARD, outline=BORDER, width=2)
+    d.text((rx + 20, by + 16), "3-STEP 64-BRANCH TREE", font=font(FONT_MONO_BOLD, 14), fill=CYAN)
+    d.text((rx + 20, by + 38), "64 imagined futures / move", font=font(FONT_SANS, 13), fill=MUTED)
 
-    qy = by + 68
-    qbw = rw - 110
+    qy = by + 72
+    qbw = rw - 102
     for i, name in enumerate(ACTION_NAMES_2048):
-        p = float(np.clip(q_vals[i], 0.0, 1.0))
+        p = float(q_probs[i]) if bool(legal[i]) else 0.0
         col = EMERALD if i == act else (74, 126, 200)
-        d.text((rx + 22, qy + 2), f"{name:5s}", font=font(FONT_MONO_BOLD, 15), fill=EMERALD if i == act else WHITE)
-        d.rounded_rectangle([rx + 86, qy, rx + 86 + qbw, qy + 24], radius=7, fill=(22, 33, 54))
-        d.rounded_rectangle([rx + 86, qy, rx + 86 + max(8, int(qbw * p)), qy + 24], radius=7, fill=col)
-        qy += 38
+        d.text((rx + 20, qy + 2), f"{name:5s}", font=font(FONT_MONO_BOLD, 14), fill=EMERALD if i == act else WHITE)
+        d.rounded_rectangle([rx + 80, qy, rx + 80 + qbw, qy + 22], radius=6, fill=(22, 33, 54))
+        d.rounded_rectangle([rx + 80, qy, rx + 80 + max(8, int(qbw * p)), qy + 22], radius=6, fill=col)
+        qy += 36
 
-    d.line([(rx + 22, by + 232), (rx + rw - 22, by + 232)], fill=BORDER, width=1)
-    d.text((rx + 22, by + 246), "30 UNSEEN FULL GAMES", font=font(FONT_MONO_BOLD, 13), fill=MUTED)
+    d.line([(rx + 20, by + 226), (rx + rw - 20, by + 226)], fill=BORDER, width=1)
+    d.text((rx + 20, by + 240), "30 UNSEEN FULL GAMES", font=font(FONT_MONO_BOLD, 12), fill=MUTED)
 
     rows = [
         ("Random Baseline", f"{rep_2048['random']['avg_score']:.0f}", MUTED),
-        ("1-Step JEPA Policy", f"{rep_2048['jepa_policy_1step']['avg_score']:.0f} (Peak 1024!)", CYAN),
+        ("1-Step JEPA Policy", f"{rep_2048['jepa_policy_1step']['avg_score']:.0f} (1024 Peak)", CYAN),
         ("3-Step JEPA Tree", f"{rep_2048['jepa_latent_tree_2step']['avg_score']:.0f} (37% >=512)", EMERALD),
     ]
-    ry = by + 276
+    ry = by + 266
     for lbl, val, col in rows:
-        d.text((rx + 22, ry), lbl, font=font(FONT_SANS, 14), fill=MUTED)
-        d.text((rx + 22, ry + 19), val, font=font(FONT_SANS_BOLD, 18), fill=col)
+        d.text((rx + 20, ry), lbl, font=font(FONT_SANS, 13), fill=MUTED)
+        d.text((rx + 20, ry + 18), val, font=font(FONT_SANS_BOLD, 17), fill=col)
         ry += 48
+
+    d.rounded_rectangle([rx + 18, by + 418, rx + rw - 18, by + 458], radius=10, fill=(10, 38, 36), outline=EMERALD, width=1)
+    d.text((rx + 30, by + 431), "Full 60s Uncut 2048 Demo Included!", font=font(FONT_MONO_BOLD, 12), fill=EMERALD)
     return im
 
 
@@ -410,6 +450,7 @@ def render_beat4_realworld(bg_base: Image.Image, macro_panels: List[Dict], macro
 
         d.rounded_rectangle([x0 - 10, cy - 10, x0 + csz + 10, cy + csz + 112], radius=18, fill=CARD, outline=accent, width=2)
         paste_rounded(im, comp, (x0, cy), (csz, csz), radius=12, nearest=False)
+        draw_glow_line(im, [(x0 + split_x, cy + 4), (x0 + split_x, cy + csz - 4)], accent, width=3)
         d = ImageDraw.Draw(im)
 
         # Crisp RGB / LATENT corner tags
@@ -658,13 +699,29 @@ def crossfade(a: Image.Image, b: Image.Image, n: int = 8) -> List[Image.Image]:
     return [Image.blend(a, b, (i + 1) / (n + 1)) for i in range(n)]
 
 
+def add_cinema_progress_bar(frames: List[Image.Image]) -> List[Image.Image]:
+    """Add a sleek 4px obsidian-emerald progress scrub line along the bottom edge of the trailer."""
+    total = max(1, len(frames) - 1)
+    out = []
+    for i, fr in enumerate(frames):
+        im = fr.copy()
+        w, h = im.size
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, h - 5, w, h], fill=(16, 24, 42))
+        pw = max(6, int(w * (i / total)))
+        d.rectangle([0, h - 5, pw, h], fill=CYAN)
+        d.rectangle([max(0, pw - 90), h - 5, pw, h], fill=EMERALD)
+        out.append(im)
+    return out
+
+
 def main() -> None:
     assets = Path("./assets")
     out_tiny = Path("./outputs/tiny_benchmarks")
     macro_rep = json.loads(Path("./outputs/tri_domain_real_report.json").read_text())
     rep_2048 = json.loads((out_tiny / "report_2048.json").read_text())
     rep_arc = json.loads((out_tiny / "report_arc.json").read_text())
-    tr_2048 = torch.load(out_tiny / "trace_2048.pt", weights_only=False)
+    tr_2048 = torch.load(out_tiny / "trace_2048_hero.pt", weights_only=False)
     tr_arc = torch.load(out_tiny / "trace_arc.pt", weights_only=False)
     macro_panels = extract_macro_panels(assets / "tri_domain_showcase.gif")
 
@@ -674,7 +731,7 @@ def main() -> None:
     # Render all 6 cinematic beats smoothly at 30 FPS! (~24.8s total — tight X/Twitter sweet spot!)
     b1 = [render_beat1(bg, i / 95.0) for i in range(96)]                           # 3.2s
     b2 = [render_beat2_arc(bg, tr_arc, i / 134.0, rep_arc) for i in range(135)]    # 4.5s
-    b3 = [render_beat3_2048(bg, tr_2048, rep_2048, i / 134.0) for i in range(135)] # 4.5s
+    b3 = [render_beat3_2048(bg, tr_2048, rep_2048, i / 149.0) for i in range(150)] # 5.0s (climax!)
     b4 = [render_beat4_realworld(bg, macro_panels, macro_rep, i / 134.0) for i in range(135)]  # 4.5s
     b45 = [render_beat_showdown(bg, i / 134.0) for i in range(135)]                # 4.5s
     b5 = [render_beat5_outro(bg) for _ in range(72)]                               # 2.4s
@@ -692,15 +749,11 @@ def main() -> None:
     all_frames.extend(crossfade(b45[-1], b5[0], 7))
     all_frames.extend(b5)
 
-    out_mp4 = assets / "latentdive_x_demo.mp4"
-    encode_h264_ffmpeg(all_frames, out_mp4, fps=FPS)
-    print(f"[CinemaDemo] Encoded {len(all_frames)} frames ({len(all_frames)/FPS:.1f}s H.264 30fps) -> {out_mp4}")
-
-    # Save high-craft studio Reply Cards directly from peak keyframes (exact 50/50 split on Beat 4!)
+    # Save clean studio Reply Cards BEFORE adding the trailer scrub bar
     b1[-1].save(assets / "card_reply1_speed_search.png")
     render_beat4_realworld(bg, macro_panels, macro_rep, 0.175).save(assets / "card_reply2_realworld_v2.png")
     b2[int(len(b2) * 0.48)].save(assets / "card_reply3_arc_proof.png")
-    b3[int(len(b3) * 0.72)].save(assets / "card_reply3b_2048_mindseye.png")
+    b3[int(len(b3) * 0.68)].save(assets / "card_reply3b_2048_mindseye.png")
     b45[-1].save(assets / "card_reply5b_qwen_jepa_synergy.png")
     render_card4_anticollapse(
         Path("./outputs/latentdive_tri_domain_h200/train_history.json"),
@@ -708,9 +761,14 @@ def main() -> None:
     )
     b1[-1].save(assets / "latentdive_x_demo_poster.png")
 
-    # Also write a compact 960x540 animated GIF preview sampling across all 4 active beats for README!
-    gif_idx = np.linspace(15, len(all_frames) - 35, 36, dtype=int)
-    gif_frs = [all_frames[int(i)].resize((960, 540), Image.LANCZOS) for i in gif_idx]
+    all_frames_bar = add_cinema_progress_bar(all_frames)
+    out_mp4 = assets / "latentdive_x_demo.mp4"
+    encode_h264_ffmpeg(all_frames_bar, out_mp4, fps=FPS)
+    print(f"[CinemaDemo] Encoded {len(all_frames_bar)} frames ({len(all_frames_bar)/FPS:.1f}s H.264 30fps) -> {out_mp4}")
+
+    # Also write a compact 960x540 animated GIF preview sampling across all active beats for README!
+    gif_idx = np.linspace(15, len(all_frames_bar) - 35, 38, dtype=int)
+    gif_frs = [all_frames_bar[int(i)].resize((960, 540), Image.LANCZOS) for i in gif_idx]
     gif_out = assets / "latentdive_beta_hero.gif"
     gif_frs[0].save(gif_out, save_all=True, append_images=gif_frs[1:], duration=240, loop=0, optimize=True)
     print(f"[CinemaDemo] Saved studio cards & sleek README GIF -> {gif_out}")

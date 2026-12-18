@@ -49,11 +49,11 @@
 
 ---
 
-### Reply 4 (Closed-Loop Pixel Proof: ARC-AGI & 2048) — Attach BOTH `assets/card_reply3_arc_proof.png` & `assets/card_reply3b_2048_mindseye.png`
+### Reply 4 (Closed-Loop Pixel Proof: ARC-AGI & Standalone 60s Uncut 2048 Demo!) — Attach `assets/latentdive_2048_60s_demo.mp4` *(60s uncut 1024-tile run!)* OR BOTH `assets/card_reply3_arc_proof.png` & `assets/card_reply3b_2048_mindseye.png`
 > **4/ End-to-end closed-loop proof from raw 64×64 RGB pixels (zero ViT, zero pixel loss)**
 >
 > • Official ARC-AGI (`evaluation/`): 1-step `45.0%` → 3-step latent beam **`96.2%` exact solve** (`99.8%` cell, `19.7 ms`)
-> • 2048: 1-step `2,751` → 3-step 64-branch tree **`3,672` avg** (`36.7%` ≥512, peak **`10,064` / `1024` tile!**)
+> • 2048: 1-step `2,751` → 3-step 64-branch tree **`3,672` avg** — watch the **60s uncut `10,172`-score / `1024`-tile run** dreaming all 4 futures live (`14.7 ms/move`, Seed `#1020`)!
 > • Sokoban: `3.3%` → **`48.3%` solved** (`14.6×` random)
 >
 > Blog §4 (Act II): [Closed-Loop MicroJEPA](https://github.com/WayneJin0918/LatentDive/blob/main/blog/LATENTDIVE_BETA_BLOG_EN.md#act-ii-end-to-end-closed-loop-pixel-to-latent-planning-138m-microjepa-raw-6464-rgb-only)
@@ -114,11 +114,11 @@
 > • ViZDoom 3D FPS：Rollout **+24.1%**，18 类 IDM **50.4%**（`199 ms` KV-MPPI）
 > • 桌面 CUA Skydive：IDM **80.3%** / 策略 **78.0%**，MPPI **+17.5%**
 
-### Reply 4（纯像素闭环实证）— 附双图：`assets/card_reply3_arc_proof.png` + `assets/card_reply3b_2048_mindseye.png`
+### Reply 4（纯像素闭环实证 + 60 秒无剪辑 2048 完整实况！）— 可直接附独立 60 秒视频 `assets/latentdive_2048_60s_demo.mp4` 或附双图 `assets/card_reply3_arc_proof.png` + `assets/card_reply3b_2048_mindseye.png`
 > **4/ 纯 64×64 RGB 像素闭环实证（无预训练模型、零像素重建梯度）**
 >
 > • 官方 ARC-AGI 未见集：1 步 `45.0%` → 3 步潜空间束搜索 **`96.2%` 精确全对**（格子 `99.8%`，`19.7 ms`）
-> • 2048：1 步 `2,751` → 3 步 64 分支树 **`3,672` 均分**（最高 **`10,064` 分合成 `1024` 块！**）
+> • 2048：3 步 64 分支树 **`3,672` 均分** — 附 **60 秒完整无剪辑实况**（Seed `#1020`，**`10,172` 分合成 `1024` 块**，`14.7 ms/步` 实时脑补全部 4 个方向！）
 > • Sokoban：`3.3%` → **`48.3%` 通关**（14.6×）
 
 ### Reply 5（真实踩坑与调优过程）— 附图：`assets/card_reply4_anticollapse_v2.png`
