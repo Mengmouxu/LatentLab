@@ -1,0 +1,86 @@
+# LatentDive Parameter Search & LR Tuning Suite (v0.4)
+# Used by scripts/run_sweep.py and documented in docs/COLLABORATOR_SYNC.md
+
+sweeps:
+  S-00_micro_lr_optim:
+    pillar: "P2_HOW"
+    status: "QUEUED"
+    script: "scripts/run_sweep.py"
+    target_domains: ["arc_ops", "2048", "breakout"]
+    baseline_note: "Current scripts hardcode lr=4e-4, wd=1e-2, warmup=0, clip=1.0, ema=0.992, batch=128."
+    gpu_budget: "4x H200 (~1.5h for full grid; 1x H200 ~25min for arc_ops screen)"
+    output_json: "benchmarks/sweep_S00_micro_lr_optim.json"
+    stages:
+      stage1_lr_warmup_wd:
+        description: "Coarse LR x Warmup x Weight Decay screen on ARC-Ops (2,400 steps, seed=42)"
+        grid:
+          lr: [1.0e-4, 2.0e-4, 4.0e-4, 8.0e-4, 1.2e-3]
+          warmup_ratio: [0.0, 0.05, 0.10]
+          weight_decay: [1.0e-3, 1.0e-2, 5.0e-2]
+        fixed:
+          batch_size: 128
+          grad_clip: 1.0
+          ema_decay: 0.992
+          betas: [0.9, 0.95]
+          steps: 2400
+          seed: 42
+      stage2_batch_clip_ema:
+        description: "Refine top-2 Stage-1 configs across batch size, grad clip, and EMA tau on 2048 & Breakout"
+        grid:
+          batch_size: [64, 128, 256]
+          grad_clip: [0.5, 1.0, 2.0]
+          ema_decay: [0.985, 0.992, 0.996, 0.999]
+        fixed:
+          steps: 2600
+          seeds: [42, 123, 2026]
+    acceptance_gate: "Select best stable config by task metric + eRank/min_std/GT-IDM (never Step-1 L1 alone)."
+
+  S-00b_macro_lr_optim:
+    pillar: "P2_HOW"
+    status: "QUEUED"
+    script: "scripts/train_ddp.py"
+    base_config: "configs/h200_4gpu.yaml"
+    baseline_note: "Current 321M tri-domain config uses single point: lr=1.8e-4, wd=0.05, warmup=100, clip=0.8, global_bs=160."
+    gpu_budget: "4x H200 (~2h for 9-point screen @ 900 steps)"
+    output_json: "benchmarks/sweep_S00b_macro_lr_optim.json"
+    grid:
+      lr: [9.0e-5, 1.8e-4, 3.6e-4]
+      weight_decay: [0.01, 0.05, 0.10]
+      warmup_steps: [50, 100, 200]
+      grad_clip: [0.5, 0.8, 1.2]
+    acceptance_gate: "Zero NaN, higher 3-step rollout gain & Val IDM acc vs. baseline (+13.5% Robo / +24.1% Doom / 80.3% CUA)."
+
+  S-01_task_grad_and_grid:
+    pillar: "P2_HOW"
+    status: "QUEUED"
+    prerequisite: "Generalize ConvSpatialEncoder in latentdive/models/micro_jepa.py to support spatial_side != 8."
+    gpu_budget: "2x H200 (~6h)"
+    output_json: "benchmarks/sweep_S01_task_grad_and_grid.json"
+    grid:
+      alpha_task: [0.0, 0.05, 0.1, 0.25, 0.5, 1.0]
+      spatial_side: [8, 12, 16]
+      latent_dim: [256, 512, 768]
+    acceptance_gate: "Bridge dense/sparse duality: 2048 d=3 >= 4,800 AND Breakout >= 13.5."
+
+  S-02_anticollapse_phase_map:
+    pillar: "P2_HOW"
+    status: "QUEUED"
+    gpu_budget: "4x H200 (~4h)"
+    output_json: "benchmarks/sweep_S02_anticollapse_phase_map.json"
+    grid:
+      lambda_vicreg: [0.1, 0.5, 1.0, 2.5, 5.0]
+      lambda_cf: [0.0, 0.2, 0.5, 1.5]
+      ema_decay: [0.95, 0.99, 0.996, 0.999]
+    acceptance_gate: "Complete eRank / min_std / Val GT-IDM phase heatmap across ARC-Ops, 2048 & CUA."
+
+  S-06_qwen35_lora_sft_pareto:
+    pillar: "P1_WHY"
+    status: "QUEUED"
+    gpu_budget: "4x H200 (~8h)"
+    output_json: "benchmarks/sweep_S06_qwen35_lora_pareto.json"
+    grid:
+      lora_r: [0, 8, 16, 32]
+      lora_lr: [5.0e-5, 1.0e-4, 2.0e-4]
+      top_k_proposals: [1, 3, 5, 10]
+      tau_verify: [0.05, 0.10, 0.20, 0.30]
+    acceptance_gate: "Fair 4-domain SFT VLM vs JEPA vs Hybrid accuracy-latency Pareto curves."

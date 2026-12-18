@@ -30,9 +30,10 @@
 
 ---
 
-## Start Here — Collaborator Docs & Two-Pillar Agenda
+## Start Here — Collaborator & Code-Agent Docs
 
-- **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)** — Single source of truth: full experiment ledger, **From-Scratch vs. Frozen vs. Zero-Shot (`0% Full SFT`)** provenance rules, Parameter Search Matrix (`S-01`–`S-06`), Defect Registry (`D-01`–`D-12`), and `v0.4` TODOs.
+- **[`AGENTS.md`](AGENTS.md)** — Fast onboarding contract for coding agents (repo identity, invariants, exact verified commands, file-scope rules).
+- **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)** — Agent-ready Master Experiment State Ledger (`DONE` / `IN_PROGRESS` / `QUEUED` / `BLOCKED` / `OUT_OF_SCOPE`), **LR & Hyperparameter Sweeps (`S-00`, `S-00b`, `S-01`–`S-06`)**, Defect Registry (`D-01`–`D-12`), and **From-Scratch vs. Frozen vs. Zero-Shot (`0% Full SFT`)** provenance rules.
 - **[`demo/collaborator_board.html`](demo/collaborator_board.html)** — Local static interactive board (no backend; filter by Research Pillar, log new defects/sweeps, export Markdown/JSON, or open pre-filled [GitHub Issues](.github/ISSUE_TEMPLATE/defect_or_gap.md)).
 - **[`docs/BESTPAPER_EVALUATION.md`](docs/BESTPAPER_EVALUATION.md)** — Bootstrap 95% CIs, 6-variant leave-one-out anti-collapse ablation, multi-horizon crossover (`H=1..5`), failure taxonomy, and visual entropy stress tests.
 - **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** & **[`docs/MINECRAFT_AND_GAMES_SDK.md`](docs/MINECRAFT_AND_GAMES_SDK.md)** — Exact `v0.3.0` architecture (`321.1M` macro + `13.9M` micro `JEPA-V` / `LatentAStar-LTT`) and game/MC protocol codecs.
