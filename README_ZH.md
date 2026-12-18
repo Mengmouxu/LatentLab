@@ -1,0 +1,91 @@
+<div align="center">
+
+# LatentDive
+
+### *可复现、诚实评测的 JEPA-for-Control 科学实验台与极速潜空间搜索底座*
+
+**我们不宣称做 6 个商业级产品——我们做全世界最干净、最诚实、最好复现的开源实验台，只回答两个核心问题：*为什么做 JEPA？* 和 *未来 JEPA 怎么做？***
+
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_7%2F7-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.3.0-1A73E8.svg)](pyproject.toml)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
+
+<br/>
+
+**[English README](README.md) · [合作者总对齐文档（必读）](docs/COLLABORATOR_SYNC.md) · [交互式缺陷与参数看板](demo/collaborator_board.html) · [顶会级评估报告](docs/BESTPAPER_EVALUATION.md) · [架构详解](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [交互演示页](demo/index.html)**
+
+<br/>
+
+<img src="assets/card_fair_regime_scorecard.png" alt="LatentDive Fair 6-Axis Paradigm Scorecard" width="94%"/>
+
+*4× 本地 NVIDIA H200 (BF16) 受控四范式对比：`JEPA` vs `FlowDiff-WM` vs `VQ-AR GPT` vs 零样本 `Qwen3.5-2B` vs `Qwen3.5 × JEPA` 混合架构。*
+
+</div>
+
+---
+
+## 为什么定位成「科学实验台」，而不是「开源 Skydive」？
+
+如果同时承诺做开源 Skydive 桌面 Agent、MineRL Minecraft、机器人控制和科学实验台，结果往往是每个方向都差一口气，还会透支社区信誉。**LatentDive 的唯一主定位非常明确**：
+
+1. **核心卖点是「替 JEPA 找出路」**：
+   - **方向一 · 探索 JEPA 的定位（*Why JEPA?*）**：量化毫秒级并行潜空间搜索护城河（`B=128` 仅 `3.25 ms` / `40.4 ms`）、与 VLM (`Qwen3.5`) 的 **System 2 × System 1.5** 互补收益（`Goal-Conditioned ARC-Ops` `32.5% → 92.5%`）、以及公平的精度-延迟 Pareto 边界（含待补 `S-06` LoRA-SFT `Qwen3.5-2B`）。
+   - **方向二 · 分析 JEPA 现有的问题（*How Next-Gen JEPA?*）**：系统解剖并做参数搜索攻克坍塌相变边界（`S-02`）、稠密 (`2048`) vs 稀疏 (`Breakout/Snake/MiniCraft3D`) 表征二象性（`S-01`）、随机分支退化（`S-03`）、10+ 步多箱死锁（`S-04`）与单帧 3D POMDP 盲区（`S-05`）。
+2. **`Minecraft / 2048 / ARC-Ops / Snake / Breakout / CUA` 是标准探针环境**：用来干净、受控地验证上面两个命题，而不是同时承诺做 6 个商业级产品。
+3. **`实机 OS Skydive` 与 `真实 MineRL-VPT` 明确定位为下游插件 / 社区认领 Track**：目前仓库提供经单测验证的协议编解码器与 Human-Yield 安全接口，真实 OS/JVM 闭环留待主实验线发声后与社区贡献者共同补齐，绝不提前夸大。
+
+---
+
+## 诚实口径与训练来源边界（`0% Full SFT`）
+
+| 组件 | 定位角色 | 当前真实状态 | 训练来源 |
+| :--- | :--- | :--- | :--- |
+| **`Goal-Conditioned ARC-Ops`**（基于官方 `fchollet/ARC-AGI` 网格 + 12 算子） | 核心闭环探针 | **已验证**（注意：给定 `z_goal` 搜算子，**不是**官方 ARC Prize Few-Shot 规则归纳） | `100% From Scratch`（纯自监督动力学） |
+| **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | 核心闭环探针 | **已验证**（纯 `64×64` RGB 闭环评测） | `100% From Scratch`（自监督 + 离线 BC/V） |
+| **`LIBERO` / `ViZDoom` / `Mind2Web+AC`**（`321.1M`, 384px） | 离线 Held-Out 探针 | **已验证（离线）**（1/3 步潜空间、IDM、Policy、KV-MPPI；**尚未接闭环模拟器 SR**） | `冻结 V-JEPA 2 主干 + 从头训 Predictor` |
+| **`Qwen3.5-0.8B / 2B`** | VLM 对照基线 | **纯 Zero-Shot**（补 LoRA-SFT 见 `S-06` / `D-01`） | `Pretrained Zero-Shot` |
+| **`Live OS Skydive` / `真实 MineRL-VPT` / `OSWorld`** | 下游社区插件 Track | **接口 / Dry-run 已就绪**（无实机截屏与键鼠注入） | 社区认领待开发 |
+
+---
+
+## 核心文档与协作入口（置顶导航）
+
+- **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)**：总账本（实验进度 + `S-01`~`S-06` 参数搜索矩阵 + `D-01`~`D-12` 缺陷簿 + `v0.4` TODO）
+- **[`demo/collaborator_board.html`](demo/collaborator_board.html)**：浅色极简交互看板（按双方向筛选、新增缺陷/参数搜索/评论、一键导出 Markdown 或提 GitHub Issue）
+- **[`docs/BESTPAPER_EVALUATION.md`](docs/BESTPAPER_EVALUATION.md)**：95% Bootstrap CI、6-Variant 留一反坍塌消融、多步交叉点、失败归因（80% 剪枝漏解）与噪声压测
+- **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** / **[`docs/MINECRAFT_AND_GAMES_SDK.md`](docs/MINECRAFT_AND_GAMES_SDK.md)** / **[`CONTRIBUTING.md`](CONTRIBUTING.md)**
+
+---
+
+## 关键实测结论速览（原始日志均在 [`benchmarks/`](benchmarks/)）
+
+- **并行搜索速度护城河：** `MicroJEPA` `64px B=128` 仅 **`3.25 ms`**；`Macro 321M` `384px B=128` 仅 **`40.4 ms`**（比同分辨率 8/50-step Diffusion 快 `3.8×–23.9×`）。
+- **System 2 × System 1.5 互补：** `Qwen3.5-2B` 开放英文语义强（Mind2Web `85.0%`）但物理控制弱（ARC-Ops `2.5%`、Sokoban `0%`）；耦合 `MicroJEPA` 验证后英文+网格 ARC-Ops 从 **`32.5% → 92.5%`**。
+- **反坍塌实锤：** 去 `VICReg+SIGReg` 掉 `-20.0 pts`，去 `EMA Target` 使 `eRank 14.5 → 4.1`，去 `Decoupled GT-IDM` 使 `Val GT-IDM` 跌 `-52.5 pts`（隐写水印作弊），且严重坍塌时 Step-1 L1 反而低 `2×–3×`。
+- **`v0.3` 突破与诚实短板：**
+  - `LatentAStar-LTT` 零重训让 `ARC-Ops H=5` **`62.5% → 75.0%`**（`+12.5 pts`）。
+  - `JEPA-V` 让稀疏小物体游戏暴涨（Breakout **`23×`**、Snake **`5.6×`**、MiniCraft3D **`+65%` vs Random**），但在稠密 `2048` 上反不如 Detached（`1,846` vs `3,772`）。
+  - 诚实短板：干净 `64px` 2048 `d=2` 仍落后 `FlowDiff-WM`（`3,772` vs `5,178`），`d=4` 因确定性 rollout 退化至 `3,461`，`Sokoban` 停滞在 `45%`，权重尚未上传 HuggingFace Hub。
+
+---
+
+## 快速上手与 CI 验证
+
+```bash
+git clone https://github.com/WayneJin0918/LatentDive.git
+cd LatentDive
+pip install -e ".[dev,bench]"
+
+# 与 docs/ci-template.yml 完全一致的检查（开启 GitHub Actions 需将其放入 .github/workflows/ci.yml）
+ruff check latentdive/ tests/
+pytest -v tests/
+
+# 单卡微探针复现（<4 GB VRAM）
+python scripts/run_tiny_benchmarks.py --task arc
+python scripts/run_bestpaper_ablations.py --group A
+python scripts/run_bestpaper_ablations.py --group B
+python scripts/run_v03_innovations.py --mode all
+```
+
+完整开源协议见 [Apache License 2.0](LICENSE)。

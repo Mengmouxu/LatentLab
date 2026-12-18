@@ -1,8 +1,7 @@
 """SOTA Ultra-Small Qwen VLM (Qwen3.5-0.8B / Qwen3.5-2B) vs JEPA + System-2 LLM x System-1 JEPA Hybrid.
 
 Run with transformers >= 5.x env (e.g. vllm_qwen):
-  CUDA_VISIBLE_DEVICES=3 PYTHONPATH=. /pfs/echo_folder/weiyang/Miniconda3/envs/vllm_qwen/bin/python \
-      scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-0.8B
+  CUDA_VISIBLE_DEVICES=0 PYTHONPATH=. python scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-0.8B
 """
 
 from __future__ import annotations

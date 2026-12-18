@@ -1,7 +1,8 @@
 # LatentDive — Collaborator Context Sync, Two-Pillar Research Agenda & Defect Tracker
 
-> **Last Synced:** `2026-12-18` · **Base Code:** `v0.3` (`pytest 7/7 passing`) · **Core Philosophy:** *Answer "Why JEPA?" and "How to Build Next-Gen JEPA?"*  
-> **Interactive Board:** Open [`demo/collaborator_board.html`](../demo/collaborator_board.html) in any browser to filter by the **Two Research Pillars**, track **Parameter Sweeps**, claim **TODOs**, and **interactively submit new defects / critiques / sweep ideas** with one-click Markdown & GitHub Issue export.
+> **Last Synced:** `2026-12-19` · **Version:** `v0.3.0` (`ruff 0` · `pytest 7/7` · CI template in `docs/ci-template.yml`) · **唯一主定位：** *可复现、诚实评测的 JEPA-for-Control 科学实验台与极速潜空间搜索底座*  
+> **Interactive Board:** Open [`demo/collaborator_board.html`](../demo/collaborator_board.html) in any browser to filter by the **Two Research Pillars**, track **Parameter Sweeps**, claim **TODOs**, and **interactively submit new defects / critiques / sweep ideas** with one-click Markdown & GitHub Issue export.  
+> **Scope Boundary:** `Minecraft / 2048 / Goal-Conditioned ARC-Ops / Snake / Breakout / CUA` 均作为验证两大命题的**标准探针环境**；`实机 OS Skydive` 与 `真实 MineRL-VPT` 明确定位为**下游插件 / 社区认领 Track**（当前为协议/dry-run 接口，不提前透支信誉）。
 
 ---
 
@@ -39,7 +40,7 @@
 
 | 模型 / 实验线 | 权重初始化与训练范式 | 监督信号来源 | 归属口径 |
 | :--- | :--- | :--- | :--- |
-| **`MicroJEPA` (13.9M) — ARC-AGI 搜索** | **100% From Scratch**（随机初始化） | 纯自监督潜在动力学 `(img_t, a_t) → z_{t+1}` + 推理期 `L1(z, z_goal)` 树搜索（**无策略头**） | `From Scratch · Self-Sup Dynamics` |
+| **`MicroJEPA` (13.9M) — Goal-Conditioned ARC-Ops** | **100% From Scratch**（随机初始化） | 基于官方 `fchollet/ARC-AGI` 网格的 12 算子目标搜索：纯自监督潜在动力学 `(img_t, a_t) → z_{t+1}` + 推理期 `L1(z, z_goal)` 树搜索（**无策略头，非官方 Few-Shot 规则归纳**） | `From Scratch · Self-Sup Dynamics` |
 | **`MicroJEPA` / `JEPA-V` (13.9M) — 2048 / Sokoban / Snake / Breakout / MiniCraft3D** | **100% From Scratch**（随机初始化） | 自监督动力学 + 离线专家/随机混合轨迹上的 Policy(BC) / Value(MC-Return) / Reward 监督头（无在线 RL） | `From Scratch · Offline BC/Value` |
 | **`FlowDiff-WM` (16.7M) / `VQ-AR` (15.3M) / `64.3M` 384px UNet** | **100% From Scratch**（随机初始化） | 同数据集、同像素分辨率、同优化器预算下从头训练的受控公平基线 | `From Scratch · Controlled Baseline` |
 | **Macro `321M` 三域模型 (`LIBERO` / `ViZDoom` / `Mind2Web+AC`)** | **冻结预训练视觉主干 + 从头训练 Predictor** | Meta `facebook/vjepa2-vitg-fpc64-384` **100% 冻结（0 参数微调）**；321M 预测器/IDM/Policy 在 5,883 条真实轨迹上从头训 | `Frozen Backbone + Scratch Predictor` |
@@ -115,7 +116,7 @@
 | ID | 方向 | 严重度 | 类别 | 缺陷 / 质疑摘要 | 现象与实测证据 | 关联参数搜索 | 状态 | Owner |
 | :---: | :---: | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
 | **`D-01`** | **方向一**<br>定位 | `P0` | 评测公平性 | **缺少 LoRA-SFT 后的 `Qwen3.5-2B` 公平对比基线** | 当前 `Qwen3.5-2B` 仅纯 Zero-Shot（ARC `32.5%`, 2048 `1,090`, Sokoban `0%`），审稿人必问「同数据 SFT 后 VLM vs JEPA 的 Pareto 边界在哪？」(`showdown_qwen35_multidomain.json`) | `S-06` | `Open` | *Unassigned* |
-| **`D-02`** | **方向一**<br>定位 | `P0` | 范式定位 | **ARC-AGI 评测暂非官方 Few-Shot 3-Pair 隐含规则归纳** | 当前 ARC 提供 `z_goal` 测算子组合搜索（`96.2%` / `H=5: 75.0%`），需升级为「Sys-2 `Qwen3.5` 从 3 pair 猜规则 + Sys-1.5 `MicroJEPA` 验证潜空间一致性」(`run_tiny_benchmarks.py`) | `S-06` | `Open` | *Unassigned* |
+| **`D-02`** | **方向一**<br>定位 | `P0` | 范式定位 | **ARC-Ops 评测暂非官方 ARC Prize Few-Shot 3-Pair 规则归纳** | 当前 `Goal-Conditioned ARC-Ops` 给定 `z_goal` 测 12 算子组合搜索（`96.2%` / `H=5: 75.0%`），对外必须诚实标注，并升级为「Sys-2 `Qwen3.5` 从 3 pair 猜规则 + Sys-1.5 `MicroJEPA` 验证潜空间一致性」(`run_tiny_benchmarks.py`) | `S-06` | `Open` | *Unassigned* |
 | **`D-03`** | **方向二**<br>问题 | `P0` | 算法/表征 | **2048 清晰数字精度落后 `FlowDiff d=2`，且 `JEPA-V` 反退化** | `FlowDiff d=2` 拿到 `5,178`，Detached JEPA d=3 为 `3,772`，而 `JEPA-V` 跌到 `1,846`（与 Breakout `23×` / Snake `5.6×` 形成尖锐二象性）(`showdown_2048_all.json`, `v03_jepa_v_2048.json`) | `S-01` | `Open` | *Unassigned* |
 | **`D-04`** | **方向二**<br>问题 | `P1` | 搜索/随机性 | **2048 `d=4` 规划退化：确定性 Rollout 无法建模随机刷块** | 树深 `d=3 → d=4` 时 15 局均分从 `3,772 → 3,461` (`v03_search_innovations.json`)；单点确定性预测在随机出块处产生均值偏移 | `S-03` | `Open` | *Unassigned* |
 | **`D-05`** | **方向二**<br>问题 | `P1` | 3D/POMDP | **MiniCraft3D 单帧编码器缺乏时序记忆（POMDP 盲区）** | 无小地图 3D 视角净分仅 `2.55` (`v03_minicraft_nomap_pomdp.json`)，转身即忘身后矿石与路线，必须引入多帧时序上下文 | `S-05` | `Open` | *Unassigned* |

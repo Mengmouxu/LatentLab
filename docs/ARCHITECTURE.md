@@ -1,37 +1,66 @@
-# LatentDive Architecture Deep Dive
+# LatentDive Architecture (`v0.3.0`)
 
-**LatentDive** asks a simple question: *Instead of throwing a giant cloud autoregressive VLM at raw video pixels to build Skydive-style real-time control, what happens if we do action-conditioned planning and control directly inside **V-JEPA 2 spatial latent space**?*
+**LatentDive** is a **reproducible, honest JEPA-for-Control science bench & millisecond latent search engine** — designed to answer two questions empirically:
+1. **Pillar 1 — Why JEPA?** *(Where does JEPA win on speed, search scaling, and VLM complementarity?)*
+2. **Pillar 2 — How to Build Next-Gen JEPA?** *(What causes collapse, dense-vs-sparse duality, stochastic drift, POMDP blindness, and deadlocks — and which fixes work?)*
 
-## System Overview
+## Two-Scale System Overview
+
+LatentDive ships two clean, action-conditioned JEPA architectures sharing the same anti-collapse principles:
 
 ```mermaid
 flowchart LR
-    A["Raw RGB Stream<br/>(Desktop / Game / Robot)"] --> B["CUA Cursor-Ring<br/>Augmentation"]
-    B --> C["Frozen V-JEPA 2 ViT-g (384px)<br/>Strictly Causal [x_t, x_t] Tubelet"]
-    C --> D["Spatial Latent Grid<br/>z_t ∈ R^(12×12×1408)"]
-    E["Unified Embodiment Adapter<br/>ROBO 7-DoF | GAME 9-DoF+Cls | CUA (x,y)+Event+Key"] --> F["LatentDive Predictor<br/>316M AdaLN-Zero Causal Transformer<br/>(with KV-Cache)"]
-    D --> F
-    F --> G["Multi-Step Rollout ẑ_(t+1..t+H)<br/>GPU-Parallel Latent MPPI"]
-    F --> H["Anti-Collapse IDM Head<br/>(z_t, ẑ_(t+1)) → â_t"]
-    D --> I["Reactive Policy Head<br/>1000+ FPS Real-Time Control"]
+    subgraph Macro["Macro 321.1M (Real 384px Probe Suites)"]
+        A["RGB Stream x_t (384px)<br/>LIBERO / ViZDoom / Mind2Web+AC"] --> B["CUA Cursor Ring<br/>(Desktop/Mobile only)"]
+        B --> C["Frozen V-JEPA 2 ViT-g<br/>Causal [x_t, x_t] Tubelet"]
+        C --> D["Spatial Grid z_t<br/>(12×12×1408)"]
+        E["Unified Action Adapter<br/>ROBO 7-DoF | GAME 9-DoF+18cls | CUA"] --> F["321.1M Causal Predictor<br/>QK-Norm + tanh AdaLN + KV-Cache"]
+        D --> F
+        F --> G["KV-Cached Latent MPPI<br/>(K=128 Parallel Rollouts)"]
+        D --> H["Decoupled GT-IDM Head<br/>(z_t, z_{t+1}) → â_t"]
+        D --> I["Reactive Policy Head<br/>~2,090 FPS (0.48 ms)"]
+    end
 ```
 
-## Four Engineering Choices That Make JEPA Actually Work on CUA, Gaming & Robotics
+```mermaid
+flowchart LR
+    subgraph Micro["Micro 13.9M (100% From-Scratch 64px Closed-Loop Probes)"]
+        M1["Raw 64×64 RGB"] --> M2["2D ConvPool Encoder<br/>(No Pretrained Weights)"]
+        M2 --> M3["Spatial Latent z_t<br/>+ EMA Target z_t^tgt"]
+        M3 --> M4["Action Predictor<br/>(VICReg + SIGReg + CF-Margin)"]
+        M4 --> M5["Zero-Sync GPU Search<br/>LatentAStar-LTT / Expectimax"]
+        M3 --> M6["Optional Task-Grounded<br/>symlog V/R Heads (JEPA-V)"]
+    end
+```
 
-### 1. Strictly Causal Per-Frame V-JEPA 2 Encoding (Zero Future Leakage)
-Standard video ViTs (`tubelet_size=2`) use bidirectional temporal attention across an entire video clip, which leaks future frame information into earlier tokens if you encode an episode all at once.  
-Following the causal world-modeling principle of V-JEPA 2-AC, `VJEPA2SpatialEncoder.encode_frames_causal()` encodes each frame independently as a `[x_t, x_t]` tubelet. This guarantees **zero future leakage during training** and **1:1 parity with real-time single-frame streaming inference**.
+> [!NOTE]
+> **Training Provenance (`0% Full SFT`):** Micro models (`MicroJEPA`, `JEPA-V`, `FlowDiff-WM`, `VQ-AR`) are **100% from scratch**. Macro `321.1M` uses a **frozen** `facebook/vjepa2-vitg-fpc64-384` encoder (`0` params tuned) with a **from-scratch** predictor. `Qwen3.5-0.8B/2B` baselines are currently **pretrained zero-shot** (`S-06` LoRA-SFT is queued).
+
+## Core Engineering Mechanisms (`v0.2` → `v0.3`)
+
+### 1. Strictly Causal Per-Frame Encoding (Zero Future Leakage)
+Standard video ViTs (`tubelet_size=2`) leak future frames via bidirectional temporal attention if fed full clips. `VJEPA2SpatialEncoder.encode_frames_causal()` encodes each frame independently as `[x_t, x_t]`, guaranteeing **zero future leakage** and **1:1 parity with real-time streaming**.
 
 ### 2. Spatial Patch Preservation + CUA Cursor-Ring Augmentation
-Global average pooling destroys fine-grained desktop interactions (a 12px close button or moving cursor vanishes). LatentDive preserves a `12×12` spatial grid (`144` patch tokens per frame) pooled gently from V-JEPA 2's `24×24` 384px feature map, and draws a high-contrast cursor ring on CUA inputs before encoding so the ViT patch grid locks cleanly onto cursor movement and UI state transitions.
+Global average pooling erases small moving objects (buttons, cursors, Snake apples, Breakout ball). Both Macro (`12×12` tokens) and Micro (`8×8` spatial ConvPool) preserve spatial structure. Removing `Spatial 2D ConvPool` collapses `Val GT-IDM` by **`-26.3 pts`** (`90.0% → 63.7%`).
 
-### 3. Anti-Collapse Inverse Dynamics (IDM) Auxiliary Objective
-In desktop GUIs and tabletop robotics, 85–95% of pixels remain static between consecutive frames. A pure L1 latent predictor can cheat by copying `z_t`. LatentDive trains jointly with four losses:
+### 3. The 4-Pillar Anti-Collapse Suite (`v0.2` — Replacing Naive Coupled IDM)
+Earlier `v0.1` experiments fed **predicted** latents `ẑ_{t+1}` into an IDM head, allowing steganographic action-watermark collusion and causing BF16 rollout explosion (`NaN` at Step 475). **Current `v0.2/v0.3` decouples IDM strictly onto ground-truth `(z_t, z_{t+1})` pairs**:
 
-$$\mathcal{L} = \mathcal{L}_{\text{1-step}}(\hat{z}_{t+1}, \text{sg}(z_{t+1})) + 0.5 \mathcal{L}_{\text{rollout}}(\hat{z}_{t+1:t+H}^{\text{ar}}, \text{sg}(z_{t+1:t+H})) + 0.35 \mathcal{L}_{\text{IDM}}(a_t, \hat{a}_t) + 0.5 \mathcal{L}_{\text{policy}}(a_t, \pi(z_t, z_{\text{goal}}))$$
+1. **Stability Bounds:** `QK-Norm` + `tanh`-bounded `AdaLN` + hypersphere normalization → zero `NaN` over 900+ steps.
+2. **Decoupled Ground-Truth IDM:** Trained on `(z_t, sg(z_{t+1})) → â_t`, preventing watermark shortcuts. Removing decoupling collapses `Val GT-IDM` from **`90.0% → 37.5%` (`-52.5 pts`)**.
+3. **Variance & Subspace Regularizers (`VICReg + SIGReg + EMA Target`):** Removing `VICReg+SIGReg` drops ARC-Ops Beam-24 by **`-20.0 pts`** (`min_std -3.5×`); removing `EMA Target` drops effective rank from **`14.5 → 4.1` (`-3.5×`)**. Crucially, *both collapses lower Step-1 L1 loss `2×–3×`*, proving L1 alone hides collapse!
+4. **Delta-Vector Cosine + Counterfactual Action Margin:** Penalizes copying `z_t` on static-background tasks and forces divergent predictions for `a_actual` vs. `a_counterfactual`.
 
-Backpropagating $\mathcal{L}_{\text{IDM}}$ through the predicted latent $\hat{z}_{t+1}$ forces the world model to encode **actionable state changes** (button highlights, menu popups, crosshair aim, end-effector pose).
+### 4. `v0.3` Upgrades: `LatentAStar-LTT` & Task-Grounded `JEPA-V`
+- **`LatentAStar-LTT`** (`latentdive/models/micro_jepa.py`): Zero-retraining, zero-sync vectorized GPU transposition table (`torch.triu(sim_mat > dedup_cos, diagonal=1).any(dim=0)`). Collapses duplicate latent states (`14.6%` pruned at `H=5`), lifting **Goal-Conditioned ARC-Ops `H=5` from `62.5% → 75.0%` (`+12.5 pts`)** and speeding up `H=1` by `5.4×`.
+- **Task-Grounded `JEPA-V` vs. Detached JEPA Regime Duality:**
+  - *Detached (`task_grounded=False`)* excels on **dense-state** worlds (`2048`: `3,772` vs `1,846`; `ARC-Ops`: `96.2%`).
+  - *Task-Grounded `JEPA-V` (`task_grounded=True`, DreamerV3 `symlog` V/R + uncolluded GT-IDM)* fixes small-object blindness in **sparse-foreground** games (`Breakout`: `0.59 → 13.69` [`23×`], `Snake`: `6.52 → 36.26` [`5.6×`], `MiniCraft3D`: `-0.40 → 2.61`).
 
-### 4. KV-Cached Latent MPPI + Dual-Speed Execution
-- **Reactive Policy Mode (`< 1 ms` on H200)**: Goal-conditioned policy head operating on cached spatial latents for ultra-high-FPS Gaming and continuous cursor tracking.
-- **Latent MPPI Planning Mode (KV-Cache)**: Prefills the context frames `z_{0:T_ctx}` **once**, then evaluates $K=128$ parallel candidate action trajectories over horizon $H$ with $O(1)$ incremental KV decoding.
+## Probe Suites vs. Downstream Community Tracks
+
+| Layer | Examples | Implementation Status |
+| :--- | :--- | :--- |
+| **Core Science Bench (Verified)** | `Goal-Conditioned ARC-Ops`, `2048`, `Sokoban`, `Snake`, `Breakout`, `MiniCraft3D`, offline held-out `LIBERO`/`ViZDoom`/`Mind2Web+AC` | Reproducible closed-loop pixel probes & offline held-out 384px evaluations (`benchmarks/*.json`) |
+| **Downstream Plugin Tracks (Community)** | `LiveMinecraftOSBridge` / `MineRLBridge` / `SkydiveRuntime` (OS screen capture & input injection) | Protocol codecs & dry-run human-yield safety hooks implemented & unit-tested; **real OS / JVM loops are NOT shipped yet** |

@@ -257,17 +257,17 @@ class CausalGPTBlock(nn.Module):
         past_kv: Tuple[torch.Tensor, torch.Tensor] | None = None,
         use_cache: bool = False,
     ) -> Tuple[torch.Tensor, Tuple[torch.Tensor, torch.Tensor] | None]:
-        b, l, d = x.shape
-        qkv = self.qkv(self.ln1(x)).reshape(b, l, 3, self.n_heads, self.head_dim)
+        b, seq_len, d = x.shape
+        qkv = self.qkv(self.ln1(x)).reshape(b, seq_len, 3, self.n_heads, self.head_dim)
         q, k, v = qkv.unbind(dim=2)
         q, k, v = q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2)
         if past_kv is not None:
             k = torch.cat([past_kv[0], k], dim=2)
             v = torch.cat([past_kv[1], v], dim=2)
         present = (k, v) if use_cache else None
-        is_causal = past_kv is None and l > 1
+        is_causal = past_kv is None and seq_len > 1
         out = F.scaled_dot_product_attention(q, k, v, is_causal=is_causal)
-        x = x + self.proj(out.transpose(1, 2).reshape(b, l, d))
+        x = x + self.proj(out.transpose(1, 2).reshape(b, seq_len, d))
         x = x + self.mlp(self.ln2(x))
         return x, present
 
@@ -320,7 +320,6 @@ class ARVisualTokenWorldModel(nn.Module):
     @torch.no_grad()
     def generate_next_tokens(self, tok_curr: torch.Tensor, action: torch.Tensor) -> torch.Tensor:
         """Autoregressively decode all 64 visual tokens of the next frame using KV-Cache."""
-        b = tok_curr.shape[0]
         act_tok = (self.codebook_size + action).unsqueeze(1)
         prefix = torch.cat([tok_curr, act_tok], dim=1)  # (B, 65)
         h = self.token_emb(prefix) + self.pos_emb[:, :65, :]

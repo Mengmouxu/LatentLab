@@ -3,9 +3,8 @@
 Provides an apples-to-apples speed + control comparison against LatentDive MicroJEPA (2048 / Sokoban)
 and 321M Macro LatentDive V-JEPA 2 (Real-World Mind2Web Desktop CUA Skydive).
 
-Run with transformers >= 5.x env (vllm_qwen):
-  CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. /pfs/echo_folder/weiyang/Miniconda3/envs/vllm_qwen/bin/python \
-      scripts/run_qwen35_multidomain.py
+Run with transformers >= 5.x env (e.g. vllm_qwen):
+  CUDA_VISIBLE_DEVICES=0 PYTHONPATH=. python scripts/run_qwen35_multidomain.py
 """
 
 from __future__ import annotations
@@ -125,7 +124,14 @@ def main() -> None:
     print(f"[Qwen3.5-2B Sokoban] {report['sokoban_zeroshot']}", flush=True)
 
     # --- 3. Real-World Held-Out Desktop CUA (Multimodal-Mind2Web test_website, 60 real GUI steps!) ---
-    pq_path = "/root/.cache/huggingface/hub/datasets--osunlp--Multimodal-Mind2Web/snapshots/1b4c6a8cf9f77b7a5e0d641959935c80c4a05889/data/test_website-00000-of-00004-e0bfff7049abbef8.parquet"
+    import os
+    from huggingface_hub import hf_hub_download
+
+    pq_path = os.environ.get("MIND2WEB_PARQUET") or hf_hub_download(
+        repo_id="osunlp/Multimodal-Mind2Web",
+        filename="data/test_website-00000-of-00004-e0bfff7049abbef8.parquet",
+        repo_type="dataset",
+    )
     tbl = pq.read_table(pq_path, columns=["screenshot", "operation", "confirmed_task", "target_action_reprs"])
     sys_cua = "You are a desktop GUI controller. Output ONLY one event word: CLICK, TYPE, or SELECT. Never explain."
     cua_ops = ["CLICK", "TYPE", "SELECT"]

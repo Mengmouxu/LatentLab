@@ -705,15 +705,15 @@
 
   <main>
     <div class="kicker-row">
-      <span class="pill">Two-Pillar Research Program</span>
+      <span class="pill">JEPA-for-Control Science Bench · v0.3.0</span>
       <span class="pill purple">Param Search Matrix · S-01..S-06</span>
-      <span class="pill sage">pytest 7/7 Passing</span>
-      <span class="pill amber">0% Full SFT · Strictly Tracked</span>
+      <span class="pill sage">ruff 0 · pytest 7/7 · CI Template Ready</span>
+      <span class="pill amber">0% Full SFT · Honest Scope</span>
     </div>
 
-    <h1>LatentDive 合作者对齐：为什么做 JEPA &amp; 未来 JEPA 怎么做</h1>
+    <h1>LatentDive 唯一主定位：可复现、诚实评测的 JEPA-for-Control 科学实验台</h1>
     <p class="lead">
-      全仓实验、参数搜索与缺陷追踪收敛到<strong>两大核心方向</strong>。点击下方卡片可一键按方向聚焦筛选，也可直接在线补充新缺陷、记录超参扫描结果或认领 v0.4 任务，并一键同步回 <code>docs/COLLABORATOR_SYNC.md</code> 或 GitHub Issues。
+      核心卖点不是「做了开源 Skydive」，而是<strong>替 JEPA 找出路</strong>：全部实验、参数搜索与缺陷收敛到<strong>两大核心方向</strong>。<code>Minecraft / 2048 / Goal-Conditioned ARC-Ops / Snake / Breakout / CUA</code> 都是验证这两个命题的标准探针；<code>实机 OS Skydive</code> 与 <code>真实 MineRL-VPT</code> 明确归为<strong>下游社区认领 Track</strong>。
     </p>
 
     <!-- Two-Pillar Clickable Focus Banner -->
@@ -768,7 +768,7 @@
     <!-- Global Team Sync Bar -->
     <div class="sync-bar">
       <div class="sync-bar-left">
-        <strong>团队协作同步：</strong>随时添加新缺陷、更新参数搜索结论或勾选 TODO；点击「复制同步 Markdown」即可整块贴回 <code>docs/COLLABORATOR_SYNC.md</code>，或导出 JSON 发给队友无损合并。
+        <strong>协作真相源说明：</strong>此页面为本地 <code>localStorage</code> 静态看板（队友打开不会自动实时互通）。要全员实时同步，请点击「发 GitHub Issue ↗」或「复制同步 Markdown」更新 <code>docs/COLLABORATOR_SYNC.md</code>，或导出 JSON 合并。
       </div>
       <div class="btn-row">
         <button class="primary" id="btnExportMd">复制同步 Markdown</button>
@@ -1275,9 +1275,9 @@ python scripts/run_v03_innovations.py --mode all</pre>
         },
         {
           id: "D-02", direction: "P1_WHY", severity: "P0", category: "范式定位",
-          title: "ARC-AGI 评测暂非官方 Few-Shot 3-Pair 隐含规则归纳",
+          title: "ARC-Ops 评测暂非官方 ARC Prize Few-Shot 3-Pair 规则归纳",
           sweepRef: "S-06 · scripts/run_tiny_benchmarks.py",
-          desc: "当前 ARC 实验给定 z_goal 评测 12 种视觉算子的潜空间组合搜索（96.2% / H=5: 75.0%），并非官方 ARC Prize 给定 3 个 demo pair 盲猜隐藏变换规则的设置。",
+          desc: "当前 Goal-Conditioned ARC-Ops 给定 z_goal 评测 12 种视觉算子的潜空间组合搜索（96.2% / H=5: 75.0%），并非官方 ARC Prize 给定 3 个 demo pair 盲猜隐藏变换规则。对外表述已诚实区分。",
           fix: "构建真正回答「为什么需要 System 2 × System 1.5」的闭环：Qwen3.5 从 3 个 demo pair 归纳候选规则，MicroJEPA 在全部 demo pair 上验证潜空间一致性得分。",
           status: "Open", author: "@core", owner: "", votes: 5, voted: false, custom: false, createdAt: "2026-12-18", comments: []
         },
