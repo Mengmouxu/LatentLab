@@ -3,7 +3,7 @@
 
 - [ ] **Track 1 (`Why JEPA?`)** — Positioning, fair baselines, Pareto scaling, System 2 × 1.5 hybrid
 - [ ] **Track 2 (`How Next-Gen JEPA?`)** — Anti-collapse, duality, stochastic rollouts, POMDP memory, MCTS/H-JEPA
-- [ ] **Downstream Community Track** — Live OS Skydive / MineRL / closed-loop simulator plugin
+- [ ] **Downstream Community Track** — Live desktop CUA OS driver / MineRL / closed-loop simulator plugin
 - [ ] **Repo Hygiene / Docs / Tests**
 
 ## Linked Issue / Defect / Sweep

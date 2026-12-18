@@ -4,11 +4,11 @@
 
 ## 1. Repository Identity (Locked)
 - **Name:** `LatentDive` (`v0.3.0`, Apache-2.0) — keep this name and package slug.
-- **Single Primary Mission:** *A reproducible, honest JEPA-for-Control science bench & millisecond latent search engine.*
+- **Single Primary Mission:** *Move beyond toy JEPA settings — probe action-conditioned JEPA from real application angles (Desktop CUA, Robotics, 3D FPS, 3D voxel exploration, strategy/physics games, visual operator search) to answer Why JEPA and How to build next-gen JEPA.*
 - **Two Research Pillars:**
   1. **Track 1 (`P1_WHY`):** Positioning JEPA — *"Why JEPA?"* (speed/search moat, fair Pareto vs. Flow-Diff / VQ-AR / VLM, System 2 × System 1.5 synergy).
   2. **Track 2 (`P2_HOW`):** Diagnosing JEPA's limits — *"How to build next-gen JEPA?"* (collapse phase map, dense vs. sparse duality, stochastic rollouts, POMDP memory, long-horizon deadlocks, LR/optim tuning).
-- **Out-of-Scope for Core Sprint (Downstream Community Plugin Tracks):** Do **not** build live OS screen capture/injection (`Live OS Skydive`) or full JVM `MineRL-VPT` loops unless explicitly assigned — keep them isolated under `latentdive/runtime/` and `latentdive/adapters/minecraft.py`.
+- **Out-of-Scope for Core Sprint (Downstream Community Plugin Tracks):** Do **not** build live OS desktop screen capture/injection or full JVM `MineRL-VPT` loops unless explicitly assigned — keep them isolated under `latentdive/runtime/` and `latentdive/adapters/minecraft.py`.
 
 ## 2. Hard Invariants (Never Break or Misstate)
 1. **Scientific Honesty & Provenance (`0% Full SFT`):**

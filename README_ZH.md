@@ -4,7 +4,7 @@
 
 ### *可复现、诚实评测的 JEPA-for-Control 科学实验台与极速潜空间搜索底座*
 
-**我们不宣称做 6 个商业级产品——我们做全世界最干净、最诚实、最好复现的开源实验台，只回答两个核心问题：*为什么做 JEPA？* 和 *未来 JEPA 怎么做？***
+**超越过于 toy 的早期 JEPA 设定——从真实应用视角系统 Probe 动作条件 JEPA，集中回答两个问题：*为什么做 JEPA？* 和 *未来 JEPA 怎么做？***
 
 [![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_7%2F7-137333.svg)](docs/ci-template.yml)
 [![Version](https://img.shields.io/badge/Version-v0.3.0-1A73E8.svg)](pyproject.toml)
@@ -25,15 +25,15 @@
 
 ---
 
-## 为什么定位成「科学实验台」，而不是「开源 Skydive」？
+## 为什么从应用视角 Probe JEPA？
 
-如果同时承诺做开源 Skydive 桌面 Agent、MineRL Minecraft、机器人控制和科学实验台，结果往往是每个方向都差一口气，还会透支社区信誉。**LatentDive 的唯一主定位非常明确**：
+此前不少 JEPA 控制实验停留在偏 toy 的设定（简单 2D 点移动或极简合成场景），很容易掩盖真实应用里才暴露的核心矛盾：**静态背景坍塌、小物体失明、随机分支退化、部分可观测 POMDP 盲区和长程死锁**。
 
-1. **核心卖点是「替 JEPA 找出路」**：
-   - **方向一 · 探索 JEPA 的定位（*Why JEPA?*）**：量化毫秒级并行潜空间搜索护城河（`B=128` 仅 `3.25 ms` / `40.4 ms`）、与 VLM (`Qwen3.5`) 的 **System 2 × System 1.5** 互补收益（`Goal-Conditioned ARC-Ops` `32.5% → 92.5%`）、以及公平的精度-延迟 Pareto 边界（含待补 `S-06` LoRA-SFT `Qwen3.5-2B`）。
-   - **方向二 · 分析 JEPA 现有的问题（*How Next-Gen JEPA?*）**：系统解剖并做参数搜索攻克坍塌相变边界（`S-02`）、稠密 (`2048`) vs 稀疏 (`Breakout/Snake/MiniCraft3D`) 表征二象性（`S-01`）、随机分支退化（`S-03`）、10+ 步多箱死锁（`S-04`）与单帧 3D POMDP 盲区（`S-05`）。
-2. **`Minecraft / 2048 / ARC-Ops / Snake / Breakout / CUA` 是标准探针环境**：用来干净、受控地验证上面两个命题，而不是同时承诺做 6 个商业级产品。
-3. **`实机 OS Skydive` 与 `真实 MineRL-VPT` 明确定位为下游插件 / 社区认领 Track**：目前仓库提供经单测验证的协议编解码器与 Human-Yield 安全接口，真实 OS/JVM 闭环留待主实验线发声后与社区贡献者共同补齐，绝不提前夸大。
+**LatentDive 把 JEPA 放进真实、贴近应用的控制探针里统一检验**：
+
+1. **方向一 · 探索 JEPA 的定位（*Why JEPA?*）**：在桌面 CUA（`Mind2Web+AC`）、机器人（`LIBERO`）、3D FPS（`ViZDoom`）和闭环游戏/推理场景中，量化毫秒级并行潜空间搜索护城河（`B=128` 仅 `3.25 ms` / `40.4 ms`）、与 VLM (`Qwen3.5`) 的 **System 2 × System 1.5** 互补收益（`Goal-Conditioned ARC-Ops` `32.5% → 92.5%`），并补齐公平的 LoRA-SFT Pareto 曲线（`S-06`）。
+2. **方向二 · 分析 JEPA 现有的问题（*How Next-Gen JEPA?*）**：直面真实应用里暴露出的短板，用 **LR/优化器调优（`S-00`/`S-00b`）**、反坍塌相图（`S-02`）、稠密 vs 稀疏表征二象性（`S-01`）、随机动力学（`S-03`）、长程死锁（`S-04`）与 3D 时序记忆（`S-05`）给出下一代改进路径。
+3. **清晰的下游社区 Track**：`桌面 CUA 实机驱动` 与 `真实 MineRL-VPT` 目前提供经过单测的协议编解码器与 Human-Yield 安全接口，作为下游插件与社区贡献者共同推进。
 
 ---
 
@@ -45,7 +45,7 @@
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | 核心闭环探针 | **已验证**（纯 `64×64` RGB 闭环评测） | `100% From Scratch`（自监督 + 离线 BC/V） |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`**（`321.1M`, 384px） | 离线 Held-Out 探针 | **已验证（离线）**（1/3 步潜空间、IDM、Policy、KV-MPPI；**尚未接闭环模拟器 SR**） | `冻结 V-JEPA 2 主干 + 从头训 Predictor` |
 | **`Qwen3.5-0.8B / 2B`** | VLM 对照基线 | **纯 Zero-Shot**（补 LoRA-SFT 见 `S-06` / `D-01`） | `Pretrained Zero-Shot` |
-| **`Live OS Skydive` / `真实 MineRL-VPT` / `OSWorld`** | 下游社区插件 Track | **接口 / Dry-run 已就绪**（无实机截屏与键鼠注入） | 社区认领待开发 |
+| **`桌面 CUA 实机驱动` / `真实 MineRL-VPT` / `OSWorld`** | 下游社区插件 Track | **接口 / Dry-run 已就绪**（无实机截屏与键鼠注入） | 社区认领待开发 |
 
 ---
 

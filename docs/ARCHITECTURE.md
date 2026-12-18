@@ -63,4 +63,4 @@ Earlier `v0.1` experiments fed **predicted** latents `ẑ_{t+1}` into an IDM hea
 | Layer | Examples | Implementation Status |
 | :--- | :--- | :--- |
 | **Core Science Bench (Verified)** | `Goal-Conditioned ARC-Ops`, `2048`, `Sokoban`, `Snake`, `Breakout`, `MiniCraft3D`, offline held-out `LIBERO`/`ViZDoom`/`Mind2Web+AC` | Reproducible closed-loop pixel probes & offline held-out 384px evaluations (`benchmarks/*.json`) |
-| **Downstream Plugin Tracks (Community)** | `LiveMinecraftOSBridge` / `MineRLBridge` / `SkydiveRuntime` (OS screen capture & input injection) | Protocol codecs & dry-run human-yield safety hooks implemented & unit-tested; **real OS / JVM loops are NOT shipped yet** |
+| **Downstream Plugin Tracks (Community)** | `LiveMinecraftOSBridge` / `MineRLBridge` / desktop CUA runtime (`latentdive/runtime/skydive.py`) | Protocol codecs & dry-run human-yield safety hooks implemented & unit-tested; **real OS / JVM loops are NOT shipped yet** |

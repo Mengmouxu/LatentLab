@@ -4,7 +4,7 @@
 
 ### *A reproducible, honest JEPA-for-Control science bench & millisecond latent search engine.*
 
-**Not another hype wrapper claiming to ship six finished products — an open, controlled workbench answering two questions: *Why JEPA?* and *How to build next-gen JEPA?***
+**Moving beyond toy JEPA benchmarks: probing action-conditioned JEPA from real application angles to answer *Why JEPA?* and *How to build next-gen JEPA?***
 
 [![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_7%2F7-137333.svg)](docs/ci-template.yml)
 [![Version](https://img.shields.io/badge/Version-v0.3.0-1A73E8.svg)](pyproject.toml)
@@ -49,14 +49,14 @@
 
 ## Honest Scope: Probe Suites vs. Downstream Community Tracks
 
-To keep claims airtight, **LatentDive separates verified benchmark probes from downstream community-driven plugin tracks**. Environments like `2048`, `ARC-Ops`, `Snake`, `Breakout`, `MiniCraft3D`, and `Mind2Web` serve as **controlled scientific probes** — we do not claim to ship six commercial-ready products today.
+Most prior JEPA control evaluations stop at overly toy settings (simple 2D reachers or synthetic dots) that hide static-background collapse, small-object blindness, stochastic branching drift, and multi-step deadlocks. **LatentDive probes JEPA across realistic, application-driven control suites** — Desktop CUA (`Mind2Web+AC`), Robotics (`LIBERO`), 3D FPS (`ViZDoom`), 3D voxel exploration (`MiniCraft3D`), strategy/physics games (`2048`, `Sokoban`, `Snake`, `Breakout`), and visual operator search (`Goal-Conditioned ARC-Ops`).
 
 | Component | Role | Status Today |
 | :--- | :--- | :--- |
 | **`Goal-Conditioned ARC-Ops`** (official `fchollet/ARC-AGI` grids, 12 ops) | Core Closed-Loop Probe | **Verified** — *Note: given `z_goal` for latent operator search, **NOT** official ARC Prize few-shot rule induction!* |
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | Core Closed-Loop Probes | **Verified** — Raw `64×64` RGB closed-loop eval (`benchmarks/*.json`) |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`** (`321.1M`, 384px) | Offline Held-Out Probes | **Verified (Offline)** — 1-step/3-step latent, IDM, Policy & KV-MPPI metrics (*not yet closed-loop simulator SR*) |
-| **`Live OS Skydive`** (`latentdive/runtime/skydive.py`) | Downstream Community Track | **Interface / Dry-Run Ready** — human-yield safety hooks unit-tested; **no live OS screen capture/injection yet** |
+| **`Live Desktop CUA OS Drivers`** (`latentdive/runtime/skydive.py`) | Downstream Community Track | **Interface / Dry-Run Ready** — human-yield safety hooks unit-tested; **no live OS screen capture/injection yet** |
 | **`Real MineRL / VPT` & `OSWorld` / `LIBERO` Sim Rollouts** | Downstream Community Track | **Codec / Bridge Ready** — `MinecraftActionCodec`, `MineRLBridge`, `parse_vpt_jsonl` unit-tested; **no real JVM/OS run yet** |
 
 > **Training Provenance (`0% Full SFT`):** Micro models (`MicroJEPA`, `JEPA-V`, `FlowDiff-WM`, `VQ-AR`) are **100% from scratch**. Macro `321.1M` freezes `facebook/vjepa2-vitg-fpc64-384` (`0` params tuned) and trains the predictor from scratch. `Qwen3.5-0.8B/2B` baselines are currently **pretrained zero-shot** (`S-06` LoRA-SFT is queued).
@@ -167,7 +167,7 @@ LatentDive/
 │   ├── models/                  # predictor.py (321M), micro_jepa.py (13.9M / JEPA-V / LTT-A*), baselines.py
 │   ├── envs/                    # Goal-Conditioned ARC-Ops, 2048, Sokoban, MiniCraft3D, Snake, Breakout
 │   ├── planner/mppi.py          # GPU-parallel KV-Cached Latent MPPI
-│   ├── runtime/skydive.py       # Downstream plugin interface (dry-run + human-yield safety)
+│   ├── runtime/skydive.py       # Desktop CUA runtime interface (dry-run + human-yield safety)
 │   ├── data/ & visualizer/      # Fast .safetensors loader & spatial delta heatmap renderer
 ├── benchmarks/                  # Raw JSON artifacts + eval_tri_domain.py
 ├── scripts/                     # Training, showdown, ablation, v0.3 sweep & figure renderers

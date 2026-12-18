@@ -14,7 +14,7 @@
 | :--- | :--- | :--- |
 | **`P1_WHY` · 方向一：探索 JEPA 的定位** | **Why JEPA?** | Parallel latent search moat, fair Pareto vs. `FlowDiff` / `VQ-AR` / `Qwen3.5` (Zero-Shot & LoRA-SFT), System 2 × System 1.5 hybrid, 3-seed stats. |
 | **`P2_HOW` · 方向二：分析 JEPA 现有的问题** | **How to build next-gen JEPA?** | **LR/optimizer tuning (`S-00`/`S-00b`)**, anti-collapse phase map (`S-02`), dense vs. sparse duality (`S-01`), stochastic rollouts (`S-03`), long-horizon deadlocks (`S-04`), 3D POMDP memory (`S-05`), `CollapseGuard`. |
-| **`OUT_OF_SCOPE` · 下游社区插件 Track** | *Community PRs later* | Live OS Skydive screen capture/injection (`latentdive/runtime/skydive.py`), real JVM `MineRL / VPT` training (`latentdive/adapters/minecraft.py`), full `OSWorld` harness. **Do not divert core GPU sprint here.** |
+| **`OUT_OF_SCOPE` · 下游社区插件 Track** | *Community PRs later* | Live OS desktop CUA screen capture/injection (`latentdive/runtime/skydive.py`), real JVM `MineRL / VPT` training (`latentdive/adapters/minecraft.py`), full `OSWorld` harness. **Do not divert core GPU sprint here.** |
 
 **Strict Training Provenance (`0% Full SFT`):**
 - `MicroJEPA` / `JEPA-V` / `FlowDiff-WM` / `VQ-AR`: **100% From Scratch** (random init; ARC-Ops uses pure self-sup dynamics + search, no policy head; games use offline BC/MC-return heads).
@@ -72,7 +72,7 @@ Status definitions: **`DONE`** (verified raw JSON in `benchmarks/` — do not ov
 
 | ID | Track | Current State | Wait Condition |
 | :---: | :--- | :--- | :--- |
-| **`C-01`** | **Live OS Skydive** (`ScreenCaptureKit`/`PipeWire`/`DXGI`) | Protocol + human-yield dry-run ready (`latentdive/runtime/skydive.py`) | Community PR / after `S-00`, `S-06`, `I-01` land |
+| **`C-01`** | **Live Desktop CUA OS Drivers** (`ScreenCaptureKit`/`PipeWire`/`DXGI`) | Protocol + human-yield dry-run ready (`latentdive/runtime/skydive.py`) | Community PR / after `S-00`, `S-06`, `I-01` land |
 | **`C-02`** | **Real `MineRL / VPT` & `LIBERO` / `OSWorld` Closed-Loop Sim** | Codec/bridge ready (`latentdive/adapters/minecraft.py`) | Community PR / dedicated real-loop milestone (`v0.5`) |
 
 ---
@@ -103,7 +103,7 @@ Status definitions: **`DONE`** (verified raw JSON in `benchmarks/` — do not ov
 | **`D-04`** | `P2_HOW` | `P1` | `2048 d=4` 随机刷块退化 (`3,772 → 3,461`) | `S-03` | `Open` |
 | **`D-05`** | `P2_HOW` | `P1` | `MiniCraft3D` 单帧无小地图 POMDP 盲区 (`2.55`) | `S-05` | `Open` |
 | **`D-06`** | `P2_HOW` | `P1` | `Sokoban` 卡死在 `45%`（10+ 步多箱死锁） | `S-04` | `Open` |
-| **`D-07`** | `OUT_OF_SCOPE` | `P1` | 实机 OS Skydive / 真实 MineRL-VPT 未端到端闭环 | `C-01`, `C-02` | `Deferred (Community)` |
+| **`D-07`** | `OUT_OF_SCOPE` | `P1` | 桌面 CUA 实机驱动 / 真实 MineRL-VPT 未端到端闭环 | `C-01`, `C-02` | `Deferred (Community)` |
 | **`D-08`** | `P1_WHY` | `P2` | 消融与 `H=1..5` 目前单随机种子 | `T-03` | `Open` |
 | **`D-09`** | `P2_HOW` | `P2` | 反坍塌超参需人工盯盘，缺少 `CollapseGuard` | `S-02`, `T-12` | `Open` |
 | **`D-10`** | `P1_WHY` | `P1` | 缺少自然语言 → `V-JEPA 2 z_goal` 投影层 | `T-04` | `Open` |

@@ -5,7 +5,7 @@ Thanks for joining! **LatentDive** is a **reproducible, honest JEPA-for-Control 
 1. **Track 1 — Positioning JEPA (*"Why JEPA?"*):** Fair Pareto comparisons against Flow-Diffusion, VQ-AR, and VLMs (`Qwen3.5` Zero-Shot & LoRA-SFT), latency/throughput scaling laws, and System-2 × System-1.5 hybrids.
 2. **Track 2 — Diagnosing JEPA's Limits (*"How to Build Next-Gen JEPA?"*):** Anti-collapse phase boundaries (`S-02`), Dense vs. Sparse representation duality (`S-01`), stochastic rollouts (`S-03`), long-horizon planning & deadlocks (`S-04`), and 3D POMDP temporal memory (`S-05`).
 
-> **Note on Scope:** `Live OS Skydive` (macOS/Linux/Windows screen capture & injection) and real `MineRL / VPT` training are explicitly scoped as **Downstream Community Plugin Tracks** — welcome as modular PRs, separate from the core science bench.
+> **Note on Scope:** Live OS desktop CUA drivers (macOS/Linux/Windows screen capture & injection) and real `MineRL / VPT` training are scoped as **Downstream Community Plugin Tracks** — welcome as modular PRs, separate from the core probe & benchmark suite.
 
 ## High-Impact Contribution Areas
 
@@ -16,7 +16,7 @@ Thanks for joining! **LatentDive** is a **reproducible, honest JEPA-for-Control 
 - **Unit Tests & Repro Hygiene (`tests/`):** Expand CPU-safe tests (losses, anti-collapse metrics, datasets, baselines) and consolidate standalone `scripts/` into clean config-driven runners.
 
 ### Downstream Community Plugin Tracks
-- **Live OS Skydive Backends (`latentdive/runtime/`):** Plug `ScreenCaptureKit` (macOS), `PipeWire`/`ydotool` (Linux), or `DXGI`/`UIA` (Windows) into `SkydiveRuntime` with instant human-yield safety.
+- **Live Desktop CUA OS Backends (`latentdive/runtime/`):** Plug `ScreenCaptureKit` (macOS), `PipeWire`/`ydotool` (Linux), or `DXGI`/`UIA` (Windows) into the desktop runtime interface with instant human-yield safety.
 - **Real Minecraft & Closed-Loop Simulators (`latentdive/adapters/minecraft.py`):** Connect real `MineRL`/`MineDojo`/VPT datasets, or closed-loop `LIBERO` / `OSWorld` / `ViZDoom` evaluation wrappers.
 
 ## Development Setup
