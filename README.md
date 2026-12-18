@@ -58,7 +58,7 @@ Trained jointly on **5,883 real 6-step trajectories** (`35,298` frames) and eval
 | **CUA Skydive** (`Mind2Web` + `AndroidControl`) | **+11.1%** | **+18.1%** | `0.8090` | `0.151` / **80.3%** | `0.152` / **78.0%** | **2,097 FPS** | `398.3 ms` | **+17.5%** |
 
 <div align="center">
-<img src="assets/training_curves.png" alt="LatentDive 4x H200 Training & Held-Out Validation Curves" width="90%"/>
+<img src="assets/card_reply4_anticollapse_v2.png" alt="LatentDive Anti-Collapse Suite & 4x H200 Training Curves" width="92%"/>
 </div>
 
 ---
