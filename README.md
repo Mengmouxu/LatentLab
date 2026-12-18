@@ -15,7 +15,7 @@
 
 <br/>
 
-**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Minecraft & Games SDK](docs/MINECRAFT_AND_GAMES_SDK.md) · [Collaborator Sync](docs/COLLABORATOR_SYNC.md) · [Interactive Defect Board](demo/collaborator_board.html) · [Interactive Demo](demo/index.html)**
+**[Collaborator Sync Doc (Start Here)](docs/COLLABORATOR_SYNC.md) · [Interactive Defect & Param Board](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Minecraft & Games SDK](docs/MINECRAFT_AND_GAMES_SDK.md) · [Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Interactive Demo](demo/index.html)**
 
 <br/>
 
@@ -28,6 +28,22 @@
 *All 6 worlds running simultaneously in JEPA latent space — **Left:** Real-World `321M` V-JEPA 2 (`LIBERO Robotics` · `ViZDoom 3D FPS` · `Mind2Web Desktop CUA Skydive`). **Right:** End-to-End Closed-Loop `13.9M` Pixel MicroJEPA (`2048` · `Official ARC-AGI 96.2%` · `Sokoban`) + Controlled 4-Way Showdown vs Flow-Diffusion, VQ-AR GPT & `Qwen3.5-2B`.*
 
 </div>
+
+---
+
+## Start Here — Collaborator Context Sync & Research Docs
+
+> [!IMPORTANT]
+> **合作者先看这里（3 分钟对齐全部进度、口径红线、参数搜索与缺陷）：**
+> - **主对齐文档：** [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) — 全实验总账本、**From-Scratch vs Frozen vs Zero-Shot（0% Full SFT）** 边界、参数搜索矩阵（`S-01`~`S-06`）、缺陷登记簿（`D-01`~`D-12`）与 `v0.4` TODO。
+> - **交互式缺陷 & 参数看板：** [`demo/collaborator_board.html`](demo/collaborator_board.html) — 浏览器直接打开，按两大方向筛选、在线新增缺陷/评论/投票、认领参数搜索并记录最优超参，一键导出 Markdown 或提 [GitHub Issue](.github/ISSUE_TEMPLATE/defect_or_gap.md)。
+> - **其余核心文档：** [`docs/BESTPAPER_EVALUATION.md`](docs/BESTPAPER_EVALUATION.md)（顶会消融与公平评测）· [`docs/MINECRAFT_AND_GAMES_SDK.md`](docs/MINECRAFT_AND_GAMES_SDK.md)（通用游戏 & MC 接口）· [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)。
+
+### Two-Pillar Research Agenda (两大核心研究方向)
+
+Every experiment, ablation, and hyperparameter sweep in this repository serves two concrete questions:
+1. **方向一 · 探索 JEPA 的定位 (*"Why JEPA?"*):** Quantify JEPA's irreplaceable niche in millisecond parallel latent search (`B=128` in `3.25 ms` / `40.4 ms`), fair Pareto frontiers against Flow-Diffusion, VQ-AR, and `Qwen3.5` (Zero-Shot & upcoming LoRA-SFT `S-06`), and System-2 × System-1.5 VLM+JEPA complementarity (`32.5% → 92.5%` ARC).
+2. **方向二 · 分析 JEPA 现有的问题 (*"How to Build Next-Gen JEPA?"*):** Dissect and systematically sweep solutions for collapse phase boundaries (`S-02`), Dense (`2048`) vs. Sparse (`Breakout`/`Snake`) representation duality (`S-01`), stochastic branching drift at `d=4` (`S-03`), long-horizon deadlocks (`S-04`, `H-JEPA` + MCTS), and single-frame 3D POMDP memory (`S-05`).
 
 ---
 
@@ -44,12 +60,6 @@ Yet Skydive is macOS-only, cloud-tethered, and powered by a massive proprietary 
 | **OpenAI Skydive** | Cloud Audio-Visual AR Stream | Fast (macOS only) | ✗ | ✗ | Cloud Only | ~10–20 FPS |
 | **Pixel World Models** | Diffusion / Video Generation | Blurry UI text | Slow | Slow | Heavy | ~2–10 FPS |
 | **LatentDive (Ours)** | **Causal V-JEPA 2 + Action Predictor** | **✓ (Cross-OS)** | **✓** | **✓** | **100% Local** | **2,000+ FPS (Policy) / 5 Hz (K=128 MPPI)** |
-
-### Two-Pillar Research Agenda ([Collaborator Sync Doc](docs/COLLABORATOR_SYNC.md) · [Interactive Board & Param Sweeps](demo/collaborator_board.html))
-
-Every experiment, ablation, and hyperparameter sweep in this repository serves two concrete questions:
-1. **Pillar 1 — Positioning JEPA (*"Why JEPA?"*):** Quantify JEPA's irreplaceable niche in millisecond parallel latent search (`B=128` in `3.25 ms` / `40.4 ms`), fair Pareto frontiers against Flow-Diffusion, VQ-AR, and `Qwen3.5` (Zero-Shot & upcoming LoRA-SFT `S-06`), and System-2 × System-1.5 VLM+JEPA complementarity (`32.5% → 92.5%` ARC).
-2. **Pillar 2 — Diagnosing JEPA's Current Limits (*"How to Build Next-Gen JEPA?"*):** Dissect and systematically sweep solutions for collapse phase boundaries (`S-02`), Dense (`2048`) vs. Sparse (`Breakout`/`Snake`) representation duality (`S-01`), stochastic branching drift at `d=4` (`S-03`), long-horizon deadlocks (`S-04`, `H-JEPA` + MCTS), and single-frame 3D POMDP memory (`S-05`).
 
 ---
 
