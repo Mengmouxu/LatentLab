@@ -15,7 +15,7 @@
 - **Seeds & Raw JSON:** (e.g., `3 seeds`, saved to `benchmarks/xxx.json`)
 
 ## Checklist
-- [ ] `ruff check latentdive/ tests/` passes with 0 errors
+- [ ] `ruff check latentlab/ tests/` passes with 0 errors
 - [ ] `pytest -v tests/` passes on CPU
 - [ ] No hardcoded personal paths (e.g. `/pfs/`, `/root/`, `/home/`)
 - [ ] No large checkpoints (`.pt` / `.safetensors`) or raw datasets committed

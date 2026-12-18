@@ -19,9 +19,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
-from latentdive.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
+from latentlab.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from scripts.run_tiny_benchmarks import collect_arc_data, to_tensor_img
 
 
@@ -60,7 +60,7 @@ def eval_arc_model(model, mode: str, device: torch.device, n_puzzles: int = 80, 
         true_next_g = ARCWorldEnv.render_rgb(
             ARCWorldEnv(arc_root="./data_cache/arc_agi", split="evaluation", grid_size=10).step(true_prog[0])[0]
             if False
-            else __import__("latentdive.envs.arc_agi", fromlist=["apply_arc_primitive"]).apply_arc_primitive(g0, true_prog[0]),
+            else __import__("latentlab.envs.arc_agi", fromlist=["apply_arc_primitive"]).apply_arc_primitive(g0, true_prog[0]),
             size=64,
         )
         x_true1 = to_tensor_img(true_next_g).unsqueeze(0).to(device)

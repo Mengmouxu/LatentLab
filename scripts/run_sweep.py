@@ -1,4 +1,4 @@
-"""Config-driven LR & Hyperparameter Sweep Launcher for LatentDive (v0.4).
+"""Config-driven LR & Hyperparameter Sweep Launcher for LatentLab (v0.4).
 
 Reads structured sweep definitions from `configs/sweeps_lr_hparam.yaml`.
 Supports:
@@ -72,8 +72,8 @@ def run_s00_stage1_arc(
 ) -> None:
     import torch
 
-    from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
-    from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+    from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
+    from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
     from scripts.run_bestpaper_ablations import bootstrap_ci95, effective_rank
     from scripts.run_tiny_benchmarks import collect_arc_data, to_tensor_img
 
@@ -206,7 +206,7 @@ def run_s00_stage1_arc(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="LatentDive config-driven LR & hyperparameter sweep launcher.")
+    p = argparse.ArgumentParser(description="LatentLab config-driven LR & hyperparameter sweep launcher.")
     p.add_argument("--config", type=str, default="configs/sweeps_lr_hparam.yaml")
     p.add_argument("--sweep", type=str, default="ALL", help="Sweep key in YAML or ALL.")
     p.add_argument("--dry-run", action="store_true", help="Print expanded trial matrix without running GPUs.")

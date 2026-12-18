@@ -5,7 +5,7 @@ B in {1, 4, 16, 64, 128} — the exact bottleneck of Tree/Beam/MPPI Latent Range
   1. MicroJEPA (13.9M, 64px latent 8x8 -> single-pass AdaLN DiT)
   2. FlowDiff-WM (16.7M, 64px pixel Rectified Flow UNet — 4-step & 8-step Euler)
   3. VQ-AR-WM (15.3M, 64px VQ-Tokenizer + KV-Cached Causal GPT — 64 sequential tokens)
-  4. Macro LatentDive V-JEPA 2 Predictor (321M, 384px 24x24 latent tokens — single-pass)
+  4. Macro LatentLab V-JEPA 2 Predictor (321M, 384px 24x24 latent tokens — single-pass)
 """
 
 from __future__ import annotations
@@ -16,10 +16,10 @@ from pathlib import Path
 
 import torch
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES
-from latentdive.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
-from latentdive.models.predictor import LatentDiveConfig, LatentDiveWorldModel
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES
+from latentlab.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
 
 
 def time_fn(fn, warmup: int = 5, iters: int = 20) -> float:
@@ -90,11 +90,11 @@ def main() -> None:
             flush=True,
         )
 
-    # Also benchmark Macro 321M LatentDive V-JEPA 2 Predictor (384x384 -> 12x12 = 144 spatial tokens)
+    # Also benchmark Macro 321M LatentLab V-JEPA 2 Predictor (384x384 -> 12x12 = 144 spatial tokens)
     del jepa, flow, ar
     torch.cuda.empty_cache()
-    mcfg = LatentDiveConfig()
-    macro = LatentDiveWorldModel(mcfg).to(device).eval()
+    mcfg = LatentLabConfig()
+    macro = LatentLabWorldModel(mcfg).to(device).eval()
     s_tok = mcfg.spatial_h * mcfg.spatial_w
     for b in [1, 4, 16, 64, 128]:
         z_m = torch.randn(b, 1, s_tok, mcfg.latent_dim, device=device, dtype=torch.bfloat16)

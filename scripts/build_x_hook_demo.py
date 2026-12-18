@@ -49,7 +49,7 @@ def main() -> None:
     tiny_frames = read_gif_frames(assets / "tiny_benchmarks_demo.gif")
 
     W, H, FPS = 1280, 720, 24
-    out_mp4 = assets / "latentdive_x_demo.mp4"
+    out_mp4 = assets / "latentlab_x_demo.mp4"
     writer = cv2.VideoWriter(str(out_mp4), cv2.VideoWriter_fourcc(*"mp4v"), float(FPS), (W, H))
 
     # 36 keyframes * 8 video frames = 288 frames = 12.0s crisp X-native loop!
@@ -71,7 +71,7 @@ def main() -> None:
         cv2.line(canvas, (0, 66), (W, 66), (56, 189, 248), 2)
         cv2.putText(
             canvas,
-            "LATENTDIVE // FASTEST CONTROL + STRONGEST LATENT-SPACE SEARCH (JEPA)",
+            "LATENTLAB // FASTEST CONTROL + STRONGEST LATENT-SPACE SEARCH (JEPA)",
             (22, 30),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.74,
@@ -139,7 +139,7 @@ def main() -> None:
         cv2.rectangle(canvas, (24, H - 14), (24 + prog_w, H - 8), (56, 189, 248), -1)
         cv2.putText(
             canvas,
-            f"Sokoban Unseen: {s_soko:.1f}% (14.6x Rand)  |  2048 Peak: 10,064 (1024 Tile!)  |  Open-Source v0.2.0-beta -> github.com/WayneJin0918/LatentDive",
+            f"Sokoban Unseen: {s_soko:.1f}% (14.6x Rand)  |  2048 Peak: 10,064 (1024 Tile!)  |  Open-Source v0.2.0-beta -> github.com/WayneJin0918/LatentLab",
             (24, H - 24),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.44,
@@ -155,8 +155,8 @@ def main() -> None:
 
     writer.release()
     # Save crisp preview frame for visual QA & X video poster
-    Image.fromarray(key_rgb_list[len(key_rgb_list) // 2]).save(assets / "latentdive_x_demo_poster.png")
-    print(f"[XHookDemo] Saved {out_mp4} (12.0s, 1280x720) & latentdive_x_demo_poster.png")
+    Image.fromarray(key_rgb_list[len(key_rgb_list) // 2]).save(assets / "latentlab_x_demo_poster.png")
+    print(f"[XHookDemo] Saved {out_mp4} (12.0s, 1280x720) & latentlab_x_demo_poster.png")
 
 
 if __name__ == "__main__":

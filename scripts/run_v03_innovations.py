@@ -1,4 +1,4 @@
-"""LatentDive v0.3 Innovations & Multi-Game / Minecraft 3D Benchmark Runner (4x NVIDIA H200).
+"""LatentLab v0.3 Innovations & Multi-Game / Minecraft 3D Benchmark Runner (4x NVIDIA H200).
 
 Modes (run in parallel across GPUs 0, 1, 2, 3):
   --mode innovations : Controlled evaluation of v0.3 test-time search innovations on v0.2 checkpoints:
@@ -21,7 +21,7 @@ from typing import Dict, List
 import numpy as np
 import torch
 
-from latentdive.envs import (
+from latentlab.envs import (
     ARC_ACTION_NAMES,
     ARCWorldEnv,
     BreakoutWorldEnv,
@@ -30,7 +30,7 @@ from latentdive.envs import (
     SnakeWorldEnv,
     SokobanEnv,
 )
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from scripts.run_tiny_benchmarks import to_tensor_img
 
 

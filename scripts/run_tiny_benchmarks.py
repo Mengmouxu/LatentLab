@@ -19,15 +19,15 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
-from latentdive.envs.game2048 import (
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
+from latentlab.envs.game2048 import (
     ACTION_NAMES_2048,
     Game2048Env,
     expert_action_2048,
     heuristic_score,
 )
-from latentdive.envs.sokoban import SOKOBAN_ACTION_NAMES, SokobanEnv
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.envs.sokoban import SOKOBAN_ACTION_NAMES, SokobanEnv
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 
 
 def to_tensor_img(rgb_u8: np.ndarray) -> torch.Tensor:

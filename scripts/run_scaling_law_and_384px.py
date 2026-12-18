@@ -2,7 +2,7 @@
 
 GPU 3 Script measuring two pillars of the JEPA thesis:
   1. Test-Time Latent Search Scaling Law on official ARC-AGI (beam 1 -> 48, depth 1 -> 3)
-  2. Real-World 384x384 Scale Comparison: our 321M LatentDive V-JEPA 2 Predictor vs a matched-scale
+  2. Real-World 384x384 Scale Comparison: our 321M LatentLab V-JEPA 2 Predictor vs a matched-scale
      320M-param 384x384 Flow-Diffusion UNet (4-step, 8-step, and 50-step H3-World-class projection)
      across parallel rollout batches B in {1, 4, 16, 64, 128}.
 """
@@ -17,10 +17,10 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
-from latentdive.models.baselines import FlowDiffusionWorldModel
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
-from latentdive.models.predictor import LatentDiveConfig, LatentDiveWorldModel
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
+from latentlab.models.baselines import FlowDiffusionWorldModel
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
 
 
 def to_tensor_img(img_u8: np.ndarray) -> torch.Tensor:
@@ -103,8 +103,8 @@ def main() -> None:
 
     # Part B: Real-World 384x384 Scale Comparison (Macro 321M JEPA vs 384px Latent/Pixel Flow-Diffusion UNet)
     del jepa; torch.cuda.empty_cache()
-    mcfg = LatentDiveConfig()
-    macro_jepa = LatentDiveWorldModel(mcfg).to(device).eval()
+    mcfg = LatentLabConfig()
+    macro_jepa = LatentLabWorldModel(mcfg).to(device).eval()
     jepa_p = round(sum(p.numel() for p in macro_jepa.parameters()) / 1e6, 1)
 
     # Clean 384px Flow-Diffusion UNet working in 48x48x4 SD-style VAE latent space (~130M)

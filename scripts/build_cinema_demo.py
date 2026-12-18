@@ -1,4 +1,4 @@
-"""Luminous Editorial Cinema Trailer (26.0s @ 30fps H.264) & Studio Cards for LatentDive v0.2.0-beta.
+"""Luminous Editorial Cinema Trailer (26.0s @ 30fps H.264) & Studio Cards for LatentLab v0.2.0-beta.
 
 Styled in the calm, airy Epoch AI / Wenhao Chai light editorial aesthetic (wenhaochai.com):
   - Pure #FFFFFF paper canvas, crisp #DADCE0 hairline frames, delicate #E8F0FE cobalt tints
@@ -27,7 +27,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv, apply_arc_primitive
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv, apply_arc_primitive
 from scripts.demo_gfx import (
     BLUE,
     BLUE_INK,
@@ -537,7 +537,7 @@ def render_act6_outro(bg_base: Image.Image) -> Image.Image:
     f_t2 = load_font("sans", "Medium", 28)
     f_u = load_font("mono", "Regular", 18)
 
-    t1 = "LatentDive"
+    t1 = "LatentLab"
     b1 = d.textbbox((0, 0), t1, font=f_t1)
     d.text(((W - (b1[2] - b1[0])) // 2, 234), t1, font=f_t1, fill=INK)
 
@@ -545,7 +545,7 @@ def render_act6_outro(bg_base: Image.Image) -> Image.Image:
     b2 = d.textbbox((0, 0), t2, font=f_t2)
     d.text(((W - (b2[2] - b2[0])) // 2, 338), t2, font=f_t2, fill=BLUE)
 
-    u = "github.com/WayneJin0918/LatentDive"
+    u = "github.com/WayneJin0918/LatentLab"
     bu = d.textbbox((0, 0), u, font=f_u)
     d.text(((W - (bu[2] - bu[0])) // 2, 418), u, font=f_u, fill=INK_3)
     return canvas.convert("RGB")
@@ -645,16 +645,16 @@ def main() -> None:
     if a3_ent:
         a3_ent[-1].save(assets / "card_reply4_entropy_stress.png")
     a5[-1].save(assets / "card_reply5b_qwen_jepa_synergy.png")
-    a1[int(len(a1) * 0.78)].save(assets / "latentdive_x_demo_poster.png")
+    a1[int(len(a1) * 0.78)].save(assets / "latentlab_x_demo_poster.png")
 
     all_bar = add_editorial_progress_bar(all_frames)
-    out_mp4 = assets / "latentdive_x_demo.mp4"
+    out_mp4 = assets / "latentlab_x_demo.mp4"
     encode_h264_ffmpeg(all_bar, out_mp4, fps=FPS)
     print(f"[CinemaDemo Editorial] Encoded {len(all_bar)} frames ({len(all_bar)/FPS:.1f}s H.264 30fps) -> {out_mp4} ({out_mp4.stat().st_size/1024/1024:.2f} MB)")
 
     gif_idx = np.linspace(20, len(all_bar) - 36, 44, dtype=int)
     gif_frs = [all_bar[int(i)].resize((960, 540), Image.LANCZOS) for i in gif_idx]
-    gif_out = assets / "latentdive_beta_hero.gif"
+    gif_out = assets / "latentlab_beta_hero.gif"
     gif_frs[0].save(gif_out, save_all=True, append_images=gif_frs[1:], duration=210, loop=0, optimize=True)
     print(f"[CinemaDemo Editorial] Saved editorial README GIF -> {gif_out}")
 

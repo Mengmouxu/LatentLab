@@ -1,4 +1,4 @@
-"""4x H200 DDP trainer for LatentDive (Unified JEPA Predictor + IDM + Reactive Policy)."""
+"""4x H200 DDP trainer for LatentLab (Unified JEPA Predictor + IDM + Reactive Policy)."""
 
 from __future__ import annotations
 
@@ -18,13 +18,13 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
-from latentdive.adapters.actions import Domain
-from latentdive.data.dataset import CachedLatentDataset, SyntheticTriDomainDataset
-from latentdive.models.predictor import LatentDiveConfig, LatentDiveWorldModel, normalize_latents
+from latentlab.adapters.actions import Domain
+from latentlab.data.dataset import CachedLatentDataset, SyntheticTriDomainDataset
+from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel, normalize_latents
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Train LatentDive across 4x H200 GPUs with DDP.")
+    p = argparse.ArgumentParser(description="Train LatentLab across 4x H200 GPUs with DDP.")
     p.add_argument("--config", type=str, default="configs/h200_4gpu.yaml")
     p.add_argument("--train-dir", type=str, default="./data_cache/train")
     p.add_argument("--val-dir", type=str, default="./data_cache/val")
@@ -36,7 +36,7 @@ def parse_args() -> argparse.Namespace:
 
 @torch.no_grad()
 def evaluate_per_domain(
-    model: LatentDiveWorldModel,
+    model: LatentLabWorldModel,
     val_loader: DataLoader,
     device: torch.device,
 ) -> Dict[str, float]:
@@ -127,7 +127,7 @@ def main() -> None:
     sp_h = enc_cfg["patch_grid"][0] // stride
     sp_w = enc_cfg["patch_grid"][1] // stride
 
-    model_cfg = LatentDiveConfig(
+    model_cfg = LatentLabConfig(
         latent_dim=enc_cfg["latent_dim"],
         spatial_h=sp_h,
         spatial_w=sp_w,
@@ -144,7 +144,7 @@ def main() -> None:
         cua_num_keys=d_cfg["cua_num_keys"],
     )
 
-    model = LatentDiveWorldModel(model_cfg).to(device)
+    model = LatentLabWorldModel(model_cfg).to(device)
     n_params = sum(p.numel() for p in model.parameters()) / 1e6
 
     seq_len = m_cfg["context_frames"] + m_cfg["rollout_horizon"]
@@ -170,7 +170,7 @@ def main() -> None:
     if local_rank == 0:
         v_len = len(val_ds) if val_ds is not None else 0
         print(
-            f"[LatentDive] Params: {n_params:.1f}M | GPUs: {world_size} | Spatial: {sp_h}x{sp_w} | "
+            f"[LatentLab] Params: {n_params:.1f}M | GPUs: {world_size} | Spatial: {sp_h}x{sp_w} | "
             f"Train clips: {len(train_ds)} | Val clips: {v_len}",
             flush=True,
         )
@@ -222,7 +222,7 @@ def main() -> None:
     history = []
     best_val_roll = float("inf")
 
-    def unwrap(m: torch.nn.Module) -> LatentDiveWorldModel:
+    def unwrap(m: torch.nn.Module) -> LatentLabWorldModel:
         raw = m.module if is_ddp else m
         return raw._orig_mod if hasattr(raw, "_orig_mod") else raw
 
@@ -316,7 +316,7 @@ def main() -> None:
         ckpt_path = out_dir / "latest.pt"
         torch.save({"config": model_cfg.__dict__, "model": unwrap(model).state_dict(), "step": step}, ckpt_path)
         (out_dir / "train_history.json").write_text(json.dumps(history, indent=2))
-        print(f"[LatentDive] Saved checkpoints -> {ckpt_path} & {out_dir / 'best.pt'}", flush=True)
+        print(f"[LatentLab] Saved checkpoints -> {ckpt_path} & {out_dir / 'best.pt'}", flush=True)
 
     if is_ddp:
         dist.destroy_process_group()

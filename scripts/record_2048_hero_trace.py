@@ -15,8 +15,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from latentdive.envs.game2048 import Game2048Env, move_board
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.envs.game2048 import Game2048Env, move_board
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 
 
 def to_tensor_img(img_u8: np.ndarray) -> torch.Tensor:

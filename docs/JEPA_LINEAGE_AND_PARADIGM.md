@@ -1,6 +1,6 @@
 # JEPA Lineage Analysis & The `Pretrain → SFT → RL` Question
 
-> **Purpose:** Before launching our next GPU wave (`S-00`–`S-08`), this doc locks down two intellectual foundations so `LatentDive` builds on — rather than repeats — prior JEPA work:
+> **Purpose:** Before launching our next GPU wave (`S-00`–`S-08`), this doc locks down two intellectual foundations so `LatentLab` builds on — rather than repeats — prior JEPA work:
 > 1. **What landmark JEPA papers (`2023–2026`) actually solved vs. what remains broken** — mapped directly onto our application-driven probe suites.
 > 2. **Whether the LLM training recipe (`Pretrain → SFT → RL`) transfers to JEPA world models** — honestly separating where the analogy holds, where it breaks, and how to test it experimentally (`S-07`).
 
@@ -8,7 +8,7 @@
 
 ## 1. JEPA Lineage: Solved Problems vs. Remaining Open Gaps (`2023 → 2026`)
 
-| Work (Year) | Core Problem Solved | Key Mechanism | What Still Remains Unsolved (Where `LatentDive` Probes It) |
+| Work (Year) | Core Problem Solved | Key Mechanism | What Still Remains Unsolved (Where `LatentLab` Probes It) |
 | :--- | :--- | :--- | :--- |
 | **`I-JEPA` (2023)** & **`V-JEPA` (2024)** *(Meta FAIR)* | Avoided pixel-reconstruction bloat and texture hallucination in passive image/video SSL | Masked abstract latent prediction + stop-grad EMA target encoder | **Action-free observation only**; heuristic collapse defenses are fragile; coarse final-layer semantics drop fine spatial/boundary details needed for control. |
 | **`DINO-WM` (2024)** & **`PLDM` (2024)** | Proved frozen spatial patch features (`DINOv2`) + offline reward-free dynamics enable zero-shot goal-conditioned planning | Predict future spatial patch tokens instead of pixels; optimize action sequences via latent MPC | Frozen visual backbones miss `<2%` task-critical moving objects & reward-relevant state; brittle under out-of-distribution states and stochastic dynamics. **→ Directly probed by `S-01` & `E-08` (`JEPA-V`).** |
@@ -38,7 +38,7 @@ Short answer: **The skeleton transfers surprisingly well — and Stage 3 (on-pol
 | Stage | LLM Recipe | JEPA World-Model Analogue | Transfer Verdict | Key Differences & Traps Unique to JEPA |
 | :--- | :--- | :--- | :---: | :--- |
 | **Stage 1: Pretrain** | Self-supervised next-token prediction over trillions of discrete web tokens | Action-free passive video SSL (`V-JEPA 2`, `V-JEPA 2.1`, `LeJEPA/SIGReg`) — learn reusable visual geometry & intuitive physics | **Strong Match**<br>*(with 2 caveats)* | 1. **No natural loss floor:** Token cross-entropy cannot collapse to 0 trivially; continuous JEPA *collapses while L1 drops*. Need `SIGReg` / `VICReg` / `eRank` monitoring.<br>2. **Correlation ≠ action physics:** Passive video teaches "what usually moves", not rare counterfactual action effects. |
-| **Stage 2: SFT / Mid-Training** | Curated `(prompt, response)` instruction tuning — unlocks alignment & task format | **Action-Conditioned Post-Training:** `(obs, a, next_obs, [r])` offline trajectories + decoupled GT-IDM + Policy(BC) / Value(MC) heads (`V-JEPA 2-AC`, `LatentDive`) | **Partial Match**<br>*(major trap!)* | 1. **Gradient Conflict (Duality):** In LLMs, SFT mostly reshapes output distribution without breaking semantics. In JEPA, pushing task/value gradients into the encoder *helps* sparse `<2%` objects (`23×`) but *corrupts* dense-state latents (`2048: 3,772 → 1,846`). Requires `α_task` scaling (`S-01`) or dual-branch encoders!<br>2. **Steganographic Collusion:** Jointly training predictor + coupled IDM creates shortcuts; IDM must stay strictly on ground-truth `(z_t, z_{t+1})`.<br>3. **Un-tuned Optimization:** Micro scripts still hardcode `lr=4e-4, warmup=0` (`S-00`). |
+| **Stage 2: SFT / Mid-Training** | Curated `(prompt, response)` instruction tuning — unlocks alignment & task format | **Action-Conditioned Post-Training:** `(obs, a, next_obs, [r])` offline trajectories + decoupled GT-IDM + Policy(BC) / Value(MC) heads (`V-JEPA 2-AC`, `LatentLab`) | **Partial Match**<br>*(major trap!)* | 1. **Gradient Conflict (Duality):** In LLMs, SFT mostly reshapes output distribution without breaking semantics. In JEPA, pushing task/value gradients into the encoder *helps* sparse `<2%` objects (`23×`) but *corrupts* dense-state latents (`2048: 3,772 → 1,846`). Requires `α_task` scaling (`S-01`) or dual-branch encoders!<br>2. **Steganographic Collusion:** Jointly training predictor + coupled IDM creates shortcuts; IDM must stay strictly on ground-truth `(z_t, z_{t+1})`.<br>3. **Un-tuned Optimization:** Micro scripts still hardcode `lr=4e-4, warmup=0` (`S-00`). |
 | **Stage 3: RL + Test-Time Compute** | RLVR / GRPO / PPO + CoT search (`o1` / `R1`) — optimizes outcomes past imitation data | **On-Policy World-Model Refinement + Latent Search:**<br>*(a) Online Env RL / DAgger:* collect states where the planner drifts or deadlocks → retrain predictor + value/policy (like `TD-MPC2`).<br>*(b) Test-Time Compute:* `LatentAStar-LTT`, MCTS, `K`-sample stochastic rollouts. | **High-Upside Missing Piece**<br>*(major danger!)* | 1. **Why JEPA desperately needs it:** Pure offline SFT hits the **distribution-shift & short-horizon wall** (`Sokoban 45%`, `2048 d=4`). Online on-policy data fixes deadlocks & OOD drift.<br>2. **Reward-Hacking Danger (unlike RLVR!):** Math/code verifiers in LLM RLVR are *exact*; a learned JEPA world model is *imperfect*. Running RL purely inside imagined rollouts exploits model drift unless grounded regularly by **real env feedback** (short imagination horizon + high real-env ratio, i.e., `Dyna`/`TD-MPC2` style). |
 
 ### Proposed Canonical JEPA Pipeline (`v0.4+` Hypothesis to Test in `S-07`)
@@ -57,7 +57,7 @@ Passive video / pixel SSL   Offline (x_t, a_t, x_{t+1}, r)          Interactive 
 
 ---
 
-## 3. Turning This Analysis Into Concrete `LatentDive` Experiments
+## 3. Turning This Analysis Into Concrete `LatentLab` Experiments
 
 Every item below maps straight into [`docs/COLLABORATOR_SYNC.md`](COLLABORATOR_SYNC.md) so coding agents and collaborators can execute cleanly:
 
@@ -68,7 +68,7 @@ Every item below maps straight into [`docs/COLLABORATOR_SYNC.md`](COLLABORATOR_S
 | **`S-02`** | Where is the exact collapse phase boundary vs. `VICReg+EMA`? | `λ_vicreg × λ_cf × ema_decay` phase heatmap (`eRank`, `min_std`, `GT-IDM`). |
 | **`S-06`** | Fair `P1_WHY` Pareto: **Stage-2 SFT VLM** vs. **Action-SFT JEPA** vs. **Hybrid** | `Qwen3.5-2B` LoRA-SFT (`r ∈ {0,8,16,32}`) vs. `MicroJEPA` vs. routed hybrid across 4 domains. |
 | **`S-07` *(NEW)*** | **Does `Pretrain → Action-SFT → Online RL` beat single-stage training on JEPA?** | Same `2048` / `Sokoban` / `Breakout` budget across 4 rungs: **(A)** Scratch BC/Dynamics only · **(B)** Passive-Pretrain → Action-SFT (`α_task` tuned) · **(C)** + On-Policy DAgger / `TD-MPC2`-style Value-RL refinement · **(D)** + Test-Time `LTT-A*` / MCTS. Also measure **model reward-hacking rate** as imagination horizon `H` grows! |
-| **`S-08` *(NEW)*** | **Do 2026 breakthroughs (`LeWM` 2-term `SIGReg`, `V-JEPA 2.1` dense features) solve our application-angle failures?** | **(1) Micro 64px:** `LeWM (pred + λ·SIGReg, no EMA)` vs. `LatentDive v0.2/v0.3 (VICReg+EMA+CF)` on `ARC-Ops`, `2048`, `Breakout`, `Mind2Web`-style static noise. **(2) Macro 384px:** swap frozen `V-JEPA 2` → `V-JEPA 2.1` (if public weights available) on held-out `LIBERO`/`ViZDoom`/`Mind2Web+AC`. |
+| **`S-08` *(NEW)*** | **Do 2026 breakthroughs (`LeWM` 2-term `SIGReg`, `V-JEPA 2.1` dense features) solve our application-angle failures?** | **(1) Micro 64px:** `LeWM (pred + λ·SIGReg, no EMA)` vs. `LatentLab v0.2/v0.3 (VICReg+EMA+CF)` on `ARC-Ops`, `2048`, `Breakout`, `Mind2Web`-style static noise. **(2) Macro 384px:** swap frozen `V-JEPA 2` → `V-JEPA 2.1` (if public weights available) on held-out `LIBERO`/`ViZDoom`/`Mind2Web+AC`. |
 | **`S-03` / `S-04` / `S-05`** | Breaking the `V-JEPA 2-AC` **horizon wall**, **deadlocks**, and **POMDP blindness** | Stochastic `z_eps` (`2048 d=4`), `H-JEPA` + Latent MCTS (`Sokoban`), 4-frame temporal stack (`MiniCraft3D`). |
 
 ---

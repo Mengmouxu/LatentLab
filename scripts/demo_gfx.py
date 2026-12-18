@@ -1,4 +1,4 @@
-"""Luminous Academic Editorial Graphics & Typography Engine for LatentDive.
+"""Luminous Academic Editorial Graphics & Typography Engine for LatentLab.
 
 Inspired by Epoch AI / FrontierCS 2 / Wenhao Chai (wenhaochai.com/blogs/swe-pretrain.html):
   - Pure light paper surfaces (#FFFFFF, #F8F9FA, #F1F3F4) with generous breathing space

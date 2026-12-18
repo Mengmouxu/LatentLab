@@ -1,11 +1,11 @@
 """Best-Paper Controlled Leave-One-Out Anti-Collapse Ablation Study (Official ARC-AGI).
 
-Tests EVERY design pillar of LatentDive MicroJEPA individually under identical data (22k official
+Tests EVERY design pillar of LatentLab MicroJEPA individually under identical data (22k official
 ARC-AGI transitions), identical steps (2,400), identical seed (42), and identical 80 unseen
 evaluation/ puzzles, reporting BOTH closed-loop task accuracy (with 95% bootstrap CI) AND
 representation geometry diagnostics (Effective Rank eRank, Min Channel Std, CF-Sens, 3-Step Drift):
   Group A (GPU 0):
-    1. full_jepa           : Full LatentDive MicroJEPA (all 5 pillars ON)
+    1. full_jepa           : Full LatentLab MicroJEPA (all 5 pillars ON)
     2. wo_cf_margin        : w/o Counterfactual Action Margin (lambda_cf = 0)
     3. wo_vicreg_sigreg    : w/o VICReg + SIGReg variance/covariance/kurtosis reg (lambda_var = 0)
   Group B (GPU 1):
@@ -28,8 +28,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from scripts.run_tiny_benchmarks import collect_arc_data, to_tensor_img
 
 
@@ -196,7 +196,7 @@ def run_variant(variant: str, data: Dict[str, torch.Tensor], device: torch.devic
             cur_g = g0.copy()
             zc = z0
             for si, act_gt in enumerate(true_prog):
-                nxt_g = __import__("latentdive.envs.arc_agi", fromlist=["apply_arc_primitive"]).apply_arc_primitive(cur_g, act_gt)
+                nxt_g = __import__("latentlab.envs.arc_agi", fromlist=["apply_arc_primitive"]).apply_arc_primitive(cur_g, act_gt)
                 xn = to_tensor_img(ARCWorldEnv.render_rgb(nxt_g, 64)).unsqueeze(0).to(device)
                 zn_gt = model.encode(xn) if variant == "wo_ema_target" else model.encode_target(xn)
                 a_t = torch.tensor([act_gt], device=device)

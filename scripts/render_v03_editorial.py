@@ -6,7 +6,7 @@ JetBrains Mono + #FFFFFF paper + #1A73E8 Cobalt + #188038 Forest + #E37400 Ochre
        3-panel publication figure showing v0.3 LatentAStar-LTT (ARC H=1..5), v0.3 Depth-4
        Soft-Expectimax + No-Op Rejection (2048 & Sokoban), and 3 New Universal Games
        (3D First-Person MiniCraft, Pixel Snake, Pixel Breakout)!
-  2. assets/card_v03_minecraft_games_showcase.png + assets/latentdive_v03_games_demo.mp4 (14s @ 30fps):
+  2. assets/card_v03_minecraft_games_showcase.png + assets/latentlab_v03_games_demo.mp4 (14s @ 30fps):
        Live luminous gallery showing Real RGB vs Stop-Grad Mind's Eye predictions side-by-side
        across MiniCraft3D (via MinecraftActionCodec), Snake, and Breakout!
 """
@@ -110,7 +110,7 @@ def render_v03_figure(innov: Dict, games: Dict[str, Dict], is_print: bool, out_p
     fig.subplots_adjust(left=0.06, right=0.98, top=0.78 if not is_print else 0.86, bottom=0.16, wspace=0.28)
 
     if not is_print:
-        fig.suptitle("LatentDive v0.3: LatentAStar-LTT, Depth-4 Expectimax & Universal Game / Minecraft SDK", fontsize=14.2, fontweight=600, x=0.06, y=0.968, ha="left", color=C["ink"])
+        fig.suptitle("LatentLab v0.3: LatentAStar-LTT, Depth-4 Expectimax & Universal Game / Minecraft SDK", fontsize=14.2, fontweight=600, x=0.06, y=0.968, ha="left", color=C["ink"])
         fig.text(0.06, 0.915, "Zero-retraining test-time search gains on v0.2 checkpoints + end-to-end 64px RGB JEPA across 3D MiniCraft, Snake & Breakout (4× H200)", fontsize=9.5, color=C["muted"])
 
     # (a) ARC-AGI H=1..5: v0.2 Flat Beam vs v0.3 LatentAStar-LTT
@@ -294,7 +294,7 @@ def main() -> None:
     render_v03_figure(innov, games, is_print=False, out_paths=[Path("./assets/card_v03_innovations.png")])
 
     traces = {k: torch.load(out_v3 / f"trace_{k}_hero.pt", weights_only=False) for k in ("minicraft", "snake", "breakout")}
-    render_games_showcase_video(traces, games, Path("./assets/latentdive_v03_games_demo.mp4"), Path("./assets/card_v03_minecraft_games_showcase.png"))
+    render_games_showcase_video(traces, games, Path("./assets/latentlab_v03_games_demo.mp4"), Path("./assets/card_v03_minecraft_games_showcase.png"))
     print("[v0.3 Editorial] All figures & Minecraft/Games demo rendered cleanly!")
 
 

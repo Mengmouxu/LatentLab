@@ -1,6 +1,6 @@
 <div align="center">
 
-# LatentDive
+# LatentLab
 
 ### *可复现、诚实评测的 JEPA-for-Control 科学实验台与极速潜空间搜索底座*
 
@@ -17,7 +17,7 @@
 
 <br/>
 
-<img src="assets/card_fair_regime_scorecard.png" alt="LatentDive Fair 6-Axis Paradigm Scorecard" width="94%"/>
+<img src="assets/card_fair_regime_scorecard.png" alt="LatentLab Fair 6-Axis Paradigm Scorecard" width="94%"/>
 
 *4× 本地 NVIDIA H200 (BF16) 受控四范式对比：`JEPA` vs `FlowDiff-WM` vs `VQ-AR GPT` vs 零样本 `Qwen3.5-2B` vs `Qwen3.5 × JEPA` 混合架构。*
 
@@ -29,7 +29,7 @@
 
 此前不少 JEPA 控制实验停留在偏 toy 的设定（简单 2D 点移动或极简合成场景），很容易掩盖真实应用里才暴露的核心矛盾：**静态背景坍塌、小物体失明、随机分支退化、部分可观测 POMDP 盲区和长程死锁**。
 
-**LatentDive 把 JEPA 放进真实、贴近应用的控制探针里统一检验**：
+**LatentLab 把 JEPA 放进真实、贴近应用的控制探针里统一检验**：
 
 1. **方向一 · 探索 JEPA 的定位（*Why JEPA?*）**：在桌面 CUA（`Mind2Web+AC`）、机器人（`LIBERO`）、3D FPS（`ViZDoom`）和闭环游戏/推理场景中，量化毫秒级并行潜空间搜索护城河（`B=128` 仅 `3.25 ms` / `40.4 ms`）、与 VLM (`Qwen3.5`) 的 **System 2 × System 1.5** 互补收益（`Goal-Conditioned ARC-Ops` `32.5% → 92.5%`），并补齐公平的 LoRA-SFT Pareto 曲线（`S-06`）。
 2. **方向二 · 分析 JEPA 现有的问题（*How Next-Gen JEPA?*）**：直面真实应用里暴露出的短板，用 **LR/优化器调优（`S-00`/`S-00b`）**、反坍塌相图（`S-02`）、稠密 vs 稀疏表征二象性（`S-01`）、随机动力学（`S-03`）、长程死锁（`S-04`）与 3D 时序记忆（`S-05`）给出下一代改进路径。
@@ -75,12 +75,12 @@
 ## 快速上手与 CI 验证
 
 ```bash
-git clone https://github.com/WayneJin0918/LatentDive.git
-cd LatentDive
+git clone https://github.com/WayneJin0918/LatentLab.git
+cd LatentLab
 pip install -e ".[dev,bench]"
 
 # 与 docs/ci-template.yml 完全一致的检查（开启 GitHub Actions 需将其放入 .github/workflows/ci.yml）
-ruff check latentdive/ tests/
+ruff check latentlab/ tests/
 pytest -v tests/
 
 # 单卡微探针复现（<4 GB VRAM）

@@ -1,8 +1,8 @@
-# LatentDive 4x H200 (564GB HBM3e) Anti-Collapse Real Tri-Domain Configuration
+# LatentLab 4x H200 (564GB HBM3e) Anti-Collapse Real Tri-Domain Configuration
 project:
-  name: "LatentDive"
+  name: "LatentLab"
   seed: 42
-  output_dir: "./outputs/latentdive_tri_domain_h200"
+  output_dir: "./outputs/latentlab_tri_domain_h200"
 
 encoder:
   backbone: "facebook/vjepa2-vitg-fpc64-384"

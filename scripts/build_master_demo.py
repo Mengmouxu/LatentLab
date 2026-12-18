@@ -1,9 +1,9 @@
 """Merge Macro (LIBERO x ViZDoom x CUA Skydive) & Micro (2048 x ARC-AGI x Sokoban) Demos
-into the unified LatentDive v0.2.0-beta Launch Kit:
+into the unified LatentLab v0.2.0-beta Launch Kit:
 
-  1. assets/latentdive_beta_trailer.mp4  (1280x720 16:9 HD launch trailer for X / YouTube / Release)
-  2. assets/latentdive_beta_hero.gif     (compact unified loop for GitHub README hero)
-  3. assets/latentdive_beta_banner.png   (1600x900 6-domain flagship social/blog cover card)
+  1. assets/latentlab_beta_trailer.mp4  (1280x720 16:9 HD launch trailer for X / YouTube / Release)
+  2. assets/latentlab_beta_hero.gif     (compact unified loop for GitHub README hero)
+  3. assets/latentlab_beta_banner.png   (1600x900 6-domain flagship social/blog cover card)
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def render_title_card(w: int, h: int, alpha: float = 1.0) -> np.ndarray:
     # Glow accent bar
     cv2.rectangle(canvas, (w // 2 - 220, 185), (w // 2 + 220, 190), (56, 189, 248), -1)
 
-    t1 = "LATENTDIVE  v0.2.0-beta"
+    t1 = "LATENTLAB  v0.2.0-beta"
     (tw1, _), _ = cv2.getTextSize(t1, cv2.FONT_HERSHEY_SIMPLEX, 1.85, 4)
     cv2.putText(canvas, t1, ((w - tw1) // 2, 275), cv2.FONT_HERSHEY_SIMPLEX, 1.85, (245, 250, 255), 4, cv2.LINE_AA)
 
@@ -94,7 +94,7 @@ def render_outro_card(w: int, h: int, macro: dict, r2048: dict, rarc: dict, rsok
     cv2.line(canvas, (0, 92), (w, 92), (56, 189, 248), 2)
     cv2.putText(
         canvas,
-        "LATENTDIVE v0.2.0-beta  //  6-ENVIRONMENT BENCHMARK SCORECARD",
+        "LATENTLAB v0.2.0-beta  //  6-ENVIRONMENT BENCHMARK SCORECARD",
         (46, 58),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.92,
@@ -156,7 +156,7 @@ def render_outro_card(w: int, h: int, macro: dict, r2048: dict, rarc: dict, rsok
         cv2.putText(canvas, big, (x0 + 18, y0 + 112), cv2.FONT_HERSHEY_SIMPLEX, 1.15, (245, 250, 255), 3, cv2.LINE_AA)
         cv2.putText(canvas, sub, (x0 + 18, y0 + 168), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (175, 196, 224), 1, cv2.LINE_AA)
 
-    foot = "github.com/WayneJin0918/LatentDive   //   Open-Source Beta Release (Apache-2.0)"
+    foot = "github.com/WayneJin0918/LatentLab   //   Open-Source Beta Release (Apache-2.0)"
     (fw, _), _ = cv2.getTextSize(foot, cv2.FONT_HERSHEY_SIMPLEX, 0.64, 2)
     cv2.putText(canvas, foot, ((w - fw) // 2, h - 46), cv2.FONT_HERSHEY_SIMPLEX, 0.64, (125, 225, 255), 2, cv2.LINE_AA)
     return canvas
@@ -179,7 +179,7 @@ def build_six_domain_banner(
 
     cv2.putText(
         canvas,
-        "LATENTDIVE  v0.2.0-beta   //   STOP PREDICTING PIXELS. DIVE IN LATENT SPACE.",
+        "LATENTLAB  v0.2.0-beta   //   STOP PREDICTING PIXELS. DIVE IN LATENT SPACE.",
         (36, 52),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.95,
@@ -236,11 +236,11 @@ def main() -> None:
     tiny_hero = np.asarray(Image.open(assets / "tiny_benchmarks_hero.png").convert("RGB"))
 
     # 1. Widescreen 6-Domain Flagship Banner PNG
-    build_six_domain_banner(macro_hero, tiny_hero, macro_rep, r2048, rarc, rsoko, assets / "latentdive_beta_banner.png")
+    build_six_domain_banner(macro_hero, tiny_hero, macro_rep, r2048, rarc, rsoko, assets / "latentlab_beta_banner.png")
 
     # 2. 1280x720 16:9 Unified Launch Trailer MP4 (24 FPS smooth playback)
     W, H, FPS = 1280, 720, 24
-    trailer_out = assets / "latentdive_beta_trailer.mp4"
+    trailer_out = assets / "latentlab_beta_trailer.mp4"
     writer = cv2.VideoWriter(str(trailer_out), cv2.VideoWriter_fourcc(*"mp4v"), float(FPS), (W, H))
 
     def write_rgb(rgb: np.ndarray, count: int) -> None:
@@ -304,7 +304,7 @@ def main() -> None:
         cv2.line(frame, (0, 52), (GW, 52), (56, 189, 248), 2)
         cv2.putText(
             frame,
-            "LATENTDIVE v0.2.0-beta  //  6 WORLDS, ZERO PIXEL AUTOREGRESSION",
+            "LATENTLAB v0.2.0-beta  //  6 WORLDS, ZERO PIXEL AUTOREGRESSION",
             (18, 34),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.58,
@@ -322,7 +322,7 @@ def main() -> None:
         cv2.rectangle(frame, (486, y0), (486 + pw, y0 + ph), (52, 211, 153), 1)
         gif_frames.append(Image.fromarray(frame))
 
-    gif_out = assets / "latentdive_beta_hero.gif"
+    gif_out = assets / "latentlab_beta_hero.gif"
     gif_frames[0].save(gif_out, save_all=True, append_images=gif_frames[1:], duration=380, loop=0, optimize=True)
     print(f"[MasterDemo] Saved Unified 6-Domain Live Hero GIF -> {gif_out}")
 

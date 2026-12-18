@@ -26,8 +26,8 @@ from huggingface_hub import HfApi, hf_hub_download
 from PIL import Image
 from safetensors.torch import save_file
 
-from latentdive.adapters.actions import Domain, MAX_CONT_DIM
-from latentdive.encoders.vjepa2 import VJEPA2SpatialEncoder, overlay_cua_cursor
+from latentlab.adapters.actions import Domain, MAX_CONT_DIM
+from latentlab.encoders.vjepa2 import VJEPA2SpatialEncoder, overlay_cua_cursor
 
 SEQ_LEN = 6  # context_frames=3 + rollout_horizon=3
 

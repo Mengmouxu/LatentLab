@@ -1,6 +1,6 @@
 <div align="center">
 
-# LatentDive
+# LatentLab
 
 ### *A reproducible, honest JEPA-for-Control science bench & millisecond latent search engine.*
 
@@ -22,7 +22,7 @@
 
 <br/>
 
-<img src="assets/card_fair_regime_scorecard.png" alt="LatentDive Fair 6-Axis Paradigm Scorecard" width="94%"/>
+<img src="assets/card_fair_regime_scorecard.png" alt="LatentLab Fair 6-Axis Paradigm Scorecard" width="94%"/>
 
 *Controlled 4-paradigm comparison on 4× local NVIDIA H200 GPUs (BF16): `JEPA` vs. cleanly trained `FlowDiff-WM`, `VQ-AR GPT`, zero-shot `Qwen3.5-2B`, and `Qwen3.5 × JEPA` hybrid.*
 
@@ -50,14 +50,14 @@
 
 ## Honest Scope: Probe Suites vs. Downstream Community Tracks
 
-Most prior JEPA control evaluations stop at overly toy settings (simple 2D reachers or synthetic dots) that hide static-background collapse, small-object blindness, stochastic branching drift, and multi-step deadlocks. **LatentDive probes JEPA across realistic, application-driven control suites** — Desktop CUA (`Mind2Web+AC`), Robotics (`LIBERO`), 3D FPS (`ViZDoom`), 3D voxel exploration (`MiniCraft3D`), strategy/physics games (`2048`, `Sokoban`, `Snake`, `Breakout`), and visual operator search (`Goal-Conditioned ARC-Ops`).
+Most prior JEPA control evaluations stop at overly toy settings (simple 2D reachers or synthetic dots) that hide static-background collapse, small-object blindness, stochastic branching drift, and multi-step deadlocks. **LatentLab probes JEPA across realistic, application-driven control suites** — Desktop CUA (`Mind2Web+AC`), Robotics (`LIBERO`), 3D FPS (`ViZDoom`), 3D voxel exploration (`MiniCraft3D`), strategy/physics games (`2048`, `Sokoban`, `Snake`, `Breakout`), and visual operator search (`Goal-Conditioned ARC-Ops`).
 
 | Component | Role | Status Today |
 | :--- | :--- | :--- |
 | **`Goal-Conditioned ARC-Ops`** (official `fchollet/ARC-AGI` grids, 12 ops) | Core Closed-Loop Probe | **Verified** — *Note: given `z_goal` for latent operator search, **NOT** official ARC Prize few-shot rule induction!* |
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | Core Closed-Loop Probes | **Verified** — Raw `64×64` RGB closed-loop eval (`benchmarks/*.json`) |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`** (`321.1M`, 384px) | Offline Held-Out Probes | **Verified (Offline)** — 1-step/3-step latent, IDM, Policy & KV-MPPI metrics (*not yet closed-loop simulator SR*) |
-| **`Live Desktop CUA OS Drivers`** (`latentdive/runtime/skydive.py`) | Downstream Community Track | **Interface / Dry-Run Ready** — human-yield safety hooks unit-tested; **no live OS screen capture/injection yet** |
+| **`Live Desktop CUA OS Drivers`** (`latentlab/runtime/skydive.py`) | Downstream Community Track | **Interface / Dry-Run Ready** — human-yield safety hooks unit-tested; **no live OS screen capture/injection yet** |
 | **`Real MineRL / VPT` & `OSWorld` / `LIBERO` Sim Rollouts** | Downstream Community Track | **Codec / Bridge Ready** — `MinecraftActionCodec`, `MineRLBridge`, `parse_vpt_jsonl` unit-tested; **no real JVM/OS run yet** |
 
 > **Training Provenance (`0% Full SFT`):** Micro models (`MicroJEPA`, `JEPA-V`, `FlowDiff-WM`, `VQ-AR`) are **100% from scratch**. Macro `321.1M` freezes `facebook/vjepa2-vitg-fpc64-384` (`0` params tuned) and trains the predictor from scratch. `Qwen3.5-0.8B/2B` baselines are currently **pretrained zero-shot** (`S-06` LoRA-SFT is queued).
@@ -72,7 +72,7 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 <img src="assets/card_multitask_master_comparison.png" alt="Unified 4-World x 4-Paradigm Comparison" width="95%"/>
 </div>
 
-| Probe Benchmark | **JEPA (`LatentDive`)** | **`FlowDiff-WM` (16.7M)** | **`VQ-AR GPT` (15.3M)** | **`Qwen3.5-2B` (Zero-Shot)** | **`Qwen3.5 × JEPA` Hybrid** |
+| Probe Benchmark | **JEPA (`LatentLab`)** | **`FlowDiff-WM` (16.7M)** | **`VQ-AR GPT` (15.3M)** | **`Qwen3.5-2B` (Zero-Shot)** | **`Qwen3.5 × JEPA` Hybrid** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`Goal-Conditioned ARC-Ops`** (80 unseen) | **`96.2%` @ `30.7 ms`** (`B=128`: `3.25 ms`) | `91.2%` @ `336 ms` (`11×` slower, `32.9 dB`) | `67.5%` @ `996 ms` (`34×` slower) | `2.5%` vis / `32.5%` +Eng (`496 ms`) | **`92.5%`** (`53.8%` 0-fallback, `99.4%` cell) |
 | **`2048` Stochastic** (15 unseen seeds) | `3,548–3,772` `d=3` (`14.2–15.1 ms`, peak `10,172`) | **`5,178` `d=2`** (`31.8 ms`) → drops `4,436` `d=3` (`65.9 ms`) | `2,981` `d=2` (`267 ms`) | `1,090` (`191 ms`) | — |
@@ -107,7 +107,7 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 | **Desktop CUA (`Mind2Web+AC`)** | `+11.1%` | `+18.1%` | **`80.3%`** (`0.151`) | **`78.0%`** (`0.152`) | **`2,097 FPS`** (`0.48 ms`) | `398.3 ms` (`+17.5%`) |
 
 ### Visual Demos (Luminous Editorial Suite)
-- **[Interactive Demo Page (`demo/index.html`)](demo/index.html)** · **[60s Uncut `2048` Mind's Eye (`10,172` score / `1024` tile)](assets/latentdive_2048_60s_demo.mp4)** · **[26s Multi-Domain Hook](assets/latentdive_x_demo.mp4)** · **[`v0.3` Games & MiniCraft3D](assets/latentdive_v03_games_demo.mp4)**
+- **[Interactive Demo Page (`demo/index.html`)](demo/index.html)** · **[60s Uncut `2048` Mind's Eye (`10,172` score / `1024` tile)](assets/latentlab_2048_60s_demo.mp4)** · **[26s Multi-Domain Hook](assets/latentlab_x_demo.mp4)** · **[`v0.3` Games & MiniCraft3D](assets/latentlab_v03_games_demo.mp4)**
 
 ---
 
@@ -127,12 +127,12 @@ Full registry + sweep grids: **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_S
 ## Quick Start & Verification
 
 ```bash
-git clone https://github.com/WayneJin0918/LatentDive.git
-cd LatentDive
+git clone https://github.com/WayneJin0918/LatentLab.git
+cd LatentLab
 pip install -e ".[dev,bench]"
 
 # Runs the same lint & test checks defined in docs/ci-template.yml
-ruff check latentdive/ tests/
+ruff check latentlab/ tests/
 pytest -v tests/
 
 # Single-GPU micro probes (<4 GB VRAM)
@@ -149,9 +149,9 @@ python scripts/run_v03_innovations.py --mode all
 OMP_NUM_THREADS=4 torchrun --nproc_per_node=4 scripts/prepare_tri_domain_data.py --output-dir ./data_cache
 OMP_NUM_THREADS=4 torchrun --nproc_per_node=4 scripts/train_ddp.py --config configs/h200_4gpu.yaml --max-steps 900
 python benchmarks/eval_tri_domain.py \
-  --checkpoint ./outputs/latentdive_tri_domain_h200/best.pt \
+  --checkpoint ./outputs/latentlab_tri_domain_h200/best.pt \
   --val-dir ./data_cache/val \
-  --history-json ./outputs/latentdive_tri_domain_h200/train_history.json
+  --history-json ./outputs/latentlab_tri_domain_h200/train_history.json
 ```
 
 > **Note:** `scripts/run_qwen35_multidomain.py` and `scripts/run_vlm_jepa_hybrid.py` require `transformers >= 5.x` (for `Qwen3.5`). Mind2Web parquet is fetched automatically via `huggingface_hub.hf_hub_download` (or override via `MIND2WEB_PARQUET`).
@@ -161,8 +161,8 @@ python benchmarks/eval_tri_domain.py \
 ## Repository Layout
 
 ```text
-LatentDive/
-├── latentdive/
+LatentLab/
+├── latentlab/
 │   ├── encoders/vjepa2.py       # Strictly causal V-JEPA 2 ViT-g encoder + CUA cursor ring
 │   ├── adapters/                # Unified action codec + Game SDK + Minecraft (VPT/MineRL) codecs
 │   ├── models/                  # predictor.py (321M), micro_jepa.py (13.9M / JEPA-V / LTT-A*), baselines.py
@@ -176,7 +176,7 @@ LatentDive/
 ├── demo/                        # index.html & collaborator_board.html (luminous editorial static pages)
 ├── blog/                        # Bilingual EN/ZH release write-ups
 ├── .github/                     # ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md (copy docs/ci-template.yml → .github/workflows/ci.yml to enable CI)
-└── tests/test_latentdive.py     # CPU-safe CI unit tests
+└── tests/test_latentlab.py     # CPU-safe CI unit tests
 ```
 
 ---
@@ -186,10 +186,10 @@ LatentDive/
 Released under the full [Apache License 2.0](LICENSE). Contributions are warmly welcome — start with [CONTRIBUTING.md](CONTRIBUTING.md) and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md).
 
 ```bibtex
-@software{jin2026latentdive,
-  title   = {LatentDive: A Reproducible JEPA-for-Control Science Bench and Latent Search Engine},
+@software{jin2026latentlab,
+  title   = {LatentLab: A Reproducible JEPA-for-Control Science Bench and Latent Search Engine},
   author  = {Jin, Weiyang},
   year    = {2026},
-  url     = {https://github.com/WayneJin0918/LatentDive}
+  url     = {https://github.com/WayneJin0918/LatentLab}
 }
 ```

@@ -19,10 +19,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from latentdive.envs.game2048 import Game2048Env
-from latentdive.envs.sokoban import SokobanEnv
-from latentdive.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.envs.game2048 import Game2048Env
+from latentlab.envs.sokoban import SokobanEnv
+from latentlab.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from scripts.run_tiny_benchmarks import collect_2048_data, collect_sokoban_data, to_tensor_img
 
 

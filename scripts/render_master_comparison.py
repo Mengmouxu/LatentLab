@@ -46,7 +46,7 @@ def main() -> None:
 
     fig, axes = plt.subplots(2, 2, figsize=(15.4, 9.6), dpi=150)
     fig.suptitle(
-        "LatentDive Unified 4-World x 4-Paradigm Showdown  (All Measured Locally on 4x NVIDIA H200, BF16)",
+        "LatentLab Unified 4-World x 4-Paradigm Showdown  (All Measured Locally on 4x NVIDIA H200, BF16)",
         fontsize=15.5,
         fontweight="bold",
         color="#f4f8ff",

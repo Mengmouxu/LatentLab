@@ -17,9 +17,9 @@ import numpy as np
 import torch
 from PIL import Image
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES
-from latentdive.envs.game2048 import ACTION_NAMES_2048
-from latentdive.envs.sokoban import SOKOBAN_ACTION_NAMES
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES
+from latentlab.envs.game2048 import ACTION_NAMES_2048
+from latentlab.envs.sokoban import SOKOBAN_ACTION_NAMES
 
 
 def draw_2048_qpanel(w: int, h: int, q_vals: List[float], chosen: int, rep: Dict) -> np.ndarray:
@@ -143,7 +143,7 @@ def main() -> None:
         cv2.line(canvas, (0, header_h), (W, header_h), (60, 140, 230), 2)
         cv2.putText(
             canvas,
-            "LATENTDIVE MICRO-JEPA  //  REAL CLOSED-LOOP PIXEL-TO-LATENT PLANNING",
+            "LATENTLAB MICRO-JEPA  //  REAL CLOSED-LOOP PIXEL-TO-LATENT PLANNING",
             (22, 34),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.62,
@@ -250,7 +250,7 @@ def main() -> None:
         )
         cv2.putText(
             canvas,
-            "Trained from raw pixels with VICReg + QK-Norm + Counterfactual Margin on local H200s  |  github.com/WayneJin0918/LatentDive",
+            "Trained from raw pixels with VICReg + QK-Norm + Counterfactual Margin on local H200s  |  github.com/WayneJin0918/LatentLab",
             (22, fy + 48),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.40,

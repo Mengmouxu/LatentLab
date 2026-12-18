@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "latentdive"
+name = "latentlab"
 version = "0.3.0"
-description = "A reproducible, honest JEPA-for-Control science bench & millisecond latent search engine."
+description = "Beyond toy benchmarks: probing action-conditioned JEPA from real application angles."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
@@ -25,4 +25,4 @@ dev = ["pytest", "ruff"]
 bench = ["wandb", "opencv-python", "datasets"]
 
 [tool.setuptools.packages.find]
-include = ["latentdive*"]
+include = ["latentlab*"]

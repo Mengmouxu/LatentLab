@@ -19,9 +19,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv, apply_arc_primitive
-from latentdive.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv, apply_arc_primitive
+from latentlab.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from scripts.run_tiny_benchmarks import collect_arc_data, to_tensor_img, train_micro_jepa
 
 

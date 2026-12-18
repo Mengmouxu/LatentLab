@@ -1,7 +1,7 @@
 """Evaluate Qwen3.5-2B (Ultra-Small SOTA VLM) Across 2048, Sokoban, and Real-World Held-Out Mind2Web CUA.
 
-Provides an apples-to-apples speed + control comparison against LatentDive MicroJEPA (2048 / Sokoban)
-and 321M Macro LatentDive V-JEPA 2 (Real-World Mind2Web Desktop CUA Skydive).
+Provides an apples-to-apples speed + control comparison against LatentLab MicroJEPA (2048 / Sokoban)
+and 321M Macro LatentLab V-JEPA 2 (Real-World Mind2Web Desktop CUA Skydive).
 
 Run with transformers >= 5.x env (e.g. vllm_qwen):
   CUDA_VISIBLE_DEVICES=0 PYTHONPATH=. python scripts/run_qwen35_multidomain.py
@@ -21,8 +21,8 @@ import torch
 from PIL import Image
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-from latentdive.envs.game2048 import ACTION_NAMES_2048, Game2048Env
-from latentdive.envs.sokoban import SOKOBAN_ACTION_NAMES, SokobanEnv
+from latentlab.envs.game2048 import ACTION_NAMES_2048, Game2048Env
+from latentlab.envs.sokoban import SOKOBAN_ACTION_NAMES, SokobanEnv
 
 
 def parse_dir(text: str, names: list[str], fallback: int = 0) -> int:
@@ -171,7 +171,7 @@ def main() -> None:
         "event_acc_visual_only_pct": round(100.0 * hits_vis / 30.0, 1),
         "inference_ms_384px": round(float(np.mean(ms_cua_nl)), 1),
         "fps_384px": round(1000.0 / max(1e-3, float(np.mean(ms_cua_nl))), 2),
-        "note": "Compare vs LatentDive 321M V-JEPA 2 CUA Skydive: 80.3% IDM / 78.0% Policy @ 0.48 ms (2,097 FPS)!",
+        "note": "Compare vs LatentLab 321M V-JEPA 2 CUA Skydive: 80.3% IDM / 78.0% Policy @ 0.48 ms (2,097 FPS)!",
     }
     print(f"[Qwen3.5-2B Real Mind2Web CUA] {report['real_mind2web_cua_heldout']}", flush=True)
 

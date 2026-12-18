@@ -1,12 +1,12 @@
-# LatentDive Architecture (`v0.3.0`)
+# LatentLab Architecture (`v0.3.0`)
 
-**LatentDive** is a **reproducible, honest JEPA-for-Control science bench & millisecond latent search engine** — designed to answer two questions empirically:
+**LatentLab** is a **reproducible, honest JEPA-for-Control science bench & millisecond latent search engine** — designed to answer two questions empirically:
 1. **Pillar 1 — Why JEPA?** *(Where does JEPA win on speed, search scaling, and VLM complementarity?)*
 2. **Pillar 2 — How to Build Next-Gen JEPA?** *(What causes collapse, dense-vs-sparse duality, stochastic drift, POMDP blindness, and deadlocks — and which fixes work?)*
 
 ## Two-Scale System Overview
 
-LatentDive ships two clean, action-conditioned JEPA architectures sharing the same anti-collapse principles:
+LatentLab ships two clean, action-conditioned JEPA architectures sharing the same anti-collapse principles:
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ Earlier `v0.1` experiments fed **predicted** latents `ẑ_{t+1}` into an IDM hea
 4. **Delta-Vector Cosine + Counterfactual Action Margin:** Penalizes copying `z_t` on static-background tasks and forces divergent predictions for `a_actual` vs. `a_counterfactual`.
 
 ### 4. `v0.3` Upgrades: `LatentAStar-LTT` & Task-Grounded `JEPA-V`
-- **`LatentAStar-LTT`** (`latentdive/models/micro_jepa.py`): Zero-retraining, zero-sync vectorized GPU transposition table (`torch.triu(sim_mat > dedup_cos, diagonal=1).any(dim=0)`). Collapses duplicate latent states (`14.6%` pruned at `H=5`), lifting **Goal-Conditioned ARC-Ops `H=5` from `62.5% → 75.0%` (`+12.5 pts`)** and speeding up `H=1` by `5.4×`.
+- **`LatentAStar-LTT`** (`latentlab/models/micro_jepa.py`): Zero-retraining, zero-sync vectorized GPU transposition table (`torch.triu(sim_mat > dedup_cos, diagonal=1).any(dim=0)`). Collapses duplicate latent states (`14.6%` pruned at `H=5`), lifting **Goal-Conditioned ARC-Ops `H=5` from `62.5% → 75.0%` (`+12.5 pts`)** and speeding up `H=1` by `5.4×`.
 - **Task-Grounded `JEPA-V` vs. Detached JEPA Regime Duality:**
   - *Detached (`task_grounded=False`)* excels on **dense-state** worlds (`2048`: `3,772` vs `1,846`; `ARC-Ops`: `96.2%`).
   - *Task-Grounded `JEPA-V` (`task_grounded=True`, DreamerV3 `symlog` V/R + uncolluded GT-IDM)* fixes small-object blindness in **sparse-foreground** games (`Breakout`: `0.59 → 13.69` [`23×`], `Snake`: `6.52 → 36.26` [`5.6×`], `MiniCraft3D`: `-0.40 → 2.61`).
@@ -63,4 +63,4 @@ Earlier `v0.1` experiments fed **predicted** latents `ẑ_{t+1}` into an IDM hea
 | Layer | Examples | Implementation Status |
 | :--- | :--- | :--- |
 | **Core Science Bench (Verified)** | `Goal-Conditioned ARC-Ops`, `2048`, `Sokoban`, `Snake`, `Breakout`, `MiniCraft3D`, offline held-out `LIBERO`/`ViZDoom`/`Mind2Web+AC` | Reproducible closed-loop pixel probes & offline held-out 384px evaluations (`benchmarks/*.json`) |
-| **Downstream Plugin Tracks (Community)** | `LiveMinecraftOSBridge` / `MineRLBridge` / desktop CUA runtime (`latentdive/runtime/skydive.py`) | Protocol codecs & dry-run human-yield safety hooks implemented & unit-tested; **real OS / JVM loops are NOT shipped yet** |
+| **Downstream Plugin Tracks (Community)** | `LiveMinecraftOSBridge` / `MineRLBridge` / desktop CUA runtime (`latentlab/runtime/skydive.py`) | Protocol codecs & dry-run human-yield safety hooks implemented & unit-tested; **real OS / JVM loops are NOT shipped yet** |

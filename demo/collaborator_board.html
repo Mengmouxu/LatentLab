@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LatentDive — Two-Pillar Research Sync, Param Sweeps &amp; Defect Board</title>
+  <title>LatentLab — Two-Pillar Research Sync, Param Sweeps &amp; Defect Board</title>
   <style>
     /* ============================================================
        Luminous Editorial Theme (Epoch AI / Wenhao Chai Style)
@@ -686,7 +686,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
-        <a class="brand" href="index.html">LatentDive</a>
+        <a class="brand" href="index.html">LatentLab</a>
         <span class="brand-sep">/</span>
         <span class="brand-sub">Two-Pillar Sync · Param Search · Defect Board</span>
       </div>
@@ -694,7 +694,7 @@
         <a href="index.html">Main Demo</a>
         <a href="../docs/COLLABORATOR_SYNC.md">Sync Doc (.md)</a>
         <a href="../docs/BESTPAPER_EVALUATION.md">Best-Paper Eval</a>
-        <a href="https://github.com/WayneJin0918/LatentDive/issues" target="_blank" rel="noopener">GitHub Issues ↗</a>
+        <a href="https://github.com/WayneJin0918/LatentLab/issues" target="_blank" rel="noopener">GitHub Issues ↗</a>
         <label class="handle-box" title="输入你的合作者代号，提交缺陷/参数搜索/评论/认领时自动记录">
           <span>我是</span>
           <input id="collabHandle" type="text" placeholder="@your-name" />
@@ -711,7 +711,7 @@
       <span class="pill amber">0% Full SFT · Honest Scope</span>
     </div>
 
-    <h1>LatentDive：从应用视角 Probe JEPA 的可复现实验台与搜索底座</h1>
+    <h1>LatentLab：从应用视角 Probe JEPA 的可复现实验台与搜索底座</h1>
     <p class="lead">
       超越偏 toy 的早期 JEPA 设定，在真实应用驱动的控制场景（<code>Desktop CUA / Robotics / 3D FPS / MiniCraft3D / 2048 / ARC-Ops / Snake / Breakout</code>）中系统验证<strong>为什么做 JEPA</strong>与<strong>未来 JEPA 怎么做</strong>；实机桌面 OS 驱动与真实 MineRL-VPT 归为<strong>下游社区认领 Track</strong>。
     </p>
@@ -1220,7 +1220,7 @@
       </div>
 
       <h2>新人 5 分钟复现命令</h2>
-      <pre id="reproCmds">cd LatentDive &amp;&amp; pip install -e ".[dev,bench]" &amp;&amp; pytest -v tests/test_latentdive.py
+      <pre id="reproCmds">cd LatentLab &amp;&amp; pip install -e ".[dev,bench]" &amp;&amp; pytest -v tests/test_latentlab.py
 
 # 核心评测一键复现（微模型仅需 &lt;4 GB VRAM）
 python scripts/run_tiny_benchmarks.py --task arc
@@ -1234,8 +1234,8 @@ python scripts/run_v03_innovations.py --mode all</pre>
     </section>
 
     <footer>
-      <span>LatentDive Two-Pillar Research Sync · Apache 2.0 · Local-First Static Board</span>
-      <span><a href="../docs/COLLABORATOR_SYNC.md">docs/COLLABORATOR_SYNC.md</a> · <a href="https://github.com/WayneJin0918/LatentDive" target="_blank" rel="noopener">GitHub Repo ↗</a></span>
+      <span>LatentLab Two-Pillar Research Sync · Apache 2.0 · Local-First Static Board</span>
+      <span><a href="../docs/COLLABORATOR_SYNC.md">docs/COLLABORATOR_SYNC.md</a> · <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">GitHub Repo ↗</a></span>
     </footer>
   </main>
 
@@ -1259,10 +1259,10 @@ python scripts/run_v03_innovations.py --mode all</pre>
     (function () {
       "use strict";
 
-      const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentDive/issues/new";
-      const STORAGE_KEY = "latentdive_collab_board_v3";
-      const LEGACY_STORAGE_KEY = "latentdive_collab_board_v2";
-      const HANDLE_KEY = "latentdive_collab_handle_v1";
+      const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentLab/issues/new";
+      const STORAGE_KEY = "latentlab_collab_board_v3";
+      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v2";
+      const HANDLE_KEY = "latentlab_collab_handle_v1";
 
       const DEFAULT_DEFECTS = [
         {
@@ -1316,7 +1316,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
         {
           id: "D-07", direction: "P1_WHY", severity: "P1", category: "真实系统/MC",
           title: "桌面 CUA 实机 OS 驱动 & 真实 MineRL/VPT 数据尚未端到端闭环",
-          sweepRef: "latentdive/adapters/minecraft.py",
+          sweepRef: "latentlab/adapters/minecraft.py",
           desc: "MineRLBridge、LiveMinecraftOSBridge 与 VPT JSONL 解析器已完成并通过单测，但尚未在真实 Java Minecraft 或 macOS/Linux 桌面上跑通端到端实机录屏控制演示。",
           fix: "下载 OpenAI VPT / MineRL 真实轨迹微调 321M Macro JEPA，并接入 PipeWire / ScreenCaptureKit / DXGI 实机回环。",
           status: "Open", author: "@core", owner: "", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
@@ -1332,7 +1332,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
         {
           id: "D-09", direction: "P2_HOW", severity: "P2", category: "统计/稳定性",
           title: "反坍塌超参仍需人工盯盘，缺少自动坍塌熔断/自适应权重",
-          sweepRef: "S-02 · latentdive/models/micro_jepa.py",
+          sweepRef: "S-02 · latentlab/models/micro_jepa.py",
           desc: "高静态背景任务（桌面 CUA）与高频小物体任务（Breakout）对 CF-Margin、VICReg 和 noop_cos 敏感，目前依赖人工盯 eRank / min_std / GT-IDM。",
           fix: "基于 S-02 相变扫描结果内置 CollapseGuard 回调：实时追踪 eRank、min_std 与线上 GT-IDM，低于阈值自动调节正则权重。",
           status: "Open", author: "@core", owner: "", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
@@ -1348,7 +1348,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
         {
           id: "D-11", direction: "P2_HOW", severity: "P1", category: "参数搜索",
           title: "缺少 α_task 连续插值与空间分辨率 (8×8→16×16) 参数搜索",
-          sweepRef: "S-01 · latentdive/models/micro_jepa.py",
+          sweepRef: "S-01 · latentlab/models/micro_jepa.py",
           desc: "目前只测了 α_task ∈ {0.0, 1.0} 两个极端点和单一 8×8 空间压缩图，尚未定位 2048 精细数字识别瓶颈究竟来自梯度冲突还是空间下采样倍率。",
           fix: "跑完 S-01 二维参数搜索网格，同时记录 2048 得分与 Breakout/Snake 得分的帕累托曲线。",
           status: "Open", author: "@core", owner: "", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
@@ -1439,7 +1439,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
         {
           id: "S-08", direction: "P2_HOW", status: "Planned",
           title: "2026 前沿对比：LeWM (2-term SIGReg) & V-JEPA 2.1 替换实验",
-          grid: "reg ∈ {lewm_sigreg_only_no_ema, latentdive_vicreg_ema_cf} × λ ∈ {0.01..0.5} + V-JEPA 2 → 2.1",
+          grid: "reg ∈ {lewm_sigreg_only_no_ema, latentlab_vicreg_ema_cf} × λ ∈ {0.01..0.5} + V-JEPA 2 → 2.1",
           question: "检验 2026 年的 LeWM/SIGReg 与 V-JEPA 2.1 dense features 能否解决静态背景坍塌、小物体失明与短程规划墙。",
           budget: "ARC-Ops / 2048 / Breakout / 384px · 4× H200 (~6h)",
           bestResult: "", owner: "", custom: false
@@ -1610,7 +1610,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
       function buildFullSyncMarkdown() {
         const today = new Date().toISOString().slice(0, 10);
         const lines = [];
-        lines.push(`## LatentDive Two-Pillar Research Sync (${today})`);
+        lines.push(`## LatentLab Two-Pillar Research Sync (${today})`);
         lines.push(`> Exported from \`demo/collaborator_board.html\` by **${getHandle()}**`);
         lines.push("");
         lines.push("### 1. Parameter Search Matrix (v0.4)");
@@ -2169,7 +2169,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
 
       document.getElementById("btnExportJson").addEventListener("click", () => {
         const payload = {
-          schema: "latentdive-collab-sync-v2",
+          schema: "latentlab-collab-sync-v2",
           exportedBy: getHandle(),
           exportedAt: new Date().toISOString(),
           defects: state.defects,
@@ -2180,7 +2180,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `latentdive-two-pillar-sync-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `latentlab-two-pillar-sync-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         showToast("已导出 JSON 快照");

@@ -18,8 +18,8 @@ import torch
 from PIL import Image
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
-from latentdive.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
-from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 
 
 def to_tensor_img(img_u8: np.ndarray) -> torch.Tensor:

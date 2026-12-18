@@ -1,4 +1,4 @@
-# LatentDive Parameter Search & LR Tuning Suite (v0.4)
+# LatentLab Parameter Search & LR Tuning Suite (v0.4)
 # Used by scripts/run_sweep.py and documented in docs/COLLABORATOR_SYNC.md
 
 sweeps:
@@ -53,7 +53,7 @@ sweeps:
   S-01_task_grad_and_grid:
     pillar: "P2_HOW"
     status: "QUEUED"
-    prerequisite: "Generalize ConvSpatialEncoder in latentdive/models/micro_jepa.py to support spatial_side != 8."
+    prerequisite: "Generalize ConvSpatialEncoder in latentlab/models/micro_jepa.py to support spatial_side != 8."
     gpu_budget: "2x H200 (~6h)"
     output_json: "benchmarks/sweep_S01_task_grad_and_grid.json"
     grid:
@@ -102,7 +102,7 @@ sweeps:
     gpu_budget: "4x H200 (~6h)"
     output_json: "benchmarks/sweep_S08_lewm_vjepa21.json"
     grid:
-      regularizer_family: ["lewm_sigreg_only_no_ema", "latentdive_vicreg_ema_cf"]
+      regularizer_family: ["lewm_sigreg_only_no_ema", "latentlab_vicreg_ema_cf"]
       sigreg_lambda: [0.01, 0.05, 0.1, 0.5]
       domain: ["arc_ops", "2048", "breakout", "static_bg_noise"]
     acceptance_gate: "Head-to-head comparison vs LeWM (Mar 2026) and optional V-JEPA 2 -> V-JEPA 2.1 frozen backbone swap."

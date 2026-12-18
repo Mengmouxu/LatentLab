@@ -268,7 +268,7 @@ def render_cold_open(first_frame: Image.Image, trace: Dict, prog: float) -> Imag
     ov = base.convert("RGBA")
     d = ImageDraw.Draw(ov)
     f_h = load_font("sans", "SemiBold", 62)
-    t1 = "LatentDive  ·  2048"
+    t1 = "LatentLab  ·  2048"
     b1 = d.textbbox((0, 0), t1, font=f_h)
     d.text(((W - (b1[2] - b1[0])) // 2, 268), t1, font=f_h, fill=(*INK, 255))
 
@@ -296,7 +296,7 @@ def render_closing_card(last_frame: Image.Image, trace: Dict, prog: float) -> Im
     d.text(((W - (b2[2] - b2[0])) // 2, 330), t2, font=f_s, fill=(*BLUE_INK, 255))
 
     f_u = load_font("mono", "Regular", 17)
-    u = "github.com/WayneJin0918/LatentDive"
+    u = "github.com/WayneJin0918/LatentLab"
     bu = d.textbbox((0, 0), u, font=f_u)
     d.text(((W - (bu[2] - bu[0])) // 2, 404), u, font=f_u, fill=(*INK_3, 255))
     return Image.blend(last_frame, base.convert("RGB"), a)
@@ -327,7 +327,7 @@ def encode_h264(frames: List[Image.Image], out_mp4: Path, fps: int = 30) -> None
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--trace", type=str, default="./outputs/tiny_benchmarks/trace_2048_hero.pt")
-    p.add_argument("--out", type=str, default="./assets/latentdive_2048_60s_demo.mp4")
+    p.add_argument("--out", type=str, default="./assets/latentlab_2048_60s_demo.mp4")
     p.add_argument("--duration-s", type=int, default=60)
     args = p.parse_args()
 

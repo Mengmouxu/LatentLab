@@ -1,6 +1,6 @@
 ---
 name: Defect / Param Sweep / Critique
-about: Log a technical defect, positioning critique, or hyperparameter sweep idea for LatentDive
+about: Log a technical defect, positioning critique, or hyperparameter sweep idea for LatentLab
 title: "[P1][Track 2][Category] Concise title"
 labels: ["collaborator-sync", "defect-or-gap"]
 assignees: ""

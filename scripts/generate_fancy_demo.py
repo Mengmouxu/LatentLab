@@ -1,4 +1,4 @@
-"""Generate LatentDive's Fancy 'Mind's Eye' Tri-Domain Mission-Control Demo (MP4 + GIF + Hero PNG).
+"""Generate LatentLab's Fancy 'Mind's Eye' Tri-Domain Mission-Control Demo (MP4 + GIF + Hero PNG).
 
 Showcases ALL 3 domains side-by-side (Robotics LIBERO | Gaming ViZDoom | CUA Skydive):
   - Row 1: Real RGB stream + Domain Action HUD (7-DoF bars / FPS WASD+Fire / Skydive cursor + click ripple)
@@ -25,9 +25,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 from PIL import Image
 
-from latentdive.adapters.actions import Domain, MAX_CONT_DIM
-from latentdive.encoders.vjepa2 import VJEPA2SpatialEncoder, overlay_cua_cursor
-from latentdive.models.predictor import LatentDiveConfig, LatentDiveWorldModel, normalize_latents
+from latentlab.adapters.actions import Domain, MAX_CONT_DIM
+from latentlab.encoders.vjepa2 import VJEPA2SpatialEncoder, overlay_cua_cursor
+from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel, normalize_latents
 from scripts.prepare_tri_domain_data import _parse_mind2web_bbox, quantize_vizdoom_action
 
 
@@ -371,10 +371,10 @@ def main() -> None:
         for key in ["robo", "gaming", "cua"]
     }
 
-    print("[FancyDemo] Loading trained LatentDive WorldModel checkpoint...", flush=True)
+    print("[FancyDemo] Loading trained LatentLab WorldModel checkpoint...", flush=True)
     ckpt = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-    model_cfg = LatentDiveConfig(**ckpt["config"])
-    model = LatentDiveWorldModel(model_cfg).to(device).to(torch.bfloat16).eval()
+    model_cfg = LatentLabConfig(**ckpt["config"])
+    model = LatentLabWorldModel(model_cfg).to(device).to(torch.bfloat16).eval()
     model.load_state_dict(ckpt["model"])
 
     report = json.loads(Path(args.report_json).read_text()) if Path(args.report_json).exists() else {}
@@ -465,7 +465,7 @@ def main() -> None:
         cv2.line(canvas, (0, header_h), (W, header_h), (55, 120, 210), 2)
         cv2.putText(
             canvas,
-            "LATENTDIVE  //  ONE JEPA WORLD MODEL FOR ROBOTICS, GAMING & CUA SKYDIVE",
+            "LATENTLAB  //  ONE JEPA WORLD MODEL FOR ROBOTICS, GAMING & CUA SKYDIVE",
             (22, 34),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.64,
@@ -564,7 +564,7 @@ def main() -> None:
         )
         cv2.putText(
             canvas,
-            "Stop predicting pixels. Dive in latent space.   github.com/WayneJin0918/LatentDive",
+            "Stop predicting pixels. Dive in latent space.   github.com/WayneJin0918/LatentLab",
             (20, fy + 48),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.42,
@@ -575,7 +575,7 @@ def main() -> None:
         dash_frames.append(canvas)
 
     # Save MP4 (crisp H.264/mp4v) + README GIF + Hero PNG
-    mp4_out = assets_dir / "latentdive_fancy_demo.mp4"
+    mp4_out = assets_dir / "latentlab_fancy_demo.mp4"
     writer = cv2.VideoWriter(str(mp4_out), cv2.VideoWriter_fourcc(*"mp4v"), 5.0, (W, H))
     for fr in dash_frames:
         # Hold each frame 2x for comfortable human viewing at 5fps -> ~8s smooth video

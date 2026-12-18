@@ -1,4 +1,4 @@
-"""Real Held-Out Tri-Domain Benchmark & Visual Showcase Generator for LatentDive.
+"""Real Held-Out Tri-Domain Benchmark & Visual Showcase Generator for LatentLab.
 
 Evaluates Robotics (LIBERO), Gaming (ViZDoom), and CUA (Mind2Web + AndroidControl) on:
   - 1-step & 3-step Autoregressive Latent Prediction vs Copy-Last Baseline (L1 & Cosine Sim)
@@ -22,15 +22,15 @@ import torch.nn.functional as F
 from safetensors.torch import load_file
 from torch.utils.data import DataLoader
 
-from latentdive.adapters.actions import Domain
-from latentdive.data.dataset import CachedLatentDataset
-from latentdive.models.predictor import LatentDiveConfig, LatentDiveWorldModel, normalize_latents
-from latentdive.planner.mppi import LatentMPPIPlanner
-from latentdive.visualizer.render import render_latent_delta_frame, save_tri_domain_showcase
+from latentlab.adapters.actions import Domain
+from latentlab.data.dataset import CachedLatentDataset
+from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel, normalize_latents
+from latentlab.planner.mppi import LatentMPPIPlanner
+from latentlab.visualizer.render import render_latent_delta_frame, save_tri_domain_showcase
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Evaluate LatentDive on real held-out Robo, Gaming, and CUA val sets.")
+    p = argparse.ArgumentParser(description="Evaluate LatentLab on real held-out Robo, Gaming, and CUA val sets.")
     p.add_argument("--checkpoint", type=str, required=True)
     p.add_argument("--val-dir", type=str, default="./data_cache/val")
     p.add_argument("--vis-dir", type=str, default="./data_cache/vis_samples")
@@ -42,7 +42,7 @@ def parse_args() -> argparse.Namespace:
 
 @torch.no_grad()
 def evaluate_real_val(
-    model: LatentDiveWorldModel,
+    model: LatentLabWorldModel,
     val_dir: Path,
     device: torch.device,
 ) -> Dict[str, Dict[str, float]]:
@@ -220,7 +220,7 @@ def evaluate_real_val(
 
 @torch.no_grad()
 def generate_visual_assets(
-    model: LatentDiveWorldModel,
+    model: LatentLabWorldModel,
     vis_dir: Path,
     assets_dir: Path,
     report: Dict[str, Dict[str, float]],
@@ -300,7 +300,7 @@ def plot_training_curves(history_json: Path, assets_dir: Path) -> None:
     axes[0].plot(steps, [h["loss_1step"] for h in tr], label="1-Step JEPA", lw=1.6, color="#06b6d4")
     axes[0].plot(steps, [h["loss_rollout"] for h in tr], label="3-Step Rollout", lw=1.6, color="#10b981")
     axes[0].plot(steps, [h["loss_idm"] for h in tr], label="IDM Anti-Collapse", lw=1.4, color="#f59e0b")
-    axes[0].set_title("LatentDive 4x H200 Tri-Domain Training Loss")
+    axes[0].set_title("LatentLab 4x H200 Tri-Domain Training Loss")
     axes[0].set_xlabel("Step (Global Batch = 160)")
     axes[0].set_ylabel("Loss")
     axes[0].grid(alpha=0.25)
@@ -334,8 +334,8 @@ def main() -> None:
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
     ckpt = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-    model_cfg = LatentDiveConfig(**ckpt["config"])
-    model = LatentDiveWorldModel(model_cfg).to(device).to(torch.bfloat16).eval()
+    model_cfg = LatentLabConfig(**ckpt["config"])
+    model = LatentLabWorldModel(model_cfg).to(device).to(torch.bfloat16).eval()
     model.load_state_dict(ckpt["model"])
 
     report = evaluate_real_val(model, Path(args.val_dir), device)
@@ -344,7 +344,7 @@ def main() -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2))
 
-    print("\n=== LatentDive REAL Held-Out Tri-Domain Benchmark Report ===")
+    print("\n=== LatentLab REAL Held-Out Tri-Domain Benchmark Report ===")
     print(
         "| Domain | 1-Step Gain vs Copy | 3-Step Rollout Gain | 1-Step CosSim | IDM MAE / Acc | Policy MAE / Acc | Reactive FPS | KV-MPPI (K=128) | MPPI Gain vs Rand |"
     )

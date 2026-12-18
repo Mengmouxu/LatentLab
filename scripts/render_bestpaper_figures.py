@@ -1,4 +1,4 @@
-"""Luminous Epoch / Wenhao Chai Editorial Publication Figures & Blog Cards for LatentDive.
+"""Luminous Epoch / Wenhao Chai Editorial Publication Figures & Blog Cards for LatentLab.
 
 Design language inspired by wenhaochai.com/blogs/swe-pretrain.html (Epoch AI / Google GM2 Light):
   - Pure #FFFFFF white paper canvas, subtle #F8F9FA panel accents, crisp #E8EAED hairline grids
@@ -86,7 +86,7 @@ def load_all_jsons() -> Dict[str, Dict]:
     out = {}
     for p in sorted(bm.glob("*.json")):
         out[p.name] = json.loads(p.read_text())
-    th = Path("./outputs/latentdive_tri_domain_h200/train_history.json")
+    th = Path("./outputs/latentlab_tri_domain_h200/train_history.json")
     if th.exists():
         out["train_history.json"] = json.loads(th.read_text())
     return out

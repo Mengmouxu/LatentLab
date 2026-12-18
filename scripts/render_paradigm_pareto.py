@@ -172,7 +172,7 @@ def main() -> None:
     ax2.plot(xpos, f4_ms, marker="s", lw=2.2, ls="--", markersize=6, color="#38bdf8", label="FlowDiff-WM 16.7M (4-step)")
     ax2.plot(xpos, f8_ms, marker="s", lw=2.4, markersize=6, color="#818cf8", label="FlowDiff-WM 16.7M (8-step)")
     ax2.plot(xpos, ar_ms, marker="D", lw=2.2, markersize=6, color="#fb7185", label="VQ-AR-WM 15.3M (64 tokens)")
-    ax2.plot(xpos, m_ms, marker="^", lw=2.0, ls=":", markersize=6, color="#fbbf24", label="Macro LatentDive 321M (384px)")
+    ax2.plot(xpos, m_ms, marker="^", lw=2.0, ls=":", markersize=6, color="#fbbf24", label="Macro LatentLab 321M (384px)")
 
     sp_f4 = bscale["speedup_at_b128"]["jepa_vs_flow4_x"]
     sp_f8 = bscale["speedup_at_b128"]["jepa_vs_flow8_x"]

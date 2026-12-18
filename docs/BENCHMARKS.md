@@ -1,4 +1,4 @@
-# LatentDive Tri-Domain Benchmark & Anti-Collapse Report
+# LatentLab Tri-Domain Benchmark & Anti-Collapse Report
 
 All numbers below are measured on **strictly held-out real trajectories** (zero train/val episode overlap), encoded causally with Meta's frozen **`facebook/vjepa2-vitg-fpc64-384`** (1B ViT-Giant, 384px) and trained on **4× NVIDIA H200 (564GB HBM3e)** in 12m 58s (900 steps, Global Batch = 160, BF16 + `torch.compile`).
 
@@ -36,6 +36,6 @@ All numbers below are measured on **strictly held-out real trajectories** (zero 
 ```bash
 OMP_NUM_THREADS=4 torchrun --nproc_per_node=4 scripts/prepare_tri_domain_data.py --output-dir ./data_cache
 OMP_NUM_THREADS=4 torchrun --nproc_per_node=4 scripts/train_ddp.py --config configs/h200_4gpu.yaml --max-steps 900
-python benchmarks/eval_tri_domain.py --checkpoint ./outputs/latentdive_tri_domain_h200/best.pt --history-json ./outputs/latentdive_tri_domain_h200/train_history.json
-PYTHONPATH=. python scripts/generate_fancy_demo.py --checkpoint ./outputs/latentdive_tri_domain_h200/best.pt
+python benchmarks/eval_tri_domain.py --checkpoint ./outputs/latentlab_tri_domain_h200/best.pt --history-json ./outputs/latentlab_tri_domain_h200/train_history.json
+PYTHONPATH=. python scripts/generate_fancy_demo.py --checkpoint ./outputs/latentlab_tri_domain_h200/best.pt
 ```

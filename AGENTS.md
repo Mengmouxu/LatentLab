@@ -1,14 +1,14 @@
-# AGENTS.md — Coding Agent Onboarding for LatentDive
+# AGENTS.md — Coding Agent Onboarding for LatentLab
 
 > Read this file first, then read [`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md) (`2023–2026` lineage + `Pretrain → SFT → RL` analysis) and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) before modifying code or launching experiments.
 
 ## 1. Repository Identity (Locked)
-- **Name:** `LatentDive` (`v0.3.0`, Apache-2.0) — keep this name and package slug.
+- **Name:** `LatentLab` (`v0.3.0`, Apache-2.0) — keep this name and package slug.
 - **Single Primary Mission:** *Move beyond toy JEPA settings — probe action-conditioned JEPA from real application angles (Desktop CUA, Robotics, 3D FPS, 3D voxel exploration, strategy/physics games, visual operator search) to answer Why JEPA and How to build next-gen JEPA.*
 - **Two Research Pillars:**
   1. **Track 1 (`P1_WHY`):** Positioning JEPA — *"Why JEPA?"* (speed/search moat, fair Pareto vs. Flow-Diff / VQ-AR / VLM, System 2 × System 1.5 synergy).
   2. **Track 2 (`P2_HOW`):** Diagnosing JEPA's limits — *"How to build next-gen JEPA?"* (collapse phase map, dense vs. sparse duality, stochastic rollouts, POMDP memory, long-horizon deadlocks, LR/optim tuning).
-- **Out-of-Scope for Core Sprint (Downstream Community Plugin Tracks):** Do **not** build live OS desktop screen capture/injection or full JVM `MineRL-VPT` loops unless explicitly assigned — keep them isolated under `latentdive/runtime/` and `latentdive/adapters/minecraft.py`.
+- **Out-of-Scope for Core Sprint (Downstream Community Plugin Tracks):** Do **not** build live OS desktop screen capture/injection or full JVM `MineRL-VPT` loops unless explicitly assigned — keep them isolated under `latentlab/runtime/` and `latentlab/adapters/minecraft.py`.
 
 ## 2. Hard Invariants (Never Break or Misstate)
 1. **Scientific Honesty & Provenance (`0% Full SFT`):**
@@ -20,12 +20,12 @@
 2. **Never evaluate JEPA health by Step-1 L1 loss alone** — collapse *lowers* L1 by `2×–3×`. Always log `eRank`, `min_std`, `Val GT-IDM`, and closed-loop task accuracy.
 3. **Never commit secrets, `.pt`/`.safetensors` checkpoints, `data_cache/`, large videos, or hardcoded personal paths** (`/pfs/`, `/root/.cache/`, `/home/`). Use env vars, CLI flags, or `huggingface_hub.hf_hub_download`.
 4. **Never touch `benchmarks/*.json` retroactively** — write new experiments to new JSON filenames (e.g. `benchmarks/sweep_S00_*.json`).
-5. **Known Code Gotcha:** `ConvSpatialEncoder` in `latentdive/models/micro_jepa.py` currently hardcodes `64` spatial tokens (`8×8`). Generalize it before running `S-01` (`spatial_side ∈ {8, 12, 16}`).
+5. **Known Code Gotcha:** `ConvSpatialEncoder` in `latentlab/models/micro_jepa.py` currently hardcodes `64` spatial tokens (`8×8`). Generalize it before running `S-01` (`spatial_side ∈ {8, 12, 16}`).
 
 ## 3. Verified Local Checks & Commands
 ```bash
 # Mandatory before every commit (matches docs/ci-template.yml)
-ruff check latentdive/ tests/
+ruff check latentlab/ tests/
 pytest -v tests/
 
 # Inspect configured LR & hyperparameter sweeps (CPU-safe)
@@ -48,7 +48,7 @@ python scripts/run_v03_innovations.py --mode breakout
 4. Update the task row to `DONE` with exact numbers, JSON path, and seeds; run `ruff` + `pytest` before committing.
 
 ## 5. Key Locations
-- Core library (`4.4k LOC`): `latentdive/{encoders,adapters,models,envs,planner,runtime,data,visualizer}/`
+- Core library (`4.4k LOC`): `latentlab/{encoders,adapters,models,envs,planner,runtime,data,visualizer}/`
 - Sweep configs & launcher: `configs/h200_4gpu.yaml`, `configs/sweeps_lr_hparam.yaml`, `scripts/run_sweep.py`
 - Raw verified artifacts: `benchmarks/*.json`
 - Single source of truth: `docs/COLLABORATOR_SYNC.md` · `docs/BESTPAPER_EVALUATION.md` · `docs/ARCHITECTURE.md`

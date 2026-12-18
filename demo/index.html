@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LatentDive — Action-Conditioned JEPA World Models</title>
+  <title>LatentLab — Action-Conditioned JEPA World Models</title>
   <style>
     /* ============================================================
        Luminous Editorial Theme (Epoch AI / FrontierCS 2 / Wenhao Chai)
@@ -318,7 +318,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#">LatentDive</a>
+      <a class="brand" href="#">LatentLab</a>
       <nav class="nav">
         <a href="#demos">Demos</a>
         <a href="#regimes">Regimes</a>
@@ -327,7 +327,7 @@
         <a href="#verdict">Fair Evaluation</a>
         <a href="#reproduce">Reproduce</a>
         <a href="collaborator_board.html">Collab Sync</a>
-        <a href="https://github.com/WayneJin0918/LatentDive">GitHub ↗</a>
+        <a href="https://github.com/WayneJin0918/LatentLab">GitHub ↗</a>
       </nav>
     </div>
   </header>
@@ -339,14 +339,14 @@
       <span class="pill quiet">V-JEPA 2 ViT-g + 13.9M MicroJEPA</span>
     </div>
 
-    <h1>LatentDive: Searching in Latent Space Without Predicting Pixels</h1>
+    <h1>LatentLab: Searching in Latent Space Without Predicting Pixels</h1>
     <p class="lead">
       A controlled empirical study of anti-collapse JEPA world models across <strong>Desktop CUA</strong>, <strong>3D FPS Gaming</strong>, <strong>Robotics</strong>, <strong>Official ARC-AGI</strong>, <strong>2048</strong>, and <strong>Sokoban</strong> — benchmarked head-to-head against Rectified Flow Diffusion, VQ-AR GPT, and <code>Qwen3.5-2B</code>.
     </p>
     <div class="meta">
       <span><strong>Author:</strong> Weiyang Jin</span>
-      <span><a href="../blog/LATENTDIVE_BETA_BLOG_EN.md">Full Blog (EN)</a></span>
-      <span><a href="../blog/LATENTDIVE_BETA_BLOG_ZH.md">中文深度长文 (ZH)</a></span>
+      <span><a href="../blog/LATENTLAB_BETA_BLOG_EN.md">Full Blog (EN)</a></span>
+      <span><a href="../blog/LATENTLAB_BETA_BLOG_ZH.md">中文深度长文 (ZH)</a></span>
       <span><a href="../docs/BESTPAPER_EVALUATION.md">Best-Paper Technical Report</a></span>
       <span><a href="../assets/figures/fig1_bestpaper_regimes.pdf">Vector PDFs</a></span>
     </div>
@@ -381,8 +381,8 @@
       </p>
 
       <figure class="poster">
-        <video controls playsinline poster="../assets/latentdive_x_demo_poster.png">
-          <source src="../assets/latentdive_x_demo.mp4" type="video/mp4" />
+        <video controls playsinline poster="../assets/latentlab_x_demo_poster.png">
+          <source src="../assets/latentlab_x_demo.mp4" type="video/mp4" />
         </video>
         <figcaption>
           <strong>Figure 0a — 26s Flagship Visual Summary:</strong> Live 4-way wall-clock speed race on unseen ARC-AGI puzzles, 2048 512+512→1024 Mind's Eye climax, stochastic background noise stress test, 321M real-world tri-domain scan (2,097 FPS), and real non-commutative <code>Qwen3.5 × JEPA</code> complementarity.
@@ -391,7 +391,7 @@
 
       <figure class="poster">
         <video controls playsinline poster="../assets/card_2048_60s_climax.png">
-          <source src="../assets/latentdive_2048_60s_demo.mp4" type="video/mp4" />
+          <source src="../assets/latentlab_2048_60s_demo.mp4" type="video/mp4" />
         </video>
         <figcaption>
           <strong>Figure 0b — 60s Uncut 2048 Run (Seed #1020):</strong> 588 consecutive moves from raw 64×64 RGB pixels reaching the <strong>1024 tile (10,172 score)</strong> at 14.7 ms/move, dreaming all four directional futures in parallel through a stop-gradient Mind's Eye probe before acting.
@@ -490,7 +490,7 @@
       </p>
 
       <figure class="poster">
-        <img src="../assets/card_v03_innovations.png" alt="LatentDive v0.3 Innovations and Regime Duality" />
+        <img src="../assets/card_v03_innovations.png" alt="LatentLab v0.3 Innovations and Regime Duality" />
         <figcaption>
           <strong>Figure 4 — v0.3 Search Innovations &amp; Dense vs. Sparse-Object Duality:</strong> (a) <code>LTT-A*</code> boosts <code>ARC H=5</code> by <code>+12.5 pts</code> while pruning <code>14.6%</code> duplicate latent states. (b) On dense-state <code>2048</code>, detached JEPA (<code>3,772</code>) beats task-grounded <code>JEPA-V</code> (<code>1,846</code>). (c) On sparse small-object games, <code>JEPA-V</code> delivers <code>4×–23×</code> gains over detached JEPA.
         </figcaption>
@@ -498,7 +498,7 @@
 
       <figure class="poster">
         <video controls playsinline poster="../assets/card_v03_minecraft_games_showcase.png">
-          <source src="../assets/latentdive_v03_games_demo.mp4" type="video/mp4" />
+          <source src="../assets/latentlab_v03_games_demo.mp4" type="video/mp4" />
         </video>
         <figcaption>
           <strong>Figure 5 — Universal Game &amp; Minecraft 3D Live Showcase:</strong> Side-by-side Live RGB and Stop-Grad JEPA Mind's Eye (<code>t+1</code>) predictions across <code>MiniCraft3D</code> (first-person DDA voxel raycaster via <code>MinecraftActionCodec</code>), <code>Snake</code>, and <code>Breakout</code> at 59–184 FPS.
@@ -521,15 +521,15 @@
 
       <div class="callout">
         <p>
-          <strong>Architectural Takeaway:</strong> Pair <strong>System-2 VLMs (<code>Qwen3.5</code>)</strong> for open-world language understanding with <strong>System-1.5 Anti-Collapse / Hierarchical JEPA (<code>LatentDive</code>, <code>H-JEPA</code>)</strong> for millisecond latent search and physical verification — reserving video diffusion (<code>H3-World</code>, <code>FlowDiff</code>) purely for optional human-facing rendering.
+          <strong>Architectural Takeaway:</strong> Pair <strong>System-2 VLMs (<code>Qwen3.5</code>)</strong> for open-world language understanding with <strong>System-1.5 Anti-Collapse / Hierarchical JEPA (<code>LatentLab</code>, <code>H-JEPA</code>)</strong> for millisecond latent search and physical verification — reserving video diffusion (<code>H3-World</code>, <code>FlowDiff</code>) purely for optional human-facing rendering.
         </p>
       </div>
     </section>
 
     <section id="reproduce">
       <h2>Reproduce on a Single GPU (&lt;4 GB VRAM for Micro Benchmarks)</h2>
-      <pre>git clone https://github.com/WayneJin0918/LatentDive.git
-cd LatentDive && pip install -e ".[dev,bench]" && pytest -v tests/
+      <pre>git clone https://github.com/WayneJin0918/LatentLab.git
+cd LatentLab && pip install -e ".[dev,bench]" && pytest -v tests/
 
 # Run closed-loop pixel benchmarks, 4-way showdown, ablations &amp; stress tests
 python scripts/run_tiny_benchmarks.py --task arc
@@ -543,8 +543,8 @@ python scripts/render_bestpaper_figures.py</pre>
     </section>
 
     <footer>
-      <span>LatentDive · Apache 2.0 · Forged on 4× NVIDIA H200</span>
-      <span><a href="https://github.com/WayneJin0918/LatentDive">github.com/WayneJin0918/LatentDive</a></span>
+      <span>LatentLab · Apache 2.0 · Forged on 4× NVIDIA H200</span>
+      <span><a href="https://github.com/WayneJin0918/LatentLab">github.com/WayneJin0918/LatentLab</a></span>
     </footer>
   </main>
 </body>

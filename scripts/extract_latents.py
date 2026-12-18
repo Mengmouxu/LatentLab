@@ -10,8 +10,8 @@ import torch
 import torch.distributed as dist
 from safetensors.torch import save_file
 
-from latentdive.adapters.actions import Domain
-from latentdive.encoders.vjepa2 import VJEPA2SpatialEncoder, overlay_cua_cursor
+from latentlab.adapters.actions import Domain
+from latentlab.encoders.vjepa2 import VJEPA2SpatialEncoder, overlay_cua_cursor
 
 
 def parse_args() -> argparse.Namespace:
@@ -39,7 +39,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if local_rank == 0:
-        print(f"[LatentDive] Loading {args.backbone} on {world_size} GPU(s)...")
+        print(f"[LatentLab] Loading {args.backbone} on {world_size} GPU(s)...")
 
     encoder = VJEPA2SpatialEncoder(
         model_id=args.backbone,
