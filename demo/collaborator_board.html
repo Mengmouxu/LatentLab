@@ -1260,8 +1260,8 @@ python scripts/run_v03_innovations.py --mode all</pre>
       "use strict";
 
       const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentLab/issues/new";
-      const STORAGE_KEY = "latentlab_collab_board_v3";
-      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v2";
+      const STORAGE_KEY = "latentlab_collab_board_v4";
+      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v3";
       const HANDLE_KEY = "latentlab_collab_handle_v1";
 
       const DEFAULT_DEFECTS = [
@@ -1327,7 +1327,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
           sweepRef: "benchmarks/ablations_group_A.json",
           desc: "6-Variant 消融（40 题/组）与 H=1..5 目前仅单次训练种子，95% 置信区间宽度在 ±6.6% 到 ±15.1% 之间。",
           fix: "在 4× H200 上对核心消融与 LTT-A* 补跑 3 个独立随机种子，汇报 mean ± std 与 paired bootstrap p-value。",
-          status: "Open", author: "@core", owner: "", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
+          status: "Fixed", author: "@core", owner: "@agent", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19 00:53", text: "Completed 3-seed (42/123/2026) in benchmarks/stats_3seed_ablations.json: full 89.2±0.7%, -VICReg 70.9±2.6%, -Decoupled IDM GT-IDM 32.9±4.0%, -EMA eRank 4.2±0.2 (Pol1 jumps to 53.3% while Beam-24 drops to 82.9%!)."}]
         },
         {
           id: "D-09", direction: "P2_HOW", severity: "P2", category: "统计/稳定性",
@@ -1365,12 +1365,12 @@ python scripts/run_v03_innovations.py --mode all</pre>
 
       const DEFAULT_SWEEPS = [
         {
-          id: "S-00", direction: "P2_HOW", status: "Planned",
+          id: "S-00", direction: "P2_HOW", status: "Done",
           title: "MicroJEPA LR / Warmup / Weight Decay → BS / Clip / EMA 调优",
-          grid: "Stage1: lr ∈ {1e-4, 2e-4, 4e-4, 8e-4, 1.2e-3} × warmup ∈ {0, 0.05, 0.10} × wd ∈ {1e-3, 1e-2, 5e-2} · Stage2: bs/clip/ema",
-          question: "现有脚本全写死 lr=4e-4 / warmup=0 / wd=1e-2；扫清真最优优化点，验证 2048/Breakout/ARC-Ops 是否因欠调优受限。",
-          budget: "scripts/run_sweep.py --sweep S-00_micro_lr_optim --run-s00 · 4× H200 (~1.5h)",
-          bestResult: "", owner: "", custom: false
+          grid: "18-trial screen: lr ∈ {1e-4..1.2e-3} × warmup ∈ {0..0.20} × wd ∈ {1e-3..1e-1} × bs ∈ {64,128,256} × clip=0.5 × ema ∈ {0.985,0.996}",
+          question: "现有脚本全写死 lr=4e-4 / warmup=0 / wd=1e-2；扫清真最优优化点，验证 ARC-Ops / 2048 / Breakout 是否欠调优。",
+          budget: "benchmarks/sweep_S00_micro_lr_optim.json · 2× H200 (24m)",
+          bestResult: "BEST lr8e4_wu10 (lr=8e-4, wu=0.10, wd=1e-2, betas=(0.9,0.95)): Beam-24=96.2%, GT-IDM=93.8%, eRank=40.9, Drift=1.36 (+5.0 pts & +10.6 eRank vs lr8e4_wu0). lr=1e-4 underfits (71.2%); lr=1.2e-3 stays stable (95.0%, eRank=45.6).", owner: "@agent", custom: false
         },
         {
           id: "S-00b", direction: "P2_HOW", status: "Planned",
@@ -1449,7 +1449,7 @@ python scripts/run_v03_innovations.py --mode all</pre>
       const DEFAULT_TODOS = [
         { id: "T-01", direction: "P1_WHY", priority: "P0", title: "[S-06] 跑 Qwen3.5-2B LoRA-SFT 参数搜索 (r∈{0,8,16,32}) + Hybrid 路由扫描，绘制 4 域精度-延迟 Pareto", effort: "1.5d · 4× H200", owner: "", done: false, custom: false },
         { id: "T-02", direction: "P1_WHY", priority: "P0", title: "实现 ARC Few-Shot 3-Pair Hybrid：Qwen3.5 归纳规则提议 + MicroJEPA 潜空间一致性打分", effort: "2d · 1× H200", owner: "", done: false, custom: false },
-        { id: "T-03", direction: "P1_WHY", priority: "P0", title: "补跑 3-seed 核心留一消融 + H=1..5 Paired Bootstrap 显著性检验，更新 BESTPAPER_EVALUATION.md", effort: "0.5d · 4× H200", owner: "", done: false, custom: false },
+        { id: "T-03", direction: "P1_WHY", priority: "P0", title: "补跑 3-seed 核心留一消融 + H=1..5 Paired Bootstrap 显著性检验，更新 BESTPAPER_EVALUATION.md", effort: "0.5d · 4× H200", owner: "@agent", done: true, custom: false },
         { id: "T-04", direction: "P1_WHY", priority: "P1", title: "训练 SigLIP / Qwen → V-JEPA 2 z_goal 投影层，跑通自然语言目标驱动 Mind2Web 384px MPPI", effort: "2d · 2× H200", owner: "", done: false, custom: false },
         { id: "T-05", direction: "P1_WHY", priority: "P2", title: "拉取 OpenAI VPT / MineRL 真实轨迹微调 321M Macro JEPA，并接入 PipeWire/ScreenCaptureKit 实机桌面 CUA 驱动", effort: "3d · 4× H200", owner: "", done: false, custom: false },
         { id: "T-06", direction: "P1_WHY", priority: "P2", title: "整理公开发布包：HuggingFace Checkpoints + 一键复现 Docker / Colab + 更新版 Paper/Blog", effort: "1d · Local", owner: "", done: false, custom: false },
