@@ -1,0 +1,17 @@
+{
+  "random": {
+    "exact_solve_pct": 1.2,
+    "avg_cell_acc_pct": 70.6,
+    "avg_puzzle_ms": 0.22
+  },
+  "jepa_policy_1step": {
+    "exact_solve_pct": 20.0,
+    "avg_cell_acc_pct": 80.2,
+    "avg_puzzle_ms": 2.93
+  },
+  "jepa_latent_beam_3step": {
+    "exact_solve_pct": 95.0,
+    "avg_cell_acc_pct": 99.9,
+    "avg_puzzle_ms": 20.23
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "random": {
+    "solve_rate_pct": 3.3,
+    "avg_steps_when_solved": 6.0,
+    "step_ms": 0.033,
+    "fps": 29907.2
+  },
+  "jepa_policy_1step": {
+    "solve_rate_pct": 40.0,
+    "avg_steps_when_solved": 5.29,
+    "step_ms": 4.382,
+    "fps": 228.2
+  },
+  "jepa_latent_beam_4step": {
+    "solve_rate_pct": 40.0,
+    "avg_steps_when_solved": 5.29,
+    "step_ms": 11.626,
+    "fps": 86.0
+  }
+}

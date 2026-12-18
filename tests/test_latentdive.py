@@ -4,6 +4,9 @@ import torch
 
 from latentdive.adapters.actions import Domain, MAX_CONT_DIM
 from latentdive.encoders.vjepa2 import overlay_cua_cursor
+from latentdive.envs.game2048 import Game2048Env
+from latentdive.envs.sokoban import SokobanEnv
+from latentdive.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from latentdive.models.predictor import LatentDiveConfig, LatentDiveWorldModel
 from latentdive.planner.mppi import LatentMPPIPlanner
 from latentdive.runtime.skydive import SkydiveRuntime
@@ -77,3 +80,24 @@ def test_mppi_and_skydive_runtime_yield() -> None:
     assert res is not None and 0.0 <= res.x_norm <= 1.0
     rt.notify_human_input()
     assert rt.step(z_ctx[:, -1:], z_goal) is None
+
+
+def test_micro_jepa_and_tiny_envs() -> None:
+    env2 = Game2048Env(seed=1)
+    img2 = Game2048Env.render_rgb(env2.board, size=64)
+    assert img2.shape == (64, 64, 3)
+
+    envs = SokobanEnv(size=7, num_boxes=1, seed=1)
+    imgs = SokobanEnv.render_rgb(envs.to_grid(), size=64)
+    assert imgs.shape == (64, 64, 3)
+
+    cfg = MicroJEPAConfig(num_actions=4, latent_dim=64, n_layers=1, n_heads=4, goal_conditioned=False)
+    m = MicroJEPAWorldModel(cfg)
+    x = torch.rand(2, 3, 3, 64, 64)
+    a = torch.randint(0, 4, (2, 2))
+    r = torch.zeros(2, 2)
+    v = torch.zeros(2, 3)
+    loss, _ = m.compute_loss(x, a, r, v)
+    assert torch.isfinite(loss)
+    loss.backward()
+    m.update_ema()
