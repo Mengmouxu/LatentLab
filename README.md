@@ -15,7 +15,11 @@
 
 <br/>
 
-**[Read the Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文技术长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Interactive Demo Page](demo/index.html) · [Architecture](docs/ARCHITECTURE.md)**
+**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [X Thread](blog/TWITTER_THREAD.md) · [Interactive Demo](demo/index.html) · [Architecture](docs/ARCHITECTURE.md)**
+
+<br/>
+
+> *"JEPA is the fastest algorithm I've ever seen — with the strongest search capability in latent space. It still has rough edges today, but it's 100% worth pushing forward."*
 
 <br/>
 
