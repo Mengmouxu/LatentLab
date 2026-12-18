@@ -1,6 +1,6 @@
 # AGENTS.md — Coding Agent Onboarding for LatentDive
 
-> Read this file first, then read [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) before modifying code or launching experiments.
+> Read this file first, then read [`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md) (`2023–2026` lineage + `Pretrain → SFT → RL` analysis) and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) before modifying code or launching experiments.
 
 ## 1. Repository Identity (Locked)
 - **Name:** `LatentDive` (`v0.3.0`, Apache-2.0) — keep this name and package slug.

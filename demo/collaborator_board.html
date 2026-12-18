@@ -706,7 +706,7 @@
   <main>
     <div class="kicker-row">
       <span class="pill">JEPA-for-Control Science Bench · v0.3.0</span>
-      <span class="pill purple">Param Search · S-00..S-06 (incl. LR/Optim)</span>
+      <span class="pill purple">Param Search · S-00..S-08 (incl. LR &amp; Pretrain→SFT→RL)</span>
       <span class="pill sage">ruff 0 · pytest 7/7 · CI Template Ready</span>
       <span class="pill amber">0% Full SFT · Honest Scope</span>
     </div>
@@ -1426,6 +1426,22 @@ python scripts/run_v03_innovations.py --mode all</pre>
           grid: "lora_r ∈ {0(ZS), 8, 16, 32} × top_k_proposals ∈ {1, 3, 5, 10} × τ_verify ∈ {0.05..0.30}",
           question: "画出公平的 SFT VLM vs JEPA vs Hybrid 四域精度-延迟 Pareto 曲线，硬核回答「什么时候用 VLM、什么时候全交给 JEPA」。",
           budget: "目标：4 域完整 Pareto 图（进论文主图） · 4× H200 (8h)",
+          bestResult: "", owner: "", custom: false
+        },
+        {
+          id: "S-07", direction: "P2_HOW", status: "Planned",
+          title: "Pretrain → Action-SFT → Online RL 三阶段迁移消融",
+          grid: "stage ∈ {scratch_bc, pretrain→sft, +online_rl/DAgger, +LTT-A*/MCTS} × H ∈ {1,3,5} × real_env_ratio ∈ {0.2,0.5,1.0}",
+          question: "验证 LLM 的 Pretrain→SFT→RL 是否能套用到 JEPA 上，并量化无精确 verifier 时的 world-model reward hacking 风险。",
+          budget: "2048 / Sokoban / Breakout 四阶对比 · 2× H200 (~6h)",
+          bestResult: "", owner: "", custom: false
+        },
+        {
+          id: "S-08", direction: "P2_HOW", status: "Planned",
+          title: "2026 前沿对比：LeWM (2-term SIGReg) & V-JEPA 2.1 替换实验",
+          grid: "reg ∈ {lewm_sigreg_only_no_ema, latentdive_vicreg_ema_cf} × λ ∈ {0.01..0.5} + V-JEPA 2 → 2.1",
+          question: "检验 2026 年的 LeWM/SIGReg 与 V-JEPA 2.1 dense features 能否解决静态背景坍塌、小物体失明与短程规划墙。",
+          budget: "ARC-Ops / 2048 / Breakout / 384px · 4× H200 (~6h)",
           bestResult: "", owner: "", custom: false
         }
       ];

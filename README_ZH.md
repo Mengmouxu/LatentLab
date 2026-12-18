@@ -52,7 +52,8 @@
 ## 核心文档与协作入口（置顶导航）
 
 - **[`AGENTS.md`](AGENTS.md)**：给其他 Code Agent 的快速上手契约（唯一主定位、红线、验证命令、文件边界）
-- **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)**：Agent-Ready 实验状态总表（`DONE` / `IN_PROGRESS` / `QUEUED` / `BLOCKED` / `OUT_OF_SCOPE` + `S-00`/`S-00b` LR 调优与 `S-01`~`S-06` 参数搜索 + `D-01`~`D-12` 缺陷簿）
+- **[`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md)**：`2023–2026` JEPA 脉络复盘（`I-JEPA` → `V-JEPA 2-AC` → `LeJEPA/SIGReg` → `LeWM` → `V-JEPA 2.1`）+ **LLM 的 `Pretrain → SFT → RL` 能否套用到 JEPA** 深度分析
+- **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)**：Agent-Ready 实验状态总表（`DONE` / `IN_PROGRESS` / `QUEUED` / `BLOCKED` / `OUT_OF_SCOPE` + `S-00`/`S-00b` LR 调优与 `S-01`~`S-08` 实验矩阵 + `D-01`~`D-12` 缺陷簿）
 - **[`demo/collaborator_board.html`](demo/collaborator_board.html)**：浅色极简交互看板（按双方向筛选、新增缺陷/参数搜索/评论、一键导出 Markdown 或提 GitHub Issue）
 - **[`docs/BESTPAPER_EVALUATION.md`](docs/BESTPAPER_EVALUATION.md)**：95% Bootstrap CI、6-Variant 留一反坍塌消融、多步交叉点、失败归因（80% 剪枝漏解）与噪声压测
 - **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** / **[`docs/MINECRAFT_AND_GAMES_SDK.md`](docs/MINECRAFT_AND_GAMES_SDK.md)** / **[`CONTRIBUTING.md`](CONTRIBUTING.md)**

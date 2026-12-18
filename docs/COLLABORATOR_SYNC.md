@@ -1,7 +1,7 @@
 # LatentDive — Collaborator & Code-Agent Sync Ledger (`v0.3.0`)
 
 > **Last Synced:** `2026-12-19` · **Repo Identity (Locked):** `LatentDive` — *Reproducible, honest JEPA-for-Control science bench & millisecond latent search engine*  
-> **Code Agents Start Here:** Also read [`AGENTS.md`](../AGENTS.md) at repo root.  
+> **Code Agents Start Here:** Also read [`AGENTS.md`](../AGENTS.md) and [`docs/JEPA_LINEAGE_AND_PARADIGM.md`](JEPA_LINEAGE_AND_PARADIGM.md) (`2023–2026` JEPA lineage + `Pretrain → SFT → RL` analysis) before launching experiments.  
 > **Interactive Human Board (localStorage preview):** [`demo/collaborator_board.html`](../demo/collaborator_board.html) · **Real-Time Team Source of Truth:** GitHub Issues / PRs + this file.  
 > **Hardware Snapshot (`2026-12-19`):** `4× NVIDIA H200 (143 GB each)` — **currently ALL 4 GPUs idle (`0%` util; GPU 3 uses ~7.4 GB)**.  
 > **Checks:** `ruff check latentdive/ tests/` (**0 errors**) · `pytest -v tests/` (**7/7 passing**) · CI template in [`docs/ci-template.yml`](ci-template.yml).
@@ -63,6 +63,8 @@ Status definitions: **`DONE`** (verified raw JSON in `benchmarks/` — do not ov
 | **`S-03`** | `QUEUED` | **`P1`** | `P2_HOW` | **随机潜空间动力学 (`z_eps` / Ensemble) 修 `2048 d=4`**<br>`K_samples ∈ {1, 2, 4, 8}`, `stoch_dim ∈ {0, 16, 32, 64}`, `beta_kl ∈ {1e-3, 1e-2, 5e-2}` | `latentdive/models/micro_jepa.py` (opt-in flag) + new `scripts/run_stochastic_jepa.py` | `benchmarks/sweep_S03_stochastic_2048.json` | `1× H200` ~5h | `2048 d=4 > d=3` (`≥ 4,500–5,000+`) at `< 35 ms` (closes **`D-04`**). |
 | **`S-04`** | `QUEUED` | **`P1`** | `P2_HOW` | **`H-JEPA` + Latent MCTS (PUCT) 长程搜索扫描**<br>`dedup_cos ∈ {0.980..0.999}`, `beam ∈ {24,48,96}`, `c_puct ∈ {0.5,1,2}`, `n_sim ∈ {64,128,256}` | `latentdive/models/micro_jepa.py` + `scripts/run_v04_mcts.py` | `benchmarks/sweep_S04_mcts_hjepa.json` | `2× H200` ~4h | `ARC-Ops H=5 ≥ 85%` and `Sokoban ≥ 70%` (closes **`D-06`**). |
 | **`S-05`** | `QUEUED` | **`P1`** | `P2_HOW` | **3D POMDP 时序记忆长度与结构扫描**<br>`n_frames ∈ {1, 2, 4, 8}` × `{FrameStack, CausalAttn, GRU}` | `latentdive/models/micro_jepa.py` + `scripts/run_v03_innovations.py` | `benchmarks/sweep_S05_pomdp_temporal.json` | `1× H200` ~4h | `MiniCraft3D nomap` `2.55 → 6.0+` @ `> 50 FPS` (closes **`D-05`**). |
+| **`S-07`** | `QUEUED` | **`P0`** | `P2_HOW` | **`Pretrain → Action-SFT → Online RL` 三阶段迁移消融**<br>Compare (A) Scratch BC/Dyn · (B) Passive Pretrain → Action-SFT · (C) + On-Policy DAgger / `TD-MPC2`-style Value-RL · (D) + Test-Time `LTT-A*` / MCTS; track model reward-hacking rate vs. imagination `H` | New script `scripts/run_jepa_stage_pipeline.py` (uses `micro_jepa.py` + `envs/{game2048,sokoban,breakout}.py`) | `benchmarks/sweep_S07_pretrain_sft_rl.json` | `2× H200` ~6h | Quantifies gain of each LLM-analogous stage + real-env ratio needed to prevent world-model reward hacking. |
+| **`S-08`** | `QUEUED` | **`P1`** | `P1_WHY` / `P2_HOW` | **2026 前沿对比：`LeWM` (2-term `SIGReg`, no EMA) & `V-JEPA 2.1` 替换**<br>(1) Micro 64px: `pred + λ·SIGReg` vs. `v0.2/v0.3 (VICReg+EMA+CF)` on `ARC-Ops`/`2048`/`Breakout`/static noise<br>(2) Macro 384px: frozen `V-JEPA 2` → `V-JEPA 2.1` (if public weights available) | `scripts/run_sweep.py` + `latentdive/encoders/vjepa2.py` | `benchmarks/sweep_S08_lewm_vjepa21.json` | `4× H200` ~6h | Tests whether 2026 breakthroughs fix dense/sparse duality, static collapse, and short-horizon wall. |
 | **`T-12`** | `BLOCKED` | **`P2`** | `P2_HOW` | **`CollapseGuard` 自动熔断与自适应正则回调** | **Prereq:** Use safe thresholds from **`S-02`**. Scope: `latentdive/models/micro_jepa.py`, `scripts/train_ddp.py` | Unit test in `tests/` + log | `1× GPU` ~1d | Auto-detects `eRank`/`min_std`/`GT-IDM` drop in synthetic collapse test. |
 | **`T-04`** | `QUEUED` | **`P2`** | `P1_WHY` | **自然语言 → `V-JEPA 2 z_goal` 轻量投影层** (`SigLIP`/`Qwen`) | New module `latentdive/adapters/goal_encoder.py` | `benchmarks/v04_lang_zgoal_cua.json` | `2× H200` ~2d | Language-driven 384px Mind2Web MPPI (closes **`D-10`**). |
 | **`I-01`** | `QUEUED` | **`P1`** | Infra | **HuggingFace Hub 权重发布 + 单命令复现脚本** | Upload `outputs/tiny_benchmarks/*.pt`, `outputs/v03_games/*.pt`, `best.pt`; add `scripts/download_checkpoints.py` | HF Repo URL in `README.md` | CPU / Network | Fresh clone downloads weights & evaluates in `< 5 min`. |
@@ -86,10 +88,10 @@ Status definitions: **`DONE`** (verified raw JSON in `benchmarks/` — do not ov
    - **GPU 2–3：** **`T-03` 3-Seed 补跑** — 顺手把 6-Variant 消融和 `LTT-A*` 的 3-seed `mean ± std` + paired p-value 补齐，直接加固顶会可信度。
    - **CPU（同步做）：** **`I-01`**（上传 `.pt` 到 HuggingFace Hub）+ GitHub 网页把 `docs/ci-template.yml` 挪到 `.github/workflows/ci.yml`。
 2. **Wave 2（1–2 天，打穿两大核心科学问题）：**
-   - **GPU 0–3（并行或 4 卡 DDP）：** **`S-06`（`Qwen3.5-2B` LoRA-SFT 公平 Pareto）** — 彻底堵死 `P1_WHY` 最大审稿质疑；用完再跑 **`S-00b`（Macro 321M LR/WD/Warmup）**。
+   - **GPU 0–3（并行或 4 卡 DDP）：** **`S-06`（`Qwen3.5-2B` LoRA-SFT 公平 Pareto）** — 彻底堵死 `P1_WHY` 最大审稿质疑；用完再跑 **`S-00b`（Macro 321M LR/WD/Warmup）** 与 **`S-08`（`LeWM` 2-term `SIGReg` / `V-JEPA 2.1` 对比）**。
    - **先改 15 行代码解锁 `S-01`：** 泛化 `ConvSpatialEncoder` 支持 `spatial_side ∈ {8, 12, 16}`，然后与 **`S-02`（反坍塌相图）** 并行起飞。
-3. **Wave 3（2–3 天，架构升级冲击新 SOTA）：**
-   - **`S-03`**（Stochastic `z_eps` 修 `2048 d=4`）+ **`S-05`**（`4-frame` 时序记忆破 `MiniCraft3D` POMDP）+ **`S-04`**（`H-JEPA + MCTS` 破 `Sokoban 45%` 天花板）+ **`T-02`**（ARC Few-Shot 3-Pair Hybrid）。
+3. **Wave 3（2–3 天，架构升级 + `Pretrain → SFT → RL` 验证）：**
+   - **`S-07`**（`Pretrain → Action-SFT → Online RL` 四阶消融 + reward hacking 曲线）+ **`S-03`**（Stochastic `z_eps` 修 `2048 d=4`）+ **`S-05`**（`4-frame` 时序记忆破 `MiniCraft3D` POMDP）+ **`S-04`**（`H-JEPA + MCTS` 破 `Sokoban 45%` 天花板）+ **`T-02`**（ARC Few-Shot 3-Pair Hybrid）。
 
 ---
 

@@ -33,7 +33,8 @@
 ## Start Here — Collaborator & Code-Agent Docs
 
 - **[`AGENTS.md`](AGENTS.md)** — Fast onboarding contract for coding agents (repo identity, invariants, exact verified commands, file-scope rules).
-- **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)** — Agent-ready Master Experiment State Ledger (`DONE` / `IN_PROGRESS` / `QUEUED` / `BLOCKED` / `OUT_OF_SCOPE`), **LR & Hyperparameter Sweeps (`S-00`, `S-00b`, `S-01`–`S-06`)**, Defect Registry (`D-01`–`D-12`), and **From-Scratch vs. Frozen vs. Zero-Shot (`0% Full SFT`)** provenance rules.
+- **[`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md)** — `2023–2026` JEPA lineage (`I-JEPA` → `V-JEPA 2-AC` → `LeJEPA/SIGReg` → `LeWM` → `V-JEPA 2.1`): what's solved, what's still broken, and **whether LLM's `Pretrain → SFT → RL` transfers to JEPA**.
+- **[`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md)** — Agent-ready Master Experiment State Ledger (`DONE` / `IN_PROGRESS` / `QUEUED` / `BLOCKED` / `OUT_OF_SCOPE`), **LR & Hyperparameter Sweeps (`S-00`, `S-00b`, `S-01`–`S-08`)**, Defect Registry (`D-01`–`D-12`), and **From-Scratch vs. Frozen vs. Zero-Shot (`0% Full SFT`)** provenance rules.
 - **[`demo/collaborator_board.html`](demo/collaborator_board.html)** — Local static interactive board (no backend; filter by Research Pillar, log new defects/sweeps, export Markdown/JSON, or open pre-filled [GitHub Issues](.github/ISSUE_TEMPLATE/defect_or_gap.md)).
 - **[`docs/BESTPAPER_EVALUATION.md`](docs/BESTPAPER_EVALUATION.md)** — Bootstrap 95% CIs, 6-variant leave-one-out anti-collapse ablation, multi-horizon crossover (`H=1..5`), failure taxonomy, and visual entropy stress tests.
 - **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** & **[`docs/MINECRAFT_AND_GAMES_SDK.md`](docs/MINECRAFT_AND_GAMES_SDK.md)** — Exact `v0.3.0` architecture (`321.1M` macro + `13.9M` micro `JEPA-V` / `LatentAStar-LTT`) and game/MC protocol codecs.

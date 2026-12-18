@@ -84,3 +84,25 @@ sweeps:
       top_k_proposals: [1, 3, 5, 10]
       tau_verify: [0.05, 0.10, 0.20, 0.30]
     acceptance_gate: "Fair 4-domain SFT VLM vs JEPA vs Hybrid accuracy-latency Pareto curves."
+
+  S-07_pretrain_sft_rl_stages:
+    pillar: "P2_HOW"
+    status: "QUEUED"
+    gpu_budget: "2x H200 (~6h)"
+    output_json: "benchmarks/sweep_S07_pretrain_sft_rl.json"
+    grid:
+      stage_mode: ["scratch_bc", "pretrain_then_sft", "pretrain_sft_online_rl", "pretrain_sft_rl_search"]
+      imagination_horizon: [1, 3, 5]
+      real_env_ratio: [0.2, 0.5, 1.0]
+    acceptance_gate: "Test LLM-analogous pipeline gains on 2048/Sokoban/Breakout and quantify imagined reward-hacking vs H."
+
+  S-08_lewm_sigreg_and_vjepa21:
+    pillar: "P2_HOW"
+    status: "QUEUED"
+    gpu_budget: "4x H200 (~6h)"
+    output_json: "benchmarks/sweep_S08_lewm_vjepa21.json"
+    grid:
+      regularizer_family: ["lewm_sigreg_only_no_ema", "latentdive_vicreg_ema_cf"]
+      sigreg_lambda: [0.01, 0.05, 0.1, 0.5]
+      domain: ["arc_ops", "2048", "breakout", "static_bg_noise"]
+    acceptance_gate: "Head-to-head comparison vs LeWM (Mar 2026) and optional V-JEPA 2 -> V-JEPA 2.1 frozen backbone swap."
