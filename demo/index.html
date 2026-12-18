@@ -323,6 +323,7 @@
         <a href="#demos">Demos</a>
         <a href="#regimes">Regimes</a>
         <a href="#ablations">Ablations</a>
+        <a href="#v03">v0.3 &amp; MC SDK</a>
         <a href="#verdict">Fair Evaluation</a>
         <a href="#reproduce">Reproduce</a>
         <a href="https://github.com/WayneJin0918/LatentDive">GitHub ↗</a>
@@ -477,6 +478,29 @@
         <img src="../assets/card_reply4_anticollapse_v2.png" alt="4x H200 Anti-Collapse Training Curves" />
         <figcaption>
           <strong>Figure 3 — Macro 321M V-JEPA 2 Convergence on 4× H200:</strong> Replacing naive coupled IDM (<code>v0.1</code>, NaN explosion at Step 475) with QK-Norm, Decoupled GT-IDM, Delta-Cos + VICReg, and Counterfactual Margin yields zero NaNs and cuts held-out Val IDM loss by 39%–51% across Robotics, Gaming, and CUA.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="v03">
+      <h2>v0.3 Innovations &amp; Universal Game / Minecraft SDK</h2>
+      <p>
+        Attacking our <code>v0.2</code> failure taxonomy head-on, <strong><code>LatentAStar-LTT</code></strong> collapses redundant cycles and symmetries via a GPU Latent Transposition Table (lifting <code>ARC-AGI H=5</code> from <strong><code>62.5% → 75.0%</code></strong> with zero retraining at <code>80.5 ms</code>), while <strong>Task-Grounded <code>JEPA-V</code></strong> solves small-object blindness across <strong>Breakout</strong> (<code>0.59 → 13.69</code>, 23× jump), <strong>Snake</strong> (<code>2.77 → 11.30</code> apples, 75× random), and <strong>3D MiniCraft</strong> (mapped to OpenAI VPT / MineRL / MineDojo via <a href="../docs/MINECRAFT_AND_GAMES_SDK.md"><code>MinecraftActionCodec</code></a>).
+      </p>
+
+      <figure class="poster">
+        <img src="../assets/card_v03_innovations.png" alt="LatentDive v0.3 Innovations and Regime Duality" />
+        <figcaption>
+          <strong>Figure 4 — v0.3 Search Innovations &amp; Dense vs. Sparse-Object Duality:</strong> (a) <code>LTT-A*</code> boosts <code>ARC H=5</code> by <code>+12.5 pts</code> while pruning <code>14.6%</code> duplicate latent states. (b) On dense-state <code>2048</code>, detached JEPA (<code>3,772</code>) beats task-grounded <code>JEPA-V</code> (<code>1,846</code>). (c) On sparse small-object games, <code>JEPA-V</code> delivers <code>4×–23×</code> gains over detached JEPA.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <video controls playsinline poster="../assets/card_v03_minecraft_games_showcase.png">
+          <source src="../assets/latentdive_v03_games_demo.mp4" type="video/mp4" />
+        </video>
+        <figcaption>
+          <strong>Figure 5 — Universal Game &amp; Minecraft 3D Live Showcase:</strong> Side-by-side Live RGB and Stop-Grad JEPA Mind's Eye (<code>t+1</code>) predictions across <code>MiniCraft3D</code> (first-person DDA voxel raycaster via <code>MinecraftActionCodec</code>), <code>Snake</code>, and <code>Breakout</code> at 59–184 FPS.
         </figcaption>
       </figure>
     </section>

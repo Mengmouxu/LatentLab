@@ -30,6 +30,7 @@ class MicroJEPAConfig:
     n_heads: int = 8
     ema_decay: float = 0.992
     goal_conditioned: bool = False
+    task_grounded: bool = False  # v0.3 JEPA-V: grounds online encoder z0 via symlog V/R/Pol + uncolluded GT-IDM
 
 
 class ConvSpatialEncoder(nn.Module):
@@ -316,23 +317,37 @@ class MicroJEPAWorldModel(nn.Module):
         err_cf = (z1_cf.float() - z1_t.float()).abs().mean(dim=(1, 2))
         loss_cf = F.relu(err_true - err_cf + 0.06).mean()
 
-        # 5. Decoupled GT-IDM on detached real transitions (z0, z1_t) with spatial preservation!
-        z0_d, z1_d = z0.detach(), z1_t.detach()
-        p0, p1 = self._pool(z0_d), self._pool(z1_d)
+        # 5. Decoupled GT-IDM: predictor z1_p NEVER enters IDM (zero steganographic collusion!).
+        # In v0.3 JEPA-V (task_grounded=True), online z0 receives gentle task gradients (GT-IDM / Policy / Symlog V & R)
+        # so tiny low-pixel-area objects (4px Breakout ball, Snake apple, Minecraft diamond ore) are never discarded!
+        z0_head = z0 if self.cfg.task_grounded else z0.detach()
+        z1_d = z1_t.detach()
+        p0, p1 = self._pool(z0_head), self._pool(z1_d)
         idm_feat = torch.cat([p0, p1, p1 - p0], dim=-1)
         loss_idm = F.cross_entropy(self.idm(idm_feat), a_seq[:, 0])
 
         # 6. Policy (masked to expert actions only!), Reward & Goal-Conditioned Value Heads
         zg_d = zg_t.detach() if zg_t is not None else None
-        pol_logits = self.predict_policy(z0_d, zg_d)
+        pol_logits = self.predict_policy(z0_head, zg_d)
         if is_expert is not None and is_expert.any():
             loss_pol = F.cross_entropy(pol_logits[is_expert], a_seq[:, 0][is_expert])
         else:
             loss_pol = F.cross_entropy(pol_logits, a_seq[:, 0])
-        loss_rew = F.smooth_l1_loss(self.predict_reward(z0_d, a_seq[:, 0]).float(), r_seq[:, 0].float())
+
+        if self.cfg.task_grounded:
+            # DreamerV3-style symlog compression stabilizes volatile multi-step returns across games
+            r_tgt = torch.sign(r_seq[:, 0].float()) * torch.log1p(r_seq[:, 0].float().abs())
+            v0_tgt = torch.sign(v_target[:, 0].float()) * torch.log1p(v_target[:, 0].float().abs())
+            v1_tgt = torch.sign(v_target[:, 1].float()) * torch.log1p(v_target[:, 1].float().abs())
+        else:
+            r_tgt = r_seq[:, 0].float()
+            v0_tgt = v_target[:, 0].float()
+            v1_tgt = v_target[:, 1].float()
+
+        loss_rew = F.smooth_l1_loss(self.predict_reward(z0_head, a_seq[:, 0]).float(), r_tgt)
         loss_val = (
-            F.smooth_l1_loss(self.predict_value(z0_d, zg_d).float(), v_target[:, 0].float())
-            + F.smooth_l1_loss(self.predict_value(z1_d, zg_d).float(), v_target[:, 1].float())
+            F.smooth_l1_loss(self.predict_value(z0_head, zg_d).float(), v0_tgt)
+            + F.smooth_l1_loss(self.predict_value(z1_d, zg_d).float(), v1_tgt)
         ) * 0.5
 
         # 7. Stop-Gradient Mind's Eye Pixel Probe (ZERO gradient into encoder!)
@@ -445,3 +460,230 @@ class MicroJEPAWorldModel(nn.Module):
             beam_paths = [cand_paths[int(i.item())] for i in top_idx]
 
         return best_path, best_dist, best_z1
+
+    @torch.no_grad()
+    def plan_goal_ltt_astar(
+        self,
+        z0: torch.Tensor,
+        z_goal: torch.Tensor,
+        max_depth: int = 5,
+        beam_width: int = 32,
+        dedup_cos: float = 0.988,
+        w_val: float = 0.15,
+        w_pol: float = 0.04,
+        early_exit_l1: float = 0.115,
+    ) -> Tuple[List[int], float, torch.Tensor, Dict[str, float]]:
+        """v0.3 Innovation: Policy/Value-Guided Latent A* with Latent Transposition Table (LTT).
+
+        Addresses the 80% fixed-width beam-pruning bottleneck diagnosed in v0.2:
+          1. Latent Transposition Table (LTT): collapses semantically equivalent latent states
+             (cycles like UP->DOWN, FLIP_H^2, wall bumps, and dihedral symmetries like ROT90^2 == FLIP_H*FLIP_V)
+             via fast batched GPU cosine similarity (cos > dedup_cos), freeing frontier capacity for deeper horizons.
+          2. Dual-Heuristic Frontier Priority: combines goal L1 proximity with learned value-to-go V(z, z_g)
+             and policy log-prior so non-monotonic intermediate moves are not prematurely pruned.
+          3. Adaptive Energy-Gated Early Exit: stops immediately once L1(z_pred, z_goal) < early_exit_l1.
+        """
+        n_a = self.cfg.num_actions
+        device = z0.device
+        beam_z = z0  # (B_cur, 64, D)
+        beam_paths: List[List[int]] = [[]]
+        beam_logp = torch.zeros(1, device=device, dtype=torch.float32)
+
+        visited_u = F.normalize(z0.float().flatten(1), dim=-1)  # (N_vis, 64*D)
+        best_dist = float("inf")
+        best_path: List[int] = [0]
+        best_z1 = z0
+        first_step_z = None
+
+        total_expanded = 0
+        total_pruned_ltt = 0
+        steps_used = 0
+        early_exited = False
+
+        for d_idx in range(max_depth):
+            steps_used = d_idx + 1
+            b_cur = beam_z.shape[0]
+
+            # Policy prior over parent frontier for guided A* / PUCT priority
+            if w_pol > 0.0:
+                zg_b = z_goal.expand(b_cur, -1, -1)
+                step_logp = F.log_softmax(self.predict_policy(beam_z, zg_b).float(), dim=-1)  # (b_cur, n_a)
+                cand_logp = (beam_logp.unsqueeze(1) + step_logp).reshape(-1)
+            else:
+                cand_logp = torch.zeros(b_cur * n_a, device=device, dtype=torch.float32)
+
+            z_exp = beam_z.repeat_interleave(n_a, dim=0)
+            acts = torch.arange(n_a, device=device).repeat(b_cur)
+            z_nxt = self.predict_next(z_exp, acts)
+            if d_idx == 0:
+                first_step_z = z_nxt
+
+            n_cand = z_nxt.shape[0]
+            total_expanded += n_cand
+            dists = (z_nxt.float() - z_goal.float().expand_as(z_nxt)).abs().mean(dim=(1, 2))
+            cand_paths = [beam_paths[i] + [a] for i in range(b_cur) for a in range(n_a)]
+
+            min_val, min_i = dists.min(dim=0)
+            if float(min_val.item()) < best_dist:
+                best_dist = float(min_val.item())
+                best_path = cand_paths[int(min_i.item())]
+                best_z1 = first_step_z[best_path[0] : best_path[0] + 1]
+
+            if best_dist < early_exit_l1:
+                early_exited = True
+                break
+            if d_idx == max_depth - 1:
+                break
+
+            # Dual-heuristic priority (higher is better): goal proximity + value-to-go + policy prior
+            prio = -dists
+            if w_val > 0.0:
+                vals = self.predict_value(z_nxt, z_goal).float()
+                prio = prio + w_val * vals
+            if w_pol > 0.0:
+                prio = prio + (w_pol / float(d_idx + 1)) * cand_logp
+
+            # Latent Transposition Table (LTT) deduplication against shallower visited states
+            u_nxt = F.normalize(z_nxt.float().flatten(1), dim=-1)
+            if dedup_cos < 0.9999:
+                max_prev_sim = (u_nxt @ visited_u.T).max(dim=1).values
+                novel_mask = max_prev_sim <= dedup_cos
+                if novel_mask.any():
+                    novel_idx = torch.nonzero(novel_mask, as_tuple=False).squeeze(-1)
+                    total_pruned_ltt += int(n_cand - novel_idx.numel())
+                else:
+                    novel_idx = torch.arange(n_cand, device=device)
+            else:
+                novel_idx = torch.arange(n_cand, device=device)
+
+            # Sort novel states by priority and deduplicate intra-level symmetries in ONE zero-sync GPU op!
+            order = novel_idx[torch.argsort(prio[novel_idx], descending=True)]
+            if dedup_cos < 0.9999 and order.numel() > 1:
+                pool_idx = order[: min(order.numel(), max(beam_width * 4, 128))]
+                u_pool = u_nxt[pool_idx]
+                sim_mat = u_pool @ u_pool.T
+                dup_by_higher = torch.triu(sim_mat > dedup_cos, diagonal=1).any(dim=0)
+                unique_pool = pool_idx[~dup_by_higher]
+                total_pruned_ltt += int(pool_idx.numel() - unique_pool.numel())
+                kept_idx = unique_pool[:beam_width] if unique_pool.numel() > 0 else order[:beam_width]
+            else:
+                kept_idx = order[: min(beam_width, order.numel())]
+
+            beam_z = z_nxt[kept_idx]
+            beam_paths = [cand_paths[int(i.item())] for i in kept_idx]
+            beam_logp = cand_logp[kept_idx]
+            # Keep LTT table compact (max 512 entries)
+            visited_u = torch.cat([visited_u, u_nxt[kept_idx]], dim=0)[-512:]
+
+        stats = {
+            "steps_used": float(steps_used),
+            "early_exited": float(early_exited),
+            "total_expanded": float(total_expanded),
+            "dedup_pruned_pct": round(100.0 * total_pruned_ltt / max(1, total_expanded), 1),
+        }
+        return best_path, best_dist, best_z1, stats
+
+    @torch.no_grad()
+    def plan_value_expectimax(
+        self,
+        z0: torch.Tensor,
+        depth: int = 4,
+        gamma: float = 0.95,
+        soft_mix: float = 0.35,
+        noop_cos: float = 0.994,
+        pol_weight: float = 0.55,
+    ) -> Tuple[int, torch.Tensor, torch.Tensor]:
+        """v0.3 Innovation: Depth-4 Vectorized Soft-Expectimax with Latent No-Op Rejection.
+
+        Improves stochastic planning (2048, MiniCraft3D, Snake, Breakout):
+          1. Latent No-Op Rejection: penalizes actions where cos(z1, z0) > noop_cos (blocked walls / dead moves).
+          2. Risk-Averse Soft-Expectimax Backup: blends optimistic max with softmax-weighted expectation across
+             stochastic future branches to reduce overestimation under random spawns or partial observability.
+          3. Vectorized Depth-4 GPU Tree (up to 256 parallel leaves in one batched pass on H200!).
+        """
+        n_a = self.cfg.num_actions
+        device = z0.device
+        a1 = torch.arange(n_a, device=device)
+        z0_exp = z0.expand(n_a, -1, -1)
+        r1 = self.predict_reward(z0_exp, a1).float()
+        z1 = self.predict_next(z0_exp, a1)
+
+        # Latent No-Op Detection: check if action produces virtually zero state transition
+        u0 = F.normalize(z0.float().flatten(1), dim=-1)
+        u1 = F.normalize(z1.float().flatten(1), dim=-1)
+        sim_noop = (u1 * u0).sum(dim=-1)  # (n_a,)
+        noop_penalty = torch.where(sim_noop > noop_cos, torch.full_like(r1, -50.0), torch.zeros_like(r1))
+        # Guard: if ALL actions look stationary (e.g. near-uniform start), skip penalty
+        if (sim_noop > noop_cos).all():
+            noop_penalty.zero_()
+
+        def _backup(q_mat: torch.Tensor) -> torch.Tensor:
+            # q_mat: (..., n_a) -> blend max with softmax expectation (risk-averse Expectimax!)
+            q_max = q_mat.max(dim=-1).values
+            if soft_mix <= 0.0:
+                return q_max
+            w = F.softmax(q_mat * 1.5, dim=-1)
+            q_soft = (w * q_mat).sum(dim=-1)
+            return (1.0 - soft_mix) * q_max + soft_mix * q_soft
+
+        if depth == 1:
+            q_scores = r1 + gamma * self.predict_value(z1).float()
+        else:
+            # Depth 2 (n_a^2)
+            z1_exp = z1.repeat_interleave(n_a, dim=0)
+            a2 = a1.repeat(n_a)
+            r2 = self.predict_reward(z1_exp, a2).float()
+            z2 = self.predict_next(z1_exp, a2)
+            if depth == 2:
+                v2 = self.predict_value(z2).float()
+                q2 = _backup((r2 + gamma * v2).view(n_a, n_a))
+                q_scores = r1 + gamma * q2
+            elif depth == 3 or n_a > 5:
+                # Depth 3 (e.g. 4^3 = 64 or 8^2 * top_k for larger action spaces!)
+                if n_a <= 5:
+                    z2_exp = z2.repeat_interleave(n_a, dim=0)
+                    a3 = a1.repeat(n_a * n_a)
+                    r3 = self.predict_reward(z2_exp, a3).float()
+                    z3 = self.predict_next(z2_exp, a3)
+                    v3 = self.predict_value(z3).float()
+                    q3 = _backup((r3 + gamma * v3).view(n_a * n_a, n_a))
+                    q2 = _backup((r2 + gamma * q3).view(n_a, n_a))
+                    q_scores = r1 + gamma * q2
+                else:
+                    # For larger action games (e.g., 8-action MiniCraft3D), prune depth-2 to top-4 per root action -> 32*8=256!
+                    v2_est = (r2 + gamma * self.predict_value(z2).float()).view(n_a, n_a)
+                    k_b = min(4, n_a)
+                    top_sub = torch.topk(v2_est, k=k_b, dim=1).indices  # (n_a, k_b)
+                    flat_idx = (torch.arange(n_a, device=device).unsqueeze(1) * n_a + top_sub).reshape(-1)
+                    z2_k = z2[flat_idx]
+                    r2_k = r2[flat_idx]
+                    z2_exp = z2_k.repeat_interleave(n_a, dim=0)
+                    a3 = a1.repeat(n_a * k_b)
+                    r3 = self.predict_reward(z2_exp, a3).float()
+                    z3 = self.predict_next(z2_exp, a3)
+                    v3 = self.predict_value(z3).float()
+                    q3 = _backup((r3 + gamma * v3).view(n_a * k_b, n_a))
+                    q2 = _backup((r2_k + gamma * q3).view(n_a, k_b))
+                    q_scores = r1 + gamma * q2
+            else:
+                # Depth 4 (n_a <= 4 -> 64 -> 256 leaves in ONE single GPU batch!)
+                z2_exp = z2.repeat_interleave(n_a, dim=0)
+                a3 = a1.repeat(n_a * n_a)
+                r3 = self.predict_reward(z2_exp, a3).float()
+                z3 = self.predict_next(z2_exp, a3)
+
+                z3_exp = z3.repeat_interleave(n_a, dim=0)
+                a4 = a1.repeat(n_a * n_a * n_a)
+                r4 = self.predict_reward(z3_exp, a4).float()
+                z4 = self.predict_next(z3_exp, a4)
+                v4 = self.predict_value(z4).float()
+
+                q4 = _backup((r4 + gamma * v4).view(n_a * n_a * n_a, n_a))
+                q3 = _backup((r3 + gamma * q4).view(n_a * n_a, n_a))
+                q2 = _backup((r2 + gamma * q3).view(n_a, n_a))
+                q_scores = r1 + gamma * q2
+
+        pol_logp = F.log_softmax(self.predict_policy(z0)[0].float(), dim=-1)
+        combined = 0.88 * q_scores + pol_weight * pol_logp + noop_penalty
+        best = int(combined.argmax().item())
+        return best, combined, z1[best : best + 1]

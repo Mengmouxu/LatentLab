@@ -8,14 +8,14 @@
 
 [![Release](https://img.shields.io/badge/Release-v0.2.0--beta-orange.svg)](https://github.com/WayneJin0918/LatentDive/releases/tag/v0.2.0-beta)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](https://img.shields.io/badge/Tests-5%2F5_pytest_passing-brightgreen.svg)](tests/test_latentdive.py)
+[![CI](https://img.shields.io/badge/Tests-7%2F7_pytest_passing-brightgreen.svg)](tests/test_latentdive.py)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.10+-ee4c2c.svg)](https://pytorch.org/)
 [![Backbone](https://img.shields.io/badge/Backbone-V--JEPA_2_ViT--g-8A2BE2.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
 [![Hardware](https://img.shields.io/badge/Forged_On-4x_NVIDIA_H200-76B900.svg)](#reproduce-on-4-gpus)
 
 <br/>
 
-**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [X Thread](blog/TWITTER_THREAD.md) · [Interactive Demo](demo/index.html) · [Architecture](docs/ARCHITECTURE.md)**
+**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Minecraft & Games SDK](docs/MINECRAFT_AND_GAMES_SDK.md) · [X Thread](blog/TWITTER_THREAD.md) · [Interactive Demo](demo/index.html)**
 
 <br/>
 
@@ -132,6 +132,24 @@ python scripts/run_entropy_and_horizon.py --mode entropy
 python scripts/run_entropy_and_horizon.py --mode horizon
 python scripts/render_bestpaper_figures.py
 ```
+
+---
+
+## `v0.3` Innovations & Universal Game / Minecraft (`MC`) SDK
+
+Directly motivated by our `v0.2` failure taxonomy (`80%` beam-pruning bottleneck + small-object blindness in detached JEPA), we introduce two algorithmic upgrades and a plug-and-play **Universal Game & Minecraft SDK** ([`docs/MINECRAFT_AND_GAMES_SDK.md`](docs/MINECRAFT_AND_GAMES_SDK.md)):
+
+<div align="center">
+<img src="assets/card_v03_innovations.png" alt="LatentDive v0.3 Innovations: LatentAStar-LTT, Regime Duality & Universal Games" width="96%"/>
+<br/><br/>
+<img src="assets/card_v03_minecraft_games_showcase.png" alt="One JEPA SDK: 3D MiniCraft, Pixel Snake, and Breakout Physics Live RGB + Mind's Eye" width="96%"/>
+</div>
+
+1. **`LatentAStar-LTT` (Zero-Retraining Latent Transposition Table):** Vectorized GPU cosine-similarity deduplication collapses cycles & dihedral symmetries (`14.6%` states pruned at `H=5`), jumping **ARC-AGI `H=5` from `62.5% → 75.0%` (`+12.5 pts`)** at `80.5 ms` — beating `FlowDiff-WM` (`62.5% @ 524 ms`) by `+12.5 pts` at **`6.5×` lower latency** and `VQ-AR` (`35.0% @ 1,411 ms`) by `+40.0 pts` at **`17.5×` lower latency**!
+2. **Task-Grounded `JEPA-V` vs. Detached JEPA Regime Duality:** Grounding the online encoder `z0` via DreamerV3-style `symlog` value/reward + uncolluded GT-IDM eliminates small-object blindness in sparse-foreground games — **Breakout jumps `23×` (`0.59 → 13.69` score, `8.93` bricks, peak `28/32`, `67 FPS`)**, **Snake jumps `5.6×` (`2.77 → 11.30` apples, peak `18`, `75×` random, `143 FPS`)**, and **3D `MiniCraft3D` climbs `+65%` over random (`1.58 → 2.61` net score, `61 FPS`)**. Conversely, on dense-state `2048`, pure detached JEPA (`3,772`) outperforms `JEPA-V` (`1,846`) — establishing a crisp architectural rule for when to use each mode!
+3. **Production Minecraft (`MC`) & Universal Game Interfaces:**
+   - [`latentdive/adapters/minecraft.py`](latentdive/adapters/minecraft.py): Lossless `MinecraftActionCodec` mapping 20 Hz **OpenAI VPT / MineRL / MineDojo** actions (`camera dyaw/dpitch` + 16 keys/mouse) directly into `UnifiedActionAdapter (Domain.GAMING)`, plus `MineRLBridge`, `parse_vpt_jsonl`, and zero-mod `LiveMinecraftOSBridge` with instant human yield.
+   - [`latentdive/adapters/game_sdk.py`](latentdive/adapters/game_sdk.py): Drop-in `GymnasiumGameBridge` (Atari ALE, Procgen, ViZDoom) + `UniversalJEPAGameAgent` + built-in zero-JVM 3D DDA-raycasted [`MiniCraft3DEnv`](latentdive/envs/minicraft3d.py), [`SnakeWorldEnv`](latentdive/envs/snake.py), and [`BreakoutWorldEnv`](latentdive/envs/breakout.py).
 
 ---
 

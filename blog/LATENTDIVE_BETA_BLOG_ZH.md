@@ -218,6 +218,16 @@ JEPA 极容易悄悄坍塌。下面完整复盘我们从 `v0.1` 踩坑到 `v0.2.
 > * **JEPA 真正胜出的 5 大优势**：① `19×–38×` 并发潜空间推演吞吐（`39.4k/s`；384px `B=128` 快 8/50 步扩散 `3.8×–23.9×`）；② 几乎零延迟税的测试时潜空间搜索缩放（`45% → 96.2%` @ `~29 ms`）；③ 深步长规划稳定性（ARC `H=4` 领先 `+12.5` pts 且快 `7.5×`；2048 `d=3` 单调涨分而扩散反向掉分）；④ `2,097 FPS` 真实多域反射控制；⑤ `15 ms` 零像素 LLM 物理自校验（`32.5% → 92.5%`）。
 > * **独立 JEPA 当前仍明确落后的 5 大短板**：① 低分辨率纯净符号/数字保真度不如像素扩散（`2048 d=2` 均分 `3,548` vs `FlowDiff 5,178`）；② 面向人类的逼真视频生成质量远不及视频扩散（探针 `22.8 dB` vs `FlowDiff 32.9 dB` / `H3-World`）；③ 原生零自然语言语义（`Qwen3.5-2B` 在带英文 `Mind2Web` 上达 `85%`，纯 JEPA 读不懂英文）；④ 训练脆弱性显著高于像素扩散或交叉熵自回归，必须严守抗坍塌套组与几何监控（`eRank` / `min_std` / `GT-IDM`）；⑤ `H ≥ 5` 平面搜索剪枝瓶颈（占 `80%` 错误）与尚未实现 ARC 少样本隐式规则归纳。完整论文级技术报告见 [`docs/BESTPAPER_EVALUATION.md`](../docs/BESTPAPER_EVALUATION.md)。
 
+### 5.5 `v0.3` 算法创新突破：`LatentAStar-LTT`、任务接地 `JEPA-V` 与通用游戏 / Minecraft (`MC`) 接口
+
+顺着上文诊断出的两大瓶颈（`80%` Beam 剪枝 + 稀疏小目标盲区），我们在 4× H200 上直接落地并验证了三项 `v0.3` 创新：
+1. **`LatentAStar-LTT`（潜空间置换表搜索，零重训提点）**：在 GPU 上用向量化余弦相似度实时折叠潜空间环路与对称等价态（`H=5` 自动剪除 `14.6%` 冗余状态），将 **ARC-AGI `H=5` 从 `62.5%` 零重训直接拉升至 `75.0%`（`+12.5 pts`）**，耗时仅 `80.5 ms`（反超像素流扩散 `+12.5 pts` 且快 `6.5×`，反超 VQ-AR `+40.0 pts` 且快 `17.5×`）。
+2. **`JEPA-V` 任务接地 vs 纯解耦 JEPA 的精确二象规律**：在前景物体占比 `<2%` 的稀疏反射游戏中，纯解耦 JEPA 会丢失微小物标（`Breakout` 仅 `0.59` 分 ≈ 随机）。引入 DreamerV3 式 `symlog` 价值/奖励 + 无串通 GT-IDM 在线编码器接地后，**Breakout 暴涨 `23×`（`0.59 → 13.69` 分，平均打碎 `8.93` 砖、峰值 `28/32`，`67–184 FPS`）**、**Snake 飙升 `5.6×`（`2.77 → 11.30` 苹果，峰值 `18` 个，`75×` 随机，`143 FPS`）**、**3D 第一人称 `MiniCraft3D` 净分较随机提升 `+65%`（`1.58 → 2.61`，`61 FPS`）**；而高密度状态组合游戏 `2048` 仍由纯解耦 JEPA 占优（`3,772` vs `1,846`），给出了一条清晰的工程选型铁律！
+3. **生产级 Minecraft (`MC`) & 通用游戏 SDK（[`docs/MINECRAFT_AND_GAMES_SDK.md`](../docs/MINECRAFT_AND_GAMES_SDK.md)）**：完整对齐 20 Hz **OpenAI VPT / MineRL / MineDojo** 动作空间（`MinecraftActionCodec` 无损映射至 `UnifiedActionAdapter`）、提供 `MineRLBridge` / `parse_vpt_jsonl` / 零 Mod 20 Hz 桌面实况 `LiveMinecraftOSBridge`（带人类键鼠瞬时让渡）、一键封装任意 `Gymnasium / Atari` 的 `GymnasiumGameBridge`，并内置零 JVM 依赖的 3D DDA 光线投射 `MiniCraft3DEnv`、`SnakeWorldEnv` 与 `BreakoutWorldEnv`。
+
+![LatentDive v0.3 创新突破与稠密/稀疏二象规律](../assets/card_v03_innovations.png)
+![通用游戏与 Minecraft 3D 实时 Mind's Eye 演示](../assets/card_v03_minecraft_games_showcase.png)
+
 ---
 
 ## 六、 真实训练效率 & 普通开发者单卡复现指南

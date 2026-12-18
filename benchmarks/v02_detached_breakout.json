@@ -1,0 +1,36 @@
+{
+  "game": "breakout",
+  "num_actions": 3,
+  "train_time_s": 158.1,
+  "n_unseen_episodes": 40,
+  "random": {
+    "mean_score": 0.73,
+    "score_ci95": 2.22,
+    "mean_primary": 2.4,
+    "primary_ci95": 1.46,
+    "peak_primary": 27,
+    "mean_steps": 38.2,
+    "ms_per_step": 0.0,
+    "fps": 10000.0
+  },
+  "jepa_policy_1step": {
+    "mean_score": 0.59,
+    "score_ci95": 1.35,
+    "mean_primary": 2.25,
+    "primary_ci95": 0.89,
+    "peak_primary": 15,
+    "mean_steps": 43.0,
+    "ms_per_step": 5.9,
+    "fps": 169.5
+  },
+  "jepa_v03_expectimax": {
+    "mean_score": 0.09,
+    "score_ci95": 1.07,
+    "mean_primary": 1.93,
+    "primary_ci95": 0.7,
+    "peak_primary": 15,
+    "mean_steps": 40.2,
+    "ms_per_step": 15.52,
+    "fps": 64.4
+  }
+}

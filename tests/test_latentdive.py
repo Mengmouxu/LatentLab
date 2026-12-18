@@ -101,3 +101,63 @@ def test_micro_jepa_and_tiny_envs() -> None:
     assert torch.isfinite(loss)
     loss.backward()
     m.update_ema()
+
+
+def test_v03_ltt_astar_and_expectimax_d4() -> None:
+    cfg_g = MicroJEPAConfig(num_actions=4, latent_dim=64, n_layers=1, n_heads=4, goal_conditioned=True)
+    mg = MicroJEPAWorldModel(cfg_g).eval()
+    z0 = mg.encode(torch.rand(1, 3, 64, 64))
+    zg = mg.encode_target(torch.rand(1, 3, 64, 64))
+    path, dist, z1, stats = mg.plan_goal_ltt_astar(z0, zg, max_depth=4, beam_width=8)
+    assert len(path) >= 1 and dist >= 0.0 and z1.shape == z0.shape
+    assert "dedup_pruned_pct" in stats and "early_exited" in stats
+
+    cfg_v = MicroJEPAConfig(num_actions=4, latent_dim=64, n_layers=1, n_heads=4, goal_conditioned=False)
+    mv = MicroJEPAWorldModel(cfg_v).eval()
+    z0v = mv.encode(torch.rand(1, 3, 64, 64))
+    act, q, z1v = mv.plan_value_expectimax(z0v, depth=4)
+    assert 0 <= act < 4 and q.shape == (4,) and z1v.shape == z0v.shape
+
+
+def test_universal_game_sdk_and_minecraft_interface(tmp_path) -> None:
+    import json
+    from latentdive.adapters import (
+        LiveMinecraftOSBridge,
+        MinecraftAction,
+        MinecraftActionCodec,
+        UniversalJEPAGameAgent,
+        parse_vpt_jsonl,
+    )
+    from latentdive.envs import BreakoutWorldEnv, MiniCraft3DEnv, SnakeWorldEnv
+
+    # 1. Minecraft Action <-> MineRL dict <-> VPT .jsonl <-> LatentDive GAMING codec round-trip
+    act = MinecraftAction(forward=1, sprint=1, attack=1, dyaw=15.0, dpitch=-6.0, hotbar=2)
+    md = act.to_minerl_dict()
+    act_back = MinecraftAction.from_minerl_dict(md)
+    assert act_back.forward == 1 and act_back.attack == 1 and act_back.hotbar == 2 and abs(act_back.dyaw - 15.0) < 1e-4
+
+    cont, macro = MinecraftActionCodec.encode_to_latentdive(act)
+    assert cont.shape == (9,) and 0 <= macro < 18
+    dec = MinecraftActionCodec.decode_from_latentdive(cont, macro)
+    assert dec.forward == 1 and dec.sprint == 1 and dec.attack == 1
+
+    # Verify VPT .jsonl parser + UnifiedActionAdapter forward compatibility
+    jp = tmp_path / "vpt_sample.jsonl"
+    jp.write_text(json.dumps({"keyboard": {"keys": ["key.keyboard.w", "key.keyboard.1"]}, "mouse": {"dx": 60, "dy": -20, "buttons": [0]}}) + "\n")
+    c_arr, d_arr = parse_vpt_jsonl(jp)
+    assert c_arr.shape == (1, 9) and d_arr.shape == (1,)
+
+    # Verify LiveMinecraftOSBridge human-yield safety
+    live = LiveMinecraftOSBridge()
+    assert live.dispatch(act) is True
+    live.notify_human_input()
+    assert live.dispatch(act) is False
+
+    # 2. All 3 new closed-loop pixel games + UniversalJEPAGameAgent
+    for env in (MiniCraft3DEnv(seed=3), SnakeWorldEnv(seed=3), BreakoutWorldEnv(seed=3)):
+        obs = env.reset(seed=3)
+        assert obs.shape == (64, 64, 3)
+        cfg = MicroJEPAConfig(num_actions=env.num_actions, latent_dim=64, n_layers=1, n_heads=4, goal_conditioned=False)
+        agent = UniversalJEPAGameAgent(MicroJEPAWorldModel(cfg), action_names=env.action_names, planner="expectimax", depth=2)
+        ep = agent.run_episode(env, max_steps=4, seed=3)
+        assert ep["steps"] >= 1 and ep["avg_ms"] >= 0.0

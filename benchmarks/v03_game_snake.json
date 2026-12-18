@@ -1,0 +1,36 @@
+{
+  "game": "snake",
+  "num_actions": 4,
+  "train_time_s": 158.1,
+  "n_unseen_episodes": 40,
+  "random": {
+    "mean_score": -2.44,
+    "score_ci95": 0.39,
+    "mean_primary": 0.15,
+    "primary_ci95": 0.11,
+    "peak_primary": 1,
+    "mean_steps": 17.6,
+    "ms_per_step": 0.0,
+    "fps": 10000.0
+  },
+  "jepa_policy_1step": {
+    "mean_score": 36.26,
+    "score_ci95": 4.54,
+    "mean_primary": 11.3,
+    "primary_ci95": 1.29,
+    "peak_primary": 18,
+    "mean_steps": 81.5,
+    "ms_per_step": 6.99,
+    "fps": 143.0
+  },
+  "jepa_v03_expectimax": {
+    "mean_score": 34.58,
+    "score_ci95": 4.43,
+    "mean_primary": 10.82,
+    "primary_ci95": 1.26,
+    "peak_primary": 18,
+    "mean_steps": 77.8,
+    "ms_per_step": 17.07,
+    "fps": 58.6
+  }
+}

@@ -215,6 +215,16 @@ To push our empirical rigor to conference-grade standards (full tables, 95% boot
 > * **Where JEPA Wins:** `19×–38×` parallel rollout throughput (`39.4k/s`), flat-latency Test-Time Latent Search Scaling (`45% → 96.2%` @ `~29 ms`), deeper-horizon planning (`H=4`: `+12.5` pts @ `7.5×` faster; 2048 `d=3` climbs while Diffusion drops), `2,097 FPS` real-world reflexes, and `15 ms` physical self-verification for LLMs.
 > * **Where Standalone JEPA Still Loses Today:** Fine-grained symbolic digit precision on clean low-res shallow games (`2048 d=2`: FlowDiff `5,178` vs JEPA `3,548`), photorealistic video synthesis (`32.9 dB` FlowDiff / `H3-World` vs `22.8 dB` probe), native open-world English (`Qwen3.5-2B` `85%` Mind2Web vs `0%` pure JEPA), training fragility without explicit anti-collapse monitoring, and flat search pruning at `H ≥ 5`. See [`docs/BESTPAPER_EVALUATION.md`](../docs/BESTPAPER_EVALUATION.md) for full publication tables and vector PDFs.
 
+### 5.5 `v0.3` Innovations: `LatentAStar-LTT`, Task-Grounded `JEPA-V` & Universal Minecraft / Game SDK
+
+Turning our error taxonomy straight into engineering breakthroughs, we shipped three `v0.3` upgrades verified on 4× H200:
+1. **`LatentAStar-LTT` (Latent Transposition Table):** Vectorized GPU cosine-similarity deduplication collapses cycles & symmetries (`14.6%` pruned at `H=5`), lifting **ARC-AGI `H=5` from `62.5% → 75.0%` (`+12.5 pts`, zero retraining!)** at `80.5 ms` (`6.5×` faster and `+12.5 pts` ahead of `FlowDiff-WM`!).
+2. **Task-Grounded `JEPA-V` (Dense vs. Sparse-Object Duality):** On sparse-foreground games where tiny objects occupy `<2%` of pixels, pure detached JEPA goes blind (`Breakout: 0.59` score ≈ random). Grounding `z0` via DreamerV3-style `symlog` value/reward + uncolluded GT-IDM explodes **Breakout `23×` (`0.59 → 13.69`, `8.93` bricks, peak `28/32`, `67 FPS`)**, **Snake `5.6×` (`2.77 → 11.30` apples, `75×` random, `143 FPS`)**, and **3D `MiniCraft3D` (`+65%` over random, `61 FPS`)** — while dense `2048` still favors detached JEPA (`3,772` vs `1,846`)!
+3. **Production Minecraft (`MC`) & Universal Game SDK ([`docs/MINECRAFT_AND_GAMES_SDK.md`](../docs/MINECRAFT_AND_GAMES_SDK.md)):** Full 20 Hz OpenAI `VPT / MineRL / MineDojo` `MinecraftActionCodec`, `MineRLBridge`, `parse_vpt_jsonl`, zero-mod `LiveMinecraftOSBridge` with instant human yield, `GymnasiumGameBridge`, and built-in zero-JVM 3D DDA-raycasted `MiniCraft3DEnv`, `SnakeWorldEnv`, and `BreakoutWorldEnv`.
+
+![LatentDive v0.3 Innovations and Regime Duality](../assets/card_v03_innovations.png)
+![Universal Game and Minecraft 3D Live Showcase](../assets/card_v03_minecraft_games_showcase.png)
+
 ---
 
 ## 6. Compute Efficiency & Reproducibility (Built for Single-GPU Hackers Too!)

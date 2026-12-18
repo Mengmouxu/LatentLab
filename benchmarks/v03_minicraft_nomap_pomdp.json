@@ -1,0 +1,36 @@
+{
+  "game": "minicraft",
+  "num_actions": 8,
+  "train_time_s": 158.4,
+  "n_unseen_episodes": 30,
+  "random": {
+    "mean_score": 1.58,
+    "score_ci95": 1.36,
+    "mean_primary": 2.8,
+    "primary_ci95": 0.76,
+    "peak_primary": 9,
+    "mean_steps": 80.0,
+    "ms_per_step": 0.0,
+    "fps": 10000.0
+  },
+  "jepa_policy_1step": {
+    "mean_score": 2.38,
+    "score_ci95": 1.54,
+    "mean_primary": 2.57,
+    "primary_ci95": 1.16,
+    "peak_primary": 11,
+    "mean_steps": 80.0,
+    "ms_per_step": 5.92,
+    "fps": 168.9
+  },
+  "jepa_v03_expectimax": {
+    "mean_score": 2.55,
+    "score_ci95": 1.55,
+    "mean_primary": 2.7,
+    "primary_ci95": 1.18,
+    "peak_primary": 11,
+    "mean_steps": 80.0,
+    "ms_per_step": 16.14,
+    "fps": 62.0
+  }
+}

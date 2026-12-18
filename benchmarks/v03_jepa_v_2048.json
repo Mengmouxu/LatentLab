@@ -1,0 +1,26 @@
+{
+  "d1": {
+    "avg_score": 1601.9,
+    "pct_512": 0.0,
+    "peak_score": 2788,
+    "peak_tile": 256,
+    "ms": 7.03,
+    "fps": 142.2
+  },
+  "d2": {
+    "avg_score": 1600.3,
+    "pct_512": 0.0,
+    "peak_score": 2800,
+    "peak_tile": 256,
+    "ms": 10.92,
+    "fps": 91.6
+  },
+  "d3": {
+    "avg_score": 1845.9,
+    "pct_512": 0.0,
+    "peak_score": 3012,
+    "peak_tile": 256,
+    "ms": 14.93,
+    "fps": 67.0
+  }
+}
