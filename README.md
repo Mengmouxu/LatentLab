@@ -15,7 +15,7 @@
 
 <br/>
 
-**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Minecraft & Games SDK](docs/MINECRAFT_AND_GAMES_SDK.md) · [X Thread](blog/TWITTER_THREAD.md) · [Interactive Demo](demo/index.html)**
+**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Minecraft & Games SDK](docs/MINECRAFT_AND_GAMES_SDK.md) · [Collaborator Sync](docs/COLLABORATOR_SYNC.md) · [Interactive Defect Board](demo/collaborator_board.html) · [Interactive Demo](demo/index.html)**
 
 <br/>
 

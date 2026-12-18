@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LatentDive — Collaborator Context Sync &amp; Interactive Defect Board</title>
+  <style>
+    /* ============================================================
+       Luminous Editorial Theme (Epoch AI / Wenhao Chai Style)
+       Hanken Grotesk + JetBrains Mono, crisp white paper,
+       1px hairline dividers, Google Cobalt accents.
+       ============================================================ */
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("../assets/fonts/HankenGrotesk-Italic.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");
+      font-weight: 100 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #FFFFFF;
+      --paper-2: #F8F9FA;
+      --paper-3: #F1F3F4;
+      --ink: #202124;
+      --ink-2: #3C4043;
+      --ink-3: #5F6368;
+      --rule: #DADCE0;
+      --rule-2: #E8EAED;
+      --accent: #1A73E8;
+      --accent-hover: #1967D2;
+      --tint: #E8F0FE;
+      --tint-ink: #0B57D0;
+      --sage: #E6F4EA;
+      --sage-ink: #137333;
+      --amber: #FEF7E0;
+      --amber-ink: #B06000;
+      --coral: #FCE8E6;
+      --coral-ink: #C5221F;
+      --purple: #F3E8FD;
+      --purple-ink: #7627BB;
+      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --max: 1040px;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 15.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule-2);
+    }
+    .topbar-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-sep { color: var(--rule); }
+    .brand-sub {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .nav a {
+      color: var(--ink-3);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav a:hover { color: var(--accent); }
+    .handle-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    .handle-box input {
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      width: 112px;
+      outline: none;
+    }
+
+    main {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 40px 24px 88px;
+    }
+
+    /* Editorial Header */
+    .kicker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--tint-ink);
+      white-space: nowrap;
+    }
+    .pill.sage { background: var(--sage); color: var(--sage-ink); }
+    .pill.amber { background: var(--amber); color: var(--amber-ink); }
+    .pill.coral { background: var(--coral); color: var(--coral-ink); }
+    .pill.purple { background: var(--purple); color: var(--purple-ink); }
+    .pill.quiet { background: var(--paper-3); color: var(--ink-2); }
+
+    h1 {
+      font-weight: 600;
+      font-size: clamp(28px, 3.8vw, 38px);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+    .lead {
+      font-size: 16.5px;
+      line-height: 1.58;
+      color: var(--ink-2);
+      margin: 0 0 24px;
+      max-width: 82ch;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 780px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 4px;
+    }
+
+    /* Sync Action Bar */
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: #F8FAFE;
+      border: 1px solid #D3E3FD;
+      border-radius: 10px;
+      margin-bottom: 28px;
+    }
+    .sync-bar-left {
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .sync-bar-left strong { color: var(--tint-ink); }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    button:hover, .btn:hover {
+      background: var(--paper-2);
+      border-color: #BDC1C6;
+    }
+    button.primary, .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    button.primary:hover, .btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    button.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-3);
+      padding: 5px 8px;
+    }
+    button.ghost:hover {
+      background: var(--paper-3);
+      color: var(--ink);
+    }
+    button.danger-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-3);
+      padding: 5px 8px;
+    }
+    button.danger-ghost:hover {
+      background: var(--coral);
+      color: var(--coral-ink);
+    }
+
+    /* Editorial Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--rule-2);
+      margin-bottom: 26px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 10px 16px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: -1px;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      background: transparent;
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--paper-3);
+      color: var(--ink-2);
+      margin-left: 4px;
+    }
+    .tab-btn.active .tab-count {
+      background: var(--tint);
+      color: var(--tint-ink);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Composer Form Card */
+    .composer {
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+    .composer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .composer-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .composer-body {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule-2);
+    }
+    .composer-body.collapsed { display: none; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .form-grid, .form-grid-2 { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .field input, .field select, .field textarea {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 8px 11px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-2);
+    }
+    .filter-pill.active {
+      background: var(--tint);
+      border-color: #A8C7FA;
+      color: var(--tint-ink);
+    }
+    .filter-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-controls select, .filter-controls input {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      outline: none;
+    }
+    .filter-controls input { width: 190px; }
+
+    /* Defect Cards */
+    .defect-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .defect-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 11px;
+      padding: 16px 18px;
+      transition: border-color 0.15s;
+    }
+    .defect-card:hover { border-color: #BDC1C6; }
+    .defect-card.is-fixed {
+      background: var(--paper-2);
+      opacity: 0.84;
+    }
+    .defect-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .defect-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .defect-id {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--paper-3);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .defect-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 4px 0 8px;
+      line-height: 1.38;
+    }
+    .defect-card.is-fixed .defect-title {
+      text-decoration: line-through;
+      color: var(--ink-3);
+    }
+    .defect-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 10px 0 12px;
+    }
+    @media (max-width: 720px) {
+      .defect-grid { grid-template-columns: 1fr; }
+    }
+    .defect-box {
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .defect-box-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .defect-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule-2);
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    .defect-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .upvote-btn {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .upvote-btn.voted {
+      background: var(--tint);
+      border-color: #A8C7FA;
+      color: var(--tint-ink);
+    }
+    .status-select {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .status-select.st-Open { background: #FFF8E1; border-color: #F6D47A; color: #8D5400; }
+    .status-select.st-Investigating { background: var(--tint); border-color: #A8C7FA; color: var(--tint-ink); }
+    .status-select.st-Fixed { background: var(--sage); border-color: #A8DAB5; color: var(--sage-ink); }
+    .status-select.st-WontFix { background: var(--paper-3); border-color: var(--rule); color: var(--ink-3); }
+
+    /* Comments Thread */
+    .comments-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--rule);
+      display: none;
+    }
+    .comments-wrap.open { display: block; }
+    .comment-item {
+      background: var(--paper-2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+    .comment-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 2px;
+      font-family: var(--font-mono);
+    }
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .comment-form input {
+      flex: 1;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      padding: 7px 11px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      outline: none;
+    }
+    .comment-form input:focus { border-color: var(--accent); }
+
+    /* TODO Items */
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px;
+      border: 1px solid var(--rule-2);
+      border-radius: 10px;
+      margin-bottom: 9px;
+      background: var(--paper);
+    }
+    .todo-item.done {
+      background: var(--paper-2);
+      opacity: 0.78;
+    }
+    .todo-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      flex: 1;
+    }
+    .todo-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .todo-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .todo-item.done .todo-title {
+      text-decoration: line-through;
+      color: var(--ink-3);
+    }
+    .todo-sub {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--ink-3);
+      font-family: var(--font-mono);
+    }
+
+    /* Clean Editorial Tables */
+    h2 {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 28px 0 12px;
+      color: var(--ink);
+    }
+    h2:first-child { margin-top: 0; }
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 24px;
+      border: 1px solid var(--rule-2);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--rule-2);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      background: var(--paper-2);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    td.mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    tr.hl td { background: #F8FAFE; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--paper-3);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    .callout {
+      background: #F8FAFE;
+      border: 1px solid #D3E3FD;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      color: var(--ink-2);
+    }
+    .callout.warn {
+      background: #FEF7E0;
+      border-color: #F6D47A;
+      border-left-color: #B06000;
+    }
+    pre {
+      margin: 10px 0 22px;
+      padding: 14px 16px;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    /* Export Preview Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 33, 36, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 22px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .modal textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 320px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 12px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--paper-2);
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 9px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule-2);
+      font-size: 13.5px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="index.html">LatentDive</a>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub">Collaborator Sync &amp; Defect Board</span>
+      </div>
+      <nav class="nav">
+        <a href="index.html">Main Demo</a>
+        <a href="../docs/COLLABORATOR_SYNC.md">Sync Doc (.md)</a>
+        <a href="../docs/BESTPAPER_EVALUATION.md">Best-Paper Eval</a>
+        <a href="https://github.com/WayneJin0918/LatentDive/issues" target="_blank" rel="noopener">GitHub Issues ↗</a>
+        <label class="handle-box" title="输入你的合作者代号，提交缺陷/评论/认领任务时会自动记录">
+          <span>我是</span>
+          <input id="collabHandle" type="text" placeholder="@your-name" />
+        </label>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="kicker-row">
+      <span class="pill">Context Sync · Commit 2cb2d61</span>
+      <span class="pill sage">pytest 7/7 Passing</span>
+      <span class="pill amber">0% Full SFT · Strictly Tracked</span>
+      <span class="pill quiet">100% Client-Side · LocalStorage + GitHub Issue Sync</span>
+    </div>
+
+    <h1>LatentDive 合作者 Context 对齐与交互式缺陷看板</h1>
+    <p class="lead">
+      一页对齐当前 <strong>v0.1 → v0.3 全部实测进度</strong>、<strong>From-Scratch vs Frozen vs Zero-Shot 口径边界</strong>、<strong>v0.4 TODO 认领</strong>，并让所有合作者直接在线填写新发现的缺陷、质疑或实验建议，一键同步回 <code>docs/COLLABORATOR_SYNC.md</code> 或 GitHub Issues。
+    </p>
+
+    <!-- Dynamic KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">已验证实验线</div>
+        <div class="kpi-value">14 / 14</div>
+        <div class="kpi-sub">384px三域 · 4范式擂台 · 6组消融 · v0.3游戏</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">待解决缺陷 / 质疑</div>
+        <div class="kpi-value" id="kpiOpenDefects">10</div>
+        <div class="kpi-sub" id="kpiP0Sub">含 3 项 P0 级硬伤</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">v0.4 TODO 进度</div>
+        <div class="kpi-value" id="kpiTodoProgress">0 / 12</div>
+        <div class="kpi-sub" id="kpiClaimedSub">0 项已被合作者认领</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">当前本地修改</div>
+        <div class="kpi-value" id="kpiLocalEdits">0</div>
+        <div class="kpi-sub">自动保存浏览器 · 支持一键导出同步</div>
+      </div>
+    </section>
+
+    <!-- Global Team Sync Bar -->
+    <div class="sync-bar">
+      <div class="sync-bar-left">
+        <strong>团队协作同步：</strong>你可以随时添加缺陷、评论、投票或勾选 TODO；完成后一键复制 Markdown 贴入 <code>docs/COLLABORATOR_SYNC.md</code>，或直接生成 GitHub Issue / JSON 快照发给队友合并。
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="btnExportMd">复制同步 Markdown</button>
+        <button id="btnBatchIssue">提交新缺陷到 GitHub ↗</button>
+        <button id="btnExportJson">导出 JSON</button>
+        <button id="btnImportJson">导入/合并 JSON</button>
+        <input id="fileImportJson" type="file" accept=".json" style="display:none" />
+        <button class="ghost" id="btnResetDefaults" title="清除本地改动并恢复到基线版本">重置基线</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="defects" role="tab">
+        缺陷与质疑看板 <span class="tab-count" id="tabCountDefects">10</span>
+      </button>
+      <button class="tab-btn" data-tab="todos" role="tab">
+        v0.4 TODO 认领板 <span class="tab-count" id="tabCountTodos">12</span>
+      </button>
+      <button class="tab-btn" data-tab="progress" role="tab">
+        实验全景进度 <span class="tab-count">v0.1–v0.3</span>
+      </button>
+      <button class="tab-btn" data-tab="provenance" role="tab">
+        From-Scratch vs SFT 边界 <span class="tab-count">必读</span>
+      </button>
+    </div>
+
+    <!-- ================= TAB 1: INTERACTIVE DEFECTS ================= -->
+    <section class="tab-panel active" id="panel-defects">
+      <!-- Interactive Defect Composer -->
+      <div class="composer">
+        <div class="composer-header" id="toggleComposer">
+          <h3>＋ 提交新缺陷 / 实验质疑 / 改进建议（合作者直接填写）</h3>
+          <button type="button" class="primary" id="btnToggleComposer">展开填写</button>
+        </div>
+        <form class="composer-body collapsed" id="defectForm">
+          <div class="form-grid">
+            <div class="field" style="grid-column: span 2;">
+              <label for="fTitle">缺陷 / 质疑标题 *</label>
+              <input id="fTitle" type="text" required placeholder="例如：2048 在 d=4 下随机刷块导致规划退化，或 ARC 缺少 few-shot 规则归纳" />
+            </div>
+            <div class="field">
+              <label for="fSeverity">严重度 *</label>
+              <select id="fSeverity">
+                <option value="P0">P0 — 阻塞 / 审稿硬伤</option>
+                <option value="P1" selected>P1 — 核心算法 / 系统短板</option>
+                <option value="P2">P2 — 统计 / 工程体验优化</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fCategory">所属模块</label>
+              <select id="fCategory">
+                <option value="评测公平性">评测公平性</option>
+                <option value="算法/表征">算法/表征</option>
+                <option value="搜索/随机性">搜索/随机性</option>
+                <option value="3D/POMDP">3D/POMDP</option>
+                <option value="长程规划">长程规划</option>
+                <option value="真实系统/MC">真实系统/MC</option>
+                <option value="统计/稳定性">统计/稳定性</option>
+                <option value="交互/视觉">交互/视觉</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fEvidenceFile">关联实验 / 文件路径（可选）</label>
+              <input id="fEvidenceFile" type="text" placeholder="如 benchmarks/showdown_2048_all.json" />
+            </div>
+            <div class="field">
+              <label for="fAuthor">提出人</label>
+              <input id="fAuthor" type="text" placeholder="@alice" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fDesc">详细现象 / 复现证据 / 为什么是问题 *</label>
+              <textarea id="fDesc" required placeholder="描述具体的现象、指标反常、审稿人可能如何质疑，或你复现时遇到的坑..."></textarea>
+            </div>
+            <div class="field">
+              <label for="fFix">建议解决方向 / 下一步对照实验</label>
+              <textarea id="fFix" placeholder="你建议怎么修？需要跑什么对照实验？大概需要多少算力？"></textarea>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content: flex-end;">
+            <button type="button" id="btnCancelComposer">收起</button>
+            <button type="submit" class="primary">添加到看板</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="filter-pills" id="sevFilterPills">
+          <button class="filter-pill active" data-sev="ALL">全部</button>
+          <button class="filter-pill" data-sev="P0">P0 硬伤</button>
+          <button class="filter-pill" data-sev="P1">P1 核心短板</button>
+          <button class="filter-pill" data-sev="P2">P2 统计/工程</button>
+        </div>
+        <div class="filter-controls">
+          <select id="filterCategory">
+            <option value="ALL">所有分类</option>
+            <option value="评测公平性">评测公平性</option>
+            <option value="算法/表征">算法/表征</option>
+            <option value="搜索/随机性">搜索/随机性</option>
+            <option value="3D/POMDP">3D/POMDP</option>
+            <option value="长程规划">长程规划</option>
+            <option value="真实系统/MC">真实系统/MC</option>
+            <option value="统计/稳定性">统计/稳定性</option>
+            <option value="交互/视觉">交互/视觉</option>
+          </select>
+          <select id="filterStatus">
+            <option value="ALL">所有状态</option>
+            <option value="Open">Open</option>
+            <option value="Investigating">Investigating</option>
+            <option value="Fixed">Fixed</option>
+            <option value="Won't Fix">Won't Fix</option>
+          </select>
+          <select id="sortDefects">
+            <option value="severity">按严重度排序</option>
+            <option value="votes">按投票数排序</option>
+            <option value="newest">按最新提交排序</option>
+          </select>
+          <input id="searchDefects" type="search" placeholder="搜索关键词 / ID..." />
+        </div>
+      </div>
+
+      <!-- Dynamic Defect Cards -->
+      <div class="defect-list" id="defectList"></div>
+    </section>
+
+    <!-- ================= TAB 2: INTERACTIVE TODOS ================= -->
+    <section class="tab-panel" id="panel-todos">
+      <div class="composer">
+        <div class="composer-header" id="toggleTodoComposer">
+          <h3>＋ 新增 v0.4 协作任务（TODO）</h3>
+          <button type="button" id="btnToggleTodoComposer">展开添加</button>
+        </div>
+        <form class="composer-body collapsed" id="todoForm">
+          <div class="form-grid">
+            <div class="field" style="grid-column: span 2;">
+              <label for="tTitle">任务描述 *</label>
+              <input id="tTitle" type="text" required placeholder="例如：在 4x H200 上跑 Qwen3.5-2B LoRA-SFT 对比实验" />
+            </div>
+            <div class="field">
+              <label for="tPriority">优先级</label>
+              <select id="tPriority">
+                <option value="P0">P0 — 论文封口/公平性</option>
+                <option value="P1" selected>P1 — 核心算法突破</option>
+                <option value="P2">P2 — 真实系统与生态</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="tEffort">预计工时</label>
+              <input id="tEffort" type="text" placeholder="如 1.5d" value="1d" />
+            </div>
+            <div class="field">
+              <label for="tGpu">算力需求</label>
+              <input id="tGpu" type="text" placeholder="如 1× H200" value="1× H200" />
+            </div>
+            <div class="field">
+              <label for="tOwner">负责人（可选）</label>
+              <input id="tOwner" type="text" placeholder="@unassigned" />
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content: flex-end;">
+            <button type="submit" class="primary">添加 TODO</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills" id="todoPrioPills">
+          <button class="filter-pill active" data-prio="ALL">全部优先级</button>
+          <button class="filter-pill" data-prio="P0">P0 论文/公平性</button>
+          <button class="filter-pill" data-prio="P1">P1 算法突破</button>
+          <button class="filter-pill" data-prio="P2">P2 真实系统/MC</button>
+        </div>
+        <div class="filter-controls">
+          <select id="filterTodoState">
+            <option value="ALL">全部状态</option>
+            <option value="PENDING">仅未完成</option>
+            <option value="DONE">仅已完成</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="todoList"></div>
+    </section>
+
+    <!-- ================= TAB 3: EXPERIMENT PROGRESS ================= -->
+    <section class="tab-panel" id="panel-progress">
+      <div class="callout">
+        <strong>核心进展一句话对齐：</strong>已完成 4× H200 真实 384px 三域主实验、4-World × 4-Paradigm 公平擂台、6-Variant 反坍塌留一消融、H=1..5 多步交叉点 &amp; 失败归因（80% 剪枝漏解 / 20% 漂移）、随机噪声压测、以及 v0.3 的 <code>LatentAStar-LTT</code>（ARC H=5 +12.5 pts）与 <code>JEPA-V</code>（Breakout 23×、Snake 5.6×、3D MiniCraft +65%）。
+      </div>
+
+      <h2>1. Real 384px 三域主实验（321M Causal Predictor + 冻结 V-JEPA 2）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>领域（Strict Held-Out, 1,454 eps）</th>
+              <th>1-Step vs Copy</th>
+              <th>3-Step Gain</th>
+              <th>IDM Acc / MAE</th>
+              <th>Policy Acc / MAE</th>
+              <th>Reactive Speed</th>
+              <th>KV-MPPI (K=128)</th>
+              <th>原始日志</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>LIBERO Robotics</strong></td>
+              <td class="mono">+10.9%</td>
+              <td class="mono">+13.5%</td>
+              <td class="mono">0.183 MAE</td>
+              <td class="mono">0.162 MAE</td>
+              <td class="mono">2,085 FPS</td>
+              <td class="mono">606.5 ms (+17.1%)</td>
+              <td class="mono">results_4xh200.json</td>
+            </tr>
+            <tr>
+              <td><strong>ViZDoom 3D FPS</strong></td>
+              <td class="mono">+19.9%</td>
+              <td class="mono">+24.1%</td>
+              <td class="mono">50.4% (0.197)</td>
+              <td class="mono">41.5% (0.211)</td>
+              <td class="mono">2,098 FPS</td>
+              <td class="mono">199.2 ms (+2.8%)</td>
+              <td class="mono">results_4xh200.json</td>
+            </tr>
+            <tr class="hl">
+              <td><strong>Mind2Web + AC (Desktop CUA)</strong></td>
+              <td class="mono">+11.1%</td>
+              <td class="mono">+18.1%</td>
+              <td class="mono"><strong>80.3%</strong> (0.151)</td>
+              <td class="mono"><strong>78.0%</strong> (0.152)</td>
+              <td class="mono"><strong>2,097 FPS (0.48ms)</strong></td>
+              <td class="mono">398.3 ms (+17.5%)</td>
+              <td class="mono">results_4xh200.json</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. 四世界 × 四范式受控擂台（4× H200, BF16）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>JEPA (Ours)</th>
+              <th>FlowDiff-WM (16.7M)</th>
+              <th>VQ-AR GPT (15.3M)</th>
+              <th>Qwen3.5-2B (Zero-Shot)</th>
+              <th>Qwen3.5 × JEPA Hybrid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td><strong>ARC-AGI (80 unseen)</strong></td>
+              <td class="mono"><strong>96.2% @ 30.7 ms</strong><br/>B=128: 3.25 ms</td>
+              <td class="mono">91.2% @ 336 ms<br/>(11× slower, 32.9 dB)</td>
+              <td class="mono">67.5% @ 996 ms<br/>(34× slower)</td>
+              <td class="mono">2.5% vis / 32.5% +Eng<br/>(496 ms)</td>
+              <td class="mono"><strong>92.5%</strong> (99.4% cell)<br/>53.8% 0-fallback</td>
+            </tr>
+            <tr>
+              <td><strong>2048 Stochastic (15 seeds)</strong></td>
+              <td class="mono">3,548–3,772 d=3 (14.2ms)<br/>Peak 10,172 / 1024块</td>
+              <td class="mono"><strong>5,178 d=2</strong> (31.8ms)<br/>→ d=3 drops 4,436 (65.9ms)</td>
+              <td class="mono">2,981 d=2<br/>(267 ms)</td>
+              <td class="mono">1,090<br/>(191 ms)</td>
+              <td class="mono">—</td>
+            </tr>
+            <tr>
+              <td><strong>Sokoban (40–60 unseen)</strong></td>
+              <td class="mono"><strong>42.5%–48.3%</strong><br/>(3.7–19.7 ms)</td>
+              <td class="mono">37.5%<br/>(36.0 ms)</td>
+              <td class="mono">0.0%<br/>(154 ms)</td>
+              <td class="mono">0.0%<br/>(197 ms)</td>
+              <td class="mono">—</td>
+            </tr>
+            <tr>
+              <td><strong>Real 384px CUA (Mind2Web)</strong></td>
+              <td class="mono">80.3% IDM / 78.0% Pol<br/><strong>0.48 ms</strong> (B=128: 40.4ms)</td>
+              <td class="mono">B=128 384px Diff:<br/>154–964 ms (3.8–24×)</td>
+              <td class="mono">~111 ms / step</td>
+              <td class="mono"><strong>85.0%</strong> (+Eng)<br/>205 ms (430× slower)</td>
+              <td class="mono">Sys-2 语义 +<br/>Sys-1.5 毫秒控制</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Best-Paper 诊断 &amp; v0.3 创新摘要</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>研究模块</th>
+              <th>关键定量发现</th>
+              <th>原始 JSON</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>6-Variant 留一反坍塌消融</strong></td>
+              <td><code>full_jepa</code> 90.0% ±6.6 (eRank=14.5, GT-IDM=90.0%)；去 <code>VICReg+SIGReg</code> 掉到 <strong>70.0% (-20pts)</strong>；去 <code>EMA</code> eRank 塌到 <strong>4.1 (-3.5×)</strong>；去 <code>Decoupled GT-IDM</code> 跌至 <strong>37.5% (-52.5pts)</strong>；且严重坍塌反而让 Step-1 L1 降低 2×–3×。</td>
+              <td class="mono">ablations_group_A/B.json</td>
+            </tr>
+            <tr>
+              <td><strong>H=1..5 交叉点 &amp; 失败归因</strong></td>
+              <td><code>H=4</code> JEPA <strong>87.5% (49.7ms)</strong> &gt; FlowDiff 75.0% (371ms) &gt; VQ-AR 55.0% (972ms)。160 题中 25 个失败样本里 <strong>80% (20/25) 是宽搜剪枝漏解</strong>，仅 20% 是模型漂移。</td>
+              <td class="mono">stress_horizon_and_taxonomy.json</td>
+            </tr>
+            <tr>
+              <td><strong>噪声压测 (σ=0→0.60)</strong></td>
+              <td>VQ-AR 崩溃 (67.5%→1.7%)；连续 FlowDiff 凭 L2 条件均值去噪竟与 JEPA 打平 (81.7–83.3%)，但慢 11×。</td>
+              <td class="mono">stress_visual_entropy.json</td>
+            </tr>
+            <tr class="hl">
+              <td><strong>v0.3 <code>LatentAStar-LTT</code></strong></td>
+              <td>零重训向量化 GPU 潜空间置换表：<strong>ARC H=5 从 62.5% → 75.0% (+12.5 pts)</strong>，剪枝 14.6% 重复态，H=1 提速 5.4× (48.2→8.9 ms)。</td>
+              <td class="mono">v03_search_innovations.json</td>
+            </tr>
+            <tr class="hl">
+              <td><strong>v0.3 <code>JEPA-V</code> 与游戏二象性</strong></td>
+              <td>稀疏小物体游戏暴涨：Breakout <strong>0.59 → 13.69 (23×)</strong>、Snake <strong>6.52 → 36.26 (5.6×, 75× Random)</strong>、3D MiniCraft <strong>-0.40 → 2.61 (+65% vs Random)</strong>；稠密 2048 仍由 Detached v0.2 (3,772) 胜过 JEPA-V (1,846)。</td>
+              <td class="mono">v03_game_*.json<br/>v03_jepa_v_2048.json</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: PROVENANCE MATRIX ================= -->
+    <section class="tab-panel" id="panel-provenance">
+      <div class="callout warn">
+        <strong>口径红线（写 Paper / Blog / Slides 必核对）：</strong>全仓库目前 <strong>0% Full SFT</strong>（没有任何一组模型做过全量 SFT）。请严格区分 <em>100% From-Scratch</em>、<em>Frozen Pretrained Backbone + Scratch Predictor</em> 与 <em>Pretrained Zero-Shot</em>。
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>模型 / 实验线</th>
+              <th>权重来源</th>
+              <th>监督信号细节</th>
+              <th>口径标签</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MicroJEPA (13.9M) — ARC-AGI 搜索</strong></td>
+              <td>随机初始化（0 预训练权重）</td>
+              <td>纯自监督潜在动力学 <code>(x_t, a_t) → z_{t+1}</code> + 推理期 <code>L1(z, z_g)</code> 树搜索（无策略头）</td>
+              <td><span class="pill sage">100% From Scratch · Self-Sup</span></td>
+            </tr>
+            <tr>
+              <td><strong>MicroJEPA / JEPA-V — 2048 / Sokoban / Snake / Breakout / MiniCraft3D</strong></td>
+              <td>随机初始化（0 预训练权重）</td>
+              <td>自监督动力学 + 离线专家/随机混合轨迹上的 Policy(BC) / Value(MC) / Reward 头（无在线 RL）</td>
+              <td><span class="pill sage">100% From Scratch · Offline BC/V</span></td>
+            </tr>
+            <tr>
+              <td><strong>FlowDiff-WM (16.7M) / VQ-AR (15.3M) / 64.3M UNet</strong></td>
+              <td>随机初始化（0 预训练权重）</td>
+              <td>同数据集、同 64px/384px 分辨率、同优化预算下的受控公平对照基线</td>
+              <td><span class="pill">100% From Scratch · Baseline</span></td>
+            </tr>
+            <tr>
+              <td><strong>Macro 321M 三域模型 (LIBERO / ViZDoom / Mind2Web+AC)</strong></td>
+              <td>冻结 Meta <code>V-JEPA 2 ViT-g</code> + 从头训 321M Predictor</td>
+              <td>视觉 Encoder <strong>0 参数微调</strong>；321M 因果预测器与 IDM/Policy 在 5,883 条真实轨迹上从头训练</td>
+              <td><span class="pill purple">Frozen Backbone + Scratch Pred</span></td>
+            </tr>
+            <tr>
+              <td><strong>Qwen3.5-0.8B &amp; Qwen3.5-2B VLM</strong></td>
+              <td>官方预训练权重（未做任何 SFT/LoRA）</td>
+              <td>纯 Zero-Shot Prompt 推理；在 Hybrid 实验中作为零样本候选提议器接入 JEPA 验证（<strong>补 LoRA-SFT 是 P0 任务 D-01</strong>）</td>
+              <td><span class="pill amber">Pretrained Zero-Shot (No SFT)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>新人 5 分钟复现命令</h2>
+      <pre id="reproCmds">cd LatentDive &amp;&amp; pip install -e ".[dev,bench]" &amp;&amp; pytest -v tests/test_latentdive.py
+
+# 核心评测一键复现（微模型仅需 &lt;4 GB VRAM）
+python scripts/run_tiny_benchmarks.py --task arc
+python scripts/run_paradigm_showdown.py --mode flow
+python scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-2B --n-tasks 80
+python scripts/run_bestpaper_ablations.py --group A
+python scripts/run_bestpaper_ablations.py --group B
+python scripts/run_entropy_and_horizon.py --mode horizon
+python scripts/run_v03_innovations.py --mode all</pre>
+      <button id="btnCopyRepro">复制复现命令</button>
+    </section>
+
+    <footer>
+      <span>LatentDive Collaborator Sync · Apache 2.0 · Local-First Static Board</span>
+      <span><a href="../docs/COLLABORATOR_SYNC.md">docs/COLLABORATOR_SYNC.md</a> · <a href="https://github.com/WayneJin0918/LatentDive" target="_blank" rel="noopener">GitHub Repo ↗</a></span>
+    </footer>
+  </main>
+
+  <!-- Markdown Export Modal (fallback & inspectable preview) -->
+  <div class="modal-backdrop" id="mdModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>导出的团队同步 Markdown（可直接贴入 docs/COLLABORATOR_SYNC.md 或 PR）</h3>
+        <button id="btnCloseModal">关闭</button>
+      </div>
+      <textarea id="mdModalText" readonly></textarea>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button class="primary" id="btnCopyModalText">复制到剪贴板</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentDive/issues/new";
+      const STORAGE_KEY = "latentdive_collab_board_v1";
+      const HANDLE_KEY = "latentdive_collab_handle_v1";
+
+      const DEFAULT_DEFECTS = [
+        {
+          id: "D-01",
+          severity: "P0",
+          category: "评测公平性",
+          title: "缺少 LoRA-SFT 后的 Qwen3.5-2B 对比基线",
+          evidenceFile: "benchmarks/showdown_qwen35_multidomain.json",
+          desc: "当前 Qwen3.5-2B 全部为纯 Zero-Shot（ARC 32.5%、2048 1,090、Sokoban 0%）。顶会审稿人必然追问：如果把 Qwen3.5-2B 在同一批轨迹上做 LoRA-SFT，它的精度和延迟 Pareto 曲线与 JEPA 相比如何？",
+          fix: "在 4× H200 上跑 Qwen3.5-2B (r=16 LoRA) 同轨迹 SFT，公平对比最终精度、单步推理延迟与多步搜索缩放能力。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 5,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-02",
+          severity: "P0",
+          category: "算法/表征",
+          title: "ARC-AGI 评测暂非官方 Few-Shot 3-Pair 隐含规则归纳",
+          evidenceFile: "scripts/run_tiny_benchmarks.py",
+          desc: "当前 ARC 实验给定 z_goal 评测 12 种视觉算子的潜空间组合搜索（96.2% / H=5: 75.0%），并非官方 ARC Prize 给定 3 个 demo pair 盲猜隐藏变换规则的设置。",
+          fix: "构建真正的 System 2 × System 1.5 闭环：让 Qwen3.5 从 3 个 demo pair 提出候选规则程序，再由 MicroJEPA 在全部 demo pair 上计算潜空间一致性打分验证。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 4,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-03",
+          severity: "P0",
+          category: "算法/表征",
+          title: "2048 清晰数字精度落后 FlowDiff d=2，且 JEPA-V 在 2048 反退化",
+          evidenceFile: "benchmarks/showdown_2048_all.json, benchmarks/v03_jepa_v_2048.json",
+          desc: "在 64×64 干净 2048 上 FlowDiff d=2 拿到 5,178，而 Detached JEPA d=3 为 3,772；更关键的是开启任务梯度后的 JEPA-V 在 2048 上反跌至 1,846（与 Breakout/Snake 的 23×/5.6× 暴涨呈严格二象性）。",
+          fix: "对比 Grad-Scaled JEPA-V (0.1× backbone lr)、双通道表征（冻结自监督分支 + 轻量任务分支）或多尺度高分辨率 Patch Encoder，打通稠密与稀疏两类游戏。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 4,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-04",
+          severity: "P1",
+          category: "搜索/随机性",
+          title: "2048 d=4 规划退化：确定性 Rollout 无法建模随机刷块",
+          evidenceFile: "benchmarks/v03_search_innovations.json",
+          desc: "2048 树深度从 d=3 扩到 d=4 时，15 局均分从 3,772 略降至 3,461（尽管峰值达 7,592）。单样本确定性潜空间展开在随机出新块处会产生条件均值漂移。",
+          fix: "给 Predictor 引入随机隐变量 z_eps（Stochastic Residual / Latent Ensemble），在 d=3/4 采样 K 条潜在分支做真 Expectimax。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 3,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-05",
+          severity: "P1",
+          category: "3D/POMDP",
+          title: "MiniCraft3D 单帧编码器缺乏时序记忆（POMDP 盲区）",
+          evidenceFile: "benchmarks/v03_minicraft_nomap_pomdp.json",
+          desc: "关闭小地图后的纯第一人称 3D 视角下，JEPA-V 净分为 2.55（有小地图为 2.61），转身即遗忘身后矿石与路线，单帧无法建模局部可观测 3D 环境。",
+          fix: "在 MicroJEPA 前端接入 4-frame Causal Temporal Stack 或 GRU / KV-Cache Recurrent Latent State，重测无小地图 3D 探索表现。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 3,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-06",
+          severity: "P1",
+          category: "长程规划",
+          title: "Sokoban 停滞在 45%：10+ 步多箱死锁搜不穿",
+          evidenceFile: "benchmarks/v03_search_innovations.json",
+          desc: "d=3 (45.0%) 与 d=4 (45.0%) 完全持平；贪心 L1 距离启发式会把箱子推进角落死锁，浅层树搜索无法跨越 10+ 步的局部极小值。",
+          fix: "实现分层 H-JEPA（宏动作 / 子目标潜空间预测）+ Latent MCTS (PUCT + Deadlock Value Pruning)。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 3,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-07",
+          severity: "P1",
+          category: "真实系统/MC",
+          title: "真实 OS Skydive 驱动 & 真实 MineRL/VPT 数据尚未端到端闭环",
+          evidenceFile: "latentdive/adapters/minecraft.py",
+          desc: "MineRLBridge、LiveMinecraftOSBridge 与 VPT JSONL 解析器已完成并通过单测，但尚未在真实 Java Minecraft 或 macOS/Linux 桌面上跑通端到端实机录屏控制演示。",
+          fix: "下载 OpenAI VPT / MineRL 真实轨迹子集微调 321M Macro JEPA，并接入 PipeWire / ScreenCaptureKit / DXGI 实时捕获驱动。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 2,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-08",
+          severity: "P2",
+          category: "统计/稳定性",
+          title: "消融与多步评测仍为单随机种子，部分 95% CI 偏宽",
+          evidenceFile: "benchmarks/ablations_group_A.json, benchmarks/ablations_group_B.json",
+          desc: "6-Variant 消融（40 题/组）与 H=1..5（40 题/步长）目前仅单次训练种子，部分 95% 置信区间宽度在 ±6.6% 到 ±15.1% 之间。",
+          fix: "在 4× H200 上对核心消融与 LTT-A* 补跑 3 个独立随机种子，汇报 mean ± std 与 paired bootstrap p-value。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 2,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-09",
+          severity: "P2",
+          category: "统计/稳定性",
+          title: "反坍塌超参仍需人工盯盘，缺少自动坍塌熔断/自适应权重",
+          evidenceFile: "latentdive/models/micro_jepa.py",
+          desc: "高静态背景任务（桌面 CUA）与高频小物体任务（Breakout）对 CF-Margin、VICReg 权重和 noop_cos 敏感，目前依赖人工观察 eRank / min_std / GT-IDM 调参。",
+          fix: "在训练循环内置 CollapseGuard 回调：实时监控 eRank、min_std 与在线 GT-IDM，低于阈值自动报警并平滑提升正则系数。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 2,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        },
+        {
+          id: "D-10",
+          severity: "P2",
+          category: "交互/视觉",
+          title: "缺少开放语言/语音指令到 z_goal 的通用投影适配器",
+          evidenceFile: "scripts/run_vlm_jepa_hybrid.py",
+          desc: "当前 Qwen3.5 × JEPA 仅在 ARC 离散 12 算子空间验证了耦合；桌面 CUA 与 Minecraft 尚未实现把任意自然语言指令直接投影成 V-JEPA 2 潜空间目标 z_goal。",
+          fix: "训练轻量 SigLIP / Qwen-Hidden → V-JEPA 2 z_goal 投影头，跑通真实 Mind2Web 自然语言目标驱动的 384px MPPI 规划。",
+          status: "Open",
+          author: "@core",
+          owner: "",
+          votes: 1,
+          voted: false,
+          custom: false,
+          createdAt: "2026-12-18",
+          comments: []
+        }
+      ];
+
+      const DEFAULT_TODOS = [
+        { id: "T-01", priority: "P0", title: "跑 Qwen3.5-2B LoRA-SFT（ARC + 2048 + Sokoban + Mind2Web），绘制 SFT VLM vs JEPA 精度-延迟 Pareto", effort: "1d", gpu: "4× H200", owner: "", done: false, custom: false },
+        { id: "T-02", priority: "P0", title: "实现 ARC Few-Shot 3-Pair Hybrid：Qwen3.5 归纳规则提议 + MicroJEPA 潜空间一致性打分", effort: "2d", gpu: "1× H200", owner: "", done: false, custom: false },
+        { id: "T-03", priority: "P0", title: "补跑 3-seed 核心留一消融 + H=1..5 Paired Bootstrap 检验，更新 BESTPAPER_EVALUATION.md", effort: "0.5d", gpu: "4× H200", owner: "", done: false, custom: false },
+        { id: "T-04", priority: "P1", title: "Stochastic Latent Predictor（Residual / Ensemble）：修复 2048 d=4 规划退化，冲击 5,000+ 均分", effort: "2d", gpu: "1× H200", owner: "", done: false, custom: false },
+        { id: "T-05", priority: "P1", title: "打破稠密/稀疏二象性：对比 Grad-Scaled JEPA-V 与多尺度 Patch Encoder，一套配置赢 2048 + Breakout", effort: "2d", gpu: "2× H200", owner: "", done: false, custom: false },
+        { id: "T-06", priority: "P1", title: "Multi-Frame Temporal MicroJEPA (4-frame stack / GRU)：打穿 MiniCraft3D 无小地图 POMDP", effort: "1.5d", gpu: "1× H200", owner: "", done: false, custom: false },
+        { id: "T-07", priority: "P1", title: "H-JEPA + Latent MCTS (PUCT)：打穿 Sokoban 10+ 步多箱死锁（目标 45% → 75%+）", effort: "3d", gpu: "2× H200", owner: "", done: false, custom: false },
+        { id: "T-08", priority: "P1", title: "内置 CollapseGuard 自动诊断回调与自适应正则调度器（eRank / min_std / GT-IDM）", effort: "1d", gpu: "1× GPU", owner: "", done: false, custom: false },
+        { id: "T-09", priority: "P2", title: "拉取 OpenAI VPT / MineRL 真实轨迹微调 321M Macro JEPA，跑真实 MC IDM/Policy 评测", effort: "3d", gpu: "4× H200", owner: "", done: false, custom: false },
+        { id: "T-10", priority: "P2", title: "训练 SigLIP / Qwen → V-JEPA 2 z_goal 投影层，跑通自然语言目标驱动 Mind2Web MPPI", effort: "2d", gpu: "2× H200", owner: "", done: false, custom: false },
+        { id: "T-11", priority: "P2", title: "接入跨平台实时屏幕捕获与输入驱动（PipeWire / ScreenCaptureKit / DXGI）打通实机 Skydive", effort: "3d", gpu: "Local", owner: "", done: false, custom: false },
+        { id: "T-12", priority: "P2", title: "整理公开发布包：HuggingFace Checkpoints + 一键复现 Docker / Colab Notebook", effort: "1d", gpu: "Local", owner: "", done: false, custom: false }
+      ];
+
+      function deepCopy(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.defects) && Array.isArray(parsed.todos)) {
+              return parsed;
+            }
+          }
+        } catch (e) { /* ignore storage errors */ }
+        return { defects: deepCopy(DEFAULT_DEFECTS), todos: deepCopy(DEFAULT_TODOS), editCount: 0 };
+      }
+
+      let state = loadState();
+      let activeSev = "ALL";
+      let activeTodoPrio = "ALL";
+      const openCommentIds = new Set();
+
+      function saveState(incEdit) {
+        if (incEdit) state.editCount = (state.editCount || 0) + 1;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderAll();
+      }
+
+      function escHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getHandle() {
+        const val = (document.getElementById("collabHandle").value || "").trim();
+        if (!val) return "@collaborator";
+        return val.startsWith("@") ? val : "@" + val;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function copyText(text, successMsg, fallbackOpenModal) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => {
+              if (fallbackOpenModal) openMdModal(text);
+              else showToast("复制受限，请手动复制");
+            }
+          );
+        } else if (fallbackOpenModal) {
+          openMdModal(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      }
+
+      function openMdModal(text) {
+        document.getElementById("mdModalText").value = text;
+        document.getElementById("mdModal").classList.add("open");
+      }
+
+      function sevRank(s) { return s === "P0" ? 0 : s === "P1" ? 1 : 2; }
+      function sevBadgeClass(s) { return s === "P0" ? "coral" : s === "P1" ? "amber" : ""; }
+      function statusCssClass(st) {
+        if (st === "Won't Fix") return "st-WontFix";
+        return "st-" + st.replace(/\s+/g, "");
+      }
+
+      function buildSingleIssueUrl(d) {
+        const title = `[${d.severity}][${d.category}] ${d.id}: ${d.title}`;
+        const commentsMd = (d.comments || []).length
+          ? "\n\n### Collaborator Discussion\n" + d.comments.map(c => `- **${c.author}** (${c.time}): ${c.text}`).join("\n")
+          : "";
+        const body = [
+          `**ID:** \`${d.id}\` · **Severity:** \`${d.severity}\` · **Category:** \`${d.category}\` · **Status:** \`${d.status}\``,
+          `**Reported by:** ${d.author || "@collaborator"}${d.owner ? " · **Owner:** " + d.owner : ""}`,
+          d.evidenceFile ? `**Affected File / Benchmark:** \`${d.evidenceFile}\`` : "",
+          "",
+          "### Observation / Evidence",
+          d.desc,
+          "",
+          "### Proposed Fix / Experiment Idea",
+          d.fix || "_TBD_"
+        ].filter(Boolean).join("\n") + commentsMd;
+        return `${REPO_ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      }
+
+      function defectToMarkdownRow(d) {
+        const clean = s => String(s || "").replace(/\|/g, "\\|").replace(/\n+/g, " ");
+        const ev = d.evidenceFile ? ` (\`${clean(d.evidenceFile)}\`)` : "";
+        return `| **\`${d.id}\`** | \`${d.severity}\` | ${clean(d.category)} | **${clean(d.title)}** | ${clean(d.desc)}${ev} | \`${d.status}\` | ${clean(d.fix || "—")} | ${clean(d.owner || "*Unassigned*")} |`;
+      }
+
+      function buildFullSyncMarkdown() {
+        const today = new Date().toISOString().slice(0, 10);
+        const lines = [];
+        lines.push(`## LatentDive Collaborator Defect & TODO Sync (${today})`);
+        lines.push(`> Exported from \`demo/collaborator_board.html\` by **${getHandle()}**`);
+        lines.push("");
+        lines.push("### Defect & Gap Registry");
+        lines.push("| ID | 严重度 | 类别 | 缺陷 / 质疑摘要 | 现象与实测证据 | 状态 | 建议解决方向 | Owner |");
+        lines.push("| :---: | :---: | :--- | :--- | :--- | :---: | :--- | :---: |");
+        state.defects.forEach(d => lines.push(defectToMarkdownRow(d)));
+
+        const commented = state.defects.filter(d => (d.comments || []).length > 0);
+        if (commented.length) {
+          lines.push("");
+          lines.push("### Collaborator Comments");
+          commented.forEach(d => {
+            lines.push(`- **${d.id} (${d.title})**:`);
+            d.comments.forEach(c => lines.push(`  - ${c.author} (${c.time}): ${c.text}`));
+          });
+        }
+
+        lines.push("");
+        lines.push("### v0.4 TODO Checklist");
+        state.todos.forEach(t => {
+          const box = t.done ? "x" : " ";
+          const own = t.owner ? t.owner : "—";
+          lines.push(`- [${box}] **\`${t.id}\`** [${t.priority}] ${t.title} · *Est: ${t.effort} · ${t.gpu} · Owner: ${own}*`);
+        });
+        return lines.join("\n");
+      }
+
+      function renderKpis() {
+        const openDefects = state.defects.filter(d => d.status !== "Fixed" && d.status !== "Won't Fix");
+        const p0Open = openDefects.filter(d => d.severity === "P0").length;
+        const doneTodos = state.todos.filter(t => t.done).length;
+        const claimedTodos = state.todos.filter(t => t.owner && t.owner.trim() !== "").length;
+
+        document.getElementById("kpiOpenDefects").textContent = String(openDefects.length);
+        document.getElementById("kpiP0Sub").textContent = `含 ${p0Open} 项 P0 级硬伤 · 共 ${state.defects.length} 条记录`;
+        document.getElementById("kpiTodoProgress").textContent = `${doneTodos} / ${state.todos.length}`;
+        document.getElementById("kpiClaimedSub").textContent = `${claimedTodos} 项已被合作者认领`;
+        document.getElementById("kpiLocalEdits").textContent = String(state.editCount || 0);
+        document.getElementById("tabCountDefects").textContent = String(state.defects.length);
+        document.getElementById("tabCountTodos").textContent = String(state.todos.length);
+      }
+
+      function renderDefects() {
+        const cat = document.getElementById("filterCategory").value;
+        const st = document.getElementById("filterStatus").value;
+        const sortBy = document.getElementById("sortDefects").value;
+        const q = (document.getElementById("searchDefects").value || "").trim().toLowerCase();
+
+        let items = state.defects.filter(d => {
+          if (activeSev !== "ALL" && d.severity !== activeSev) return false;
+          if (cat !== "ALL" && d.category !== cat) return false;
+          if (st !== "ALL" && d.status !== st) return false;
+          if (q) {
+            const hay = `${d.id} ${d.title} ${d.category} ${d.desc} ${d.fix} ${d.evidenceFile} ${d.owner} ${d.author}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        items.sort((a, b) => {
+          if (sortBy === "votes") return (b.votes || 0) - (a.votes || 0);
+          if (sortBy === "newest") return b.id.localeCompare(a.id, undefined, { numeric: true });
+          const sr = sevRank(a.severity) - sevRank(b.severity);
+          if (sr !== 0) return sr;
+          return (b.votes || 0) - (a.votes || 0);
+        });
+
+        const container = document.getElementById("defectList");
+        if (!items.length) {
+          container.innerHTML = `<div class="callout">当前筛选条件下没有匹配的缺陷条目。你可以切换筛选条件，或点击上方「＋ 提交新缺陷 / 质疑」直接新增一条！</div>`;
+          return;
+        }
+
+        container.innerHTML = items.map(d => {
+          const isFixed = d.status === "Fixed" || d.status === "Won't Fix";
+          const commentsOpen = openCommentIds.has(d.id);
+          const comments = d.comments || [];
+          return `
+            <article class="defect-card ${isFixed ? "is-fixed" : ""}" data-id="${escHtml(d.id)}">
+              <div class="defect-top">
+                <div class="defect-meta-left">
+                  <span class="defect-id">${escHtml(d.id)}</span>
+                  <span class="pill ${sevBadgeClass(d.severity)}">${escHtml(d.severity)}</span>
+                  <span class="pill quiet">${escHtml(d.category)}</span>
+                  ${d.custom ? `<span class="pill sage">NEW · 合作者提交</span>` : ""}
+                  ${d.evidenceFile ? `<code>${escHtml(d.evidenceFile)}</code>` : ""}
+                </div>
+                <div class="defect-actions">
+                  <button type="button" class="upvote-btn ${d.voted ? "voted" : ""}" data-act="vote" data-id="${escHtml(d.id)}" title="投票提高优先级">▲ ${d.votes || 0}</button>
+                  <select class="status-select ${statusCssClass(d.status)}" data-act="status" data-id="${escHtml(d.id)}" aria-label="状态">
+                    ${["Open", "Investigating", "Fixed", "Won't Fix"].map(opt => `<option value="${opt}" ${d.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+
+              <div class="defect-title">${escHtml(d.title)}</div>
+
+              <div class="defect-grid">
+                <div class="defect-box">
+                  <div class="defect-box-label">现象与实测证据</div>
+                  <div>${escHtml(d.desc)}</div>
+                </div>
+                <div class="defect-box">
+                  <div class="defect-box-label">建议解决方向 / 下一步实验</div>
+                  <div>${escHtml(d.fix || "待讨论 — 欢迎在下方评论补充想法")}</div>
+                </div>
+              </div>
+
+              <div class="defect-footer">
+                <div>
+                  提出：<strong>${escHtml(d.author || "@core")}</strong> · ${escHtml(d.createdAt || "2026-12-18")}
+                  &nbsp;|&nbsp;
+                  负责人：<strong>${d.owner ? escHtml(d.owner) : "待认领"}</strong>
+                </div>
+                <div class="defect-actions">
+                  <button type="button" class="ghost" data-act="claim" data-id="${escHtml(d.id)}">${d.owner ? "变更认领" : "我来认领"}</button>
+                  <button type="button" class="ghost" data-act="toggle-comments" data-id="${escHtml(d.id)}">评论 (${comments.length})</button>
+                  <button type="button" class="ghost" data-act="copy-md" data-id="${escHtml(d.id)}">复制 MD</button>
+                  <a class="btn" style="padding:4px 9px;font-size:12.5px;" href="${buildSingleIssueUrl(d)}" target="_blank" rel="noopener">发 GitHub Issue ↗</a>
+                  ${d.custom ? `<button type="button" class="danger-ghost" data-act="delete" data-id="${escHtml(d.id)}">删除</button>` : ""}
+                </div>
+              </div>
+
+              <div class="comments-wrap ${commentsOpen ? "open" : ""}" id="comments-${escHtml(d.id)}">
+                ${comments.length ? comments.map(c => `
+                  <div class="comment-item">
+                    <div class="comment-meta">${escHtml(c.author)} · ${escHtml(c.time)}</div>
+                    <div>${escHtml(c.text)}</div>
+                  </div>
+                `).join("") : `<div style="font-size:13px;color:var(--ink-3);margin-bottom:8px;">还没有讨论记录，欢迎写下你的补充证据、质疑或实验想法。</div>`}
+                <form class="comment-form" data-act="add-comment" data-id="${escHtml(d.id)}">
+                  <input type="text" placeholder="以 ${escHtml(getHandle())} 身份发表评论..." required />
+                  <button type="submit" class="primary">发送</button>
+                </form>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderTodos() {
+        const st = document.getElementById("filterTodoState").value;
+        const items = state.todos.filter(t => {
+          if (activeTodoPrio !== "ALL" && t.priority !== activeTodoPrio) return false;
+          if (st === "PENDING" && t.done) return false;
+          if (st === "DONE" && !t.done) return false;
+          return true;
+        });
+
+        const container = document.getElementById("todoList");
+        if (!items.length) {
+          container.innerHTML = `<div class="callout">该筛选条件下暂无 TODO。</div>`;
+          return;
+        }
+
+        container.innerHTML = items.map(t => `
+          <div class="todo-item ${t.done ? "done" : ""}" data-tid="${escHtml(t.id)}">
+            <div class="todo-left">
+              <input type="checkbox" data-tact="toggle" data-tid="${escHtml(t.id)}" ${t.done ? "checked" : ""} />
+              <div>
+                <div class="todo-title">
+                  <span class="defect-id" style="margin-right:6px;">${escHtml(t.id)}</span>
+                  <span class="pill ${sevBadgeClass(t.priority)}" style="margin-right:6px;">${escHtml(t.priority)}</span>
+                  ${escHtml(t.title)}
+                </div>
+                <div class="todo-sub">
+                  <span>Est: ${escHtml(t.effort)}</span>
+                  <span>·</span>
+                  <span>GPU: ${escHtml(t.gpu)}</span>
+                  <span>·</span>
+                  <span>Owner: ${t.owner ? escHtml(t.owner) : "Unassigned"}</span>
+                </div>
+              </div>
+            </div>
+            <div class="defect-actions">
+              <button type="button" class="ghost" data-tact="claim" data-tid="${escHtml(t.id)}">${t.owner ? "改认领" : "认领"}</button>
+              ${t.custom ? `<button type="button" class="danger-ghost" data-tact="delete" data-tid="${escHtml(t.id)}">删除</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderDefects();
+        renderTodos();
+      }
+
+      // --- Event Bindings ---
+      const handleInput = document.getElementById("collabHandle");
+      try {
+        const savedHandle = localStorage.getItem(HANDLE_KEY);
+        if (savedHandle) handleInput.value = savedHandle;
+      } catch (e) {}
+      handleInput.addEventListener("input", () => {
+        try { localStorage.setItem(HANDLE_KEY, handleInput.value.trim()); } catch (e) {}
+        document.getElementById("fAuthor").value = handleInput.value.trim();
+      });
+      document.getElementById("fAuthor").value = handleInput.value.trim();
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Toggle Defect Composer
+      function setComposerOpen(open) {
+        const body = document.getElementById("defectForm");
+        const btn = document.getElementById("btnToggleComposer");
+        body.classList.toggle("collapsed", !open);
+        btn.textContent = open ? "收起表单" : "展开填写";
+      }
+      document.getElementById("toggleComposer").addEventListener("click", () => {
+        const isClosed = document.getElementById("defectForm").classList.contains("collapsed");
+        setComposerOpen(isClosed);
+      });
+      document.getElementById("btnCancelComposer").addEventListener("click", () => setComposerOpen(false));
+
+      // Submit New Defect
+      document.getElementById("defectForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("fTitle").value.trim();
+        const desc = document.getElementById("fDesc").value.trim();
+        if (!title || !desc) return;
+        const maxNum = state.defects.reduce((m, d) => {
+          const n = parseInt(String(d.id).replace(/\D+/g, ""), 10);
+          return isNaN(n) ? m : Math.max(m, n);
+        }, 10);
+        const newId = "D-" + String(maxNum + 1).padStart(2, "0");
+        const authorRaw = document.getElementById("fAuthor").value.trim() || getHandle();
+        const author = authorRaw.startsWith("@") ? authorRaw : "@" + authorRaw;
+
+        state.defects.unshift({
+          id: newId,
+          severity: document.getElementById("fSeverity").value,
+          category: document.getElementById("fCategory").value,
+          title,
+          evidenceFile: document.getElementById("fEvidenceFile").value.trim(),
+          desc,
+          fix: document.getElementById("fFix").value.trim(),
+          status: "Open",
+          author,
+          owner: "",
+          votes: 1,
+          voted: true,
+          custom: true,
+          createdAt: new Date().toISOString().slice(0, 10),
+          comments: []
+        });
+
+        e.target.reset();
+        document.getElementById("fAuthor").value = handleInput.value.trim();
+        setComposerOpen(false);
+        saveState(true);
+        showToast(`已添加新缺陷 ${newId}！可点击「复制同步 Markdown」同步给团队`);
+      });
+
+      // Defect Filters
+      document.getElementById("sevFilterPills").addEventListener("click", e => {
+        const btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        activeSev = btn.dataset.sev;
+        document.querySelectorAll("#sevFilterPills .filter-pill").forEach(b => b.classList.toggle("active", b === btn));
+        renderDefects();
+      });
+      ["filterCategory", "filterStatus", "sortDefects", "searchDefects"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderDefects);
+        document.getElementById(id).addEventListener("change", renderDefects);
+      });
+
+      // Defect Card Delegated Actions
+      const defectListEl = document.getElementById("defectList");
+      defectListEl.addEventListener("click", e => {
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        const act = btn.dataset.act;
+        const id = btn.dataset.id;
+        const d = state.defects.find(x => x.id === id);
+        if (!d) return;
+
+        if (act === "vote") {
+          d.voted = !d.voted;
+          d.votes = Math.max(0, (d.votes || 0) + (d.voted ? 1 : -1));
+          saveState(true);
+        } else if (act === "claim") {
+          const suggested = d.owner || getHandle();
+          const input = window.prompt(`为 ${d.id} 指定负责人（留空清除）：`, suggested);
+          if (input !== null) {
+            d.owner = input.trim();
+            saveState(true);
+            showToast(d.owner ? `${d.id} 已认领给 ${d.owner}` : `已清除 ${d.id} 负责人`);
+          }
+        } else if (act === "toggle-comments") {
+          if (openCommentIds.has(id)) openCommentIds.delete(id);
+          else openCommentIds.add(id);
+          renderDefects();
+        } else if (act === "copy-md") {
+          copyText(defectToMarkdownRow(d), `已复制 ${d.id} 的 Markdown 表格行`, true);
+        } else if (act === "delete") {
+          if (window.confirm(`确定删除自定义条目 ${d.id}？`)) {
+            state.defects = state.defects.filter(x => x.id !== id);
+            saveState(true);
+            showToast(`已删除 ${id}`);
+          }
+        }
+      });
+
+      defectListEl.addEventListener("change", e => {
+        const sel = e.target.closest("select[data-act='status']");
+        if (!sel) return;
+        const d = state.defects.find(x => x.id === sel.dataset.id);
+        if (!d) return;
+        d.status = sel.value;
+        saveState(true);
+        showToast(`${d.id} 状态已更新为 ${d.status}`);
+      });
+
+      defectListEl.addEventListener("submit", e => {
+        const form = e.target.closest("form[data-act='add-comment']");
+        if (!form) return;
+        e.preventDefault();
+        const input = form.querySelector("input");
+        const text = (input.value || "").trim();
+        if (!text) return;
+        const d = state.defects.find(x => x.id === form.dataset.id);
+        if (!d) return;
+        d.comments = d.comments || [];
+        d.comments.push({
+          author: getHandle(),
+          time: new Date().toISOString().slice(0, 16).replace("T", " "),
+          text
+        });
+        openCommentIds.add(d.id);
+        saveState(true);
+        showToast(`已在 ${d.id} 发表评论`);
+      });
+
+      // TODO Composer & Actions
+      document.getElementById("toggleTodoComposer").addEventListener("click", () => {
+        const body = document.getElementById("todoForm");
+        const isClosed = body.classList.contains("collapsed");
+        body.classList.toggle("collapsed", !isClosed);
+        document.getElementById("btnToggleTodoComposer").textContent = isClosed ? "收起" : "展开添加";
+      });
+
+      document.getElementById("todoForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("tTitle").value.trim();
+        if (!title) return;
+        const maxNum = state.todos.reduce((m, t) => {
+          const n = parseInt(String(t.id).replace(/\D+/g, ""), 10);
+          return isNaN(n) ? m : Math.max(m, n);
+        }, 12);
+        const newId = "T-" + String(maxNum + 1).padStart(2, "0");
+        state.todos.push({
+          id: newId,
+          priority: document.getElementById("tPriority").value,
+          title,
+          effort: document.getElementById("tEffort").value.trim() || "1d",
+          gpu: document.getElementById("tGpu").value.trim() || "1× GPU",
+          owner: document.getElementById("tOwner").value.trim(),
+          done: false,
+          custom: true
+        });
+        e.target.reset();
+        document.getElementById("tEffort").value = "1d";
+        document.getElementById("tGpu").value = "1× H200";
+        saveState(true);
+        showToast(`已新增任务 ${newId}`);
+      });
+
+      document.getElementById("todoPrioPills").addEventListener("click", e => {
+        const btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        activeTodoPrio = btn.dataset.prio;
+        document.querySelectorAll("#todoPrioPills .filter-pill").forEach(b => b.classList.toggle("active", b === btn));
+        renderTodos();
+      });
+      document.getElementById("filterTodoState").addEventListener("change", renderTodos);
+
+      const todoListEl = document.getElementById("todoList");
+      todoListEl.addEventListener("change", e => {
+        const cb = e.target.closest("input[data-tact='toggle']");
+        if (!cb) return;
+        const t = state.todos.find(x => x.id === cb.dataset.tid);
+        if (!t) return;
+        t.done = cb.checked;
+        saveState(true);
+      });
+      todoListEl.addEventListener("click", e => {
+        const btn = e.target.closest("[data-tact]");
+        if (!btn || btn.dataset.tact === "toggle") return;
+        const t = state.todos.find(x => x.id === btn.dataset.tid);
+        if (!t) return;
+        if (btn.dataset.tact === "claim") {
+          const input = window.prompt(`为 ${t.id} 指定负责人（留空清除）：`, t.owner || getHandle());
+          if (input !== null) {
+            t.owner = input.trim();
+            saveState(true);
+          }
+        } else if (btn.dataset.tact === "delete") {
+          state.todos = state.todos.filter(x => x.id !== t.id);
+          saveState(true);
+        }
+      });
+
+      // Global Sync Buttons
+      document.getElementById("btnExportMd").addEventListener("click", () => {
+        const md = buildFullSyncMarkdown();
+        openMdModal(md);
+        copyText(md, "已复制完整 Markdown 同步报告，同时打开了预览窗口", false);
+      });
+      document.getElementById("btnCloseModal").addEventListener("click", () => {
+        document.getElementById("mdModal").classList.remove("open");
+      });
+      document.getElementById("mdModal").addEventListener("click", e => {
+        if (e.target.id === "mdModal") e.target.classList.remove("open");
+      });
+      document.getElementById("btnCopyModalText").addEventListener("click", () => {
+        copyText(document.getElementById("mdModalText").value, "Markdown 已复制到剪贴板！", false);
+      });
+
+      document.getElementById("btnBatchIssue").addEventListener("click", () => {
+        const customDefects = state.defects.filter(d => d.custom);
+        const title = customDefects.length
+          ? `[Collaborator Sync] ${customDefects.length} new defect(s) from ${getHandle()}`
+          : `[Collaborator Sync] Defect / Critique Report from ${getHandle()}`;
+        const body = customDefects.length
+          ? "### Newly Reported Defects\n\n" + customDefects.map(d =>
+              `- **${d.id} [${d.severity} · ${d.category}] ${d.title}**\n  - Evidence: ${d.desc}${d.evidenceFile ? ` (\`${d.evidenceFile}\`)` : ""}\n  - Proposed Fix: ${d.fix || "TBD"}`
+            ).join("\n\n")
+          : buildFullSyncMarkdown().slice(0, 3500);
+        window.open(`${REPO_ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, "_blank", "noopener");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const payload = {
+          schema: "latentdive-collab-sync-v1",
+          exportedBy: getHandle(),
+          exportedAt: new Date().toISOString(),
+          defects: state.defects,
+          todos: state.todos
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `latentdive-collab-sync-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("已导出 JSON 快照，可直接发给合作者导入合并");
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        document.getElementById("fileImportJson").click();
+      });
+      document.getElementById("fileImportJson").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const incoming = JSON.parse(String(reader.result));
+            let added = 0;
+            let mergedComments = 0;
+            if (Array.isArray(incoming.defects)) {
+              incoming.defects.forEach(inc => {
+                const existing = state.defects.find(x => x.id === inc.id);
+                if (!existing) {
+                  state.defects.unshift(inc);
+                  added++;
+                } else {
+                  const exSet = new Set((existing.comments || []).map(c => `${c.author}|${c.time}|${c.text}`));
+                  (inc.comments || []).forEach(c => {
+                    const key = `${c.author}|${c.time}|${c.text}`;
+                    if (!exSet.has(key)) {
+                      existing.comments = existing.comments || [];
+                      existing.comments.push(c);
+                      mergedComments++;
+                    }
+                  });
+                  if (!existing.owner && inc.owner) existing.owner = inc.owner;
+                  if (inc.status && inc.status !== "Open" && existing.status === "Open") existing.status = inc.status;
+                }
+              });
+            }
+            if (Array.isArray(incoming.todos)) {
+              incoming.todos.forEach(inc => {
+                const existing = state.todos.find(x => x.id === inc.id);
+                if (!existing) state.todos.push(inc);
+                else {
+                  if (inc.done) existing.done = true;
+                  if (!existing.owner && inc.owner) existing.owner = inc.owner;
+                }
+              });
+            }
+            saveState(true);
+            showToast(`合并成功：新增 ${added} 条缺陷，合并 ${mergedComments} 条评论`);
+          } catch (err) {
+            showToast("JSON 解析失败，请检查文件格式");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btnResetDefaults").addEventListener("click", () => {
+        if (window.confirm("确定清除本地浏览器中的所有自定义修改，恢复到仓库基线版本吗？")) {
+          state = { defects: deepCopy(DEFAULT_DEFECTS), todos: deepCopy(DEFAULT_TODOS), editCount: 0 };
+          saveState(false);
+          showToast("已重置为仓库基线版本");
+        }
+      });
+
+      document.getElementById("btnCopyRepro").addEventListener("click", () => {
+        copyText(document.getElementById("reproCmds").textContent, "复现命令已复制", false);
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
