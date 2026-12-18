@@ -1,6 +1,6 @@
 # LatentDive v0.2.0-beta — Twitter / X Thread (Matched 1-to-1 with Blog & Cinema Assets)
 
-> **Posting Flow:** Tweet 1 opens immediately with the 24.8s cinema-grade 30fps H.264 demo (`assets/latentdive_x_demo.mp4`) + core JEPA thesis (*fastest + strongest latent-space range search, still has rough edges, worth pushing forward*). Every reply is ultra-short (2–4 crisp lines) paired with a custom dark-mode studio visual and a direct anchor into the full blog.
+> **Posting Flow:** Tweet 1 opens immediately with the 26.0s Gen-2 cinema-grade 30fps H.264 demo (`assets/latentdive_x_demo.mp4` — Space Grotesk + Inter + JetBrains Mono glassmorphism) + core JEPA thesis (*fastest + strongest latent-space range search, still has rough edges, worth pushing forward*). Every reply is ultra-short (2–4 crisp lines) paired with a custom dark-mode studio visual / Best-Paper diagnostic chart and a direct anchor into the full blog.
 
 ---
 
@@ -17,13 +17,13 @@
 
 ---
 
-### Reply 1 (4-World × 4-Paradigm Showdown & Test-Time Latent Search Scaling!) — Attach BOTH `assets/card_multitask_master_comparison.png` & `assets/card_reply5b_qwen_jepa_synergy.png`
-> **1/ Charting JEPA's real future: 4-World × 4-Paradigm showdown on 4× H200**
+### Reply 1 (Best-Paper 4-World × 4-Paradigm Showdown & Fair Evaluation!) — Attach BOTH `assets/card_bestpaper_regimes.png` & `assets/card_fair_regime_scorecard.png`
+> **1/ Charting JEPA's real future: Best-Paper diagnostic showdown on 4× H200 (95% CI)**
 >
-> • **Millisecond Test-Time Latent Search Scaling:** Scaling JEPA beam `1 → 24` jumps ARC-AGI **`45.0% → 96.2%`** at flat `~29 ms` (`11×` faster than Flow-Diffusion, `34×` faster than VQ-AR). At `384px B=128`, 321M JEPA (`40.4 ms`) beats 8/50-step Diffusion by `3.8–24×`!
-> • **Honest verdict + LLM complementarity:** Pixel Diffusion still wins shallow 64px 2048 digits (`5,178` d=2 before blurring/dropping at d=3!), and `Qwen3.5-2B` shines on English CUA (`85%` Mind2Web @ `4.9 FPS`) yet hits `0%` Sokoban & `32.5%` ARC. Pair **`Qwen3.5` (Sys-2) + `JEPA` (Sys-1)** → **`92.5%` exact solve!**
+> • **Where JEPA wins:** Millisecond Test-Time Latent Search Scaling (`45.0% → 96.2%` ARC @ flat `~29 ms`, `11×–34×` faster), deeper horizons (`H=4`: **`87.5%`** vs FlowDiff `75.0%` @ `7.5×` faster), `384px B=128` (`40.4 ms` vs `154–964 ms`), and `15 ms` LLM verification (`Qwen3.5-2B`: `32.5% → 92.5%`).
+> • **Brutally fair weaknesses:** Flow-Diffusion still wins clean 64px 2048 `d=2` digits (`5,178` vs `3,548` before blurring at `d=3`), PSNR (`32.9` vs `22.8 dB`), and unexpectedly matches i.i.d. static (`83.3%` vs `81.7%` at `11×` cost while `VQ-AR` collapses to `1.7%`!). `Qwen3.5-2B` wins English CUA (`85%` Mind2Web).
 >
-> Blog §5: [Full 4-World Comparison & Verdict](https://github.com/WayneJin0918/LatentDive/blob/main/blog/LATENTDIVE_BETA_BLOG_EN.md#53-multi-task-generalization--clean-verdict-across-all-4-worlds-arc-agi--2048--sokoban--real-384px-cua)
+> Best-Paper Eval + Vector PDFs: [docs/BESTPAPER_EVALUATION.md](https://github.com/WayneJin0918/LatentDive/blob/main/docs/BESTPAPER_EVALUATION.md)
 
 ---
 
@@ -60,13 +60,14 @@
 
 ---
 
-### Reply 5 (Collapse Post-Mortems & Tuning) — Attach: `assets/card_reply4_anticollapse_v2.png`
-> **5/ Real tuning log: how we fixed JEPA collapse**
+### Reply 5 (Controlled 6-Variant Anti-Collapse Ablation & Failure Taxonomy) — Attach: `assets/card_bestpaper_ablations.png`
+> **5/ Controlled leave-one-out ablations: why JEPA collapses — and why L1 loss lies to you**
 >
-> v0.1 blew up to `NaN` @ Step 475 from steganographic IDM collusion, and global mean pooling erased 2D coordinates in 2048/Sokoban.
-> **QK-Norm + Decoupled GT-IDM + VICReg/SIGReg + Counterfactual Margin + Spatial ConvPool** fixed both: zero NaNs, Val IDM loss cut 39–51%.
+> • `- VICReg+SIGReg` → `-20 pts` solve (`min_std -3.5×`) · `- EMA Target` → `eRank` collapses `14.5 → 4.1` (`-10 pts`) — **yet BOTH cut raw L1 loss `2×–3×`!**
+> • `- Decoupled GT-IDM` → `-52.5 pts` real IDM (steganographic watermark collusion!) · `- Spatial Pool` → `-26.3 pts` IDM.
+> • Failure taxonomy (`160` unseen `H=2..5`): **`80%` of JEPA errors are beam-pruning misses**, only **`20%`** are world-model drift → `H-JEPA` + MCTS is next!
 >
-> Blog §3: [Collapse Post-Mortems](https://github.com/WayneJin0918/LatentDive/blob/main/blog/LATENTDIVE_BETA_BLOG_EN.md#3-real-engineering-post-mortems-how-we-tuned-jepa-from-collapse-to-working)
+> Blog §5.4: [Best-Paper Ablations & Failure Taxonomy](https://github.com/WayneJin0918/LatentDive/blob/main/docs/BESTPAPER_EVALUATION.md#3-controlled-anti-collapse-ablation--failure-taxonomy)
 
 ---
 
@@ -94,11 +95,13 @@
 >
 > 仓库：https://github.com/WayneJin0918/LatentDive 🧵👇
 
-### Reply 1（核心：4 任务 × 4 范式总对决 & 测试时潜空间搜索缩放律！）— 附双图：`assets/card_multitask_master_comparison.png` + `assets/card_reply5b_qwen_jepa_synergy.png`
-> **1/ 替 JEPA 找出路：本地 4× H200 跨 ARC / 2048 / Sokoban / 真实 384px CUA 四范式总对决**
+### Reply 1（核心：Best-Paper 级诊断对决 & JEPA 优缺点公平评价！）— 附双图：`assets/card_bestpaper_regimes.png` + `assets/card_fair_regime_scorecard.png`
+> **1/ 替 JEPA 找出路：本地 4× H200 Best-Paper 级受控诊断与公平评价（含 95% 置信区间）**
 >
-> • **毫秒级测试时潜空间搜索缩放**：ARC 束宽 `1 → 24` 从 **`45.0%` 飙至 `96.2%`** 耗时几乎零增长（`~29 ms`，比扩散快 `11×`、比 VQ-AR 快 `34×`）；384px `B=128` 下 321M JEPA（`40.4 ms`）快扩散 `3.8–24×`！
-> • **坦诚结论 + LLM 互补**：低分 64px 浅层 2048 像素扩散仍能靠清晰数字拿到 `5,178`（但推深到 d=3 糊化掉分并慢 `4.4×`）；`Qwen3.5-2B` 擅长英文 GUI（Mind2Web `85%` @ `4.9 FPS`），但 Sokoban `0%`、ARC `32.5%`。**`Qwen3.5 (Sys-2) + JEPA (Sys-1)` 直接飙到 `92.5%`！**
+> • **JEPA 真正胜出区**：ARC 测试时潜空间搜索缩放（`45.0% → 96.2%` @ 恒定 `~29 ms`，快 `11–34×`）、深步长反超（`H=4`: **`87.5%`** vs 扩散 `75.0%` 且快 `7.5×`）、384px `B=128`（`40.4 ms` 快扩散 `3.8–24×`）、以及 `15 ms` 给 `Qwen3.5-2B` 做物理自校验（`32.5% → 92.5%`）。
+> • **毫不避讳的短板**：像素扩散仍赢在 64px 浅层 2048 数字（`5,178` vs `3,548`，但 d=3 糊化掉分）、画质 PSNR（`32.9` vs `22.8 dB`），且独立背景噪声下流扩散靠条件均值去噪意外打平（`83.3%` vs `81.7%`，慢 `11×`，而 `VQ-AR` 直接崩至 `1.7%`）；英文语义则是 `Qwen3.5-2B` 的天下（Mind2Web `85%`）。
+>
+> 完整报告 + 矢量 PDF：https://github.com/WayneJin0918/LatentDive/blob/main/docs/BESTPAPER_EVALUATION.md
 
 ### Reply 2（历史对比 + 生态位）— 附图：`assets/card_reply1_speed_search.png`
 > **2/ 为什么 JEPA 像开了潜空间搜索外挂？**
@@ -121,11 +124,12 @@
 > • 2048：3 步 64 分支树 **`3,672` 均分** — 附 **60 秒完整无剪辑实况**（Seed `#1020`，**`10,172` 分合成 `1024` 块**，`14.7 ms/步` 实时脑补全部 4 个方向！）
 > • Sokoban：`3.3%` → **`48.3%` 通关**（14.6×）
 
-### Reply 5（真实踩坑与调优过程）— 附图：`assets/card_reply4_anticollapse_v2.png`
-> **5/ 怎么把容易坍塌的 JEPA 调成现在这样？**
+### Reply 5（6 变体严格消融 + 失败模式分类学）— 附图：`assets/card_bestpaper_ablations.png`
+> **5/ 顶会级逐项消融：拆穿 JEPA 坍塌的 4 种死法（以及 L1 损失怎么骗了你）**
 >
-> v0.1 在 Step 475 炸 `NaN`（IDM 隐写串通作弊），全局平均池化抹平了 2048/Sokoban 的 2D 坐标。
-> **QK-Norm + 解耦真值 IDM + VICReg/SIGReg + 反事实边际 + 空间 ConvPool** 全程零 NaN，三域验证 IDM 损失直降 39–51%。
+> • 去 `VICReg+SIGReg` → 解出率暴跌 `-20 pts`（`min_std -3.5×`）；去 `EMA` → 有效秩 `eRank` 从 `14.5` 坍塌到 `4.1`（`-10 pts`）——**但两者都让表面 L1 假性腰斩 `2×–3×`！**
+> • 去 `解耦真值 IDM` → 真值 IDM 暴跌 `-52.5 pts`（实锤隐写水印作弊）；去 `空间池化` → IDM 跌 `-26.3 pts`。
+> • 160 题失败归因：**`80%` 错误来自固定宽度 Beam 剪枝**，仅 `20%` 是世界模型漂移 → 分层 `H-JEPA` + MCTS 是下一个爆发点！
 
 ### Reply 6（单卡 5 分钟复现 + 坦诚不足 + 完整长文）
 > **6/ 普通单卡也能玩（<4GB 显存 5 分钟复现 ARC-AGI 96.2% + 完整四范式对比！）**

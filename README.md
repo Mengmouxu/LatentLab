@@ -15,7 +15,7 @@
 
 <br/>
 
-**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [X Thread](blog/TWITTER_THREAD.md) · [Interactive Demo](demo/index.html) · [Architecture](docs/ARCHITECTURE.md)**
+**[Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [X Thread](blog/TWITTER_THREAD.md) · [Interactive Demo](demo/index.html) · [Architecture](docs/ARCHITECTURE.md)**
 
 <br/>
 
@@ -101,8 +101,22 @@ Benchmarking on a single task isn't enough. We ran a strictly controlled **4-Wor
 2. **Honest rough edge — where Pixel Diffusion still beats JEPA today:** On low-res `64×64` 4-action 2048 at tiny depth `d=2`, explicit pixel reconstruction lets `FlowDiff-WM` score **`5,178` avg** (crisp digits for its supervised CNN value head), before **blurring & degrading** at `d=3` (`5,178 → 4,436`, `65.9 ms`, `4.4×` slower than JEPA!). And `H3-World (33B)` owns 24fps human video playback.
 3. **Why JEPA + LLMs are complementary:** `Qwen3.5-2B` shines at English GUI intent (`85.0%` Mind2Web event acc), yet collapses on physics/control (`0%` Sokoban, `2.5%` vis ARC, `1,090` 2048, `5 FPS`). Pairing **`Qwen3.5-2B` (System 2)** with **`MicroJEPA` (System 1)** jumps English+grid ARC from **`32.5% → 53.8%` (0 fallback) → `92.5%` (energy-verified)**!
 
+### Best-Paper Diagnostic Studies & Fair Evaluation ([Full Report + Vector PDFs](docs/BESTPAPER_EVALUATION.md))
+
+We pushed our evaluation to conference-paper rigor with **95% bootstrap CIs**, a **6-variant leave-one-out anti-collapse ablation**, a **200-puzzle multi-horizon crossover (`H=1..5`) + quantitative failure taxonomy**, and a **stochastic background entropy stress test (`σ=0.00→0.60`)**:
+
+<div align="center">
+<img src="assets/card_bestpaper_ablations.png" alt="Controlled 6-Variant Anti-Collapse Ablation and Failure Taxonomy" width="96%"/>
+<br/><br/>
+<img src="assets/card_fair_regime_scorecard.png" alt="Fair 6-Axis Paradigm Scorecard: Strengths and Weaknesses" width="96%"/>
+</div>
+
+- **Leave-One-Out Anti-Collapse Proof:** Removing `VICReg+SIGReg` triggers isotropic scale shrinkage (`-20.0` pts Beam-24, `min_std -3.5×`, `CF-Sens -2×`); removing `EMA Target` causes low-rank subspace collapse (`eRank 14.5 → 4.1`, `-10.0` pts, worst 3-step drift `1.62`); removing `Decoupled GT-IDM` exposes steganographic collusion (`Val GT-IDM 90.0% → 37.5%`); removing `Spatial 2D ConvPool` causes spatial blindness (`Val GT-IDM -26.3` pts). Crucially, both severe collapses *lower* raw Step-1 L1 loss `2×–3×`, proving L1 alone actively hides JEPA collapse!
+- **Multi-Horizon Crossover (`H=1..5`) & Failure Taxonomy:** JEPA overtakes pixel diffusion at `H=3, 4` (`90.0%/87.5%` vs `85.0%/75.0%` at `5.1×–7.5×` lower latency). Across `160` unseen `H=2..5` puzzles, **`80%` (`20/25`) of JEPA failures are beam-pruning misses** (`true_rollout_L1 ≤ 0.25`) vs only **`20%` (`5/25`) world-model drift** — pointing directly to `H-JEPA` + MCTS.
+- **Balanced, Honest Verdict on Stochastic Static (`σ=0..0.60`) & Weaknesses:** Discrete `VQ-AR` implodes (`67.5% → 1.7%`), while continuous `FlowDiff-WM` unexpectedly matches `JEPA` (`83.3%` vs `81.7%` via Bayesian conditional-mean gray denoising) at `11×` higher cost. And standalone JEPA still trails `FlowDiff-WM` on clean `64px` 2048 `d=2` digits (`3,548` vs `5,178`) & pixel PSNR (`22.8` vs `32.9 dB`), and trails `Qwen3.5-2B` on open-world English (`0%` vs `85.0%` Mind2Web) — which is why **`Qwen3.5 (Sys-2) × JEPA (Sys-1.5)`** (`32.5% → 92.5%`) is the real architecture forward!
+
 ```bash
-# Reproduce all 3 closed-loop pixel benchmarks + 4-way paradigm showdown (~5 min/model on 1 GPU)
+# Reproduce all 3 closed-loop pixel benchmarks + 4-way showdown + Best-Paper ablations & stress tests
 CUDA_VISIBLE_DEVICES=0 python scripts/run_tiny_benchmarks.py --task 2048 &
 CUDA_VISIBLE_DEVICES=1 python scripts/run_tiny_benchmarks.py --task arc &
 CUDA_VISIBLE_DEVICES=2 python scripts/run_tiny_benchmarks.py --task sokoban &
@@ -112,6 +126,11 @@ python scripts/run_paradigm_showdown.py --mode ar
 python scripts/run_paradigm_showdown.py --mode jepa
 python scripts/bench_batch_scaling.py
 python scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-2B --n-tasks 80
+python scripts/run_bestpaper_ablations.py --group A
+python scripts/run_bestpaper_ablations.py --group B
+python scripts/run_entropy_and_horizon.py --mode entropy
+python scripts/run_entropy_and_horizon.py --mode horizon
+python scripts/render_bestpaper_figures.py
 ```
 
 ---

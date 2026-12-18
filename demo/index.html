@@ -150,9 +150,11 @@
     </section>
 
     <section class="card showcase">
-      <h2>Unified 4-World × 4-Paradigm Showdown &amp; Test-Time Latent Search Scaling</h2>
-      <p class="sub" style="margin-bottom:14px;">All measured locally on 4× NVIDIA H200 (BF16) across Official ARC-AGI, 2048, Sokoban, and Real-World 384px Mind2Web CUA: JEPA unlocks <strong>Millisecond Test-Time Latent Search Scaling</strong> (<code>45.0% → 96.2%</code> ARC at flat ~29 ms; <code>1,798 → 3,548</code> 2048 at 15.1 ms; <strong>430× faster</strong> than Qwen3.5-2B on 384px CUA; <strong>3.8×–23.9× faster</strong> than 384px Diffusion at B=128) — and pairs seamlessly with <strong>Qwen3.5-2B</strong> (<code>32.5% → 92.5%</code> on English+grid tasks)!</p>
-      <img src="../assets/card_multitask_master_comparison.png" alt="Unified 4-World x 4-Paradigm Master Comparison" />
+      <h2>Unified 4-World × 4-Paradigm Showdown &amp; Best-Paper Diagnostic Regimes</h2>
+      <p class="sub" style="margin-bottom:14px;">All measured locally on 4× NVIDIA H200 (BF16, 95% Bootstrap CI): JEPA unlocks <strong>Millisecond Test-Time Latent Search Scaling</strong> (<code>45.0% → 96.2%</code> ARC at flat ~29 ms; <code>H=4: 87.5%</code> vs FlowDiff <code>75.0%</code> @ 7.5× faster; <code>384px B=128</code> 3.8×–23.9× faster) — while honestly documenting where Pixel Diffusion (<code>2048 d=2: 5,178</code>, <code>32.9 dB</code> PSNR) and <strong>Qwen3.5-2B</strong> (<code>85.0%</code> Mind2Web English) beat standalone JEPA! See <a href="../docs/BESTPAPER_EVALUATION.md">docs/BESTPAPER_EVALUATION.md</a> &amp; vector PDFs in <code>assets/figures/</code>.</p>
+      <img src="../assets/card_bestpaper_regimes.png" alt="Best-Paper Diagnostic Regimes" style="margin-bottom:16px;" />
+      <img src="../assets/card_bestpaper_ablations.png" alt="Controlled 6-Variant Anti-Collapse Ablation and Failure Taxonomy" style="margin-bottom:16px;" />
+      <img src="../assets/card_fair_regime_scorecard.png" alt="Fair 6-Axis Paradigm Scorecard" />
     </section>
 
     <section class="card showcase">

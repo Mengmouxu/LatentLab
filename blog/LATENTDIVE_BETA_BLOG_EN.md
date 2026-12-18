@@ -184,6 +184,37 @@ A fair comparison cannot stop at a single task. So we trained the exact same mat
 > * **System 1.5 — Anti-Collapse / Hierarchical JEPA (`LatentDive`, `H-JEPA`)**: `3.25 ms` parallel physical simulation, counterfactual rejection, and millisecond latent-space range search.
 > * **Optional Rendering Layer — Video Diffusion (`H3-World`, `Cosmos`) or Stop-Grad Probe**: Human-facing photorealistic playback *only* when a human needs to watch — never on the inner control loop!
 
+### 5.4 Best-Paper Diagnostic Studies: Controlled Ablations, Multi-Horizon Crossover, Stochastic Entropy & Fair Evaluation
+
+To push our empirical rigor to conference-grade standards (full tables, 95% bootstrap CIs, and publication vector PDFs in [`docs/BESTPAPER_EVALUATION.md`](../docs/BESTPAPER_EVALUATION.md) and [`assets/figures/`](../assets/figures/)), we ran three additional controlled diagnostic suites on 4 local H200 GPUs:
+
+![Best-Paper Regimes: Visual Entropy, Multi-Horizon Crossover, Test-Time Search Scaling, and 384px Scale Wall](../assets/card_bestpaper_regimes.png)
+
+1. **Multi-Horizon Rollout Crossover (`H = 1..5`, 200 Unseen ARC-AGI Puzzles):** At shallow depths (`H=1, 2`), `FlowDiff-WM` matches or edges out `JEPA` (`100%` vs `97.5%`). Push deeper to **`H=3` and `H=4`**, and `JEPA` overtakes both pixel diffusion (**`90.0% / 87.5%`** vs `85.0% / 75.0%`, **`+12.5` pts at `H=4`**) and discrete `VQ-AR` (`70.0% / 55.0%`) while running **`7.5×` to `19.6×` faster** (`49.7 ms` vs `371.2 ms` and `971.7 ms`).
+2. **Stochastic Visual Entropy Stress Test (`σ = 0.00 → 0.60`) — Debunking an Oversimplification:** Training all three paradigms under unpredictable flickering RGB background noise (`σ_train ∈ [0, 0.38]`) produces a nuanced surprise:
+   * **Discrete `VQ-AR GPT` suffers total codebook collapse (`67.5% → 1.7%–8.3%`)** because finite codebooks (`K=512`) waste vocabulary quantizing random static.
+   * **Continuous `FlowDiff-WM` unexpectedly holds up (`81.7–83.3%`, `55.0%` at `σ=0.60`), matching `JEPA` (`81.7–83.3%`, `56.7%` at `σ=0.60`)!** Inspecting decoded rollouts reveals why: its L2 velocity objective implicitly acts as a Bayesian pixel denoiser, averaging unpredictable i.i.d. static to flat gray `σ/2`. The decisive edge of `JEPA` here is **`11×` lower wall-clock cost (`30 ms` vs `336 ms`)** rather than noise immunity alone.
+3. **6-Variant Leave-One-Out Anti-Collapse Ablation & Failure Taxonomy:** Removing each design pillar under identical seed/data/steps isolates four distinct pathologies — and exposes a dangerous trap in JEPA evaluation:
+
+![Controlled Anti-Collapse Ablation and Failure Taxonomy](../assets/card_bestpaper_ablations.png)
+
+| Controlled Ablation (`2,400` steps, 80 unseen ARC) | Beam-24 Exact ↑ | Val GT-IDM Acc ↑ | `eRank` ↑ | `min_std` ↑ | `CF-Sens` ↑ | Step-1 L1 *(caution!)* | Diagnosed Failure Signature |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Full `MicroJEPA` (All 5 Pillars)** | **`90.0% ±6.6`** | `90.0%` | `14.5` | `0.0895` | `4.36` | `0.1309` | Healthy high-rank, action-grounded |
+| `w/o VICReg + SIGReg` | **`70.0% ±9.8`** (`-20`) | `90.0%` | `10.2` | **`0.0258`** (`-3.5×`) | **`2.18`** (`-2×`) | `0.0677` *(deceptive!)* | **Isotropic scale-shrinkage collapse** |
+| `w/o EMA Target Encoder` | **`80.0% ±8.6`** (`-10`) | `91.2%` | **`4.1`** (`-3.5×`) | `0.0335` | `7.74` | `0.0430` *(deceptive!)* | **Low-rank subspace collapse (`drift 1.62`)** |
+| `w/o Decoupled GT-IDM` | `88.8% ±7.0` | **`37.5%`** (`-52.5`) | `13.7` | `0.0756` | `3.85` | `0.1350` | **Steganographic watermark collusion** |
+| `w/o Spatial 2D ConvPool` | `87.5% ±7.2` | **`63.7%`** (`-26.3`) | `22.0` | `0.1452` | `4.49` | `0.1378` | **2D spatial blindness (`1-step pol -13.8`)** |
+| `w/o Counterfactual Margin` | `90.0% ±6.6` | `87.5%` | `16.4` | `0.1065` | `4.45` | `0.1384` | Mild regularizer on deterministic ARC |
+
+*Notice the trap:* Both severe collapses (`w/o VICReg` and `w/o EMA`) cut Step-1 L1 loss by `2×–3×` (`0.0677` and `0.0430`), proving that **L1 loss alone actively rewards JEPA collapse**! And over `160` unseen `H=2..5` puzzles, quantitative error analysis reveals that **`80%` (`20/25`) of JEPA's failures are fixed-width beam pruning misses** (`true_rollout_L1 ≤ 0.25`) while only **`20%` (`5/25`) are actual world-model rollout drift** (`44%` of failures still achieve `≥95%` cell accuracy) — proving hierarchical search (`H-JEPA` + MCTS) is the highest-leverage next step!
+
+![Fair Paradigm Scorecard: Exact Strengths and Weaknesses Across All 6 Axes](../assets/card_fair_regime_scorecard.png)
+
+> **Balanced Verdict — Pros & Cons of JEPA Today:**
+> * **Where JEPA Wins:** `19×–38×` parallel rollout throughput (`39.4k/s`), flat-latency Test-Time Latent Search Scaling (`45% → 96.2%` @ `~29 ms`), deeper-horizon planning (`H=4`: `+12.5` pts @ `7.5×` faster; 2048 `d=3` climbs while Diffusion drops), `2,097 FPS` real-world reflexes, and `15 ms` physical self-verification for LLMs.
+> * **Where Standalone JEPA Still Loses Today:** Fine-grained symbolic digit precision on clean low-res shallow games (`2048 d=2`: FlowDiff `5,178` vs JEPA `3,548`), photorealistic video synthesis (`32.9 dB` FlowDiff / `H3-World` vs `22.8 dB` probe), native open-world English (`Qwen3.5-2B` `85%` Mind2Web vs `0%` pure JEPA), training fragility without explicit anti-collapse monitoring, and flat search pruning at `H ≥ 5`. See [`docs/BESTPAPER_EVALUATION.md`](../docs/BESTPAPER_EVALUATION.md) for full publication tables and vector PDFs.
+
 ---
 
 ## 6. Compute Efficiency & Reproducibility (Built for Single-GPU Hackers Too!)

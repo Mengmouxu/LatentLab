@@ -1,0 +1,98 @@
+{
+  "horizons": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_per_horizon": 40,
+  "jepa_beam24": {
+    "1": {
+      "exact_pct": 100.0,
+      "ci95": 0.0,
+      "ms": 47.4
+    },
+    "2": {
+      "exact_pct": 97.5,
+      "ci95": 4.9,
+      "ms": 49.2
+    },
+    "3": {
+      "exact_pct": 90.0,
+      "ci95": 9.3,
+      "ms": 46.6
+    },
+    "4": {
+      "exact_pct": 87.5,
+      "ci95": 10.3,
+      "ms": 49.7
+    },
+    "5": {
+      "exact_pct": 62.5,
+      "ci95": 15.1,
+      "ms": 74.5
+    }
+  },
+  "flow_diff_4step_beam12": {
+    "1": {
+      "exact_pct": 100.0,
+      "ci95": 0.0,
+      "ms": 35.8
+    },
+    "2": {
+      "exact_pct": 100.0,
+      "ci95": 0.0,
+      "ms": 120.8
+    },
+    "3": {
+      "exact_pct": 85.0,
+      "ci95": 11.1,
+      "ms": 237.4
+    },
+    "4": {
+      "exact_pct": 75.0,
+      "ci95": 13.8,
+      "ms": 371.2
+    },
+    "5": {
+      "exact_pct": 62.5,
+      "ci95": 15.1,
+      "ms": 523.8
+    }
+  },
+  "vq_ar_beam12": {
+    "1": {
+      "exact_pct": 97.5,
+      "ci95": 4.9,
+      "ms": 572.7
+    },
+    "2": {
+      "exact_pct": 92.5,
+      "ci95": 8.0,
+      "ms": 828.9
+    },
+    "3": {
+      "exact_pct": 70.0,
+      "ci95": 14.1,
+      "ms": 689.1
+    },
+    "4": {
+      "exact_pct": 55.0,
+      "ci95": 21.8,
+      "ms": 971.7
+    },
+    "5": {
+      "exact_pct": 35.0,
+      "ci95": 21.1,
+      "ms": 1410.6
+    }
+  },
+  "jepa_failure_taxonomy": {
+    "total_eval": 160,
+    "total_fail": 25,
+    "model_rollout_drift": 5,
+    "beam_pruning_miss": 20,
+    "near_miss_gt95pct_cells": 11
+  }
+}
