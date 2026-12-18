@@ -6,27 +6,27 @@
     "best_max_tile": 256,
     "reach_256_pct": 10.0,
     "reach_512_pct": 0.0,
-    "step_ms": 0.04,
-    "fps": 24811.8
+    "step_ms": 0.041,
+    "fps": 24399.2
   },
   "jepa_policy_1step": {
-    "avg_score": 2675.9,
-    "best_score": 7416,
+    "avg_score": 2751.5,
+    "best_score": 10064,
     "median_max_tile": 256,
-    "best_max_tile": 512,
-    "reach_256_pct": 60.0,
-    "reach_512_pct": 10.0,
-    "step_ms": 6.19,
-    "fps": 161.6
+    "best_max_tile": 1024,
+    "reach_256_pct": 53.3,
+    "reach_512_pct": 13.3,
+    "step_ms": 6.304,
+    "fps": 158.6
   },
   "jepa_latent_tree_2step": {
-    "avg_score": 3192.4,
-    "best_score": 7320,
+    "avg_score": 3672.0,
+    "best_score": 7228,
     "median_max_tile": 256,
     "best_max_tile": 512,
     "reach_256_pct": 70.0,
-    "reach_512_pct": 20.0,
-    "step_ms": 14.543,
-    "fps": 68.8
+    "reach_512_pct": 36.7,
+    "step_ms": 18.776,
+    "fps": 53.3
   }
 }

@@ -6,6 +6,7 @@
 
 **One 321M JEPA Action-Conditioned World Model for Desktops (CUA / Skydive), 3D FPS Gaming, and Robotics — forged on 4 local NVIDIA H200 GPUs.**
 
+[![Release](https://img.shields.io/badge/Release-v0.2.0--beta-orange.svg)](https://github.com/WayneJin0918/LatentDive/releases/tag/v0.2.0-beta)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/badge/Tests-5%2F5_pytest_passing-brightgreen.svg)](tests/test_latentdive.py)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.10+-ee4c2c.svg)](https://pytorch.org/)
@@ -14,9 +15,13 @@
 
 <br/>
 
-<img src="assets/tri_domain_showcase.gif" alt="LatentDive Tri-Domain Mind's Eye Showcase" width="92%"/>
+**[Read the Release Blog (EN)](blog/LATENTDIVE_BETA_BLOG_EN.md) · [中文技术长文 (ZH)](blog/LATENTDIVE_BETA_BLOG_ZH.md) · [Interactive Demo Page](demo/index.html) · [Architecture](docs/ARCHITECTURE.md)**
 
-*Live held-out inference across **LIBERO Robotics (7-DoF)**, **ViZDoom 3D FPS**, and **Mind2Web Desktop CUA (Skydive)** from a single shared 321M JEPA predictor — zero pixel autoregression, zero cloud API calls.*
+<br/>
+
+<img src="assets/latentdive_beta_hero.gif" alt="LatentDive v0.2.0-beta 6-Domain Live Showcase" width="95%"/>
+
+*All 6 worlds running simultaneously in JEPA latent space — **Left:** Real-World `321M` V-JEPA 2 (`LIBERO Robotics` · `ViZDoom 3D FPS` · `Mind2Web Desktop CUA Skydive`). **Right:** End-to-End Closed-Loop `13.8M` Pixel MicroJEPA (`2048` · `Official ARC-AGI 95%` · `Sokoban`).*
 
 </div>
 
@@ -64,9 +69,9 @@ To prove our Anti-Collapse JEPA architecture works **end-to-end from raw pixels*
 
 | Closed-Loop Benchmark (Raw `64×64` RGB Only) | Random Baseline | JEPA 1-Step Policy | **JEPA Multi-Step Latent Planning** | Closed-Loop Speed |
 | :--- | :---: | :---: | :---: | :---: |
-| **2048** (30 full unseen games) | `1,084.5` avg (`10%` ≥256) | `2,675.9` avg (`60%` ≥256) | **`3,192.4` avg (`70%` ≥256, `20%` ≥512, Max `7,320`)** | **69–162 FPS** |
+| **2048** (30 full unseen games) | `1,084.5` avg (`10%` ≥256) | `2,751.5` avg (Peak `10,064` / **`1024` tile!**) | **`3,672.0` avg (`70%` ≥256, `36.7%` ≥512)** | **53–159 FPS** |
 | **ARC-AGI** (80 unseen official `evaluation/` grids) | `1.2%` exact (`70.6%` cell) | `20.0%` exact (`80.2%` cell) | **`95.0%` Exact Grid Solve (`99.9%` cell acc)** | **20.2 ms / puzzle** |
-| **Sokoban** (60 unseen 7×7 levels) | `3.3%` solved | `40.0%` solved | **`40.0%` solved (12× Random)** | **86–228 FPS** |
+| **Sokoban** (60 unseen 7×7 levels) | `3.3%` solved | **`48.3%` solved (14.6× Random)** | `45.0%` solved (3-step tree) | **79–226 FPS** |
 
 ```bash
 # Reproduce all 3 closed-loop pixel-to-latent benchmarks in parallel (~5 min on 3 GPUs)
@@ -170,9 +175,10 @@ LatentDive/
 │   ├── run_tiny_benchmarks.py   # End-to-end closed-loop 2048 / ARC-AGI / Sokoban runner
 │   └── render_tiny_showcase.py  # 3-column closed-loop tiny showcase composer
 ├── benchmarks/eval_tri_domain.py
+├── blog/                        # Bilingual EN/ZH Beta Release Blog + Launch Copy Kit
 ├── docs/                        # ARCHITECTURE.md & BENCHMARKS.md
 ├── demo/index.html              # Interactive project page & benchmark explorer
-├── assets/                      # Showcase GIF, hero PNG, MP4 & training curves
+├── assets/                      # Unified 6-domain GIF, 16:9 Trailer MP4, Banner & Curves
 └── tests/test_latentdive.py
 ```
 

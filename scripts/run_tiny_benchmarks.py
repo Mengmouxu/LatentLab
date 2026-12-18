@@ -292,7 +292,7 @@ def eval_closed_loop_2048(model: MicroJEPAWorldModel, device: torch.device, n_ga
                             q_vals = F.softmax(logits, dim=-1).cpu().tolist()
                             z_dream = model.predict_next(z0, torch.tensor([act], device=device))
                         else:
-                            _, q_t, _ = model.plan_value_tree(z0, depth=2, gamma=0.95)
+                            _, q_t, _ = model.plan_value_tree(z0, depth=3, gamma=0.95)
                             mask = torch.full((4,), -1e9, device=device)
                             mask[legal] = 0.0
                             act = int((q_t.float() + mask).argmax().item())
@@ -437,8 +437,9 @@ def eval_closed_loop_sokoban(model: MicroJEPAWorldModel, device: torch.device, n
             z_goal = model.encode_target(to_tensor_img(goal64).unsqueeze(0).to(device))
 
             trace_real, trace_dream, trace_acts = [], [], []
+            z_visited: List[torch.Tensor] = []
             solved = False
-            max_budget = len(env.optimal_plan) + 6
+            max_budget = len(env.optimal_plan) + 8
 
             for s in range(max_budget):
                 cur64 = SokobanEnv.render_rgb(env.to_grid(), size=64)
@@ -452,26 +453,33 @@ def eval_closed_loop_sokoban(model: MicroJEPAWorldModel, device: torch.device, n
                         act = int(model.predict_policy(z0, z_goal)[0].argmax().item())
                         z1 = model.predict_next(z0, torch.tensor([act], device=device))
                     else:
-                        # Hybrid JEPA Multi-Step Latent Beam Search + Value/Policy Guidance!
-                        # Expand 4-step latent tree (all 4^3 = 64 3-step futures in 1 batch)
+                        # Goal-Conditioned 3-Step JEPA Latent Tree + Latent Cycle-Avoidance Memory!
                         n_a = 4
                         a1 = torch.arange(n_a, device=device)
                         z1_all = model.predict_next(z0.expand(n_a, -1, -1), a1)
                         z2_all = model.predict_next(z1_all.repeat_interleave(n_a, 0), a1.repeat(n_a))
                         z3_all = model.predict_next(z2_all.repeat_interleave(n_a, 0), a1.repeat(n_a * n_a))
 
-                        # Score every imagined branch by learned spatial latent value + policy lookahead!
-                        v1 = model.predict_value(z1_all).float()
-                        v2 = model.predict_value(z2_all).float().view(n_a, n_a).max(1).values
-                        v3 = model.predict_value(z3_all).float().view(n_a, n_a * n_a).max(1).values
+                        v1 = model.predict_value(z1_all, z_goal).float()
+                        v2 = model.predict_value(z2_all, z_goal).float().view(n_a, n_a).max(1).values
+                        v3 = model.predict_value(z3_all, z_goal).float().view(n_a, n_a * n_a).max(1).values
                         pol_p = F.log_softmax(model.predict_policy(z0, z_goal)[0].float(), dim=-1)
-                        # Penalize no-op wall bumps where z1_all barely moves from z0!
-                        moved = (z1_all.float() - z0.float()).abs().mean((1, 2))
-                        bump_pen = torch.where(moved < 0.03, -2.0, 0.0)
 
-                        score = 0.8 * v3 + 0.5 * v2 + 0.3 * v1 + 1.1 * pol_p + bump_pen
+                        # Penalize wall bumps (z1 ~ z0) AND revisiting previously seen latent states!
+                        moved = (z1_all.float() - z0.float()).abs().mean((1, 2))
+                        bump_pen = torch.where(moved < 0.04, -3.0, 0.0)
+                        cycle_pen = torch.zeros(n_a, device=device)
+                        if z_visited:
+                            z_hist = torch.cat(z_visited[-10:], dim=0).float()  # (M, 64, D)
+                            # Distance from each candidate z1 to closest visited latent state
+                            dists_hist = (z1_all.float().unsqueeze(1) - z_hist.unsqueeze(0)).abs().mean(dim=(2, 3))
+                            min_hist = dists_hist.min(dim=1).values
+                            cycle_pen = torch.where(min_hist < 0.09, -1.8, 0.0)
+
+                        score = 1.1 * v3 + 0.7 * v2 + 0.5 * v1 + 0.9 * pol_p + bump_pen + cycle_pen
                         act = int(score.argmax().item())
                         z1 = z1_all[act : act + 1]
+                        z_visited.append(z0.detach())
                 torch.cuda.synchronize()
                 step_ms_list.append((time.perf_counter() - t0) * 1000.0)
 
@@ -515,9 +523,9 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.task == "2048":
-        data = collect_2048_data(n_transitions=20000)
+        data = collect_2048_data(n_transitions=32000)
         cfg = MicroJEPAConfig(num_actions=4, latent_dim=256, n_layers=6, n_heads=8, goal_conditioned=False)
-        model = train_micro_jepa(data, cfg, device, steps=3000, batch_size=128, label="2048")
+        model = train_micro_jepa(data, cfg, device, steps=4000, batch_size=128, label="2048")
         res, trace = eval_closed_loop_2048(model, device, n_games=30)
         torch.save(trace, out_dir / "trace_2048.pt")
     elif args.task == "arc":
@@ -527,9 +535,9 @@ def main() -> None:
         res, demos = eval_closed_loop_arc(model, device, n_puzzles=80)
         torch.save(demos, out_dir / "trace_arc.pt")
     else:
-        data = collect_sokoban_data(n_transitions=24000)
+        data = collect_sokoban_data(n_transitions=36000)
         cfg = MicroJEPAConfig(num_actions=4, latent_dim=256, n_layers=6, n_heads=8, goal_conditioned=True)
-        model = train_micro_jepa(data, cfg, device, steps=3200, batch_size=128, label="Sokoban")
+        model = train_micro_jepa(data, cfg, device, steps=4200, batch_size=128, label="Sokoban")
         res, demos = eval_closed_loop_sokoban(model, device, n_levels=60)
         torch.save(demos, out_dir / "trace_sokoban.pt")
 

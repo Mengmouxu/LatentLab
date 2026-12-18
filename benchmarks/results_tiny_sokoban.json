@@ -2,19 +2,19 @@
   "random": {
     "solve_rate_pct": 3.3,
     "avg_steps_when_solved": 6.0,
-    "step_ms": 0.033,
-    "fps": 29907.2
+    "step_ms": 0.031,
+    "fps": 31756.1
   },
   "jepa_policy_1step": {
-    "solve_rate_pct": 40.0,
-    "avg_steps_when_solved": 5.29,
-    "step_ms": 4.382,
-    "fps": 228.2
+    "solve_rate_pct": 48.3,
+    "avg_steps_when_solved": 5.52,
+    "step_ms": 4.435,
+    "fps": 225.5
   },
   "jepa_latent_beam_4step": {
-    "solve_rate_pct": 40.0,
-    "avg_steps_when_solved": 5.29,
-    "step_ms": 11.626,
-    "fps": 86.0
+    "solve_rate_pct": 45.0,
+    "avg_steps_when_solved": 5.74,
+    "step_ms": 12.648,
+    "fps": 79.1
   }
 }

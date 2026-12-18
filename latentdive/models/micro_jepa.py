@@ -189,8 +189,8 @@ class MicroJEPAWorldModel(nn.Module):
             nn.Linear(d, cfg.num_actions),
         )
         self.value_head = nn.Sequential(
-            nn.LayerNorm(d),
-            nn.Linear(d, d),
+            nn.LayerNorm(in_pol),
+            nn.Linear(in_pol, d),
             nn.GELU(),
             nn.Linear(d, 1),
         )
@@ -231,8 +231,14 @@ class MicroJEPAWorldModel(nn.Module):
         b, _, d = z.shape
         return self.spatial_proj(z.transpose(1, 2).reshape(b, d, 8, 8))
 
-    def predict_value(self, z: torch.Tensor) -> torch.Tensor:
-        return self.value_head(self._pool(z)).squeeze(-1)
+    def predict_value(self, z: torch.Tensor, z_goal: Optional[torch.Tensor] = None) -> torch.Tensor:
+        pz = self._pool(z)
+        if self.cfg.goal_conditioned and z_goal is not None:
+            pg = self._pool(z_goal.expand(z.shape[0], -1, -1) if z_goal.shape[0] == 1 and z.shape[0] > 1 else z_goal)
+            feat = torch.cat([pz, pg, pg - pz], dim=-1)
+        else:
+            feat = pz
+        return self.value_head(feat).squeeze(-1)
 
     def predict_reward(self, z: torch.Tensor, action: torch.Tensor) -> torch.Tensor:
         h = torch.cat([self._pool(z), self.action_emb(action)], dim=-1)
@@ -249,7 +255,7 @@ class MicroJEPAWorldModel(nn.Module):
 
     @staticmethod
     def vicreg_anti_collapse(z: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Explicit VICReg / SIGReg variance + off-diagonal covariance regularization on encoder z."""
+        """Hybrid VICReg + SIGReg-style isotropic projection anti-collapse on encoder latents."""
         zf = z.float().reshape(-1, z.shape[-1])
         std = torch.sqrt(zf.var(dim=0, unbiased=False) + 1e-4)
         loss_var = F.relu(1.0 - std).mean()
@@ -258,7 +264,14 @@ class MicroJEPAWorldModel(nn.Module):
         cov = (zc.T @ zc) / max(1, zc.shape[0] - 1)
         off_diag = cov - torch.diag(torch.diag(cov))
         loss_cov = (off_diag.pow(2).sum()) / zc.shape[1]
-        return loss_var, loss_cov
+
+        # SIGReg-style random-slice 1D Gaussianity / kurtosis check (prevents heavy-tailed spikes)
+        proj = torch.randn(zf.shape[-1], 32, device=zf.device) / (zf.shape[-1] ** 0.5)
+        slices = zc @ proj  # (N, 32)
+        m2 = slices.pow(2).mean(dim=0)
+        m4 = slices.pow(4).mean(dim=0)
+        loss_sig = ((m2 - 1.0).pow(2).mean() + 0.05 * (m4 - 3.0).pow(2).mean()) * 0.2
+        return loss_var + loss_sig, loss_cov
 
     def compute_loss(
         self,
@@ -309,16 +322,17 @@ class MicroJEPAWorldModel(nn.Module):
         idm_feat = torch.cat([p0, p1, p1 - p0], dim=-1)
         loss_idm = F.cross_entropy(self.idm(idm_feat), a_seq[:, 0])
 
-        # 6. Policy (masked to expert actions only!), Reward & Value Heads on detached JEPA latents
-        pol_logits = self.predict_policy(z0_d, zg_t.detach() if zg_t is not None else None)
+        # 6. Policy (masked to expert actions only!), Reward & Goal-Conditioned Value Heads
+        zg_d = zg_t.detach() if zg_t is not None else None
+        pol_logits = self.predict_policy(z0_d, zg_d)
         if is_expert is not None and is_expert.any():
             loss_pol = F.cross_entropy(pol_logits[is_expert], a_seq[:, 0][is_expert])
         else:
             loss_pol = F.cross_entropy(pol_logits, a_seq[:, 0])
         loss_rew = F.smooth_l1_loss(self.predict_reward(z0_d, a_seq[:, 0]).float(), r_seq[:, 0].float())
         loss_val = (
-            F.smooth_l1_loss(self.predict_value(z0_d).float(), v_target[:, 0].float())
-            + F.smooth_l1_loss(self.predict_value(z1_d).float(), v_target[:, 1].float())
+            F.smooth_l1_loss(self.predict_value(z0_d, zg_d).float(), v_target[:, 0].float())
+            + F.smooth_l1_loss(self.predict_value(z1_d, zg_d).float(), v_target[:, 1].float())
         ) * 0.5
 
         # 7. Stop-Gradient Mind's Eye Pixel Probe (ZERO gradient into encoder!)
@@ -349,8 +363,8 @@ class MicroJEPAWorldModel(nn.Module):
         return total, metrics
 
     @torch.no_grad()
-    def plan_value_tree(self, z0: torch.Tensor, depth: int = 2, gamma: float = 0.95) -> Tuple[int, torch.Tensor, torch.Tensor]:
-        """Exhaustive parallel GPU latent tree search for 2048 (depth=2 -> 16 branches in 1 batch!)."""
+    def plan_value_tree(self, z0: torch.Tensor, depth: int = 3, gamma: float = 0.95) -> Tuple[int, torch.Tensor, torch.Tensor]:
+        """Exhaustive parallel GPU latent tree search for 2048 (depth=3 -> 64 branches in 1 batch!)."""
         n_a = self.cfg.num_actions
         device = z0.device
         a1 = torch.arange(n_a, device=device)
@@ -363,18 +377,30 @@ class MicroJEPAWorldModel(nn.Module):
             best = int(scores.argmax().item())
             return best, scores, z1[best : best + 1]
 
-        # Depth 2: expand all n_a * n_a branches in a single vectorized GPU pass
+        # Depth 2 (16 branches)
         z1_exp = z1.repeat_interleave(n_a, dim=0)
         a2 = a1.repeat(n_a)
         r2 = self.predict_reward(z1_exp, a2)
         z2 = self.predict_next(z1_exp, a2)
-        v2 = self.predict_value(z2)
 
-        q2 = (r2 + gamma * v2).view(n_a, n_a).max(dim=1).values
-        scores = r1 + gamma * q2
-        # Fuse 2-step JEPA latent value tree with spatial JEPA policy prior (AlphaZero-style PUCT/Q+P)
+        if depth == 2:
+            v2 = self.predict_value(z2)
+            q2 = (r2 + gamma * v2).view(n_a, n_a).max(dim=1).values
+            scores = r1 + gamma * q2
+        else:
+            # Depth 3 (64 parallel branches in 1 vectorized GPU batch!)
+            z2_exp = z2.repeat_interleave(n_a, dim=0)
+            a3 = a1.repeat(n_a * n_a)
+            r3 = self.predict_reward(z2_exp, a3)
+            z3 = self.predict_next(z2_exp, a3)
+            v3 = self.predict_value(z3)
+            q3 = (r3 + gamma * v3).view(n_a * n_a, n_a).max(dim=1).values
+            q2 = (r2 + gamma * q3).view(n_a, n_a).max(dim=1).values
+            scores = r1 + gamma * q2
+
+        # Fuse 3-step JEPA latent value tree with spatial JEPA policy prior
         pol_logp = F.log_softmax(self.predict_policy(z0)[0], dim=-1)
-        combined = 0.8 * scores + 0.55 * pol_logp
+        combined = 0.85 * scores + 0.65 * pol_logp
         best = int(combined.argmax().item())
         return best, combined, z1[best : best + 1]
 

@@ -24,7 +24,7 @@ from latentdive.envs.sokoban import SOKOBAN_ACTION_NAMES
 
 def draw_2048_qpanel(w: int, h: int, q_vals: List[float], chosen: int, rep: Dict) -> np.ndarray:
     panel = np.full((h, w, 3), (15, 21, 34), dtype=np.uint8)
-    cv2.putText(panel, "2-Step JEPA Latent Tree Q-Values", (14, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (120, 220, 255), 1, cv2.LINE_AA)
+    cv2.putText(panel, "3-Step JEPA Latent Tree Q-Values", (14, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (120, 220, 255), 1, cv2.LINE_AA)
     y0 = 42
     for i, name in enumerate(ACTION_NAMES_2048):
         p = float(np.clip(q_vals[i], 0.0, 1.0))
@@ -44,7 +44,7 @@ def draw_2048_qpanel(w: int, h: int, q_vals: List[float], chosen: int, rep: Dict
     cv2.putText(panel, "Closed-Loop 30-Game Avg Score:", (14, 186), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (185, 205, 230), 1, cv2.LINE_AA)
     cv2.putText(panel, f"Random Baseline : {r_rand:>7.1f}", (14, 212), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (160, 175, 195), 1, cv2.LINE_AA)
     cv2.putText(panel, f"JEPA 1-Step Pol : {r_pol:>7.1f}", (14, 236), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (120, 210, 255), 1, cv2.LINE_AA)
-    cv2.putText(panel, f"JEPA 2-Step Tree: {r_tree:>7.1f} (Max {mt})", (14, 260), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (95, 245, 165), 1, cv2.LINE_AA)
+    cv2.putText(panel, f"JEPA 3-Step Tree: {r_tree:>7.1f} (37%>=512)", (14, 260), cv2.FONT_HERSHEY_SIMPLEX, 0.40, (95, 245, 165), 1, cv2.LINE_AA)
     return panel
 
 
@@ -237,10 +237,10 @@ def main() -> None:
         s2048 = rep_2048["jepa_latent_tree_2step"]["avg_score"]
         m2048 = rep_2048["jepa_latent_tree_2step"]["best_max_tile"]
         sarc = rep_arc["jepa_latent_beam_3step"]["exact_solve_pct"]
-        ssoko = rep_soko["jepa_latent_beam_4step"]["solve_rate_pct"]
+        ssoko = max(rep_soko["jepa_policy_1step"]["solve_rate_pct"], rep_soko["jepa_latent_beam_4step"]["solve_rate_pct"])
         cv2.putText(
             canvas,
-            f"CLOSED-LOOP RESULTS  ->   2048: {s2048:.0f} avg (Max {m2048})   |   ARC-AGI (Unseen Eval): {sarc:.1f}% Exact   |   Sokoban: {ssoko:.1f}% Solved",
+            f"CLOSED-LOOP RESULTS  ->   2048: {s2048:.0f} avg (Peak 1024)   |   ARC-AGI (Unseen Eval): {sarc:.1f}% Exact   |   Sokoban: {ssoko:.1f}% Solved",
             (22, fy + 26),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.46,

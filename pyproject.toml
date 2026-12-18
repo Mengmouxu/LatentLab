@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "latentdive"
-version = "0.1.0"
+version = "0.2.0b0"
 description = "One JEPA World Model to Dive into Desktops (CUA), Games, and Robots — Forged on 4 Local H200 GPUs."
 readme = "README.md"
 requires-python = ">=3.10"
