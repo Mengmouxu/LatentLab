@@ -1,6 +1,6 @@
 # LatentDive v0.2.0-beta — Twitter / X Thread (Matched 1-to-1 with Blog & Cinema Assets)
 
-> **Posting Flow:** Tweet 1 opens immediately with the 26.0s Gen-2 cinema-grade 30fps H.264 demo (`assets/latentdive_x_demo.mp4` — Space Grotesk + Inter + JetBrains Mono glassmorphism) + core JEPA thesis (*fastest + strongest latent-space range search, still has rough edges, worth pushing forward*). Every reply is ultra-short (2–4 crisp lines) paired with a custom dark-mode studio visual / Best-Paper diagnostic chart and a direct anchor into the full blog.
+> **Posting Flow:** Tweet 1 opens immediately with the 26.0s luminous editorial 30fps H.264 demo (`assets/latentdive_x_demo.mp4` — Hanken Grotesk + JetBrains Mono, crisp white-paper Epoch editorial style) + core JEPA thesis (*fastest + strongest latent-space range search, still has rough edges, worth pushing forward*). Every reply is ultra-short (2–4 crisp lines) paired with a luminous editorial chart/visual and a direct anchor into the full blog.
 
 ---
 

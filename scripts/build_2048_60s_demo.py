@@ -1,11 +1,10 @@
-"""Gen-2 Cinema 60.0-Second Uncut 2048 Live Mind's Eye Demo (Space Grotesk + Inter + JetBrains Mono).
+"""Luminous Editorial 60.0-Second Uncut 2048 Live Mind's Eye Demo (Hanken Grotesk + JetBrains Mono).
 
-Upgrades visual craft by an entire generation:
-  - Space Grotesk + Inter ExtraBold + JetBrains Mono variable typography
-  - Glossy 2x-supersampled gradient 2048 tiles + elastic merge pop + neon shockwave rings
-  - Soft Gaussian drop shadows, glassmorphic specular card rims, and radial emerald blooms
-  - Smoothly rolling score odometer & exponentially smoothed liquid-neon Q-bars
-  - 90% pure visual motion (<8 words on screen) across EXACTLY 60.00s (1,800 frames @ 30fps H.264).
+Styled in the calm, airy Epoch AI / Wenhao Chai light editorial aesthetic:
+  - Pure #FFFFFF paper canvas, crisp #DADCE0 hairline frames, zero dark neon clutter
+  - Matte-satin editorial 2048 tiles with Hanken Grotesk Bold numerals & refined cobalt 1024 climax
+  - Smooth odometer score counter, quiet cobalt/sage pills, and silky 2x-supersampled arrows
+  - EXACTLY 60.00s (1,800 frames @ 30fps H.264) uncut from 2 -> 1024 (10,172 score, 588 moves).
 """
 
 from __future__ import annotations
@@ -20,24 +19,32 @@ import torch
 from PIL import Image, ImageDraw, ImageFilter
 
 from scripts.demo_gfx import (
-    AMBER,
-    BG,
-    BORDER_SOFT,
-    CYAN,
-    EMERALD,
-    GLASS_FILL,
-    GLOSS_TILES,
-    MUTED,
-    PINK,
-    WHITE,
-    draw_ambient_bloom,
-    draw_glass_card,
-    draw_nextgen_2048_board,
-    draw_pill_rgba,
+    BLUE,
+    BLUE_INK,
+    BLUE_TINT,
+    EDITORIAL_TILES,
+    GREEN,
+    GREEN_INK,
+    GREEN_TINT,
+    INK,
+    INK_2,
+    INK_3,
+    ORANGE,
+    ORANGE_INK,
+    ORANGE_TINT,
+    PAPER,
+    PAPER_2,
+    PAPER_3,
+    PAPER_BLUE,
+    RULE,
+    RULE_2,
+    draw_editorial_2048_board,
+    draw_editorial_card,
+    draw_editorial_pill,
     draw_vector_arrow,
     ease_out_cubic,
     load_font,
-    make_cinema_bg,
+    make_paper_bg,
     paste_rounded_rgba,
 )
 
@@ -127,88 +134,91 @@ def render_frame(
     m_mask = trace["merged_masks"][move_idx] if show_post else None
     pulse = max(0.0, 1.0 - (local_p - 0.42) / 0.58) if (show_post and rew >= 8) else 0.0
 
-    # --- LEFT ZONE: MASSIVE 576x576 GLOSSY 2048 BOARD ---
-    bx, by, bsz = 46, 38, 576
-    draw_nextgen_2048_board(canvas, board, (bx, by), size=bsz, merged_mask=m_mask, pulse=pulse)
+    # --- LEFT ZONE: CRISP 572x572 MATTE-PAPER 2048 BOARD ---
+    bx, by, bsz = 48, 38, 572
+    draw_editorial_2048_board(canvas, board, (bx, by), size=bsz, merged_mask=m_mask, pulse=pulse)
 
-    # Floating minimalist merge pop ONLY on major merges
+    # Subtle editorial merge pill ONLY on major merges
     if is_hero_merge and rew >= 128:
         badge_txt = f"+{rew}" if show_post else f"+{rew}?"
-        b_col = EMERALD if show_post else AMBER
-        fo_b = load_font("mono", "Bold", 17)
+        fo_b = load_font("mono", "Bold", 16)
         bb = ImageDraw.Draw(canvas).textbbox((0, 0), badge_txt, font=fo_b)
-        bw = (bb[2] - bb[0]) + 32
-        draw_pill_rgba(canvas, (bx + (bsz - bw) // 2, by - 16), badge_txt, b_col, fo_b, bg_alpha=72, pad_x=16, pad_y=5)
+        bw = (bb[2] - bb[0]) + 30
+        draw_editorial_pill(
+            canvas,
+            (bx + (bsz - bw) // 2, by - 15),
+            badge_txt,
+            BLUE_TINT if show_post else ORANGE_TINT,
+            BLUE_INK if show_post else ORANGE_INK,
+            fo_b,
+            border_rgb=BLUE if show_post else ORANGE,
+            pad_x=15,
+            pad_y=4,
+        )
 
     # Quiet raw 64px pixel input thumbnail at bottom left
-    paste_rounded_rgba(canvas, raw64, (bx + 4, by + bsz + 14), (42, 42), radius=7, nearest=True)
+    paste_rounded_rgba(canvas, raw64, (bx + 4, by + bsz + 14), (40, 40), radius=6, nearest=True)
     d = ImageDraw.Draw(canvas)
-    d.rounded_rectangle([bx + 4, by + bsz + 14, bx + 46, by + bsz + 56], radius=7, outline=(*CYAN, 170), width=1)
-    d.text((bx + 56, by + bsz + 26), "64px RGB Input", font=load_font("mono", "Medium", 13), fill=(*MUTED, 255))
+    d.rounded_rectangle([bx + 4, by + bsz + 14, bx + 44, by + bsz + 54], radius=6, outline=(*RULE, 255), width=1)
+    d.text((bx + 54, by + bsz + 25), "64px RGB Input", font=load_font("mono", "Medium", 13), fill=(*INK_3, 255))
     mv_txt = f"Move {move_idx + 1}/{trace['n_moves']}"
     mbb = d.textbbox((0, 0), mv_txt, font=load_font("mono", "Medium", 13))
-    d.text((bx + bsz - (mbb[2] - mbb[0]) - 2, by + bsz + 26), mv_txt, font=load_font("mono", "Medium", 13), fill=(*MUTED, 255))
+    d.text((bx + bsz - (mbb[2] - mbb[0]) - 2, by + bsz + 25), mv_txt, font=load_font("mono", "Medium", 13), fill=(*INK_3, 255))
 
-    # --- RIGHT ZONE: GEN-2 TYPOGRAPHY + GLASSMOPHIC MIND'S EYE ---
+    # --- RIGHT ZONE: AIRY EDITORIAL SCORE + HAIRLINE 2x2 MIND'S EYE ---
     rx = 664
-    rw = W - rx - 46  # 570px
+    rw = W - rx - 48  # 568px
 
-    # Giant smooth-rolling Score (Inter ExtraBold)
-    d.text((rx, 30), f"{disp_score:,}", font=load_font("sans", "ExtraBold", 56), fill=(*WHITE, 255))
+    d.text((rx, 28), f"{disp_score:,}", font=load_font("sans", "Bold", 56), fill=(*INK, 255))
 
-    # Peak Tile Chip with soft glow
-    top_t, _, txt_t, glow_t = GLOSS_TILES.get(max_tile, (CYAN, CYAN, BG, CYAN))
-    if glow_t is not None:
-        draw_ambient_bloom(canvas, (rx + rw - 156, 66), 54, glow_t, alpha=70)
-    d = ImageDraw.Draw(canvas)
-    d.rounded_rectangle([rx + rw - 202, 38, rx + rw - 110, 94], radius=14, fill=(*top_t, 255), outline=(255, 255, 255, 90), width=2)
+    # Peak Tile Chip (matching matte-paper editorial palette!)
+    top_t, _, txt_t, brd_t = EDITORIAL_TILES.get(max_tile, (BLUE, BLUE, PAPER, BLUE))
+    d.rounded_rectangle([rx + rw - 202, 38, rx + rw - 110, 92], radius=10, fill=(*top_t, 255), outline=(*brd_t, 255), width=1)
     mts = str(max_tile)
-    mtf = load_font("sans", "ExtraBold", 24 if len(mts) <= 3 else 20)
+    mtf = load_font("sans", "Bold", 23 if len(mts) <= 3 else 20)
     mtbb = d.textbbox((0, 0), mts, font=mtf)
-    d.text((rx + rw - 156 - (mtbb[2] - mtbb[0]) // 2 - mtbb[0], 66 - (mtbb[3] - mtbb[1]) // 2 - mtbb[1]), mts, font=mtf, fill=(*txt_t, 255))
+    d.text((rx + rw - 156 - (mtbb[2] - mtbb[0]) // 2 - mtbb[0], 65 - (mtbb[3] - mtbb[1]) // 2 - mtbb[1]), mts, font=mtf, fill=(*txt_t, 255))
 
-    draw_pill_rgba(canvas, (rx + rw - 98, 50), f"{plan_ms:.1f}ms", EMERALD, load_font("mono", "Bold", 14), bg_alpha=46, pad_x=13, pad_y=6)
+    draw_editorial_pill(canvas, (rx + rw - 98, 50), f"{plan_ms:.1f} ms", GREEN_TINT, GREEN_INK, load_font("mono", "SemiBold", 13), pad_x=11, pad_y=6)
 
-    # Minimal section micro-header
     d = ImageDraw.Draw(canvas)
-    d.text((rx + 2, 112), "MIND'S EYE", font=load_font("display", "Bold", 14), fill=(*CYAN, 255))
+    d.text((rx + 2, 112), "MIND'S EYE", font=load_font("sans", "Bold", 13), fill=(*BLUE_INK, 255))
     sub_r = "4 Parallel Dreams  ·  64 Futures"
-    sbb = d.textbbox((0, 0), sub_r, font=load_font("mono", "Medium", 12))
-    d.text((rx + rw - (sbb[2] - sbb[0]), 113), sub_r, font=load_font("mono", "Medium", 12), fill=(*MUTED, 255))
+    sbb = d.textbbox((0, 0), sub_r, font=load_font("mono", "Regular", 12))
+    d.text((rx + rw - (sbb[2] - sbb[0]), 112), sub_r, font=load_font("mono", "Regular", 12), fill=(*INK_3, 255))
 
-    # HUGE 2x2 Glassmorphic Mind's Eye Cards with liquid-neon vertical Q-bars
-    cw, ch, gap, my0 = 275, 206, 20, 138
+    # 2x2 Hairline Editorial Mind's Eye Cards
+    cw, ch, gap, my0 = 274, 204, 20, 138
     grid_pos = [(rx, my0), (rx + cw + gap, my0), (rx, my0 + ch + 14), (rx + cw + gap, my0 + ch + 14)]
     for ai in range(4):
         px, py = grid_pos[ai]
         win = ai == act
         leg = bool(legal[ai])
-        out_c = (*EMERALD, 240) if win else (BORDER_SOFT if leg else (88, 42, 56, 150))
-        fill_c = (12, 34, 40, 232) if win else (GLASS_FILL if leg else (16, 14, 24, 200))
-        draw_glass_card(
+        draw_editorial_card(
             canvas,
             (px, py, px + cw, py + ch),
-            radius=18,
-            fill=fill_c,
-            outline=out_c,
-            outline_w=3 if win else 1,
-            shadow=True,
-            glow_color=EMERALD if win else None,
+            radius=12,
+            fill=PAPER_BLUE if win else (PAPER if leg else PAPER_2),
+            outline=BLUE if win else (RULE if leg else RULE_2),
+            outline_w=2 if win else 1,
+            elevated=win,
         )
-        paste_rounded_rgba(canvas, dreams4[ai], (px + 14, py + 18), (170, 170), radius=12, nearest=True, dim=1.0 if leg else 0.34)
-        # Anti-aliased 2x supersampled vector arrow + liquid vertical Q bar!
-        a_col = EMERALD if win else (WHITE if leg else (110, 62, 78))
-        draw_vector_arrow(canvas, (px + 228, py + 42), ai, 32, a_col, alpha=255 if leg else 120)
+        paste_rounded_rgba(canvas, dreams4[ai], (px + 14, py + 17), (168, 168), radius=8, nearest=True, fade_to_white=0.0 if leg else 0.62)
+        d = ImageDraw.Draw(canvas)
+        d.rounded_rectangle([px + 14, py + 17, px + 182, py + 185], radius=8, outline=(*(BLUE if win else RULE_2), 255), width=1)
+
+        a_col = BLUE if win else (INK_2 if leg else RULE)
+        draw_vector_arrow(canvas, (px + 226, py + 42), ai, 28, a_col, alpha=255 if leg else 140)
 
         prob = float(smooth_q[ai]) if leg else 0.0
         d = ImageDraw.Draw(canvas)
-        bx_v, by_t, by_b = px + 222, py + 76, py + 184
-        d.rounded_rectangle([bx_v, by_t, bx_v + 12, by_b], radius=6, fill=(22, 33, 54, 220))
-        fh = max(6, int((by_b - by_t) * prob))
-        d.rounded_rectangle([bx_v, by_b - fh, bx_v + 12, by_b], radius=6, fill=(*(EMERALD if win else CYAN), 255))
+        bx_v, by_t, by_b = px + 221, py + 74, py + 182
+        d.rounded_rectangle([bx_v, by_t, bx_v + 10, by_b], radius=5, fill=(*PAPER_3, 255))
+        fh = max(5, int((by_b - by_t) * prob))
+        d.rounded_rectangle([bx_v, by_b - fh, bx_v + 10, by_b], radius=5, fill=(*(BLUE if win else (154, 160, 166)), 255))
 
-    # Floating borderless score sparkline
-    sy0, sh = 574, 86
+    # Crisp minimal score sparkline on pure white
+    sy0, sh = 572, 86
     max_sc = max(1000, int(trace["final_score"]) * 1.08)
     n_tot = max(1, int(trace["n_moves"]))
     pts = []
@@ -218,78 +228,77 @@ def render_frame(
     px_now = rx + int(((move_idx + (1 if show_post else 0)) / n_tot) * rw)
     py_now = sy0 + sh - 6 - int((disp_score / max_sc) * (sh - 14))
     pts.append((px_now, py_now))
+    d = ImageDraw.Draw(canvas)
+    d.line([(rx, sy0 + sh - 6), (rx + rw, sy0 + sh - 6)], fill=(*RULE_2, 255), width=1)
     if len(pts) >= 2:
         ov = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
-        od.polygon([(pts[0][0], sy0 + sh - 6)] + pts + [(pts[-1][0], sy0 + sh - 6)], fill=(52, 211, 153, 34))
-        od.line(pts, fill=(*EMERALD, 255), width=3)
+        od.polygon([(pts[0][0], sy0 + sh - 6)] + pts + [(pts[-1][0], sy0 + sh - 6)], fill=(26, 115, 232, 22))
+        od.line(pts, fill=(*BLUE, 255), width=2)
         canvas.alpha_composite(ov)
-    draw_ambient_bloom(canvas, (px_now, py_now), 18, EMERALD, alpha=120)
     d = ImageDraw.Draw(canvas)
-    d.ellipse([px_now - 5, py_now - 5, px_now + 5, py_now + 5], fill=(*WHITE, 255), outline=(*EMERALD, 255), width=2)
+    d.ellipse([px_now - 4, py_now - 4, px_now + 4, py_now + 4], fill=(*PAPER, 255), outline=(*BLUE, 255), width=2)
 
-    # Sleek bottom timeline with glowing milestone dots
-    tx0, tx1, ty0 = 46, W - 130, 694
-    d.rounded_rectangle([tx0, ty0, tx1, ty0 + 5], radius=3, fill=(22, 33, 54, 220))
+    # Hairline editorial timeline with subtle milestone markers
+    tx0, tx1, ty0 = 48, W - 134, 694
+    d.rounded_rectangle([tx0, ty0, tx1, ty0 + 4], radius=2, fill=(*RULE_2, 255))
     prog_all = frame_idx / max(1, total_frames - 1)
-    d.rounded_rectangle([tx0, ty0, tx0 + max(6, int((tx1 - tx0) * prog_all)), ty0 + 5], radius=3, fill=(*EMERALD, 255))
+    d.rounded_rectangle([tx0, ty0, tx0 + max(5, int((tx1 - tx0) * prog_all)), ty0 + 4], radius=2, fill=(*BLUE, 255))
     for mv, m_fr in milestone_frames.items():
         if mv < 128:
             continue
         mx_t = tx0 + int((tx1 - tx0) * (m_fr / max(1, total_frames - 1)))
-        mc = AMBER if mv <= 256 else (EMERALD if mv == 512 else CYAN)
-        d.ellipse([mx_t - 4, ty0 - 2, mx_t + 4, ty0 + 7], fill=(*mc, 255), outline=(*BG, 255), width=1)
-        d.text((mx_t - 11, ty0 - 18), str(mv), font=load_font("mono", "Bold", 10), fill=(*mc, 255))
+        mc = ORANGE if mv <= 256 else (GREEN if mv == 512 else BLUE)
+        d.ellipse([mx_t - 4, ty0 - 2, mx_t + 4, ty0 + 6], fill=(*mc, 255), outline=(*PAPER, 255), width=1)
+        d.text((mx_t - 11, ty0 - 18), str(mv), font=load_font("mono", "SemiBold", 10), fill=(*mc, 255))
 
     sec_now = int(frame_idx / 30)
-    d.text((W - 114, ty0 - 6), f"00:{sec_now:02d} / 01:00", font=load_font("mono", "Bold", 12), fill=(*MUTED, 255))
+    d.text((W - 118, ty0 - 6), f"00:{sec_now:02d} / 01:00", font=load_font("mono", "Medium", 12), fill=(*INK_3, 255))
     return canvas.convert("RGB")
 
 
 def render_cold_open(first_frame: Image.Image, trace: Dict, prog: float) -> Image.Image:
     W, H = first_frame.size
     fade = ease_out_cubic(max(0.0, (prog - 0.58) / 0.42))
-    blurred = first_frame.filter(ImageFilter.GaussianBlur(radius=max(0.5, 14.0 * (1.0 - fade))))
-    base = Image.blend(blurred, Image.new("RGB", (W, H), BG), 0.78 * (1.0 - fade))
+    blurred = first_frame.filter(ImageFilter.GaussianBlur(radius=max(0.5, 12.0 * (1.0 - fade))))
+    base = Image.blend(blurred, Image.new("RGB", (W, H), PAPER), 0.84 * (1.0 - fade))
     if fade > 0.92:
         return Image.blend(base, first_frame, (fade - 0.92) / 0.08)
 
     ov = base.convert("RGBA")
-    draw_ambient_bloom(ov, (W // 2, H // 2 - 20), 260, CYAN, alpha=48)
     d = ImageDraw.Draw(ov)
-    f_h = load_font("display", "Bold", 66)
+    f_h = load_font("sans", "SemiBold", 62)
     t1 = "LatentDive  ·  2048"
     b1 = d.textbbox((0, 0), t1, font=f_h)
-    d.text(((W - (b1[2] - b1[0])) // 2, 266), t1, font=f_h, fill=(*WHITE, 255))
+    d.text(((W - (b1[2] - b1[0])) // 2, 268), t1, font=f_h, fill=(*INK, 255))
 
-    f_s = load_font("sans", "SemiBold", 28)
+    f_s = load_font("sans", "Medium", 25)
     t2 = f"64px Pixels  →  {trace['max_tile']} Tile"
     b2 = d.textbbox((0, 0), t2, font=f_s)
-    d.text(((W - (b2[2] - b2[0])) // 2, 354), t2, font=f_s, fill=(*EMERALD, 255))
+    d.text(((W - (b2[2] - b2[0])) // 2, 352), t2, font=f_s, fill=(*BLUE, 255))
     return Image.blend(ov.convert("RGB"), first_frame, fade)
 
 
 def render_closing_card(last_frame: Image.Image, trace: Dict, prog: float) -> Image.Image:
     W, H = last_frame.size
     a = ease_out_cubic(min(1.0, prog * 2.5))
-    base = Image.blend(last_frame.filter(ImageFilter.GaussianBlur(radius=10.0 * a)), Image.new("RGB", (W, H), BG), 0.70 * a).convert("RGBA")
-    draw_ambient_bloom(base, (W // 2, H // 2 - 10), 260, EMERALD, alpha=52)
+    base = Image.blend(last_frame.filter(ImageFilter.GaussianBlur(radius=10.0 * a)), Image.new("RGB", (W, H), PAPER), 0.86 * a).convert("RGBA")
     d = ImageDraw.Draw(base)
 
-    f_h = load_font("display", "Bold", 60)
-    t1 = f"{trace['final_score']:,}   ·   {trace['max_tile']} Tile"
+    f_h = load_font("sans", "SemiBold", 58)
+    t1 = f"{trace['final_score']:,}  ·  {trace['max_tile']} Tile"
     b1 = d.textbbox((0, 0), t1, font=f_h)
-    d.text(((W - (b1[2] - b1[0])) // 2, 244), t1, font=f_h, fill=(*WHITE, 255))
+    d.text(((W - (b1[2] - b1[0])) // 2, 246), t1, font=f_h, fill=(*INK, 255))
 
-    f_s = load_font("mono", "Bold", 20)
+    f_s = load_font("mono", "Medium", 19)
     t2 = f"{trace['n_moves']} moves  ·  {trace['avg_plan_ms']:.1f} ms / move  ·  64px RGB"
     b2 = d.textbbox((0, 0), t2, font=f_s)
-    d.text(((W - (b2[2] - b2[0])) // 2, 330), t2, font=f_s, fill=(*EMERALD, 255))
+    d.text(((W - (b2[2] - b2[0])) // 2, 330), t2, font=f_s, fill=(*BLUE_INK, 255))
 
-    f_u = load_font("mono", "Regular", 18)
+    f_u = load_font("mono", "Regular", 17)
     u = "github.com/WayneJin0918/LatentDive"
     bu = d.textbbox((0, 0), u, font=f_u)
-    d.text(((W - (bu[2] - bu[0])) // 2, 404), u, font=f_u, fill=(*MUTED, 255))
+    d.text(((W - (bu[2] - bu[0])) // 2, 404), u, font=f_u, fill=(*INK_3, 255))
     return Image.blend(last_frame, base.convert("RGB"), a)
 
 
@@ -324,12 +333,12 @@ def main() -> None:
 
     trace = torch.load(args.trace, weights_only=False)
     FPS = 30
-    TOTAL_FRAMES = args.duration_s * FPS  # 1,800 frames = EXACTLY 60.00s
-    OPEN_FRAMES = 54                      # 1.8s
-    CLOSE_FRAMES = 75                     # 2.5s
+    TOTAL_FRAMES = args.duration_s * FPS
+    OPEN_FRAMES = 54
+    CLOSE_FRAMES = 75
     GAME_FRAMES = TOTAL_FRAMES - OPEN_FRAMES - CLOSE_FRAMES
 
-    bg = make_cinema_bg(1280, 720)
+    bg = make_paper_bg(1280, 720)
     timeline = build_adaptive_timeline(trace, GAME_FRAMES)
 
     milestone_frames: Dict[int, int] = {}
@@ -340,7 +349,6 @@ def main() -> None:
             if mx >= mv and mv not in milestone_frames:
                 milestone_frames[mv] = OPEN_FRAMES + g_i
 
-    # Exponentially smooth Q-bars & score odometer so meters glide like liquid neon!
     smooth_q = np.array([0.25, 0.25, 0.25, 0.25], dtype=np.float32)
     smooth_sc = 0.0
     game_imgs: List[Image.Image] = []
@@ -370,7 +378,7 @@ def main() -> None:
     encode_h264(all_frames, out_mp4, fps=FPS)
     (climax_img or game_imgs[len(game_imgs) // 2]).save("./assets/card_2048_60s_climax.png")
     close_imgs[-1].save("./assets/card_2048_60s_outro.png")
-    print(f"[2048-60s Gen-2] Encoded {len(all_frames)} frames (60.00s) -> {out_mp4} ({out_mp4.stat().st_size/1024/1024:.2f} MB)", flush=True)
+    print(f"[2048-60s Editorial] Encoded {len(all_frames)} frames (60.00s) -> {out_mp4} ({out_mp4.stat().st_size/1024/1024:.2f} MB)", flush=True)
 
 
 if __name__ == "__main__":

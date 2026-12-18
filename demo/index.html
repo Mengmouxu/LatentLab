@@ -3,168 +3,524 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LatentDive — One JEPA World Model for Desktops, Games & Robots</title>
+  <title>LatentDive — Action-Conditioned JEPA World Models</title>
   <style>
+    /* ============================================================
+       Luminous Editorial Theme (Epoch AI / FrontierCS 2 / Wenhao Chai)
+       One unified humanist-geometric sans family (Hanken Grotesk),
+       crisp light paper, hairline rules, Google cobalt accents.
+       ============================================================ */
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Hanken Grotesk";
+      src: url("../assets/fonts/HankenGrotesk-Italic.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");
+      font-weight: 100 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
-      --bg: #070b14;
-      --panel: #0f1626;
-      --border: #1e2c48;
-      --text: #e8f0ff;
-      --muted: #8fa5cc;
-      --cyan: #38bdf8;
-      --green: #34d399;
-      --pink: #fb7185;
-      --indigo: #818cf8;
+      --paper: #FFFFFF;
+      --paper-2: #F8F9FA;
+      --paper-3: #F1F3F4;
+      --ink: #202124;
+      --ink-2: #3C4043;
+      --ink-3: #5F6368;
+      --rule: #DADCE0;
+      --rule-2: #E8EAED;
+      --accent: #1A73E8;
+      --accent-hover: #1967D2;
+      --link-line: rgba(26, 115, 232, 0.35);
+      --tint: #E8F0FE;
+      --tint-ink: #0B57D0;
+      --mint: #D3E3FD;
+      --mint-ink: #041E49;
+      --sage: #E6F4EA;
+      --sage-ink: #137333;
+      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --max: 940px;
+      color-scheme: light;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; }
     body {
-      background: radial-gradient(circle at top center, #111c36 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-      padding: 40px 20px 80px;
+      font-family: var(--font-sans);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 16.5px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
-    .hero { text-align: center; margin-bottom: 42px; }
-    .pill-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+
+    /* Sticky minimal contents bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule-2);
+    }
+    .topbar-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav a {
+      color: var(--ink-3);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav a:hover { color: var(--accent); }
+
+    main {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 56px 24px 96px;
+    }
+
+    /* Editorial Article Header */
+    .kicker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
     .pill {
-      font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
-      padding: 5px 12px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--cyan);
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--tint-ink);
     }
-    .pill.green { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: var(--green); }
-    .pill.pink { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.35); color: var(--pink); }
+    .pill.sage { background: var(--sage); color: var(--sage-ink); }
+    .pill.quiet { background: var(--paper-3); color: var(--ink-2); }
+
     h1 {
-      font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 800; letter-spacing: -0.03em;
-      background: linear-gradient(90deg, #fff 10%, var(--cyan) 55%, var(--indigo) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      font-weight: 600;
+      font-size: clamp(32px, 4.4vw, 44px);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      color: var(--ink);
     }
-    .slogan { font-size: 1.2rem; color: var(--muted); max-width: 740px; margin: 0 auto 24px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px; margin-bottom: 24px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    .lead {
+      font-size: 19px;
+      line-height: 1.58;
+      color: var(--ink-2);
+      margin: 0 0 26px;
+      max-width: 78ch;
     }
-    .showcase img { width: 100%; border-radius: 12px; border: 1px solid #223557; display: block; }
-    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px; }
-    .stat-card {
-      background: linear-gradient(160deg, #131d33, #0c1220);
-      border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 14px;
+      color: var(--ink-3);
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--rule-2);
+      margin-bottom: 36px;
     }
-    .stat-card h3 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
-    .stat-card.robo h3 { color: var(--cyan); }
-    .stat-card.game h3 { color: var(--green); }
-    .stat-card.cua h3 { color: var(--pink); }
-    .big-num { font-size: 2.1rem; font-weight: 800; margin-bottom: 4px; }
-    .sub { color: var(--muted); font-size: 0.9rem; }
-    h2 { font-size: 1.4rem; margin-bottom: 14px; color: #f4f8ff; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; }
-    .bar-wrap { margin-top: 10px; }
-    .bar-row { margin-bottom: 12px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
-    .bar-track { height: 12px; background: #162238; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.8s ease; }
-    footer { text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 32px; }
-    a { color: var(--cyan); text-decoration: none; }
+    .meta a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--link-line);
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .meta a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+    section { margin-bottom: 54px; }
+    h2 {
+      font-weight: 600;
+      font-size: 25px;
+      letter-spacing: -0.015em;
+      line-height: 1.24;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    h3 {
+      font-weight: 600;
+      font-size: 18px;
+      margin: 26px 0 10px;
+      color: var(--ink);
+    }
+    p { margin: 0 0 16px; color: var(--ink-2); }
+    p strong { color: var(--ink); font-weight: 600; }
+    a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--link-line);
+    }
+    a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--ink);
+    }
+
+    /* Editorial Stat Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 24px 0 32px;
+    }
+    .kpi {
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .kpi .k-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .kpi .k-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi .k-val.accent { color: var(--accent); }
+    .kpi .k-sub { font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+
+    /* Figures & Videos — exact Wenhao Chai .poster rhythm */
+    figure.poster { margin: 24px 0 34px; }
+    figure.poster img,
+    figure.poster video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    figure.poster figcaption {
+      font-size: 14px;
+      line-height: 1.52;
+      color: var(--ink-3);
+      margin-top: 10px;
+    }
+    figure.poster figcaption strong { color: var(--ink-2); }
+
+    /* Booktabs Tables */
+    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.48;
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--rule-2);
+      vertical-align: top;
+    }
+    th {
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 1.5px solid var(--ink-3);
+      white-space: nowrap;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    tr.hl td { background: #F8FAFE; }
+
+    /* Callout box */
+    .callout {
+      background: #F8FAFE;
+      border: 1px solid #D3E3FD;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 22px 0 28px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    pre {
+      margin: 14px 0 24px;
+      padding: 14px 16px;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule-2);
+      font-size: 14px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="hero">
-      <div class="pill-row">
-        <span class="pill">V-JEPA 2 ViT-g (384px)</span>
-        <span class="pill green">4× NVIDIA H200 (564GB HBM3e)</span>
-        <span class="pill pink">Anti-Collapse Suite v0.2</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">LatentDive</a>
+      <nav class="nav">
+        <a href="#demos">Demos</a>
+        <a href="#regimes">Regimes</a>
+        <a href="#ablations">Ablations</a>
+        <a href="#verdict">Fair Evaluation</a>
+        <a href="#reproduce">Reproduce</a>
+        <a href="https://github.com/WayneJin0918/LatentDive">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="kicker-row">
+      <span class="pill">v0.2.0-beta · Apache 2.0</span>
+      <span class="pill sage">4× NVIDIA H200 · 95% Bootstrap CI</span>
+      <span class="pill quiet">V-JEPA 2 ViT-g + 13.9M MicroJEPA</span>
+    </div>
+
+    <h1>LatentDive: Searching in Latent Space Without Predicting Pixels</h1>
+    <p class="lead">
+      A controlled empirical study of anti-collapse JEPA world models across <strong>Desktop CUA</strong>, <strong>3D FPS Gaming</strong>, <strong>Robotics</strong>, <strong>Official ARC-AGI</strong>, <strong>2048</strong>, and <strong>Sokoban</strong> — benchmarked head-to-head against Rectified Flow Diffusion, VQ-AR GPT, and <code>Qwen3.5-2B</code>.
+    </p>
+    <div class="meta">
+      <span><strong>Author:</strong> Weiyang Jin</span>
+      <span><a href="../blog/LATENTDIVE_BETA_BLOG_EN.md">Full Blog (EN)</a></span>
+      <span><a href="../blog/LATENTDIVE_BETA_BLOG_ZH.md">中文深度长文 (ZH)</a></span>
+      <span><a href="../docs/BESTPAPER_EVALUATION.md">Best-Paper Technical Report</a></span>
+      <span><a href="../assets/figures/fig1_bestpaper_regimes.pdf">Vector PDFs</a></span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="k-label">ARC-AGI Exact Solve</div>
+        <div class="k-val accent">96.2%</div>
+        <div class="k-sub">Beam 1 → 24 at flat 29 ms · 11× faster than FlowDiff, 34× faster than VQ-AR</div>
       </div>
-      <h1>LatentDive</h1>
-      <p class="slogan">
-        <strong>Stop predicting pixels. Dive in latent space.</strong><br/>
-        One 321M JEPA Action-Conditioned World Model spanning Robotics, 3D FPS Gaming, and CUA Skydive — running locally at <strong>2,000+ FPS</strong> with zero cloud tokens.
+      <div class="kpi">
+        <div class="k-label">Parallel Throughput</div>
+        <div class="k-val">39.4k / s</div>
+        <div class="k-sub">3.25 ms for 128 futures (64px) · 40.4 ms for 128 futures (321M @ 384px)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">2048 Uncut Peak</div>
+        <div class="k-val">10,172</div>
+        <div class="k-sub">1024 tile from raw 64×64 RGB in 588 moves @ 14.7 ms / move</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Qwen3.5 × JEPA</div>
+        <div class="k-val accent">92.5%</div>
+        <div class="k-sub">Lifts Qwen3.5-2B from 32.5% → 92.5% via 15 ms latent physical verification</div>
+      </div>
+    </div>
+
+    <section id="demos">
+      <h2>Live Demos</h2>
+      <p>
+        Both videos below are rendered straight from real H200 rollouts on strictly unseen evaluation environments — zero cherry-picked synthetic grids, zero symbolic state cheating.
       </p>
+
+      <figure class="poster">
+        <video controls playsinline poster="../assets/latentdive_x_demo_poster.png">
+          <source src="../assets/latentdive_x_demo.mp4" type="video/mp4" />
+        </video>
+        <figcaption>
+          <strong>Figure 0a — 26s Flagship Visual Summary:</strong> Live 4-way wall-clock speed race on unseen ARC-AGI puzzles, 2048 512+512→1024 Mind's Eye climax, stochastic background noise stress test, 321M real-world tri-domain scan (2,097 FPS), and real non-commutative <code>Qwen3.5 × JEPA</code> complementarity.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <video controls playsinline poster="../assets/card_2048_60s_climax.png">
+          <source src="../assets/latentdive_2048_60s_demo.mp4" type="video/mp4" />
+        </video>
+        <figcaption>
+          <strong>Figure 0b — 60s Uncut 2048 Run (Seed #1020):</strong> 588 consecutive moves from raw 64×64 RGB pixels reaching the <strong>1024 tile (10,172 score)</strong> at 14.7 ms/move, dreaming all four directional futures in parallel through a stop-gradient Mind's Eye probe before acting.
+        </figcaption>
+      </figure>
     </section>
 
-    <section class="card showcase">
-      <h2>Unified 6-Domain Live Command Center (v0.2.0-beta)</h2>
-      <img src="../assets/latentdive_beta_hero.gif" alt="LatentDive Unified 6-Domain Live Demo" />
-    </section>
+    <section id="regimes">
+      <h2>Diagnostic Regimes &amp; 4-World Showdown</h2>
+      <p>
+        A single-task benchmark cannot isolate where latent world models truly beat pixel and token baselines. We evaluate matched-budget <code>MicroJEPA</code> (13.9M), <code>FlowDiff-WM</code> (16.7M Rectified Flow UNet), <code>VQ-AR GPT</code> (15.3M), and <code>Qwen3.5-2B</code> across four domains and four diagnostic regimes on 4× H200.
+      </p>
 
-    <section class="grid3">
-      <div class="stat-card robo">
-        <h3>Robotics // LIBERO</h3>
-        <div class="big-num">+13.5%</div>
-        <div class="sub">3-Step Rollout Gain vs Copy-Last · 0.9575 CosSim · <strong>+17.1%</strong> MPPI Goal Gain · 2,085 FPS</div>
+      <figure class="poster">
+        <img src="../assets/card_bestpaper_regimes.png" alt="Best-Paper Diagnostic Regimes" />
+        <figcaption>
+          <strong>Figure 1 — Four Diagnostic Regimes (95% Bootstrap CI):</strong> (a) Discrete <code>VQ-AR</code> collapses under stochastic background noise (<code>1.7%–8.3%</code>), while continuous <code>FlowDiff-WM</code> unexpectedly matches <code>JEPA</code> via conditional-mean gray denoising at 11× higher cost. (b) On deeper horizons (<code>H=3, 4</code>), <code>JEPA</code> overtakes both baselines at 7.5×–19.6× lower latency. (c) Test-time beam scaling lifts ARC-AGI <code>45.0% → 96.2%</code> at flat ~29 ms. (d) At <code>384×384</code> (<code>B=128</code>), 321M <code>JEPA</code> runs 3.8×–23.9× faster than 8/50-step diffusion.
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark (Local 4× H200, BF16)</th>
+              <th>JEPA (Ours)</th>
+              <th>FlowDiff-WM (16.7M)</th>
+              <th>VQ-AR GPT (15.3M)</th>
+              <th>Qwen3.5-2B (VLM)</th>
+              <th>Qwen3.5 × JEPA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td><strong>ARC-AGI</strong> (80 unseen, 12 ops)</td>
+              <td><strong>96.2% @ 30.7 ms</strong></td>
+              <td>91.2% @ 336 ms (11×)</td>
+              <td>67.5% @ 996 ms (34×)</td>
+              <td>2.5% vis / 32.5% +Eng</td>
+              <td><strong>92.5% (+Eng, 99.4% cell)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>2048 Stochastic</strong> (15 unseen)</td>
+              <td><strong>3,548 (40% ≥512) @ 15.1 ms</strong></td>
+              <td><strong>5,178</strong> d=2 → drops 4,436 d=3</td>
+              <td>2,981 d=2 @ 267 ms</td>
+              <td>1,090 @ 191 ms</td>
+              <td>—</td>
+            </tr>
+            <tr class="hl">
+              <td><strong>Sokoban</strong> (40 unseen 7×7)</td>
+              <td><strong>42.5% @ 3.7–19.7 ms</strong></td>
+              <td>37.5% @ 36.0 ms</td>
+              <td>0.0% @ 154 ms</td>
+              <td>0.0% @ 197 ms</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>Real 384px CUA</strong> (Mind2Web)</td>
+              <td><strong>80.3% IDM @ 0.48 ms (2,097 FPS)</strong></td>
+              <td>B=128: 154–964 ms (3.8–24×)</td>
+              <td>~111 ms / step</td>
+              <td><strong>85.0% (+Eng) @ 205 ms</strong></td>
+              <td><strong>430× Sys-1 + English Sys-2</strong></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="stat-card game">
-        <h3>Gaming // ViZDoom 3D FPS</h3>
-        <div class="big-num">+24.1%</div>
-        <div class="sub">3-Step Rollout Gain vs Copy-Last · 50.4% 18-Way IDM Acc · <strong>199ms</strong> KV-MPPI (K=128) · 2,098 FPS</div>
+    </section>
+
+    <section id="ablations">
+      <h2>Controlled Anti-Collapse Ablations &amp; Failure Taxonomy</h2>
+      <p>
+        Removing each component of our anti-collapse suite one at a time (identical 22k official ARC-AGI transitions, 2,400 steps, seed 42) isolates four distinct collapse mechanisms — and exposes a critical evaluation trap: <strong>both severe collapse modes lower raw Step-1 L1 loss by 2×–3× while collapsing closed-loop accuracy by 10–20 points.</strong>
+      </p>
+
+      <figure class="poster">
+        <img src="../assets/card_bestpaper_ablations.png" alt="Controlled 6-Variant Anti-Collapse Ablation and Failure Taxonomy" />
+        <figcaption>
+          <strong>Figure 2 — Leave-One-Out Ablation &amp; Error Taxonomy:</strong> (a) Removing <code>VICReg+SIGReg</code> triggers isotropic scale shrinkage (<code>−20.0 pts</code>); removing <code>EMA</code> triggers rank collapse (<code>eRank 14.5 → 4.1</code>, <code>−10.0 pts</code>); removing <code>Decoupled GT-IDM</code> exposes steganographic collusion (<code>−52.5 pts</code> held-out GT-IDM). (c) Across 160 unseen <code>H=2..5</code> puzzles, <strong>80% of JEPA failures (20/25) are fixed-width beam pruning misses</strong> rather than world-model rollout drift.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_reply4_anticollapse_v2.png" alt="4x H200 Anti-Collapse Training Curves" />
+        <figcaption>
+          <strong>Figure 3 — Macro 321M V-JEPA 2 Convergence on 4× H200:</strong> Replacing naive coupled IDM (<code>v0.1</code>, NaN explosion at Step 475) with QK-Norm, Decoupled GT-IDM, Delta-Cos + VICReg, and Counterfactual Margin yields zero NaNs and cuts held-out Val IDM loss by 39%–51% across Robotics, Gaming, and CUA.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="verdict">
+      <h2>Fair Evaluation: Where JEPA Wins vs. Where It Still Falls Short</h2>
+      <p>
+        Honest evaluation requires putting JEPA's strengths and current limitations side by side on the same axes. Rather than claiming a single universal winner, our measurements map clear regime boundaries across all five systems.
+      </p>
+
+      <figure class="poster">
+        <img src="../assets/card_fair_regime_scorecard.png" alt="Fair 6-Axis Paradigm Scorecard" />
+        <figcaption>
+          <strong>Figure 4 — Balanced 6-Axis Paradigm Scorecard:</strong> Standalone JEPA dominates parallel search throughput and deep-horizon planning efficiency; continuous Pixel Diffusion genuinely beats standalone JEPA on clean <code>64×64</code> 2048 depth-2 digit fidelity (<code>5,178</code> vs <code>3,548</code>) and pixel PSNR (<code>32.9 dB</code> vs <code>22.8 dB</code>); <code>Qwen3.5-2B</code> dominates open-world English GUI intent (<code>85.0%</code>). Combining System-2 VLMs with System-1.5 JEPA captures the best of both worlds.
+        </figcaption>
+      </figure>
+
+      <div class="callout">
+        <p>
+          <strong>Architectural Takeaway:</strong> Pair <strong>System-2 VLMs (<code>Qwen3.5</code>)</strong> for open-world language understanding with <strong>System-1.5 Anti-Collapse / Hierarchical JEPA (<code>LatentDive</code>, <code>H-JEPA</code>)</strong> for millisecond latent search and physical verification — reserving video diffusion (<code>H3-World</code>, <code>FlowDiff</code>) purely for optional human-facing rendering.
+        </p>
       </div>
-      <div class="stat-card cua">
-        <h3>CUA Skydive // Mind2Web + AC</h3>
-        <div class="big-num">80.3% Acc</div>
-        <div class="sub">IDM Event Acc (78.0% Policy Acc) · +18.1% Rollout Gain · <strong>+17.5%</strong> MPPI Gain · 2,097 FPS</div>
-      </div>
     </section>
 
-    <section class="card">
-      <h2>Control Speed Comparison (Log Scale Intuition)</h2>
-      <div class="bar-wrap">
-        <div class="bar-row">
-          <div class="bar-label"><span>LatentDive Reactive Policy (Local H200, JEPA Latent Space)</span><strong>~2,095 FPS (0.48 ms)</strong></div>
-          <div class="bar-track"><div class="bar-fill" style="width:100%; background:linear-gradient(90deg, var(--cyan), var(--green));"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label"><span>OpenAI Skydive (Cloud AR Multimodal Stream, macOS Only)</span><span>~15–20 FPS</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:18%; background:var(--indigo);"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label"><span>Classic Screenshot VLM CUA (Cloud LLM Loop)</span><span>~0.3 FPS (3,000 ms)</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:3%; background:var(--pink);"></div></div>
-        </div>
-      </div>
-    </section>
+    <section id="reproduce">
+      <h2>Reproduce on a Single GPU (&lt;4 GB VRAM for Micro Benchmarks)</h2>
+      <pre>git clone https://github.com/WayneJin0918/LatentDive.git
+cd LatentDive && pip install -e ".[dev,bench]" && pytest -v tests/
 
-    <section class="card">
-      <h2>4-Pillar Anti-Collapse Ablation (v0.1 → v0.2)</h2>
-      <table>
-        <thead>
-          <tr><th>Metric</th><th>v0.1 Naive JEPA</th><th>v0.2 4-Pillar Anti-Collapse</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>900-Step 4× H200 Stability</td><td>Exploded to NaN @ Step 475</td><td><strong>Zero NaN · Smooth Convergence</strong></td></tr>
-          <tr><td>Robotics Val IDM Loss</td><td>0.0885</td><td><strong>0.0432 (-51%)</strong></td></tr>
-          <tr><td>Gaming Val IDM Loss</td><td>1.4588</td><td><strong>0.8861 (-39%)</strong></td></tr>
-          <tr><td>CUA Val IDM Loss</td><td>2.0176</td><td><strong>1.1501 (-43%)</strong></td></tr>
-          <tr><td>Counterfactual Action Sensitivity</td><td>Unconstrained</td><td><strong>CF Loss 0.0033 · CF-Sens 4.2–7.7</strong></td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="card showcase">
-      <h2>Closed-Loop Pixel-to-Latent MicroJEPA (2048 × Official ARC-AGI × Sokoban)</h2>
-      <p class="sub" style="margin-bottom:14px;">Trained end-to-end from raw 64×64 RGB pixels (zero symbolic grid access): <strong>96.2% exact solve</strong> (45.0% 1-step → 96.2% 3-step in 19.7 ms) on 80 unseen official ARC-AGI evaluation grids, <strong>3,672 avg score (36.7% ≥512, peak 10,064 / 1024 tile!)</strong> on 2048, and <strong>48.3% solve rate (14.6× Random)</strong> on unseen Sokoban levels.</p>
-      <img src="../assets/tiny_benchmarks_demo.gif" alt="LatentDive Tiny Closed-Loop Demo" />
-    </section>
-
-    <section class="card showcase">
-      <h2>Unified 4-World × 4-Paradigm Showdown &amp; Best-Paper Diagnostic Regimes</h2>
-      <p class="sub" style="margin-bottom:14px;">All measured locally on 4× NVIDIA H200 (BF16, 95% Bootstrap CI): JEPA unlocks <strong>Millisecond Test-Time Latent Search Scaling</strong> (<code>45.0% → 96.2%</code> ARC at flat ~29 ms; <code>H=4: 87.5%</code> vs FlowDiff <code>75.0%</code> @ 7.5× faster; <code>384px B=128</code> 3.8×–23.9× faster) — while honestly documenting where Pixel Diffusion (<code>2048 d=2: 5,178</code>, <code>32.9 dB</code> PSNR) and <strong>Qwen3.5-2B</strong> (<code>85.0%</code> Mind2Web English) beat standalone JEPA! See <a href="../docs/BESTPAPER_EVALUATION.md">docs/BESTPAPER_EVALUATION.md</a> &amp; vector PDFs in <code>assets/figures/</code>.</p>
-      <img src="../assets/card_bestpaper_regimes.png" alt="Best-Paper Diagnostic Regimes" style="margin-bottom:16px;" />
-      <img src="../assets/card_bestpaper_ablations.png" alt="Controlled 6-Variant Anti-Collapse Ablation and Failure Taxonomy" style="margin-bottom:16px;" />
-      <img src="../assets/card_fair_regime_scorecard.png" alt="Fair 6-Axis Paradigm Scorecard" />
-    </section>
-
-    <section class="card showcase">
-      <h2>4× H200 Training & Strictly Held-Out Validation Curves</h2>
-      <img src="../assets/training_curves.png" alt="Training Curves" />
+# Run closed-loop pixel benchmarks, 4-way showdown, ablations &amp; stress tests
+python scripts/run_tiny_benchmarks.py --task arc
+python scripts/run_paradigm_showdown.py --mode flow
+python scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-2B --n-tasks 80
+python scripts/run_bestpaper_ablations.py --group A
+python scripts/run_bestpaper_ablations.py --group B
+python scripts/run_entropy_and_horizon.py --mode entropy
+python scripts/run_entropy_and_horizon.py --mode horizon
+python scripts/render_bestpaper_figures.py</pre>
     </section>
 
     <footer>
-      Built on 4× NVIDIA H200 · Apache 2.0 · <a href="https://github.com/WayneJin0918/LatentDive">github.com/WayneJin0918/LatentDive</a>
+      <span>LatentDive · Apache 2.0 · Forged on 4× NVIDIA H200</span>
+      <span><a href="https://github.com/WayneJin0918/LatentDive">github.com/WayneJin0918/LatentDive</a></span>
     </footer>
-  </div>
+  </main>
 </body>
 </html>
