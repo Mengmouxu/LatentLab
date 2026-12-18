@@ -45,7 +45,8 @@ Status definitions: **`DONE`** (verified raw JSON in `benchmarks/` — do not ov
 
 | ID | Scope | Owner / Agent | Started | Status Note |
 | :---: | :--- | :---: | :---: | :--- |
-| *— none currently running —* | **All 4× H200 GPUs are free.** Next agent should claim **`S-00`** (LR tuning) or **`T-03`** (3-seed stats) or **`S-06`** (LoRA-SFT `Qwen3.5-2B`) here before launching GPU jobs. | — | — | Baseline `v0.3.0` clean at `HEAD` |
+| **`S-00`** | GPUs `0–1`: 18-trial MicroJEPA LR/Warmup/WD/BS/Clip/EMA screen (`2,400` steps, ARC-Ops exact `E-06` protocol) | `@agent` | `2026-12-19 00:30` | Running (`shard 0/2` & `1/2` → `outputs/sweeps/s00_screen_shard*.json`) |
+| **`T-03`** | GPUs `2–3`: 3-seed 6-variant anti-collapse ablations (`seed=123` on GPU 2, `seed=2026` on GPU 3; combines with `seed=42`) | `@agent` | `2026-12-19 00:30` | Running (`outputs/bestpaper_exp/ablations_AB_seed{123,2026}.json`) |
 
 ### 1.3 `QUEUED` — Next Experiments & Parameter Sweeps（还可以干什么 — Code Agent 直接认领）
 

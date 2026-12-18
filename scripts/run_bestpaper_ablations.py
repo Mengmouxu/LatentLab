@@ -134,9 +134,9 @@ def compute_ablated_loss(
     return total, {"jepa": float(l_jepa.item()), "idm": float(l_idm.item()), "cf": float(l_cf.item())}
 
 
-def run_variant(variant: str, data: Dict[str, torch.Tensor], device: torch.device, steps: int = 2400) -> Dict:
-    torch.manual_seed(42)
-    np.random.seed(42)
+def run_variant(variant: str, data: Dict[str, torch.Tensor], device: torch.device, steps: int = 2400, seed: int = 42) -> Dict:
+    torch.manual_seed(seed)
+    np.random.seed(seed)
     cfg = MicroJEPAConfig(num_actions=len(ARC_ACTION_NAMES), latent_dim=256, n_layers=6, n_heads=8, goal_conditioned=True)
     model = MicroJEPAWorldModel(cfg).to(device)
 
@@ -270,7 +270,10 @@ def run_variant(variant: str, data: Dict[str, torch.Tensor], device: torch.devic
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--group", required=True, choices=["A", "B"])
+    p.add_argument("--group", required=True, choices=["A", "B", "AB"])
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--steps", type=int, default=2400)
+    p.add_argument("--out-json", type=str, default="")
     args = p.parse_args()
 
     device = torch.device("cuda:0")
@@ -278,15 +281,27 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     data = collect_arc_data(n_transitions=22000, seed=42)
 
-    variants = (
-        ["full_jepa", "wo_cf_margin", "wo_vicreg_sigreg"]
-        if args.group == "A"
-        else ["wo_spatial_convpool", "wo_decoupled_idm", "wo_ema_target"]
-    )
+    if args.group == "A":
+        variants = ["full_jepa", "wo_cf_margin", "wo_vicreg_sigreg"]
+    elif args.group == "B":
+        variants = ["wo_spatial_convpool", "wo_decoupled_idm", "wo_ema_target"]
+    else:
+        variants = [
+            "full_jepa",
+            "wo_cf_margin",
+            "wo_vicreg_sigreg",
+            "wo_spatial_convpool",
+            "wo_decoupled_idm",
+            "wo_ema_target",
+        ]
+
     results = {}
     for v in variants:
-        results[v] = run_variant(v, data, device, steps=2400)
-    out_p = out_dir / f"ablations_group_{args.group}.json"
+        res = run_variant(v, data, device, steps=args.steps, seed=args.seed)
+        res["seed"] = args.seed
+        results[v] = res
+    out_p = Path(args.out_json) if args.out_json else out_dir / f"ablations_group_{args.group}_seed{args.seed}.json"
+    out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(results, indent=2))
     print(f"Saved -> {out_p}", flush=True)
 
