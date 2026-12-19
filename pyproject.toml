@@ -11,22 +11,27 @@ requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
 dependencies = [
     "torch>=2.4.0",
-    "transformers>=4.55.0",
     "safetensors>=0.4.0",
-    "einops>=0.8.0",
     "pyyaml>=6.0",
     "numpy>=1.26.0",
     "pillow>=10.0.0",
-    "tqdm>=4.66.0",
+    "opencv-python-headless>=4.8.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
-bench = ["wandb", "opencv-python", "datasets"]
+dev = ["pytest", "ruff", "matplotlib>=3.8.0"]
+foundation = ["transformers>=4.48.0", "peft>=0.13.0"]
+figures = ["matplotlib>=3.8.0"]
+
+[project.scripts]
+latent-journey = "latent_journey.cli:main"
+
+[project.urls]
+Repository = "https://github.com/WayneJin0918/LatentLab"
+Issues = "https://github.com/WayneJin0918/LatentLab/issues"
 
 [tool.setuptools.packages.find]
 include = ["latent_journey*", "latentlab*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-

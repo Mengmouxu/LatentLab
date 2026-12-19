@@ -9,7 +9,7 @@ from latentlab.envs.sokoban import SokobanEnv
 from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
 from latentlab.planner.mppi import LatentMPPIPlanner
-from latentlab.runtime.skydive import SkydiveRuntime
+from latentlab.runtime.cua_runtime import DesktopCUARuntime
 
 
 def _tiny_model() -> LatentLabWorldModel:
@@ -66,7 +66,7 @@ def test_cua_cursor_overlay_changes_pixels() -> None:
     assert out.sum().item() > 0.0
 
 
-def test_mppi_and_skydive_runtime_yield() -> None:
+def test_mppi_and_cua_runtime_yield() -> None:
     model = _tiny_model()
     planner = LatentMPPIPlanner(model, num_samples=8, horizon=2, iterations=2)
     z_ctx = torch.randn(1, 3, 16, 64)
@@ -75,7 +75,7 @@ def test_mppi_and_skydive_runtime_yield() -> None:
     assert act.shape == (4,)
     assert cost >= 0.0
 
-    rt = SkydiveRuntime(model, mode="reactive")
+    rt = DesktopCUARuntime(model, mode="reactive")
     res = rt.step(z_ctx[:, -1:], z_goal)
     assert res is not None and 0.0 <= res.x_norm <= 1.0
     rt.notify_human_input()
@@ -340,11 +340,19 @@ def test_latent_journey_package_alias() -> None:
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
-    assert len(latent_journey.list_baselines()) == 18
-    assert len(latent_journey.list_baselines("why_jepa")) >= 10
+    assert len(latent_journey.list_baselines()) == 19
+    assert len(latent_journey.list_baselines("why_jepa")) >= 11
     assert len(latent_journey.list_baselines("what_jepa")) >= 7
     assert len(latent_journey.list_probes()) == 14
     p = latent_journey.build_probe("granular_sweep", seed=1)
     assert p.render_rgb(64).shape == (64, 64, 3)  # type: ignore[attr-defined]
     b = latent_journey.build_baseline("lewm_minimal", action_dim=2)
     assert hasattr(b, "plan_cem_l2")
+    kf = latent_journey.build_baseline("classical_driving_kf_mpc")
+    assert not isinstance(kf, type) and hasattr(kf, "step_from_rgb")
+
+    # Fresh-clone fallback check: ARCWorldEnv works even without ./data_cache/arc_agi
+    from latentlab.envs.arc_agi import ARCWorldEnv
+
+    arc_fallback = ARCWorldEnv(arc_root="./nonexistent_arc_cache_dir", split="evaluation", seed=7)
+    assert arc_fallback.using_fallback_grids and arc_fallback.curr.shape == (10, 10)

@@ -11,8 +11,4 @@ wandb/
 *.safetensors
 *.pt
 *.mp4
-!assets/latentlab_fancy_demo.mp4
-!assets/tiny_benchmarks_demo.mp4
-!assets/latentlab_beta_trailer.mp4
-!assets/latentlab_x_demo.mp4
 .DS_Store

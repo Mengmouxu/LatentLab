@@ -3,13 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — Fixed-Budget, Fair Multi-Paradigm Probes for Next-Gen JEPA</title>
+  <title>Latent Journey — Why JEPA, and What JEPA? (v0.8)</title>
   <style>
-    /* ============================================================
-       Luminous Editorial Theme (Epoch AI / FrontierCS 2 / Wenhao Chai)
-       One unified humanist-geometric sans family (Hanken Grotesk),
-       crisp light paper, hairline rules, Google cobalt accents.
-       ============================================================ */
     @font-face {
       font-family: "Hanken Grotesk";
       src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
@@ -31,659 +26,470 @@
       font-style: normal;
       font-display: swap;
     }
-
     :root {
       --paper: #FFFFFF;
       --paper-2: #F8F9FA;
-      --paper-3: #F1F3F4;
       --ink: #202124;
       --ink-2: #3C4043;
       --ink-3: #5F6368;
       --rule: #DADCE0;
       --rule-2: #E8EAED;
       --accent: #1A73E8;
-      --accent-hover: #1967D2;
-      --link-line: rgba(26, 115, 232, 0.35);
       --tint: #E8F0FE;
       --tint-ink: #0B57D0;
-      --mint: #D3E3FD;
-      --mint-ink: #041E49;
       --sage: #E6F4EA;
       --sage-ink: #137333;
-      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --amber: #FEF7E0;
+      --amber-ink: #B06000;
+      --rose: #FCE8E6;
+      --rose-ink: #C5221F;
+      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-      --max: 940px;
-      color-scheme: light;
+      --max: 980px;
     }
-
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; overflow-x: clip; }
     body {
+      margin: 0;
       font-family: var(--font-sans);
       background: var(--paper);
       color: var(--ink);
-      font-size: 16.5px;
+      font-size: 16px;
       line-height: 1.62;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
     }
-
-    /* Sticky minimal contents bar */
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--rule-2);
     }
     .topbar-inner {
       max-width: var(--max);
       margin: 0 auto;
-      padding: 13px 24px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .brand {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .nav {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .nav a {
-      color: var(--ink-3);
-      text-decoration: none;
-      transition: color 0.15s;
-    }
-    .nav a:hover { color: var(--accent); }
-
-    main {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 56px 24px 96px;
-    }
-
-    /* Editorial Article Header */
-    .kicker-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .pill {
-      display: inline-block;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: var(--tint);
-      color: var(--tint-ink);
-    }
-    .pill.sage { background: var(--sage); color: var(--sage-ink); }
-    .pill.quiet { background: var(--paper-3); color: var(--ink-2); }
-
-    h1 {
-      font-weight: 600;
-      font-size: clamp(32px, 4.4vw, 44px);
-      line-height: 1.14;
-      letter-spacing: -0.02em;
-      margin: 0 0 18px;
-      color: var(--ink);
-    }
-    .lead {
-      font-size: 19px;
-      line-height: 1.58;
-      color: var(--ink-2);
-      margin: 0 0 26px;
-      max-width: 78ch;
-    }
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      font-size: 14px;
-      color: var(--ink-3);
-      padding-bottom: 28px;
-      border-bottom: 1px solid var(--rule-2);
-      margin-bottom: 36px;
-    }
-    .meta a {
-      color: var(--ink);
-      text-decoration: none;
-      border-bottom: 1px solid var(--link-line);
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .meta a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-
-    section { margin-bottom: 54px; }
-    h2 {
-      font-weight: 600;
-      font-size: 25px;
-      letter-spacing: -0.015em;
-      line-height: 1.24;
-      margin: 0 0 14px;
-      color: var(--ink);
-    }
-    h3 {
-      font-weight: 600;
-      font-size: 18px;
-      margin: 26px 0 10px;
-      color: var(--ink);
-    }
-    p { margin: 0 0 16px; color: var(--ink-2); }
-    p strong { color: var(--ink); font-weight: 600; }
-    a {
-      color: var(--ink);
-      text-decoration: none;
-      border-bottom: 1px solid var(--link-line);
-    }
-    a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.87em;
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      border-radius: 4px;
-      padding: 1px 5px;
-      color: var(--ink);
-    }
-
-    /* Editorial Stat Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 24px 0 32px;
-    }
-    .kpi {
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      border-radius: 8px;
-      padding: 16px 18px;
-    }
-    .kpi .k-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-3);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-    }
-    .kpi .k-val {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 4px;
-    }
-    .kpi .k-val.accent { color: var(--accent); }
-    .kpi .k-sub { font-size: 13px; line-height: 1.45; color: var(--ink-3); }
-
-    /* Figures & Videos — exact Wenhao Chai .poster rhythm */
-    figure.poster { margin: 24px 0 34px; }
-    figure.poster img,
-    figure.poster video {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--rule-2);
-      border-radius: 8px;
-      background: var(--paper);
-    }
-    figure.poster figcaption {
-      font-size: 14px;
-      line-height: 1.52;
-      color: var(--ink-3);
-      margin-top: 10px;
-    }
-    figure.poster figcaption strong { color: var(--ink-2); }
-
-    /* Booktabs Tables */
-    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-      line-height: 1.48;
-    }
-    th, td {
-      padding: 9px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--rule-2);
-      vertical-align: top;
-    }
-    th {
-      font-weight: 600;
-      color: var(--ink);
-      border-bottom: 1.5px solid var(--ink-3);
-      white-space: nowrap;
-    }
-    td.num, th.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      font-family: var(--font-mono);
-      font-size: 13px;
-    }
-    tr.hl td { background: #F8FAFE; }
-
-    /* Callout box */
-    .callout {
-      background: #F8FAFE;
-      border: 1px solid #D3E3FD;
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      padding: 16px 20px;
-      margin: 22px 0 28px;
-    }
-    .callout p:last-child { margin-bottom: 0; }
-
-    pre {
-      margin: 14px 0 24px;
-      padding: 14px 16px;
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      border-radius: 8px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.55;
-      overflow-x: auto;
-      color: var(--ink);
-    }
-
-    footer {
-      margin-top: 64px;
-      padding-top: 24px;
-      border-top: 1px solid var(--rule-2);
-      font-size: 14px;
-      color: var(--ink-3);
-      display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
     }
+    .brand { font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -0.015em; }
+    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav a { color: var(--ink-2); font-weight: 500; }
+    .nav a:hover { color: var(--accent); text-decoration: none; }
+    .lang-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--paper-2);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 38px 24px 72px; }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--tint-ink);
+      background: var(--tint);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 34px; line-height: 1.18; letter-spacing: -0.025em; margin: 0 0 12px; }
+    .lead { font-size: 17.5px; color: var(--ink-2); margin: 0 0 24px; max-width: 860px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      margin: 22px 0 28px;
+    }
+    .kpi {
+      border: 1px solid var(--rule-2);
+      background: var(--paper-2);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .kpi-num { font-family: var(--font-mono); font-size: 21px; font-weight: 700; color: var(--ink); }
+    .kpi-lbl { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+    figure {
+      margin: 24px 0;
+      border: 1px solid var(--rule-2);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--paper);
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 4px; }
+    figcaption { font-size: 13px; color: var(--ink-3); margin-top: 10px; line-height: 1.5; }
+    h2 {
+      font-size: 23px;
+      letter-spacing: -0.018em;
+      margin: 44px 0 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule-2);
+    }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+    .pill {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--rule-2); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--rule-2); text-align: left; vertical-align: top; }
+    th { background: var(--paper-2); font-weight: 600; color: var(--ink-2); font-size: 12.5px; }
+    tr:last-child td { border-bottom: none; }
+    .win { font-family: var(--font-mono); font-weight: 700; color: var(--sage-ink); background: var(--sage); padding: 1px 6px; border-radius: 4px; }
+    .warn { font-family: var(--font-mono); font-weight: 600; color: var(--rose-ink); background: var(--rose); padding: 1px 6px; border-radius: 4px; }
+    .cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 16px 0; }
+    .card { border: 1px solid var(--rule-2); border-radius: 8px; padding: 16px 18px; background: var(--paper); }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; font-size: 14.2px; color: var(--ink-2); }
+    pre {
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .cta-bar {
+      margin-top: 28px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: var(--tint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#">Latent Journey</a>
+      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v0.8.0</span></a>
       <nav class="nav">
-        <a href="#demos">Demos</a>
-        <a href="#regimes">Regimes</a>
-        <a href="#v06">Control vs RL</a>
-        <a href="#v07">v0.7 Open-JEPA &amp; Jev</a>
-        <a href="#roadmap">Community TODO</a>
-        <a href="#reproduce">Reproduce</a>
-        <a href="collaborator_board.html">Collab Sync</a>
-        <a href="https://github.com/WayneJin0918/LatentLab">GitHub ↗</a>
+        <a href="#scorecard"><span data-en>7-Family Scorecard</span><span data-zh>7 大门派总表</span></a>
+        <a href="#why-jepa">Why JEPA?</a>
+        <a href="#what-jepa">What JEPA?</a>
+        <a href="collaborator_board.html"><span data-en>Roadmap Board →</span><span data-zh>下一代路线图看板 →</span></a>
+        <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md"><span data-en>Full Report</span><span data-zh>完整报告</span></a>
+        <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
       </nav>
     </div>
   </header>
 
-  <main>
-    <div class="kicker-row">
-      <span class="pill">Latent Journey v0.8.0 · 14 Fixed-Setting Probes</span>
-      <span class="pill sage">Fair Multi-Paradigm Comparison · Not SOTA-Chasing</span>
-      <span class="pill quiet">Open-JEPA, Open-Jev, Control, RL, Diffusion &amp; VLM</span>
-    </div>
+  <main class="wrap">
+    <span class="eyebrow" data-en>NOT A SOTA LEADERBOARD · FIXED-BUDGET FAIR MULTI-PARADIGM PROBES</span>
+    <span class="eyebrow" data-zh>不刷 SOTA 榜单 · 锁死数据预算与延迟安全账单的公平跨门派对决</span>
 
-    <h1>Latent Journey: Charting How Future Action-Conditioned JEPA Should Be Built</h1>
-    <p class="lead">
-      Not a SOTA leaderboard — a <strong>fixed-budget, fair-comparison diagnostic journey</strong> across 14 meaningful control &amp; reasoning tasks benchmarking <code>JEPA</code>, <code>Open-Jev / LeJudge</code>, <code>LeWM</code>, <code>EB-JEPA</code>, Frozen <code>DINO-WM</code>, Classical Control, Online/Offline RL, Rectified Flow Diffusion, VQ-AR, and <code>Qwen3.5-2B</code> to reveal both where latent world models win and what next-gen JEPA must fix.
+    <h1 data-en>Latent Journey: Why JEPA, and What JEPA?</h1>
+    <h1 data-zh>Latent Journey：为什么做 JEPA，以及下一代 JEPA 该怎么做？</h1>
+
+    <p class="lead" data-en>
+      Across <strong>14 closed-loop diagnostic tasks</strong> and <strong>64 immutable JSON logs</strong> on a single <code>4× H200</code> node, we merge <strong>19 baselines across 7 paradigm families</strong> (Classical Control, Online/Offline RL, Flow-Diffusion/VQ-AR, <code>Qwen3.5-2B</code>, <code>LeWM</code>, <code>EB-JEPA</code>, Frozen <code>DINO-WM</code>, <code>Open-Jev</code>, and <code>H-JEPA + HA-CALI</code>) under identical transition budgets to separate hype from mechanism.
     </p>
-    <div class="meta">
-      <span><strong>Author:</strong> Weiyang Jin</span>
-      <span><a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md">14-Task Panorama &amp; Open-JEPA Report</a></span>
-      <span><a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md">Next TODOs &amp; Community Involvement</a></span>
-      <span><a href="../docs/deep_dives/CONTROL_VS_RL_VS_JEPA.md">Control vs. RL vs. JEPA</a></span>
-      <span><a href="../assets/figures/fig16_v07_open_jepa_ecosystem_showdown.pdf">Vector PDFs</a></span>
-    </div>
+    <p class="lead" data-zh>
+      在单机 <code>4× H200</code> 锁死离线样本预算（<code>1.8 万–2 万</code>步）、随机种子与延迟/碰撞全账单的前提下，我们在 <strong>14 个闭环诊断环境</strong>与 <strong>64 份原始评测 JSON</strong> 上合并对决了 <strong>7 大范式共 19 个基线算法</strong>，用同预算胜负与负结果共同给下一代潜空间世界模型探路。
+    </p>
 
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="k-label">ARC-AGI Exact Solve</div>
-        <div class="k-val accent">96.2%</div>
-        <div class="k-sub">Beam 1 → 24 at flat 29 ms · 11× faster than FlowDiff, 34× faster than VQ-AR</div>
+        <div class="kpi-num">7 Families / 19</div>
+        <div class="kpi-lbl" data-en>Classical, RL, Diff/AR, VLM, LeWM/EB-JEPA, DINO-WM, H-JEPA</div>
+        <div class="kpi-lbl" data-zh>传统自控、RL、生成式、VLM、开源 JEPA、DINO-WM、H-JEPA</div>
       </div>
       <div class="kpi">
-        <div class="k-label">Parallel Throughput</div>
-        <div class="k-val">39.4k / s</div>
-        <div class="k-sub">3.25 ms for 128 futures (64px) · 40.4 ms for 128 futures (321M @ 384px)</div>
+        <div class="kpi-num">~75% vs. ~25%</div>
+        <div class="kpi-lbl" data-en>6/8 probe failures fixed by trust-anchoring vs. 2/8 hard arch gaps</div>
+        <div class="kpi-lbl" data-zh>~75% 属于未绑可信域的打开方式错误，~25% 才是架构硬伤</div>
       </div>
       <div class="kpi">
-        <div class="k-label">2048 Uncut Peak</div>
-        <div class="k-val">10,172</div>
-        <div class="k-sub">1024 tile from raw 64×64 RGB in 588 moves @ 14.7 ms / move</div>
+        <div class="kpi-num">94.7% @ 27.5ms</div>
+        <div class="kpi-lbl" data-en>3-Pair Few-Shot ARC-AGI (12-op DSL, 0 target access, 111× faster)</div>
+        <div class="kpi-lbl" data-zh>零接触答案的 3-Pair ARC-AGI 规则归纳（12-op DSL，快 111 倍）</div>
       </div>
       <div class="kpi">
-        <div class="k-label">Qwen3.5 × JEPA</div>
-        <div class="k-val accent">92.5%</div>
-        <div class="k-sub">Lifts Qwen3.5-2B from 32.5% → 92.5% via 15 ms latent physical verification</div>
+        <div class="kpi-num">0.13 ms / 576</div>
+        <div class="kpi-lbl" data-en>Open-Jev constraint plane: 0% runtime crashes & 100% occluded driving</div>
+        <div class="kpi-lbl" data-zh>Open-Jev 极速安全约束面：零样本禁区 0% 碰撞、遮挡驾驶 100%</div>
       </div>
     </div>
 
-    <section id="demos">
-      <h2>Live Demos</h2>
-      <p>
-        Both videos below are rendered straight from real H200 rollouts on strictly unseen evaluation environments — zero cherry-picked synthetic grids, zero symbolic state cheating.
-      </p>
+    <figure>
+      <img src="../assets/card_hero_why_and_what_jepa.png" alt="Latent Journey Unified Synthesis: Why JEPA and What JEPA" />
+      <figcaption data-en><strong>Figure 0 — Unified Synthesis.</strong> Left: Where Classical Control/RL win clean reflex vs. JEPA's three irreplaceable moats (camouflage clutter, deadlock/rule search, curing 20k Offline RL starvation). Right: Fixing unanchored planning unlocks 75% of tasks on the exact same encoder, isolating the 25% particle-slot architectural gap (<code>NEXT-01</code>).</figcaption>
+      <figcaption data-zh><strong>图 0 — 两大核心命题合成总览。</strong>左图（Why JEPA）：干净快反射由传统自控胜出，而同色伪装杂波、死锁/规则搜索、治愈小样本离线 RL 表征饥饿是 JEPA 三大护城河。右图（What JEPA）：加上策略先验可信域锚定即可在同一编码器上救活 75% 的失效场景，精准剥离出 25% 的多体对象槽硬伤（<code>NEXT-01</code>）。</figcaption>
+    </figure>
 
-      <figure class="poster">
-        <video controls playsinline poster="../assets/latentlab_x_demo_poster.png">
-          <source src="../assets/latentlab_x_demo.mp4" type="video/mp4" />
-        </video>
-        <figcaption>
-          <strong>Figure 0a — 26s Flagship Visual Summary:</strong> Live 4-way wall-clock speed race on unseen ARC-AGI puzzles, 2048 512+512→1024 Mind's Eye climax, stochastic background noise stress test, 321M real-world tri-domain scan (2,097 FPS), and real non-commutative <code>Qwen3.5 × JEPA</code> complementarity.
-        </figcaption>
-      </figure>
+    <h2 id="scorecard">
+      <span data-en>1. Interactive 7-Family Fixed-Budget Scorecard</span>
+      <span data-zh>1. 7 大门派固定预算合并对决表（可按诊断维度筛选）</span>
+    </h2>
 
-      <figure class="poster">
-        <video controls playsinline poster="../assets/card_2048_60s_climax.png">
-          <source src="../assets/latentlab_2048_60s_demo.mp4" type="video/mp4" />
-        </video>
-        <figcaption>
-          <strong>Figure 0b — 60s Uncut 2048 Run (Seed #1020):</strong> 588 consecutive moves from raw 64×64 RGB pixels reaching the <strong>1024 tile (10,172 score)</strong> at 14.7 ms/move, dreaming all four directional futures in parallel through a stop-gradient Mind's Eye probe before acting.
-        </figcaption>
-      </figure>
-    </section>
+    <div class="pills" id="filterPills">
+      <button class="pill active" data-cat="all" type="button">All (10)</button>
+      <button class="pill" data-cat="reflex" type="button">Clean Reflex (Classical/RL Wins)</button>
+      <button class="pill" data-cat="clutter" type="button">Camouflage &amp; Multi-Body Clutter</button>
+      <button class="pill" data-cat="nonconvex" type="button">Non-Convex Locks, UI &amp; Safety</button>
+      <button class="pill" data-cat="search" type="button">Deadlocks &amp; Few-Shot Rules</button>
+    </div>
 
-    <section id="regimes">
-      <h2>Diagnostic Regimes &amp; 4-World Showdown</h2>
-      <p>
-        A single-task benchmark cannot isolate where latent world models truly beat pixel and token baselines. We evaluate matched-budget <code>MicroJEPA</code> (13.9M), <code>FlowDiff-WM</code> (16.7M Rectified Flow UNet), <code>VQ-AR GPT</code> (15.3M), and <code>Qwen3.5-2B</code> across four domains and four diagnostic regimes on 4× H200.
-      </p>
+    <div class="table-wrap">
+      <table id="scoreTable">
+        <thead>
+          <tr>
+            <th>Diagnostic Probe</th>
+            <th>1. Classical (0 Data)</th>
+            <th>2–3. Model-Free RL</th>
+            <th>4. Gen-WM / VLM</th>
+            <th>5. LeWM / EB-JEPA</th>
+            <th>6. Frozen DINO-WM</th>
+            <th>7. Grounded JEPA + Open-Jev</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-cat="reflex">
+            <td><strong>Clean Breakout &amp; Clean Push-T</strong><br/><span style="color:var(--ink-3);font-size:12px;">High-speed reflex &amp; clean geometry</span></td>
+            <td><span class="win">12.28 @ 0.09ms</span><br/><span class="win">70.0% @ 3.7ms</span></td>
+            <td><span class="win">12.43 @ 1.9ms</span> (PPO-100k)<br/>7.5% (SAC-80k)</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>8.47 (20k JEPA-TG)<br/>45.0–57.5% (2.2–65ms)</td>
+          </tr>
+          <tr data-cat="clutter">
+            <td><strong>Push-T Same-Hue Camouflage</strong><br/><span style="color:var(--ink-3);font-size:12px;">3 moving same-color distractors</span></td>
+            <td><span class="warn">2.5% (-67.5 pts)</span></td>
+            <td>0.0% (SAC-80k, IQL-20k)<br/>2.5% (PPO-100k)</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span class="win">52.5% @ 64ms</span> (HA-CALI, 21× CV)</td>
+          </tr>
+          <tr data-cat="clutter">
+            <td><strong>GranularSweep + 4 Debris</strong><br/><span style="color:var(--ink-3);font-size:12px;">8 deformable pucks + clutter</span></td>
+            <td><span class="warn">0.0% SR</span> (5.3% bin)</td>
+            <td>0.0% SR (3.1% bin, SAC-50k)</td>
+            <td>—</td>
+            <td><span class="warn">0.0% SR</span> (eRank 19–63)</td>
+            <td>0.0% SR (4.1→17.2% bin)</td>
+            <td><span class="win">39.4% bin / 7.5% SR</span> (2.3× DINO; →<code>NEXT-01</code>)</td>
+          </tr>
+          <tr data-cat="nonconvex">
+            <td><strong>ArticulatedLatch</strong><br/><span style="color:var(--ink-3);font-size:12px;">2-stage deadbolt → door + jam trap</span></td>
+            <td>0.0% (27.5% jam)</td>
+            <td>0.0% (18 train jams)</td>
+            <td>—</td>
+            <td><span class="warn">0.0%</span> (CEM-L2 trap)</td>
+            <td>27.5% → <span class="win">100.0% (Pol-CEM)</span></td>
+            <td><span class="win">100.0% (0% jam)</span> (H-JEPA + Open-Jev)</td>
+          </tr>
+          <tr data-cat="nonconvex">
+            <td><strong>4D ScrollModalGUI</strong><br/><span style="color:var(--ink-3);font-size:12px;">Modal popup + off-screen scroll</span></td>
+            <td>0.0% @ 0.14ms</td>
+            <td><span class="warn">0.0% (23–90 adware clicks)</span></td>
+            <td>—</td>
+            <td><span class="warn">0.0%</span> (5% adware trap)</td>
+            <td>0.0% → <span class="win">95.0% @ 60.8ms</span></td>
+            <td><span class="win">72.5% @ 2.36ms (423 Hz)</span> (25.7× faster, 0 traps)</td>
+          </tr>
+          <tr data-cat="nonconvex">
+            <td><strong>Driving Bridge Occluder + Clutter</strong><br/><span style="color:var(--ink-3);font-size:12px;">Occluded POMDP + lethal cross-traffic</span></td>
+            <td>62.0% @ 0.27ms (-38 pts)</td>
+            <td><span class="warn">6.0% (7,800 train crashes!)</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>16% (Spatial) → <span class="win">100.0% @ 9.1ms (0% crash)</span></td>
+          </tr>
+          <tr data-cat="nonconvex">
+            <td><strong>Two-Room 0-Shot Runtime Hazard</strong><br/><span style="color:var(--ink-3);font-size:12px;">Unseen obstacle blocks sole doorway</span></td>
+            <td><span class="win">100.0% @ 0.65ms (Grid A*)</span></td>
+            <td>0.0% (<span class="warn">90% crash</span>)<br/><em>Clean JEPA+IQL: 57.5%</em></td>
+            <td>—</td>
+            <td>0.0% (0% crash w/ Jev)</td>
+            <td>0.0% (72% crash w/o Jev)</td>
+            <td><span class="win">0.0% crash (0.13ms Jev)</span>, 4% SR (→<code>NEXT-04</code>)</td>
+          </tr>
+          <tr data-cat="search">
+            <td><strong>Hard 2-Box 7×7 Sokoban</strong><br/><span style="color:var(--ink-3);font-size:12px;">50 unseen deadlock boards</span></td>
+            <td>100% <em>(privileged sim BFS)</em></td>
+            <td><span class="warn">0.0%</span> (PPO-80k &amp; DDQN-60k)</td>
+            <td>37.5% (1-box Diff) / 0% (AR, Qwen)</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span class="win">78.0% @ 14.5ms</span> (Tree+LTT) / 72.0% (H-JEPA)</td>
+          </tr>
+          <tr data-cat="search">
+            <td><strong>3-Pair Few-Shot ARC-AGI</strong><br/><span style="color:var(--ink-3);font-size:12px;">0 access to test_output (12-op DSL)</span></td>
+            <td>18.7% @ 0.51ms (Pixel-L1)</td>
+            <td>—</td>
+            <td><span class="warn">0.0% @ 3,058ms</span> (Qwen3.5-2B)</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span class="win">94.7% @ 27.5ms</span> (111× faster; H=3 Hybrid <span class="win">88.0%</span>)</td>
+          </tr>
+          <tr data-cat="search">
+            <td><strong>2048 Stochastic Lookahead</strong><br/><span style="color:var(--ink-3);font-size:12px;">Fair tuned LR &amp; WTA K=3 ensemble</span></td>
+            <td><em>(Sim 2-ply: 8,846)</em></td>
+            <td>2,509 (DDQN-80k) / 931 (PPO)</td>
+            <td><span class="win">5,532 @ 66.2ms</span> (FlowDiff) · 724 (Qwen LoRA)</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span class="win">5,243 @ 15.1ms</span> (4.4× faster, CI-tied; peak 10,856)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-      <figure class="poster">
-        <img src="../assets/card_bestpaper_regimes.png" alt="Best-Paper Diagnostic Regimes" />
-        <figcaption>
-          <strong>Figure 1 — Four Diagnostic Regimes (95% Bootstrap CI):</strong> (a) Discrete <code>VQ-AR</code> collapses under stochastic background noise (<code>1.7%–8.3%</code>), while continuous <code>FlowDiff-WM</code> unexpectedly matches <code>JEPA</code> via conditional-mean gray denoising at 11× higher cost. (b) On deeper horizons (<code>H=3, 4</code>), <code>JEPA</code> overtakes both baselines at 7.5×–19.6× lower latency. (c) Test-time beam scaling lifts ARC-AGI <code>45.0% → 96.2%</code> at flat ~29 ms. (d) At <code>384×384</code> (<code>B=128</code>), 321M <code>JEPA</code> runs 3.8×–23.9× faster than 8/50-step diffusion.
-        </figcaption>
-      </figure>
+    <h2 id="why-jepa">
+      <span data-en>2. Part I — Why JEPA? (Four Preliminary Conclusions)</span>
+      <span data-zh>2. 第一部分 — Why JEPA？（四条初步定位结论）</span>
+    </h2>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Benchmark (Local 4× H200, BF16)</th>
-              <th>JEPA (Ours)</th>
-              <th>FlowDiff-WM (16.7M)</th>
-              <th>VQ-AR GPT (15.3M)</th>
-              <th>Qwen3.5-2B (VLM)</th>
-              <th>Qwen3.5 × JEPA</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="hl">
-              <td><strong>ARC-AGI</strong> (80 unseen, 12 ops)</td>
-              <td><strong>96.2% @ 30.7 ms</strong></td>
-              <td>91.2% @ 336 ms (11×)</td>
-              <td>67.5% @ 996 ms (34×)</td>
-              <td>2.5% vis / 32.5% +Eng</td>
-              <td><strong>92.5% (+Eng, 99.4% cell)</strong></td>
-            </tr>
-            <tr>
-              <td><strong>2048 Stochastic</strong> (15 unseen)</td>
-              <td><strong>3,548 (40% ≥512) @ 15.1 ms</strong></td>
-              <td><strong>5,178</strong> d=2 → drops 4,436 d=3</td>
-              <td>2,981 d=2 @ 267 ms</td>
-              <td>1,090 @ 191 ms</td>
-              <td>—</td>
-            </tr>
-            <tr class="hl">
-              <td><strong>Sokoban</strong> (40 unseen 7×7)</td>
-              <td><strong>42.5% @ 3.7–19.7 ms</strong></td>
-              <td>37.5% @ 36.0 ms</td>
-              <td>0.0% @ 154 ms</td>
-              <td>0.0% @ 197 ms</td>
-              <td>—</td>
-            </tr>
-            <tr>
-              <td><strong>Real 384px CUA</strong> (Mind2Web)</td>
-              <td><strong>80.3% IDM @ 0.48 ms (2,097 FPS)</strong></td>
-              <td>B=128: 154–964 ms (3.8–24×)</td>
-              <td>~111 ms / step</td>
-              <td><strong>85.0% (+Eng) @ 205 ms</strong></td>
-              <td><strong>430× Sys-1 + English Sys-2</strong></td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="cards-2">
+      <div class="card">
+        <h3 data-en>1. Don't Replace &lt;1 ms Clean Reflex Loops</h3>
+        <h3 data-zh>1. 别在画面干净的 &lt;1 ms 快反射上硬套世界模型</h3>
+        <p data-en>On Clean Push-T (<code>70.0% @ 3.7 ms</code>), Clean Driving (<code>100% @ 0.27 ms</code>), and Breakout (<code>0.09–1.9 ms</code>), Classical Control and 100k-step PPO beat 64px world models cleanly.</p>
+        <p data-zh>在画面特征干净的高频反射任务上，传统自控（<code>0.09–3.7 ms</code>）与廉价仿真 PPO（<code>1.9 ms</code>）又快又准，强上空间 CEM 是负工程。</p>
       </div>
-    </section>
-
-    <section id="ablations">
-      <h2>Controlled Anti-Collapse Ablations &amp; Failure Taxonomy</h2>
-      <p>
-        Removing each component of our anti-collapse suite one at a time (identical 22k official ARC-AGI transitions, 2,400 steps, seed 42) isolates four distinct collapse mechanisms — and exposes a critical evaluation trap: <strong>both severe collapse modes lower raw Step-1 L1 loss by 2×–3× while collapsing closed-loop accuracy by 10–20 points.</strong>
-      </p>
-
-      <figure class="poster">
-        <img src="../assets/card_bestpaper_ablations.png" alt="Controlled 6-Variant Anti-Collapse Ablation and Failure Taxonomy" />
-        <figcaption>
-          <strong>Figure 2 — Leave-One-Out Ablation &amp; Error Taxonomy:</strong> (a) Removing <code>VICReg+SIGReg</code> triggers isotropic scale shrinkage (<code>−20.0 pts</code>); removing <code>EMA</code> triggers rank collapse (<code>eRank 14.5 → 4.1</code>, <code>−10.0 pts</code>); removing <code>Decoupled GT-IDM</code> exposes steganographic collusion (<code>−52.5 pts</code> held-out GT-IDM). (c) Across 160 unseen <code>H=2..5</code> puzzles, <strong>80% of JEPA failures (20/25) are fixed-width beam pruning misses</strong> rather than world-model rollout drift.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_reply4_anticollapse_v2.png" alt="4x H200 Anti-Collapse Training Curves" />
-        <figcaption>
-          <strong>Figure 3 — Macro 321M V-JEPA 2 Convergence on 4× H200:</strong> Replacing naive coupled IDM (<code>v0.1</code>, NaN explosion at Step 475) with QK-Norm, Decoupled GT-IDM, Delta-Cos + VICReg, and Counterfactual Margin yields zero NaNs and cuts held-out Val IDM loss by 39%–51% across Robotics, Gaming, and CUA.
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="v03">
-      <h2>v0.3 Innovations &amp; Universal Game / Minecraft SDK</h2>
-      <p>
-        Attacking our <code>v0.2</code> failure taxonomy head-on, <strong><code>LatentAStar-LTT</code></strong> collapses redundant cycles and symmetries via a GPU Latent Transposition Table (lifting <code>ARC-AGI H=5</code> from <strong><code>62.5% → 75.0%</code></strong> with zero retraining at <code>80.5 ms</code>), while <strong>Task-Grounded <code>JEPA-V</code></strong> solves small-object blindness across <strong>Breakout</strong> (<code>0.59 → 13.69</code>, 23× jump), <strong>Snake</strong> (<code>2.77 → 11.30</code> apples, 75× random), and <strong>3D MiniCraft</strong> (mapped to OpenAI VPT / MineRL / MineDojo via <a href="../docs/deep_dives/MINECRAFT_AND_GAMES_SDK.md"><code>MinecraftActionCodec</code></a>).
-      </p>
-
-      <figure class="poster">
-        <img src="../assets/card_v03_innovations.png" alt="LatentLab v0.3 Innovations and Regime Duality" />
-        <figcaption>
-          <strong>Figure 4 — v0.3 Search Innovations &amp; Dense vs. Sparse-Object Duality:</strong> (a) <code>LTT-A*</code> boosts <code>ARC H=5</code> by <code>+12.5 pts</code> while pruning <code>14.6%</code> duplicate latent states. (b) On dense-state <code>2048</code>, detached JEPA (<code>3,772</code>) beats task-grounded <code>JEPA-V</code> (<code>1,846</code>). (c) On sparse small-object games, <code>JEPA-V</code> delivers <code>4×–23×</code> gains over detached JEPA.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <video controls playsinline poster="../assets/card_v03_minecraft_games_showcase.png">
-          <source src="../assets/latentlab_v03_games_demo.mp4" type="video/mp4" />
-        </video>
-        <figcaption>
-          <strong>Figure 5 — Universal Game &amp; Minecraft 3D Live Showcase:</strong> Side-by-side Live RGB and Stop-Grad JEPA Mind's Eye (<code>t+1</code>) predictions across <code>MiniCraft3D</code> (first-person DDA voxel raycaster via <code>MinecraftActionCodec</code>), <code>Snake</code>, and <code>Breakout</code> at 59–184 FPS.
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="verdict">
-      <h2>Fair Evaluation: Where JEPA Wins vs. Where It Still Falls Short</h2>
-      <p>
-        Honest evaluation requires putting JEPA's strengths and current limitations side by side on the same axes. Rather than claiming a single universal winner, our measurements map clear regime boundaries across all five systems.
-      </p>
-
-      <figure class="poster">
-        <img src="../assets/card_fair_regime_scorecard.png" alt="Fair 6-Axis Paradigm Scorecard" />
-        <figcaption>
-          <strong>Figure 6 — Balanced 6-Axis Paradigm Scorecard:</strong> Standalone JEPA dominates parallel search throughput and deep-horizon planning efficiency; continuous Pixel Diffusion genuinely beats standalone JEPA on clean <code>64×64</code> 2048 depth-2 digit fidelity (<code>5,178</code> vs <code>3,548</code>) and pixel PSNR (<code>32.9 dB</code> vs <code>22.8 dB</code>); <code>Qwen3.5-2B</code> dominates open-world English GUI intent (<code>85.0%</code>). Combining System-2 VLMs with System-1.5 JEPA captures the best of both worlds.
-        </figcaption>
-      </figure>
-
-      <div class="callout">
-        <p>
-          <strong>Architectural Takeaway:</strong> Pair <strong>System-2 VLMs (<code>Qwen3.5</code>)</strong> for open-world language understanding with <strong>System-1.5 Anti-Collapse / Hierarchical JEPA (<code>LatentLab</code>, <code>H-JEPA</code>)</strong> for millisecond latent search and physical verification — reserving video diffusion (<code>H3-World</code>, <code>FlowDiff</code>) purely for optional human-facing rendering.
-        </p>
+      <div class="card">
+        <h3 data-en>2. Moat A: Zero-Crash Learning Under Camouflage</h3>
+        <h3 data-zh>2. 护城河 A：视觉伪装杂波下的零碰撞离线学习</h3>
+        <p data-en>Online RL suffers <code>7,800</code> traffic crashes and <code>90–135</code> GUI trap clicks; CV drops <code>70% → 2.5%</code> under same-hue clutter. Offline <code>HA-CALI JEPA</code> holds <code>52.5%</code> (<code>21×</code> CV) with zero training crashes.</p>
+        <p data-zh>在线 RL 训练撞车 <code>7,800</code> 次、误点广告/删除键上百次；传统视觉遇同色伪装跌至 <code>2.5%</code>。离线 <code>HA-CALI</code> 零训练事故稳住 <code>52.5%</code>（<code>21×</code>）。</p>
       </div>
-    </section>
-
-    <section id="v04">
-      <h2>v0.4 Science of Latent Space &amp; Fair Paradigm Check</h2>
-      <p>
-        Across <strong>15+ controlled micro- and macro-experiments</strong> (<a href="../docs/deep_dives/LATENT_SPACE_SCIENCE_REPORT.md">full report</a> · <a href="collaborator_board.html">interactive board</a>), we isolated why untuned defaults hid true ceilings on both <code>MicroJEPA</code> (<strong><code>2048 d=3: 5,242.9</code>, <code>66.7% ≥512</code>, <code>Breakout: 18.51</code>, <code>Sokoban Pol-1: 60.0%</code></strong>) and <code>Macro 321M</code> (<strong><code>LIBERO gain3 +38.7%</code>, <code>Mind2Web IDM 82.28%</code></strong>), while fairly tuning <code>FlowDiff-WM</code> too (<code>5,532.4 @ 66.2 ms</code> vs JEPA <code>5,242.9 @ 15.1 ms</code>, <strong>4.4× faster</strong>).
-      </p>
-
-      <figure class="poster">
-        <img src="../assets/card_latent_sigreg_phase.png" alt="SIGReg vs VICReg, EMA Death Valley Phase Map, and Fake eRank Trap" />
-        <figcaption>
-          <strong>Figure 7 — Latent Collapse Physics (<code>S-08</code>, <code>S-02</code>):</strong> Exact Cramér–Wold <code>SIGReg + EMA</code> achieves <code>95.0%</code> clean / <code>92.5%</code> noisy ARC-Ops (and <code>15.99</code> Breakout). Fast stop-grad <code>EMA=0.90</code> creates a 0% Death Valley across all <code>λ_VICReg</code>, and collapsed models can show fake <code>eRank=57–69</code> while <code>mean_std=0.0002</code>.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_latent_probes_duality.png" alt="Linear Probes, Alpha-Task Trade-off, and 36x Policy-Prior Anchoring Proof" />
-        <figcaption>
-          <strong>Figure 7b — Inside Latent Space (<code>S-01</code>, <code>WaveD-1</code>):</strong> Raising <code>α_task: 0 → 1</code> inflates <code>eRank</code> (<code>58.3 → 87.4</code>) while eroding <code>max_tile_log2 R²</code> (<code>0.779 → 0.630</code>); spatial scale peaks at <code>4×4</code> on 2048 (<code>eRank 92.7</code>). On Breakout, stripping the policy prior drops the exact same checkpoint <strong><code>36×</code></strong> (<code>18.06 → 0.50</code>).
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_latent_pretrain_rl.png" alt="Pretrain-SFT-RL, Dyna Reward Hacking, and Optimization Reversal" />
-        <figcaption>
-          <strong>Figure 8 — Paradigm Transfer &amp; Reward Hacking (<code>S-07</code>, <code>S-00</code>, <code>S-00b</code>):</strong> Passive pretraining → Action-SFT beats scratch BC by <code>+30%</code>. Unanchored imagined Dyna RL reward-hacks at <code>H=3</code> (imag <code>0.94↑</code> vs real <code>4.1↓</code>), while real-data BC anchoring restores <code>2.0×–3.8×</code> real score.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_latent_stoch_pomdp.png" alt="WTA K=3 Stochastic Ensemble on 2048 and GRU POMDP on MiniCraft3D" />
-        <figcaption>
-          <strong>Figure 9 — Stochastic Dynamics &amp; 3D POMDP Memory (<code>S-03</code>, <code>S-05</code>, <code>WaveD-2</code>):</strong> <code>WTA K=3</code> uncertainty calibrates at <code>Pearson r=0.962</code>; adding policy anchoring reaches <strong><code>2048 d=4 = 4,909.3</code> (peak <code>10,856</code>)</strong>. On strictly no-minimap <code>MiniCraft3D</code>, <code>GRU n=4</code> mines <code>20×</code> more ore than pixel FrameStack (<code>+2.16</code> vs <code>−1.69</code>).
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_latent_s06_s04.png" alt="Fair Multi-Paradigm Pareto with LoRA-SFT Qwen3.5-2B, LTT-A* vs MCTS, and LTT Dedup PR" />
-        <figcaption>
-          <strong>Figure 10 — Fair Pareto &amp; Search Geometry (<code>S-06</code>, <code>WaveD-3</code>, <code>S-04</code>, <code>L-02</code>):</strong> Even after LoRA-SFT (<code>r=16</code>, 1,120 samples), <code>Qwen3.5-2B</code> runs at <code>206–242 ms/step</code> (<code>5.0%</code> ARC-Ops, <code>724.4</code> 2048, <code>7.5%</code> Sokoban). On <code>ARC-Ops H=5</code>, batched <code>LTT-A*</code> (<code>70.0% @ 160 ms</code>) crushes sequential MCTS (<code>45.0% @ 1,709 ms</code>).
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="v05">
-      <h2>v0.5 Real-Scenario Community Probes &amp; Data-Mix Science</h2>
-      <p>
-        Moving beyond discrete arcade grids without needing 10,000-GPU web pretraining, <code>v0.5</code> (<a href="../docs/deep_dives/COMMUNITY_PROBES_AND_DATAMIX.md">full report</a>) adds <strong>4 continuous/hybrid application micro-worlds</strong> (<code>PushTContactEnv</code>, <code>StatefulGUICUAEnv</code>, <code>DrivingOccluderEnv</code>, <code>TwoRoomWallEnv</code>) and establishes <strong>three Data-Mix laws</strong> for downstream JEPA training.
-      </p>
-
-      <figure class="poster">
-        <img src="../assets/card_v05_community_probes.png" alt="v0.5 Real-Scenario JEPA Probes: Push-T CALI, GUI Identity Shortcut, and Driving Bridge Occlusion VoE" />
-        <figcaption>
-          <strong>Figure 11 — Real-Scenario Probes (<code>P-01</code>, <code>P-02</code>):</strong> Zero-privilege <code>CALI</code> recovers <code>Push-T</code> plan-ranking <code>Kendall τ</code> (<code>0.284 → 0.549</code>) under 3 moving distractors; <code>Task-Grounded + CALI</code> fixes the <code>96%</code>-static GUI <code>3×3</code> cursor blindness (<code>R² −14.8 → +0.944</code>, <code>82%</code> SR); <code>GRU-JEPA (W=6)</code> tracks vehicles 100% hidden under an overpass (<code>VoE AUROC = 0.91–1.00</code>).
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_v05_behavioral_datamix.png" alt="Data-Mix Science I: Expert:Play Ratio, Narrow-Expert Hallucination Cliff, and Passive Video Mixing" />
-        <figcaption>
-          <strong>Figure 12 — Data-Mix Laws I &amp; II (<code>DM-01</code>, <code>DM-01b</code>):</strong> Training on <code>100%</code> narrow expert trajectories triggers a <strong><code>−98.2%</code> off-manifold hallucination cliff</strong>, whereas <code>30%–70%</code> Expert + Play is optimal. Mixing <code>90%</code> action-free passive video requires <code>IDM</code> warmup + <code>50:50</code> stratified batches (lifting zero-shot <code>CEM-L2</code> from <code>0.0% → 11.4%</code>).
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_v05_multidomain_datamix.png" alt="Data-Mix Science II: Multi-Domain Generalist Transfer, Action-Grounding, and Probe Gallery" />
-        <figcaption>
-          <strong>Figure 13 — Data-Mix Law III (<code>DM-02</code>, <code>DM-02b</code>):</strong> Balanced multi-domain mixing doubles <code>Push-T</code> SR (<code>11.4% → 25.7%</code>), while <code>IDM + CALI</code> grounding prevents high-motion driving scenes from erasing tiny GUI cursors (<code>R² 0.50 → 0.95</code>) and contact blocks (<code>R² 0.09 → 0.97</code>).
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="v06">
-      <h2>v0.6 Traditional Automatic Control vs. Reinforcement Learning vs. JEPA</h2>
-      <p>
-        <code>v0.6</code> (<a href="../docs/deep_dives/CONTROL_VS_RL_VS_JEPA.md">full report</a>) benchmarks privileged &amp; pixels-only <strong>Traditional Control</strong> (<code>PD</code>, <code>Hybrid-PD</code>, <code>Analytical MPPI</code>, <code>APF</code>, <code>Grid A*</code>, <code>Kalman Filter + MPC</code>, <code>Template FSM</code>) and <strong>Online/Offline RL</strong> (<code>Pixel-PPO</code>, <code>GRU-PPO</code>, <code>DrQ-SAC</code>, <code>State-SAC</code>, <code>Offline IQL</code>, <code>TD3+BC</code>, <code>Dueling-DDQN</code>) against <code>JEPA</code> across all 7 continuous &amp; discrete probes on both latency (<code>0.001 ms → 242 ms</code>) and closed-loop accuracy.
-      </p>
-
-      <figure class="poster">
-        <img src="../assets/card_v06_speed_accuracy_pareto.png" alt="v0.6 Speed vs Accuracy Pareto on Push-T, Same-Hue Camouflage Fragility, and RL Representation Starvation Proof" />
-        <figcaption>
-          <strong>Figure 14 — Speed–Accuracy Pareto &amp; RL Representation Starvation (<code>C-01</code>, <code>C-01b</code>):</strong> Clean <code>CV + MPPI</code> leads at <code>70.0% @ 3.7 ms</code> (<code>0</code> data) but collapses by <strong><code>−67.5 pts</code> (<code>2.5%</code>)</strong> under same-hue camouflage where <code>CALI-JEPA CEM</code> recovers <code>32.5%</code> (<code>13×</code>). Freezing <code>CALI-JEPA</code> lifts <code>20k</code> <code>Offline IQL</code> on <code>Two-Room</code> from <strong><code>0.0% → 57.5% @ 2.13 ms (470 Hz)</code></strong> in <code>10.3 s</code>.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_v06_safety_adaptation_pomdp.png" alt="v0.6 Zero-Shot Runtime Hazard Collisions, Destructive GUI RL Training, and Driving Occlusion Kalman vs RL vs JEPA" />
-        <figcaption>
-          <strong>Figure 15 — Runtime Safety, Destructive Exploration &amp; Occlusion POMDPs (<code>C-02</code>, <code>C-03</code>):</strong> <code>DrQ-SAC (80k)</code> crashes <code>90%</code> into an unseen runtime hazard vs. <code>20%</code> with zero-shot <code>JEPA + z_avoid</code>; online GUI RL triggers <code>61–135</code> live <code>[Delete]</code> clicks (<code>0%</code> SR) vs. <code>70%</code> clean / <code>42%</code> ad for <code>Grounded JEPA</code> (<code>0</code> traps); roadside crimson clutter drops <code>CV + Kalman + MPC</code> <code>100% → 62%</code> while <code>GRU-JEPA</code> leads at <code>82.0% @ 3.82 ms</code>.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_v06_discrete_and_decision_map.png" alt="v0.6 Discrete Reflex vs Tactical vs Combinatorial Showdown across Breakout, 2048, and Sokoban" />
-        <figcaption>
-          <strong>Figure 16 — Discrete Reflex → Tactical → Combinatorial Spectrum (<code>C-04</code>, <code>C-04c</code>):</strong> On reflex <code>Breakout</code>, <code>Classical CV+PD</code> (<code>12.28 @ 0.09 ms</code>) &amp; <code>PPO-100k</code> (<code>12.43 @ 1.88 ms</code>) beat <code>20k</code> <code>JEPA-TG</code> (<code>8.47</code>); on unseen combinatorial <code>Sokoban</code>, <code>PPO-100k</code> (<code>0%</code>) &amp; <code>DDQN-80k</code> (<code>2%</code>) hit a wall while <code>JEPA-TG Tree+LTT</code> reaches <strong><code>66.0% @ 15.9 ms</code></strong>.
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="v07">
-      <h2>v0.7 Open-Source JEPA &amp; Open-Jev Ecosystem, New Downstream Worlds &amp; 3-Pair Few-Shot ARC</h2>
-      <p>
-        <code>v0.7</code> (<a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md">full report</a>) expands <code>LatentLab</code> to <strong>14 closed-loop worlds</strong> with 3 new downstream tasks (<code>GranularSweep</code>, <code>ArticulatedLatch</code>, <code>4D ScrollModalGUI</code>) and compares open-source <code>LeWM</code>, <code>EB-JEPA</code>, Frozen <code>DINO-WM</code> (<code>facebook/dinov2-small</code>), and <code>Open-Jev / LeJudge</code> (<code>0.126 ms / 576 states</code>) head-to-head against Classical Control, RL, and <code>LatentLab v0.7 H-JEPA + HA-CALI</code>.
-      </p>
-
-      <figure class="poster">
-        <img src="../assets/card_v07_open_jepa_ecosystem.png" alt="v0.7 Open-Source JEPA Ecosystem Showdown on GranularSweep and ArticulatedLatch" />
-        <figcaption>
-          <strong>Figure 17 — Open-Source JEPA Ecosystem vs. Classical Control &amp; RL (<code>G-01</code>):</strong> Non-collapsed <code>LeWM</code> and <code>EB-JEPA</code> score <code>0.0%</code> under pure <code>CEM-L2</code> on non-convex pile sweeping and 2-stage locks. Under <code>+4</code> drifting debris, <code>Classical CV Flank-PD</code> collapses <code>35.0% → 0.0%</code> while <code>LatentLab v0.7 H-JEPA + HA-CALI</code> holds <strong><code>39.4%</code> zero-degradation particle bin coverage</strong>; on <code>ArticulatedLatch</code>, Policy-Anchored <code>DINO-WM</code> and <code>H-JEPA + Open-Jev</code> reach <strong><code>100.0%</code> (<code>0%</code> jam)</strong>.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_v07_open_jev_and_hacali.png" alt="v0.7 System-1 Open-Jev Constraint Plane, 4D ScrollModalGUI, and HA-CALI Belief-CEM Fix" />
-        <figcaption>
-          <strong>Figure 18 — System-1 <code>Open-Jev / LeJudge</code> (<code>0.13 ms</code>), 4D Modal GUI &amp; Occlusion Belief-CEM (<code>G-02</code>, <code>G-03</code>):</strong> (a) <code>Open-Jev</code> cuts zero-shot runtime hazard crashes <code>88% → 0%</code> while revealing why corridor topology changes still require global <code>Grid A*</code> (<code>100%</code>). (b) On <code>4D ScrollModalGUI</code>, Frozen <code>DINO-WM + Policy-CEM</code> hits <strong><code>95.0% @ 60.8 ms</code></strong> while <code>H-JEPA 0-Step</code> reaches <strong><code>72.5% @ 2.36 ms (423 Hz)</code></strong> (<code>0</code> training adware clicks vs. <code>DrQ-SAC</code>'s <code>90</code>). (c) Decoding occluded traffic belief via <code>Open-Jev</code> fixes spatial-token occlusion blurring on <code>Driving + Clutter</code> (<strong><code>16.0% → 100.0%</code> SR, <code>0.0%</code> crash @ <code>9.09 ms</code></strong>) while keeping <strong><code>52.5%</code> on <code>Push-T Camouflage</code></strong>.
-        </figcaption>
-      </figure>
-
-      <figure class="poster">
-        <img src="../assets/card_v07_fewshot_arc_and_2box.png" alt="v0.7 Few-Shot 3-Pair ARC-AGI Rule Induction and Hard 2-Box Sokoban" />
-        <figcaption>
-          <strong>Figure 19 — Official-Format 3-Pair Few-Shot <code>ARC-AGI</code> Rule Induction &amp; Hard 2-Box <code>Sokoban</code> (<code>G-04</code>, <code>G-03</code>):</strong> With <strong>zero access to <code>test_output</code></strong>, batched 3-pair latent cross-consistency reaches <strong><code>94.7% @ 27.5 ms</code></strong> (<code>111×</code> faster than <code>Qwen3.5-2B</code>, <code>+16 pts</code> over 1-pair at <code>H=3</code>), while <code>Qwen3.5 × JEPA</code> lifts <code>H=3</code> to <strong><code>88.0%</code></strong>. On 50 unseen <code>2-Box Sokoban</code> puzzles, <code>JEPA Tree+LTT</code> (<code>20k</code>) reaches <strong><code>78.0% @ 14.5 ms</code></strong> vs. <code>0.0%</code> for <code>PPO-80k</code> &amp; <code>DDQN-60k</code>.
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="roadmap">
-      <h2>Honest 4× H200 Scaling Boundary &amp; Community TODO Roadmap</h2>
-      <div class="callout">
-        <p>
-          <strong>What 4× H200 Proved vs. What Needs Community Co-Scaling:</strong> A single 4-GPU node cleanly isolates collapse phase boundaries, behavioral data-mix cliffs, Euclidean cost-misalignment, and <code>Open-Jev</code> safety boundaries across 14 controlled worlds. However, <strong>4 GPUs cannot pretrain 1B+ video encoders on 10<sup>6</sup> hours of video, scale across multi-robot <code>Open-X / ManiSkill3</code> farms, host 500 concurrent 1080p <code>OSWorld / BrowserGym</code> VMs, or engineer sub-<code>3 ms</code> fused Triton/CUDA-Graph spatial-CEM kernels alone</strong>.
-        </p>
-        <p>
-          See <a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md"><code>docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md</code></a> to claim open tracks <code>SCALE-01</code>–<code>SCALE-06</code> and <code>PLUGIN-01</code>–<code>PLUGIN-04</code>.
-        </p>
+      <div class="card">
+        <h3 data-en>3. Moat B: Millisecond Parallel Search</h3>
+        <h3 data-zh>3. 护城河 B：毫秒级并行死锁与 Few-Shot 规则搜索</h3>
+        <p data-en><code>B=128</code> rollouts in <code>3.25 ms</code> (<code>4.4×–34×</code> faster than pixel Diffusion/AR) solve 2-Box Sokoban at <code>78.0%</code> (RL = <code>0%</code>) and 3-Pair Few-Shot ARC-AGI (<code>12-op DSL</code>) at <code>94.7% @ 27.5 ms</code>.</p>
+        <p data-zh>单次推演 128 条未来仅 <code>3.25 ms</code>，在 RL 全军覆没（<code>0%</code>）的未见双箱推箱子上达 <code>78.0%</code>，零接触答案的 3-Pair ARC 归纳（<code>12-op DSL</code>）达 <code>94.7% @ 27.5 ms</code>。</p>
       </div>
-    </section>
+      <div class="card">
+        <h3 data-en>4. Moat C: Curing RL Starvation &amp; Verifying VLMs</h3>
+        <h3 data-zh>4. 护城河 C：治愈离线 RL 表征饥饿 + VLM 物理验算</h3>
+        <p data-en>20k pixel Offline IQL scores <code>0.0%</code> on Two-Room. Freezing a 20k JEPA encoder lifts Latent-IQL to <code>57.5% @ 2.13 ms (470 Hz)</code> in <code>10.3 s</code>, and lifts <code>Qwen3.5</code> ARC <code>H=3</code> to <code>88.0%</code>.</p>
+        <p data-zh>2 万步纯像素离线 IQL 得 <code>0%</code>；冻结 JEPA 编码器训 <code>10.3 秒</code>即达 <code>57.5% @ 470 Hz</code>，并与 <code>Qwen3.5</code> 互补将 <code>H=3</code> 组合推理推至 <code>88.0%</code>。</p>
+      </div>
+    </div>
 
-    <section id="reproduce">
-      <h2>Reproduce on a Single GPU (&lt;4 GB VRAM for Micro Benchmarks)</h2>
-      <pre>git clone https://github.com/WayneJin0918/LatentLab.git
-cd LatentLab && pip install -e ".[dev,bench]" && pytest -v tests/
+    <figure>
+      <img src="../assets/card_v06_speed_accuracy_pareto.png" alt="Classical Control vs RL vs JEPA Speed-Accuracy Pareto" />
+      <figcaption data-en><strong>Figure 13 — Speed–Accuracy Pareto &amp; RL Representation Starvation.</strong> Left/Center: Exact regime boundary where Classical Control gives way to action-grounded JEPA under camouflage. Right: Frozen JEPA encoder cures 20k Offline IQL starvation (<code>0% → 57.5% @ 470 Hz</code>).</figcaption>
+      <figcaption data-zh><strong>图 13 — 速度-准确率帕累托与离线 RL 表征饥饿隔离验证。</strong>干净几何传统自控占优；同色伪装下动作接地 JEPA 反超 13–21 倍；冻结 JEPA 编码器瞬间救活 2 万步离线 IQL（<code>0% → 57.5% @ 470 Hz</code>）。</figcaption>
+    </figure>
 
-# Run closed-loop pixel benchmarks, 4-way showdown, ablations &amp; stress tests
-python scripts/run_tiny_benchmarks.py --task arc
-python scripts/run_paradigm_showdown.py --mode flow
-python scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-2B --n-tasks 80
-python scripts/run_bestpaper_ablations.py --group A
-python scripts/run_bestpaper_ablations.py --group B
-python scripts/run_entropy_and_horizon.py --mode entropy
-python scripts/run_entropy_and_horizon.py --mode horizon
-python scripts/figures/render_bestpaper_figures.py</pre>
-    </section>
+    <figure>
+      <img src="../assets/card_v07_fewshot_arc_and_2box.png" alt="3-Pair Few-Shot ARC-AGI Rule Induction and 2-Box Sokoban" />
+      <figcaption data-en><strong>Figure 18 — 3-Pair Few-Shot ARC-AGI Rule Induction &amp; Hard 2-Box Sokoban.</strong> Batched 3-pair latent cross-consistency eliminates 1-pair program aliasing (<code>+16 pts</code> at <code>H=3</code> for <code>+3.8 ms</code>) with zero access to <code>test_output</code>.</figcaption>
+      <figcaption data-zh><strong>图 18 — 官方格式 3-Pair Few-Shot ARC-AGI 规则归纳与未见双箱 Sokoban。</strong>3 对示例联合潜空间一致性搜索仅增加 <code>3.8 ms</code> 即消除单示例规则歧义（<code>H=3</code> 提升 <code>+16 pts</code>）。</figcaption>
+    </figure>
 
-    <footer>
-      <span>Latent Journey · Fixed-Budget Fair World-Model Bench · Apache 2.0</span>
-      <span><a href="https://github.com/WayneJin0918/LatentLab">github.com/WayneJin0918/LatentLab</a></span>
-    </footer>
+    <h2 id="what-jepa">
+      <span data-en>3. Part II — What JEPA? (The 75% Usage Fix vs. 25% Next-Gen Architecture Frontier)</span>
+      <span data-zh>3. 第二部分 — What JEPA？（75% 打开方式修复 vs. 25% 下一代架构硬伤）</span>
+    </h2>
+
+    <figure>
+      <img src="../assets/card_v07_open_jepa_ecosystem.png" alt="Open-Source JEPA Ecosystem Showdown" />
+      <figcaption data-en><strong>Figure 16 — Open-Source JEPA Showdown.</strong> Minimalist 2-term JEPAs (<code>LeWM</code>, <code>EB-JEPA</code>) have healthy rank (<code>eRank 22–148</code>) yet score <code>0.0%</code> under pure Euclidean <code>CEM-L2</code>. Policy-anchoring flips Frozen <code>DINO-WM</code> to <code>95%–100%</code> on UI/locks, while scratch <code>H-JEPA + HA-CALI</code> doubles particle coverage under debris.</figcaption>
+      <figcaption data-zh><strong>图 16 — 开源极简 JEPA vs 冻结 DINO-WM vs 动作接地 H-JEPA。</strong>不坍塌 ≠ 能用欧氏距离规划；绑上策略先验锚定使同一冻结 <code>DINO-WM</code> 从 <code>0% → 95%</code>（4D UI），而动作接地 <code>HA-CALI</code> 在多颗粒碰撞上领先 <code>DINO-WM</code> <code>2.3×</code>。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../assets/card_latent_pretrain_rl.png" alt="Policy-Prior Trust Region vs Unanchored Dyna Reward Hacking" />
+      <figcaption data-en><strong>Figure 8 — The LLM RLHF Trust-Region Parallel.</strong> Without a policy-prior anchor, 3-step Dyna imagination hacks world-model errors (imagined return <code>0.942↑</code>, real score crashes <code>3.8×</code> to <code>4.11↓</code>). Adding a BC trust-region anchor makes the exact same checkpoint improve monotonically across <code>H=1→5</code> (<code>13.16 → 15.91</code>).</figcaption>
+      <figcaption data-zh><strong>图 8 — 与 LLM RLHF <code>KL</code> 锁同构的可信域定律。</strong>不加策略先验约束，3 步想象展开就会钻模型误差漏洞刷分（想象回报涨到 <code>0.942</code>，真实分暴跌 <code>3.8×</code> 到 <code>4.11</code>）；加上策略先验锚定后，同一个模型随 <code>H=1→5</code> 真实性能单调上升（<code>13.16 → 15.91</code>）。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../assets/card_v07_open_jev_and_hacali.png" alt="Open-Jev Constraint Plane and Belief-CEM" />
+      <figcaption data-en><strong>Figure 17 — 0.13 ms Open-Jev Constraint Plane &amp; Occluded Belief-CEM.</strong> Belief-space <code>Open-Jev</code> bypasses spatial patch mean-blurring on occluded traffic (<code>16% → 100%</code> SR, <code>0%</code> crash @ <code>9.1 ms</code>), while <code>Two-Room</code> corridor blockage proves hard constraints need global topological waypoints (<code>NEXT-04</code>).</figcaption>
+      <figcaption data-zh><strong>图 17 — 0.13 ms Open-Jev 极速约束面与遮挡信念规划。</strong>在信念态解码安全约束直接将遮挡路口成功率从 <code>16%</code> 拉满至 <code>100%</code>（<code>0%</code> 碰撞），同时揭示拓扑封路需结合全局航点规划（<code>NEXT-04</code>）。</figcaption>
+    </figure>
+
+    <h2>
+      <span data-en>4. Reproduce or Challenge Any Result in 60 Seconds</span>
+      <span data-zh>4. 60 秒本地复现与打擂入口</span>
+    </h2>
+
+    <pre>git clone https://github.com/WayneJin0918/LatentLab.git
+cd LatentLab &amp;&amp; pip install -e ".[dev]"
+
+# List all 19 merged baselines (7 families), 14 probes &amp; headline findings
+python scripts/run_latent_journey.py --list --summary
+python scripts/run_latent_journey.py --smoke-all
+pytest -v tests/</pre>
+
+    <div class="cta-bar">
+      <div>
+        <strong data-en>Ready to tackle the remaining 25% next-gen JEPA bottlenecks?</strong>
+        <strong data-zh>想认领剩下 25% 的下一代 JEPA 架构攻关或提交「破壁探针」？</strong>
+        <div style="font-size:14px;color:var(--ink-2);" data-en>Explore <code>NEXT-01..05</code> (1-GPU core tracks) and <code>SCALE-01..04</code> under our 4-Lock Fair Comparison Protocol.</div>
+        <div style="font-size:14px;color:var(--ink-2);" data-zh>查看单卡可跑的 <code>NEXT-01..05</code> 核心架构课题、<code>SCALE-01..04</code> 多卡接力与「四锁公平对比协议」。</div>
+      </div>
+      <a class="btn" href="collaborator_board.html">
+        <span data-en>Open Interactive Roadmap Board →</span>
+        <span data-zh>打开交互式路线图看板 →</span>
+      </a>
+    </div>
   </main>
+
+  <script>
+    document.getElementById("langToggle").addEventListener("click", () => {
+      document.body.classList.toggle("zh");
+    });
+    document.querySelectorAll("#filterPills .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filterPills .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.cat;
+        document.querySelectorAll("#scoreTable tbody tr").forEach((row) => {
+          row.style.display = (cat === "all" || row.dataset.cat === cat) ? "" : "none";
+        });
+      });
+    });
+  </script>
 </body>
 </html>

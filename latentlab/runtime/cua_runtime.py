@@ -1,4 +1,4 @@
-"""Real-time Skydive desktop execution runtime powered by LatentLab JEPA."""
+"""Real-time desktop CUA execution runtime powered by Latent Journey JEPA."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ class CUAEvent(IntEnum):
 
 
 @dataclass
-class SkydiveAction:
+class DesktopCUAAction:
     x_norm: float
     y_norm: float
     scroll_dx: float
@@ -37,7 +37,7 @@ class SkydiveAction:
     requires_approval: bool = False
 
 
-class SkydiveRuntime:
+class DesktopCUARuntime:
     """Streaming real-time CUA controller with instant human-yield and safety gates."""
 
     def __init__(
@@ -68,7 +68,7 @@ class SkydiveRuntime:
         self,
         z_curr: torch.Tensor,
         z_goal: torch.Tensor,
-    ) -> Optional[SkydiveAction]:
+    ) -> Optional[DesktopCUAAction]:
         """Produce next desktop action from current spatial latent z_curr (1, 1, S, D)."""
         if self.yielded_to_human:
             return None
@@ -93,10 +93,9 @@ class SkydiveRuntime:
 
         latency_ms = (time.perf_counter() - t0) * 1000.0
         event = CUAEvent(evt_id % len(CUAEvent))
-        # High-authority actions (key press / drag) can be gated by caller approval UI
         requires_approval = event in (CUAEvent.KEY_PRESS, CUAEvent.DRAG)
 
-        return SkydiveAction(
+        return DesktopCUAAction(
             x_norm=float(cont[0]),
             y_norm=float(cont[1]),
             scroll_dx=float(cont[2]),

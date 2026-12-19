@@ -10,7 +10,7 @@
 
 ## 1. Master Speed Spectrum (`0.001 ms` to `242 ms` on H200)
 
-![Speed vs Accuracy Pareto & RL Representation Starvation](https://raw.githubusercontent.com/WayneJin0918/LatentLab/main/assets/card_v06_speed_accuracy_pareto.png)
+![Speed vs Accuracy Pareto & RL Representation Starvation](../../assets/card_v06_speed_accuracy_pareto.png)
 
 | Control Paradigm | Representative Method | Input Modality | Step Latency (`ms/step`) | Control Rate (`Hz`) | Data Budget | H200 Train Time |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -55,7 +55,7 @@ Raw artifacts: [`benchmarks/v06_C01_pusht_control_rl_jepa.json`](../../benchmark
 
 ## 3. Continuous Control Showdown II: Runtime Safety, Destructive GUI RL & Driving Occlusion (`C-02`, `C-03`, `C-03b`)
 
-![Runtime Hazard Avoidance, GUI Destructive RL & Driving Occlusion](https://raw.githubusercontent.com/WayneJin0918/LatentLab/main/assets/card_v06_safety_adaptation_pomdp.png)
+![Runtime Hazard Avoidance, GUI Destructive RL & Driving Occlusion](../../assets/card_v06_safety_adaptation_pomdp.png)
 
 Raw artifacts: [`benchmarks/v06_C02_tworoom_hazard_and_gui.json`](../../benchmarks/v06_C02_tworoom_hazard_and_gui.json) · [`benchmarks/v06_C03_driving_occlusion_control_rl_jepa.json`](../../benchmarks/v06_C03_driving_occlusion_control_rl_jepa.json) · [`benchmarks/v06_C03b_driving_no_cali_ablation.json`](../../benchmarks/v06_C03b_driving_no_cali_ablation.json)
 
@@ -102,7 +102,7 @@ Raw artifacts: [`benchmarks/v06_C02_tworoom_hazard_and_gui.json`](../../benchmar
 
 ## 4. Discrete Reflex → Tactical → Combinatorial Spectrum (`C-04`, `C-04c`)
 
-![Discrete Reflex vs Tactical vs Combinatorial Showdown](https://raw.githubusercontent.com/WayneJin0918/LatentLab/main/assets/card_v06_discrete_and_decision_map.png)
+![Discrete Reflex vs Tactical vs Combinatorial Showdown](../../assets/card_v06_discrete_and_decision_map.png)
 
 Raw artifacts: [`benchmarks/v06_C04_discrete_arcade_and_latency_matrix.json`](../../benchmarks/v06_C04_discrete_arcade_and_latency_matrix.json) · [`benchmarks/v06_C04c_discrete_task_grounded_jepa.json`](../../benchmarks/v06_C04c_discrete_task_grounded_jepa.json)
 

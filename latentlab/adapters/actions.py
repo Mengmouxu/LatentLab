@@ -1,4 +1,4 @@
-"""Unified cross-embodiment action adapters for Robotics, Gaming, and CUA (Skydive)."""
+"""Unified cross-embodiment action adapters for Robotics, Gaming, and Desktop CUA."""
 
 from __future__ import annotations
 

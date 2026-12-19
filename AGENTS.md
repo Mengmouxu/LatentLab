@@ -1,9 +1,9 @@
 # AGENTS.md — Coding Agent Onboarding for Latent Journey (`v0.8.0`)
 
 > Read this file first, then read:
-> 1. [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) (Flagship two-question synthesis merging all 7 baseline families across 14 probes + 9 preliminary theses)
-> 2. [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) (`4× H200` scaling boundary, `NEXT-01`–`NEXT-05` single-GPU algorithmic TODOs, `SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04` community tracks, and the 4-Lock Fair Comparison Protocol)
-> 3. [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) (65-experiment reproducibility ledger & `docs/deep_dives/` appendices).
+> 1. [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) (Merged 7-family baselines across 14 probes, 9 preliminary conclusions, and the `NEXT-01`–`NEXT-05` / `SCALE-01`–`SCALE-04` roadmap)
+> 2. [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) (Unified CLI, wave-to-script repro map, 4-Lock Fair Comparison Protocol, and 3 extension recipes)
+> 3. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (64-experiment reproducibility ledger & 4 wave deep-dives).
 
 ## 1. Repository Identity (Locked)
 - **Project Name:** **Latent Journey** (`v0.8.0`, Apache-2.0; Python packages `latent_journey` and backward-compatible `latentlab`).
@@ -14,7 +14,7 @@
 1. **Scientific Honesty, Provenance & Scaling Boundary:**
    - Clearly label training provenance: **100% from-scratch** (`MicroJEPA`, `ContinuousControlJEPA`, `MinimalOpenJEPA` [`LeWM` / `EB-JEPA`], `HazardAwareHJEPA`, `FlowDiff-WM`, `VQ-AR`, `PPO`, `DrQ-SAC`, `IQL`), **frozen pretrained vision backbone + scratch predictor** (`DINOWMWorldModel` [`facebook/dinov2-small`], Macro `321.1M` [`facebook/vjepa2-vitg-fpc64-384`]), **VLM** (`Qwen3.5-2B` zero-shot & `S-06` LoRA-SFT), and **Classical Control** (privileged state vs zero-training RGB CV).
    - Distinguish the two ARC protocols clearly: **`Goal-Conditioned ARC-Ops`** (`v0.2`–`v0.4`, given `(x_0, x_goal)`) vs **`3-Pair Few-Shot ARC Rule Induction`** (`v0.7` `G-04`, given 3 `(input_k, output_k)` demo pairs + unseen `test_input`, zero access to `test_output`, over the 12-operator DSL).
-   - Always label `LIBERO` / `ViZDoom` / `Mind2Web+AC` numbers as **offline held-out metrics**, and explicitly state the **`4× H200` scaling boundary** (why multi-node pretraining, `Open-X`/`ManiSkill3`, live `OSWorld`/`BrowserGym` VMs, `Waymax`, and `<3 ms` compiled spatial-CEM kernels are open `SCALE-01`–`SCALE-06` community tracks).
+   - Always label `LIBERO` / `ViZDoom` / `Mind2Web+AC` numbers as **offline held-out metrics**, and explicitly state the **`4× H200` scaling boundary** (why multi-node pretraining, `Open-X`/`ManiSkill3`, live `OSWorld`/`BrowserGym` VMs, `Waymax`, and `<3 ms` compiled spatial-CEM kernels are open `NEXT-05` & `SCALE-01`–`SCALE-04` community tracks).
 2. **Never evaluate JEPA health by Step-1 L1, `eRank`, OR `isotropy` alone:**
    - Dead encoders (`mean_std = 0.0002`) can fake `eRank = 57–69` and `isotropy = 0.92–0.97`. Use `CollapseGuard` (`latentlab/models/jepa_ecosystem.py`) and closed-loop control SR.
 3. **Never commit secrets, `.pt`/`.safetensors` checkpoints, `data_cache/`, large videos, or hardcoded personal paths** (`/pfs/`, `/root/.cache/`, `/home/`).
@@ -28,7 +28,7 @@
 ## 3. Verified Local Checks & Commands
 ```bash
 # Mandatory before every commit (CPU-fast, <6s)
-ruff check latentlab/ tests/ scripts/
+ruff check latent_journey/ latentlab/ tests/ scripts/
 pytest -v tests/
 
 # Inspect configured LR & hyperparameter sweeps (CPU-safe)
@@ -42,5 +42,5 @@ python scripts/run_waveG_ecosystem_hjepa_and_fewshot.py --mode g04_fewshot_arc_i
 ```
 
 ## 4. Multi-Agent Workflow Contract
-1. Check `docs/COLLABORATOR_SYNC.md` §2 (**Experiment State Ledger**) and `docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md` §2 (`SCALE-01`–`SCALE-06`, `PLUGIN-01`–`PLUGIN-04`), and claim **one** `QUEUED` track before launching GPU jobs.
-2. Save raw JSON results to `benchmarks/`, update `docs/COLLABORATOR_SYNC.md`, and run `ruff` + `pytest` before committing.
+1. Check [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) §4 (`NEXT-01`–`NEXT-05`, `SCALE-01`–`SCALE-04`, `PLUGIN-01`) and [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) before launching GPU jobs.
+2. Save raw JSON results to `benchmarks/`, follow the 4-Lock Fair Protocol in [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md), and run `ruff` + `pytest` before committing.

@@ -1,27 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — Fixed-Setting JEPA Probes, Next TODOs &amp; Community Sync Board</title>
+  <title>Latent Journey — Next-Gen JEPA Roadmap &amp; Community Board (v0.8)</title>
   <style>
-    /* ============================================================
-       Luminous Editorial Theme (Epoch AI / Wenhao Chai Style)
-       Hanken Grotesk + JetBrains Mono, crisp white paper,
-       1px hairline dividers, Google Cobalt accents.
-       ============================================================ */
     @font-face {
       font-family: "Hanken Grotesk";
       src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
       font-weight: 100 900;
       font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Hanken Grotesk";
-      src: url("../assets/fonts/HankenGrotesk-Italic.ttf") format("truetype");
-      font-weight: 100 900;
-      font-style: italic;
       font-display: swap;
     }
     @font-face {
@@ -31,51 +19,49 @@
       font-style: normal;
       font-display: swap;
     }
-
     :root {
       --paper: #FFFFFF;
       --paper-2: #F8F9FA;
-      --paper-3: #F1F3F4;
       --ink: #202124;
       --ink-2: #3C4043;
       --ink-3: #5F6368;
       --rule: #DADCE0;
       --rule-2: #E8EAED;
       --accent: #1A73E8;
-      --accent-hover: #1967D2;
       --tint: #E8F0FE;
       --tint-ink: #0B57D0;
       --sage: #E6F4EA;
       --sage-ink: #137333;
       --amber: #FEF7E0;
       --amber-ink: #B06000;
-      --coral: #FCE8E6;
-      --coral-ink: #C5221F;
-      --purple: #F3E8FD;
-      --purple-ink: #7627BB;
-      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-      --max: 1060px;
-      color-scheme: light;
+      --max: 980px;
     }
-
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; overflow-x: clip; }
     body {
+      margin: 0;
       font-family: var(--font-sans);
       background: var(--paper);
       color: var(--ink);
       font-size: 15.5px;
-      line-height: 1.6;
+      line-height: 1.58;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
-
-    /* Sticky Top Navigation */
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 20;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--rule-2);
@@ -87,2205 +73,326 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
       flex-wrap: wrap;
+      gap: 12px;
     }
-    .brand-group { display: flex; align-items: center; gap: 10px; }
-    .brand {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .brand-sep { color: var(--rule); }
-    .brand-sub { font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      font-size: 13.5px;
-      font-weight: 500;
-    }
-    .nav a { color: var(--ink-3); text-decoration: none; transition: color 0.15s; }
-    .nav a:hover { color: var(--accent); }
-    .handle-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--paper-2);
-      border: 1px solid var(--rule);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12.5px;
-      color: var(--ink-3);
-    }
-    .handle-box input {
-      border: none;
-      background: transparent;
+    .brand { font-weight: 700; font-size: 16px; color: var(--ink); }
+    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav a { color: var(--ink-2); font-weight: 500; }
+    .lang-btn {
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--ink);
-      width: 112px;
-      outline: none;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--paper-2);
+      cursor: pointer;
+      font-weight: 600;
     }
-
-    main {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 36px 24px 88px;
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 34px 24px 72px; }
+    h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .lead { color: var(--ink-2); margin: 0 0 20px; max-width: 850px; }
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 18px 0 26px;
     }
-
-    .kicker-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stat-box {
+      border: 1px solid var(--rule-2);
+      background: var(--paper-2);
+      border-radius: 8px;
+      padding: 12px 15px;
+    }
+    .stat-box strong { font-family: var(--font-mono); font-size: 19px; display: block; }
+    .stat-box span { font-size: 13px; color: var(--ink-3); }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--tint);
-      color: var(--tint-ink);
-      white-space: nowrap;
-    }
-    .pill.sage { background: var(--sage); color: var(--sage-ink); }
-    .pill.amber { background: var(--amber); color: var(--amber-ink); }
-    .pill.coral { background: var(--coral); color: var(--coral-ink); }
-    .pill.purple { background: var(--purple); color: var(--purple-ink); }
-    .pill.quiet { background: var(--paper-3); color: var(--ink-2); }
-
-    h1 {
-      font-weight: 600;
-      font-size: clamp(27px, 3.6vw, 36px);
-      line-height: 1.18;
-      letter-spacing: -0.02em;
-      margin: 0 0 10px;
-      color: var(--ink);
-    }
-    .lead {
-      font-size: 16px;
-      line-height: 1.58;
-      color: var(--ink-2);
-      margin: 0 0 22px;
-      max-width: 86ch;
-    }
-
-    /* Two-Pillar Strategic Cards */
-    .pillar-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 760px) {
-      .pillar-grid { grid-template-columns: 1fr; }
-    }
-    .pillar-card {
-      background: var(--paper);
-      border: 1.5px solid var(--rule);
-      border-radius: 12px;
-      padding: 16px 18px;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-      text-align: left;
-    }
-    .pillar-card:hover { background: var(--paper-2); border-color: #BDC1C6; }
-    .pillar-card.active-p1 {
-      background: #F4F8FE;
-      border-color: var(--accent);
-    }
-    .pillar-card.active-p2 {
-      background: #FAF5FF;
-      border-color: var(--purple-ink);
-    }
-    .pillar-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .pillar-title {
-      font-size: 16.5px;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 0;
-    }
-    .pillar-q {
-      font-size: 13.5px;
-      color: var(--ink-2);
-      margin: 0 0 10px;
-      line-height: 1.5;
-    }
-    .pillar-stats {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-3);
-    }
-
-    /* KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 780px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .kpi-card {
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      border-radius: 10px;
-      padding: 13px 15px;
-    }
-    .kpi-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-3);
-      margin-bottom: 4px;
-    }
-    .kpi-value {
-      font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.2;
-    }
-    .kpi-sub { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
-
-    /* Sync Action Bar */
-    .sync-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px 16px;
-      background: #F8FAFE;
-      border: 1px solid #D3E3FD;
-      border-radius: 10px;
-      margin-bottom: 24px;
-    }
-    .sync-bar-left { font-size: 13.5px; color: var(--ink-2); }
-    .sync-bar-left strong { color: var(--tint-ink); }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, .btn {
-      font-family: var(--font-sans);
       font-size: 13px;
-      font-weight: 600;
-      border-radius: 8px;
-      padding: 7px 12px;
-      cursor: pointer;
-      border: 1px solid var(--rule);
-      background: var(--paper);
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      text-decoration: none;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-    button:hover, .btn:hover { background: var(--paper-2); border-color: #BDC1C6; }
-    button.primary, .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #FFFFFF;
-    }
-    button.primary:hover, .btn.primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-    button.ghost {
-      border-color: transparent;
-      background: transparent;
-      color: var(--ink-3);
-      padding: 5px 8px;
-    }
-    button.ghost:hover { background: var(--paper-3); color: var(--ink); }
-    button.danger-ghost {
-      border-color: transparent;
-      background: transparent;
-      color: var(--ink-3);
-      padding: 5px 8px;
-    }
-    button.danger-ghost:hover { background: var(--coral); color: var(--coral-ink); }
-
-    /* Editorial Tabs */
-    .tabs {
-      display: flex;
-      gap: 4px;
-      border-bottom: 1px solid var(--rule-2);
-      margin-bottom: 24px;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      border: none;
-      border-bottom: 2px solid transparent;
-      border-radius: 0;
-      background: transparent;
-      padding: 10px 15px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink-3);
-      margin-bottom: -1px;
-      white-space: nowrap;
-    }
-    .tab-btn:hover { background: transparent; color: var(--ink); }
-    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .tab-count {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 1px 7px;
+      font-weight: 500;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: var(--paper-3);
-      color: var(--ink-2);
-      margin-left: 4px;
-    }
-    .tab-btn.active .tab-count { background: var(--tint); color: var(--tint-ink); }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* Composer Form Card */
-    .composer {
-      background: var(--paper-2);
       border: 1px solid var(--rule);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-    }
-    .composer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--paper);
+      color: var(--ink-2);
       cursor: pointer;
     }
-    .composer-header h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--ink); }
-    .composer-body { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule-2); }
-    .composer-body.collapsed { display: none; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 720px) {
-      .form-grid, .form-grid-2 { grid-template-columns: 1fr; }
-    }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
-    .field input, .field select, .field textarea {
-      font-family: var(--font-sans);
-      font-size: 14px;
-      padding: 8px 11px;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
+    .pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 14px; }
+    @media (max-width: 540px) { .track-grid { grid-template-columns: 1fr; } }
+    .track {
+      border: 1px solid var(--rule-2);
+      border-radius: 9px;
+      padding: 16px 18px;
       background: var(--paper);
-      color: var(--ink);
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
-    .field textarea { min-height: 74px; resize: vertical; line-height: 1.5; }
-
-    /* Filter Bar */
-    .filter-bar {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
     }
-    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .filter-pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      border: 1px solid var(--rule);
-      background: var(--paper);
-      color: var(--ink-2);
-    }
-    .filter-pill.active {
-      background: var(--tint);
-      border-color: #A8C7FA;
-      color: var(--tint-ink);
-    }
-    .filter-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .filter-controls select, .filter-controls input {
-      font-family: var(--font-sans);
+    .track-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .tid { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--tint); color: var(--tint-ink); }
+    .tier { font-family: var(--font-mono); font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: var(--sage); color: var(--sage-ink); font-weight: 600; }
+    .tier.multi { background: var(--amber); color: var(--amber-ink); }
+    .track h3 { margin: 4px 0; font-size: 16.5px; }
+    .track p { margin: 0; font-size: 14px; color: var(--ink-2); }
+    .gate {
       font-size: 13px;
-      padding: 6px 10px;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      background: var(--paper);
-      color: var(--ink);
-      outline: none;
-    }
-    .filter-controls input { width: 185px; }
-
-    /* Cards (Defects & Sweeps) */
-    .card-list { display: flex; flex-direction: column; gap: 12px; }
-    .item-card {
-      background: var(--paper);
-      border: 1px solid var(--rule);
-      border-radius: 11px;
-      padding: 16px 18px;
-      transition: border-color 0.15s;
-    }
-    .item-card:hover { border-color: #BDC1C6; }
-    .item-card.is-done { background: var(--paper-2); opacity: 0.85; }
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .meta-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .mono-id {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink-2);
-      background: var(--paper-3);
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-    .card-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 4px 0 8px;
-      line-height: 1.38;
-    }
-    .item-card.is-done .card-title { text-decoration: line-through; color: var(--ink-3); }
-    .card-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 10px 0 12px;
-    }
-    @media (max-width: 720px) { .card-grid { grid-template-columns: 1fr; } }
-    .info-box {
       background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-    .info-box.result-box {
-      background: #F4FBF6;
-      border-color: #C3E6CB;
-      color: var(--ink);
-    }
-    .info-box-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-3);
-      margin-bottom: 4px;
-    }
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid var(--rule-2);
-      font-size: 12.5px;
-      color: var(--ink-3);
-    }
-    .card-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .upvote-btn { font-family: var(--font-mono); font-size: 12.5px; padding: 4px 10px; border-radius: 999px; }
-    .upvote-btn.voted { background: var(--tint); border-color: #A8C7FA; color: var(--tint-ink); }
-    .status-select {
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--rule);
-      background: var(--paper);
-      color: var(--ink-2);
-      cursor: pointer;
-    }
-    .status-select.st-Open, .status-select.st-Planned { background: #FFF8E1; border-color: #F6D47A; color: #8D5400; }
-    .status-select.st-Investigating, .status-select.st-Running { background: var(--tint); border-color: #A8C7FA; color: var(--tint-ink); }
-    .status-select.st-Fixed, .status-select.st-Done { background: var(--sage); border-color: #A8DAB5; color: var(--sage-ink); }
-    .status-select.st-WontFix { background: var(--paper-3); border-color: var(--rule); color: var(--ink-3); }
-
-    /* Comments */
-    .comments-wrap {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--rule);
-      display: none;
-    }
-    .comments-wrap.open { display: block; }
-    .comment-item {
-      background: var(--paper-2);
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 8px;
-      font-size: 13.5px;
-    }
-    .comment-meta { font-size: 12px; color: var(--ink-3); margin-bottom: 2px; font-family: var(--font-mono); }
-    .comment-form { display: flex; gap: 8px; margin-top: 8px; }
-    .comment-form input {
-      flex: 1;
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      padding: 7px 11px;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      outline: none;
-    }
-    .comment-form input:focus { border-color: var(--accent); }
-
-    /* TODO Items */
-    .todo-item {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 13px 16px;
-      border: 1px solid var(--rule-2);
-      border-radius: 10px;
-      margin-bottom: 9px;
-      background: var(--paper);
-    }
-    .todo-item.done { background: var(--paper-2); opacity: 0.78; }
-    .todo-left { display: flex; align-items: flex-start; gap: 11px; flex: 1; }
-    .todo-left input[type="checkbox"] {
-      width: 17px; height: 17px; margin-top: 3px;
-      accent-color: var(--accent); cursor: pointer;
-    }
-    .todo-title { font-size: 14.5px; font-weight: 500; color: var(--ink); }
-    .todo-item.done .todo-title { text-decoration: line-through; color: var(--ink-3); }
-    .todo-sub {
-      display: flex; gap: 8px; flex-wrap: wrap;
-      margin-top: 5px; font-size: 12px; color: var(--ink-3); font-family: var(--font-mono);
-    }
-
-    /* Tables & Callouts */
-    h2 {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      margin: 26px 0 12px;
-      color: var(--ink);
-    }
-    h2:first-child { margin-top: 0; }
-    .table-wrap {
-      overflow-x: auto;
-      margin-bottom: 22px;
-      border: 1px solid var(--rule-2);
-      border-radius: 10px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
-    tr:last-child td { border-bottom: none; }
-    th { background: var(--paper-2); font-weight: 600; color: var(--ink); white-space: nowrap; }
-    td.mono { font-family: var(--font-mono); font-size: 12.5px; }
-    tr.hl td { background: #F8FAFE; }
-    code {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      background: var(--paper-3);
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: var(--ink);
-    }
-    .callout {
-      background: #F8FAFE;
-      border: 1px solid #D3E3FD;
       border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      padding: 13px 16px;
-      margin: 0 0 20px;
-      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 0 6px 6px 0;
       color: var(--ink-2);
     }
-    .callout.warn {
-      background: #FEF7E0;
-      border-color: #F6D47A;
-      border-left-color: #B06000;
-    }
-    pre {
-      margin: 10px 0 20px;
-      padding: 14px 16px;
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      border-radius: 8px;
+    .track-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 13px; }
+    .claim-btn {
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.55;
-      overflow-x: auto;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      cursor: pointer;
     }
-
-    /* Modal & Toast */
-    .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(32, 33, 36, 0.42);
-      display: none; align-items: center; justify-content: center;
-      z-index: 60; padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--paper); border: 1px solid var(--rule);
-      border-radius: 12px; max-width: 800px; width: 100%; max-height: 85vh;
-      display: flex; flex-direction: column; padding: 20px 22px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-head h3 { margin: 0; font-size: 16.5px; }
-    .modal textarea {
-      width: 100%; flex: 1; min-height: 320px;
-      font-family: var(--font-mono); font-size: 12.5px;
-      padding: 12px; border: 1px solid var(--rule); border-radius: 8px;
-      background: var(--paper-2); color: var(--ink); margin-bottom: 12px;
-    }
-    .toast {
-      position: fixed; bottom: 24px; right: 24px;
-      background: var(--ink); color: #FFFFFF;
-      font-size: 13.5px; font-weight: 500;
-      padding: 10px 16px; border-radius: 9px;
-      opacity: 0; transform: translateY(10px); pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s; z-index: 80;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    footer {
-      margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule-2);
-      font-size: 13.5px; color: var(--ink-3);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    }
-    footer a { color: var(--accent); text-decoration: none; }
+    .claim-btn.claimed { background: var(--sage); color: var(--sage-ink); border-color: var(--sage-ink); font-weight: 600; }
+    h2 { font-size: 21px; margin: 38px 0 10px; padding-top: 20px; border-top: 1px solid var(--rule-2); }
+    .locks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    .lock { border: 1px solid var(--rule-2); border-radius: 8px; padding: 13px 15px; background: var(--paper-2); font-size: 13.8px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand-group">
-        <a class="brand" href="index.html">Latent Journey</a>
-        <span class="brand-sep">/</span>
-        <span class="brand-sub">Fixed-Setting Fair Comparison · Next TODOs · Community Sync</span>
-      </div>
+      <a class="brand" href="index.html">← Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">Roadmap &amp; Challenge Board</span></a>
       <nav class="nav">
-        <a href="index.html">Main Demo</a>
-        <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md">v0.7 Ecosystem Report</a>
-        <a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md">Dev Guide &amp; Scaling TODO</a>
-        <a href="../docs/COLLABORATOR_SYNC.md">Sync Doc (.md)</a>
-        <a href="https://github.com/WayneJin0918/LatentLab/issues" target="_blank" rel="noopener">GitHub Issues ↗</a>
-        <label class="handle-box" title="输入你的合作者代号，提交缺陷/参数搜索/评论/认领时自动记录">
-          <span>我是</span>
-          <input id="collabHandle" type="text" placeholder="@your-name" />
-        </label>
+        <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md"><span data-en>Conclusions &amp; Roadmap</span><span data-zh>核心结论与路线图</span></a>
+        <a href="../docs/DEVELOPER_GUIDE.md"><span data-en>Developer Guide</span><span data-zh>开发者指南</span></a>
+        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md"><span data-en>64-JSON Ledger</span><span data-zh>64 份 JSON 账本</span></a>
+        <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
       </nav>
     </div>
   </header>
 
-  <main>
-    <div class="kicker-row">
-      <span class="pill">Latent Journey · v0.8.0 (14 Fixed-Setting Probes)</span>
-      <span class="pill purple">Not SOTA-Chasing · Locked Budgets &amp; Fair Baselines</span>
-      <span class="pill sage">ruff 0 · pytest 11/11 · Cleaned &amp; Consolidated</span>
-      <span class="pill amber">4× H200 Scaling Boundary · Community Tracks Open</span>
-    </div>
-
-    <div class="callout">
-      <strong>Latent Journey 最新同步（固定 Setting 公平对比 + 下一代 JEPA 社区共建）：</strong>
-      项目已正式整理定名为 <strong>Latent Journey</strong>（<em>不刷 SOTA，在固定预算与公平对比下通过 14 类有意义的控制与推理任务探明未来 JEPA 该怎么做</em>）。详见 <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md"><code>JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md</code></a>（14 任务胜负版图与开源 <code>LeWM/EB-JEPA/DINO-WM/Open-Jev</code> 横评）与 <a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md"><code>DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md</code></a>（6 大下一代 JEPA 核心算法 TODO + 4 类低门槛社区参与通道）！
-    </div>
-
-    <h1>Latent Journey：固定 Setting 与公平对比下的下一代 JEPA 探路实验台</h1>
-    <p class="lead">
-      超越偏 toy 的早期 JEPA 设定，在真实应用驱动的控制场景（<code>Desktop CUA / Robotics / 3D FPS / MiniCraft3D / 2048 / ARC-Ops / Snake / Breakout</code>）中系统验证<strong>为什么做 JEPA</strong>与<strong>未来 JEPA 怎么做</strong>；实机桌面 OS 驱动与真实 MineRL-VPT 归为<strong>下游社区认领 Track</strong>。
+  <main class="wrap">
+    <h1 data-en>Next-Gen JEPA Roadmap &amp; Open Community Tracks</h1>
+    <h1 data-zh>下一代 JEPA 攻关路线图与社区共建看板</h1>
+    <p class="lead" data-en>
+      Waves A–G (<strong>64 verified JSON benchmarks</strong> across 14 closed-loop probes &amp; 19 merged baselines) are <strong>100% complete</strong> on our <code>4× H200</code> node. Below are the <strong>10 open next-gen architecture &amp; scaling tracks</strong> isolated directly by our negative results — ready for 1-GPU researchers and multi-GPU labs under the 4-Lock Fair Comparison Protocol.
+    </p>
+    <p class="lead" data-zh>
+      Waves A–G（覆盖 14 个闭环探针与 19 个合并基线的 <strong>64 份原始评测 JSON</strong>）已在本地 <code>4× H200</code> <strong>100% 跑通归档</strong>。以下 10 项开放课题直接对应实验剥离出的 <code>~25%</code> 架构硬伤与跨集群扩容需求，单张消费级显卡即可参与核心攻关。
     </p>
 
-    <!-- Two-Pillar Clickable Focus Banner -->
-    <section class="pillar-grid" aria-label="两大核心研究方向">
-      <button type="button" class="pillar-card" id="pillarCard1" data-pillar="P1_WHY">
-        <div class="pillar-head">
-          <h2 class="pillar-title">方向一 · 探索 JEPA 的定位</h2>
-          <span class="pill">回答：为什么做 JEPA？</span>
-        </div>
-        <p class="pillar-q">
-          锚定 JEPA 不可替代的生态位：毫秒级并行潜空间搜索（<code>B=128</code> 仅 <code>3.25 / 40.4 ms</code>）、与 VLM (<code>Qwen3.5</code>) 的 System 2 × System 1.5 互补闭环、以及跨桌面/机器人/Minecraft 通用底座。
-        </p>
-        <div class="pillar-stats" id="pillar1Stats">待解质疑 4 · 参数搜索 1 · TODO 6</div>
-      </button>
-
-      <button type="button" class="pillar-card" id="pillarCard2" data-pillar="P2_HOW">
-        <div class="pillar-head">
-          <h2 class="pillar-title">方向二 · 分析 JEPA 现有的问题</h2>
-          <span class="pill purple">回答：未来 JEPA 怎么做？</span>
-        </div>
-        <p class="pillar-q">
-          解剖并攻克 JEPA 当前硬伤：表征坍塌相变边界、稠密 (<code>2048</code>) vs 稀疏 (<code>Breakout/Snake</code>) 表征二象性、随机刷块退化 (<code>d=4</code>)、单帧 3D POMDP 盲区与 10+ 步多箱死锁。
-        </p>
-        <div class="pillar-stats" id="pillar2Stats">待解问题 8 · 参数搜索 5 · TODO 6</div>
-      </button>
-    </section>
-
-    <!-- Dynamic KPI Strip -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">待解决缺陷 / 质疑</div>
-        <div class="kpi-value" id="kpiOpenDefects">12</div>
-        <div class="kpi-sub" id="kpiP0Sub">含 3 项 P0 级硬伤</div>
+    <div class="status-strip">
+      <div class="stat-box">
+        <strong>64 / 64 DONE</strong>
+        <span data-en>Baseline waves A–G archived in <code>benchmarks/*.json</code></span>
+        <span data-zh>Waves A–G 全部 65 份 JSON 已锁定归档</span>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">参数搜索队列</div>
-        <div class="kpi-value" id="kpiSweeps">0 / 6</div>
-        <div class="kpi-sub" id="kpiSweepsSub">已跑完 4 组基线 + 6 组待扫</div>
+      <div class="stat-box">
+        <strong>6 Single-GPU Tracks</strong>
+        <span data-en><code>NEXT-01..05</code> &amp; <code>PLUGIN-01</code> (&lt;15 min on 1 GPU)</span>
+        <span data-zh><code>NEXT-01..05</code> 与 <code>PLUGIN-01</code> 单卡 15 分钟可跑</span>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">v0.4 TODO 进度</div>
-        <div class="kpi-value" id="kpiTodoProgress">0 / 12</div>
-        <div class="kpi-sub" id="kpiClaimedSub">0 项已被合作者认领</div>
+      <div class="stat-box">
+        <strong>4 Co-Scaling Relays</strong>
+        <span data-en><code>SCALE-01..04</code> (Foundation LoRA, ManiSkill3, BrowserGym, Waymax)</span>
+        <span data-zh><code>SCALE-01..04</code> 社区多卡扩容接力</span>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">当前本地协作修改</div>
-        <div class="kpi-value" id="kpiLocalEdits">0</div>
-        <div class="kpi-sub">自动本地持久化 · 一键导出同步</div>
-      </div>
-    </section>
-
-    <!-- Global Team Sync Bar -->
-    <div class="sync-bar">
-      <div class="sync-bar-left">
-        <strong>协作真相源说明：</strong>此页面为本地 <code>localStorage</code> 静态看板（队友打开不会自动实时互通）。要全员实时同步，请点击「发 GitHub Issue ↗」或「复制同步 Markdown」更新 <code>docs/COLLABORATOR_SYNC.md</code>，或导出 JSON 合并。
-      </div>
-      <div class="btn-row">
-        <button class="primary" id="btnExportMd">复制同步 Markdown</button>
-        <button id="btnBatchIssue">提交新缺陷到 GitHub ↗</button>
-        <button id="btnExportJson">导出 JSON</button>
-        <button id="btnImportJson">导入/合并 JSON</button>
-        <input id="fileImportJson" type="file" accept=".json" style="display:none" />
-        <button class="ghost" id="btnResetDefaults" title="清除本地改动并恢复到基线版本">重置基线</button>
+      <div class="stat-box">
+        <strong>40-LOC Probe PRs</strong>
+        <span data-en>CPU-only "JEPA-Breaker" tasks welcome anytime</span>
+        <span data-zh>零显卡门槛：40 行代码提交「破壁诊断小任务」</span>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="defects" role="tab">
-        缺陷与质疑看板 <span class="tab-count" id="tabCountDefects">12</span>
-      </button>
-      <button class="tab-btn" data-tab="sweeps" role="tab">
-        参数搜索矩阵 <span class="tab-count" id="tabCountSweeps">6</span>
-      </button>
-      <button class="tab-btn" data-tab="todos" role="tab">
-        v0.4 TODO 认领板 <span class="tab-count" id="tabCountTodos">12</span>
-      </button>
-      <button class="tab-btn" data-tab="progress" role="tab">
-        实验全景进度 <span class="tab-count">v0.1–v0.3</span>
-      </button>
-      <button class="tab-btn" data-tab="provenance" role="tab">
-        From-Scratch vs SFT 边界 <span class="tab-count">必读</span>
-      </button>
+    <div class="pills" id="boardFilters">
+      <button class="pill active" data-f="all" type="button">All Open Tracks (10)</button>
+      <button class="pill" data-f="1gpu" type="button">1-GPU Core Research (6)</button>
+      <button class="pill" data-f="scale" type="button">Multi-GPU Scaling Relays (4)</button>
+      <button class="pill" data-f="what" type="button">What JEPA (Architecture)</button>
+      <button class="pill" data-f="why" type="button">Why JEPA (Systems &amp; Benchmarks)</button>
     </div>
 
-    <!-- ================= TAB 1: INTERACTIVE DEFECTS ================= -->
-    <section class="tab-panel active" id="panel-defects">
-      <div class="composer">
-        <div class="composer-header" id="toggleComposer">
-          <h3>＋ 提交新缺陷 / 定位质疑 / 改进建议（合作者直接填写）</h3>
-          <button type="button" class="primary" id="btnToggleComposer">展开填写</button>
-        </div>
-        <form class="composer-body collapsed" id="defectForm">
-          <div class="form-grid">
-            <div class="field" style="grid-column: span 2;">
-              <label for="fTitle">缺陷 / 质疑标题 *</label>
-              <input id="fTitle" type="text" required placeholder="例如：高分辨率 16x16 潜空间网格能否消除 2048 数字识别短板？" />
-            </div>
-            <div class="field">
-              <label for="fDirection">所属研究大方向 *</label>
-              <select id="fDirection">
-                <option value="P1_WHY">方向一 · 探索 JEPA 定位 (Why JEPA)</option>
-                <option value="P2_HOW" selected>方向二 · 分析 JEPA 现有问题 (How Next-Gen)</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="field">
-              <label for="fSeverity">严重度 *</label>
-              <select id="fSeverity">
-                <option value="P0">P0 — 阻塞 / 审稿硬伤</option>
-                <option value="P1" selected>P1 — 核心算法 / 系统短板</option>
-                <option value="P2">P2 — 参数/统计/工程优化</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fCategory">细分类别</label>
-              <select id="fCategory">
-                <option value="评测公平性">评测公平性</option>
-                <option value="范式定位">范式定位</option>
-                <option value="算法/表征">算法/表征</option>
-                <option value="参数搜索">参数搜索</option>
-                <option value="搜索/随机性">搜索/随机性</option>
-                <option value="3D/POMDP">3D/POMDP</option>
-                <option value="长程规划">长程规划</option>
-                <option value="真实系统/MC">真实系统/MC</option>
-                <option value="统计/稳定性">统计/稳定性</option>
-                <option value="交互模态">交互模态</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fSweepRef">关联参数搜索 / 文件路径（可选）</label>
-              <input id="fSweepRef" type="text" placeholder="如 S-01 或 benchmarks/showdown_2048_all.json" />
-            </div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="fDesc">详细现象 / 证据 / 为什么重要 *</label>
-              <textarea id="fDesc" required placeholder="写清具体指标、审稿人可能如何质疑、或复现中发现的瓶颈..."></textarea>
-            </div>
-            <div class="field">
-              <label for="fFix">建议解决方向 / 参数扫描思路</label>
-              <textarea id="fFix" placeholder="建议怎么修？需要扫哪些超参或做哪组对照实验？"></textarea>
-            </div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="fAuthor">提出人</label>
-              <input id="fAuthor" type="text" placeholder="@alice" />
-            </div>
-            <div class="field" style="justify-content: flex-end; align-items: flex-end; flex-direction: row; gap: 8px;">
-              <button type="button" id="btnCancelComposer">收起</button>
-              <button type="submit" class="primary">添加到看板</button>
-            </div>
-          </div>
-        </form>
+    <div class="track-grid" id="trackContainer"></div>
+
+    <h2>
+      <span data-en>The 4-Lock Fixed-Setting Fair Comparison Protocol</span>
+      <span data-zh>所有 PR 统一遵循的「四锁固定 Setting 公平协议」</span>
+    </h2>
+    <div class="locks">
+      <div class="lock">
+        <strong data-en>1. Data &amp; Budget Parity</strong><strong data-zh>1. 锁死样本与交互预算</strong><br/>
+        <span data-en>Offline runs lock identical <code>18k–20k</code> transition buffers; online RL discloses exact live steps (<code>20k/50k/100k</code>).</span>
+        <span data-zh>离线方法共用同一份 <code>1.8 万–2 万</code>步混合轨迹；在线 RL 明确标注真实交互步数。</span>
       </div>
-
-      <div class="filter-bar">
-        <div class="filter-pills" id="dirFilterPills">
-          <button class="filter-pill active" data-dir="ALL">全部方向</button>
-          <button class="filter-pill" data-dir="P1_WHY">方向一 · Why JEPA</button>
-          <button class="filter-pill" data-dir="P2_HOW">方向二 · How Next-Gen</button>
-        </div>
-        <div class="filter-controls">
-          <select id="filterSeverity">
-            <option value="ALL">全部严重度</option>
-            <option value="P0">仅 P0 硬伤</option>
-            <option value="P1">仅 P1 核心</option>
-            <option value="P2">仅 P2 优化</option>
-          </select>
-          <select id="filterStatus">
-            <option value="ALL">所有状态</option>
-            <option value="Open">Open</option>
-            <option value="Investigating">Investigating</option>
-            <option value="Fixed">Fixed</option>
-            <option value="Won't Fix">Won't Fix</option>
-          </select>
-          <select id="sortDefects">
-            <option value="severity">按严重度排序</option>
-            <option value="votes">按投票数排序</option>
-            <option value="newest">按最新提交排序</option>
-          </select>
-          <input id="searchDefects" type="search" placeholder="搜索关键词 / ID / S-01..." />
-        </div>
+      <div class="lock">
+        <strong data-en>2. Explicit Provenance Tag</strong><strong data-zh>2. 明确标注主干来源</strong><br/>
+        <span data-en>Distinguish <code>From-Scratch</code>, <code>Frozen Pretrained Backbone</code> (<code>DINOv2</code>/<code>V-JEPA 2</code>), <code>VLM</code>, and <code>Classical</code>.</span>
+        <span data-zh>严格区分从头训练、冻结预训练视觉主干、VLM（零样本/LoRA）与传统自控。</span>
       </div>
-
-      <div class="card-list" id="defectList"></div>
-    </section>
-
-    <!-- ================= TAB 2: PARAMETER SEARCH MATRIX ================= -->
-    <section class="tab-panel" id="panel-sweeps">
-      <div class="callout">
-        <strong>参数搜索定位：</strong>不做盲目炼丹，每一组搜索（<code>S-01</code>~<code>S-06</code>）都精准回答一个科学问题——要么界定 <strong>JEPA vs VLM/Diffusion 的 Pareto 定位边界（方向一）</strong>，要么找到 <strong>打破坍塌/二象性/随机退化/POMDP/死锁的下一代架构甜点区（方向二）</strong>。
+      <div class="lock">
+        <strong data-en>3. Latency + Crash + Collapse</strong><strong data-zh>3. 延迟 + 安全 + 坍塌全账单</strong><br/>
+        <span data-en>Report <code>SR ± CI</code>, <code>ms/step &amp; Hz</code>, <code>train/eval crashes</code>, and <code>CollapseGuard</code> (<code>Fake-eRank</code> check).</span>
+        <span data-zh>同时汇报成功率、单步延迟、训练/测试期碰撞误触次数，以及 <code>CollapseGuard</code> 指标。</span>
       </div>
-
-      <div class="composer">
-        <div class="composer-header" id="toggleSweepComposer">
-          <h3>＋ 新增参数搜索 / 超参扫描实验（合作者可自由追加）</h3>
-          <button type="button" class="primary" id="btnToggleSweepComposer">展开新增</button>
-        </div>
-        <form class="composer-body collapsed" id="sweepForm">
-          <div class="form-grid">
-            <div class="field" style="grid-column: span 2;">
-              <label for="sTitle">参数搜索名称 *</label>
-              <input id="sTitle" type="text" required placeholder="例如：Predictor 深度与宽度 Scaling 扫描 (layers × d_model)" />
-            </div>
-            <div class="field">
-              <label for="sDirection">所属大方向 *</label>
-              <select id="sDirection">
-                <option value="P1_WHY">方向一 · 探索 JEPA 定位 (Why)</option>
-                <option value="P2_HOW" selected>方向二 · 分析现有问题 (How)</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="sGrid">搜索空间 / 超参网格 *</label>
-              <input id="sGrid" type="text" required placeholder="例如：alpha_task ∈ {0.0, 0.05, 0.1, 0.25, 1.0}, grid ∈ {8x8, 16x16}" />
-            </div>
-            <div class="field">
-              <label for="sBudget">预计算力与验收指标</label>
-              <input id="sBudget" type="text" placeholder="例如：2048 ≥ 4,800 且 Breakout ≥ 13.5 · 2× H200 (6h)" />
-            </div>
-          </div>
-          <div class="field" style="margin-bottom: 12px;">
-            <label for="sQuestion">要回答的科学问题 *</label>
-            <textarea id="sQuestion" required placeholder="这组参数搜索跑完后，能帮我们下什么硬核结论？"></textarea>
-          </div>
-          <div class="btn-row" style="justify-content: flex-end;">
-            <button type="submit" class="primary">添加到参数搜索矩阵</button>
-          </div>
-        </form>
+      <div class="lock">
+        <strong data-en>4. First-Class Negative Results</strong><strong data-zh>4. 负结果享受一等公民待遇</strong><br/>
+        <span data-en>Clean negative JSONs under locked budgets are merged into the main tables and credited directly.</span>
+        <span data-zh>在锁死预算下证伪热门方案或暴露新失效模式的 JSON 同样合入主表并署名致谢。</span>
       </div>
-
-      <h2>v0.4 待跑 / 进行中核心参数搜索（交互式更新状态 &amp; 记录最优超参）</h2>
-      <div class="card-list" id="sweepList" style="margin-bottom: 28px;"></div>
-
-      <h2>已完成基线参数扫描（v0.1 – v0.3 Verified）</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>扫描项</th>
-              <th>方向</th>
-              <th>已扫空间</th>
-              <th>核心结论与最优值</th>
-              <th>Raw JSON</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>ARC 推理宽搜 `beam_width`</strong></td>
-              <td><span class="pill">方向一 · Why</span></td>
-              <td class="mono">beam ∈ {1, 2, 4, 8, 16, 24}</td>
-              <td>Exact Solve <code>45.0% → 96.2%</code>，单题延迟平直维持 <code>~29 ms</code></td>
-              <td class="mono">showdown_jepa_scaling.json</td>
-            </tr>
-            <tr>
-              <td><strong>并行批量 `B` × 分辨率吞吐</strong></td>
-              <td><span class="pill">方向一 · Why</span></td>
-              <td class="mono">B ∈ {1, 8, 32, 64, 128} @ 64px / 384px</td>
-              <td><code>64px B=128: 3.25 ms</code>；<code>384px B=128: 40.4 ms</code>（快 Diffusion 3.8–23.9×）</td>
-              <td class="mono">showdown_batch_scaling.json</td>
-            </tr>
-            <tr>
-              <td><strong>树深 `d` &amp; 步长 `H` 扫描</strong></td>
-              <td><span class="pill purple">方向二 · How</span></td>
-              <td class="mono">2048 d∈{1..4}; Sokoban d∈{3,4}; ARC H∈{1..5}</td>
-              <td>2048 <code>d=3</code> 峰值 <code>3,772</code>，<code>d=4</code> 随机退化 <code>3,461</code>；ARC <code>H≥3</code> 反超 Diffusion</td>
-              <td class="mono">v03_search_innovations.json</td>
-            </tr>
-            <tr>
-              <td><strong>`task_grounded` &amp; `noop_cos`</strong></td>
-              <td><span class="pill purple">方向二 · How</span></td>
-              <td class="mono">task_grounded ∈ {False, True}; noop_cos ∈ {0.995, 1.01}</td>
-              <td>揭示稠密 (<code>False</code>) vs 稀疏 (<code>True</code> 暴涨 5.6–23×) 二象性；反射游戏须禁用 <code>noop_cos</code></td>
-              <td class="mono">v03_game_breakout.json</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ================= TAB 3: INTERACTIVE TODOS ================= -->
-    <section class="tab-panel" id="panel-todos">
-      <div class="composer">
-        <div class="composer-header" id="toggleTodoComposer">
-          <h3>＋ 新增 v0.4 协作任务（TODO）</h3>
-          <button type="button" id="btnToggleTodoComposer">展开添加</button>
-        </div>
-        <form class="composer-body collapsed" id="todoForm">
-          <div class="form-grid">
-            <div class="field" style="grid-column: span 2;">
-              <label for="tTitle">任务描述 *</label>
-              <input id="tTitle" type="text" required placeholder="例如：扫 alpha_task × 16x16 空间网格打破 2048/Breakout 二象性" />
-            </div>
-            <div class="field">
-              <label for="tDirection">所属研究方向</label>
-              <select id="tDirection">
-                <option value="P1_WHY">方向一 · 探索 JEPA 定位 (Why)</option>
-                <option value="P2_HOW" selected>方向二 · 分析现有问题 (How)</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-grid">
-            <div class="field">
-              <label for="tPriority">优先级</label>
-              <select id="tPriority">
-                <option value="P0">P0 — 核心阻塞</option>
-                <option value="P1" selected>P1 — 重点突破</option>
-                <option value="P2">P2 — 生态/稳定性</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="tEffort">预计工时 &amp; 算力</label>
-              <input id="tEffort" type="text" value="1.5d · 2× H200" />
-            </div>
-            <div class="field">
-              <label for="tOwner">负责人（可选）</label>
-              <input id="tOwner" type="text" placeholder="@unassigned" />
-            </div>
-          </div>
-          <div class="btn-row" style="justify-content: flex-end;">
-            <button type="submit" class="primary">添加 TODO</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="filter-bar">
-        <div class="filter-pills" id="todoDirPills">
-          <button class="filter-pill active" data-tdir="ALL">全部方向</button>
-          <button class="filter-pill" data-tdir="P1_WHY">方向一 · Why JEPA</button>
-          <button class="filter-pill" data-tdir="P2_HOW">方向二 · How Next-Gen</button>
-        </div>
-        <div class="filter-controls">
-          <select id="filterTodoPrio">
-            <option value="ALL">全部优先级</option>
-            <option value="P0">仅 P0</option>
-            <option value="P1">仅 P1</option>
-            <option value="P2">仅 P2</option>
-          </select>
-          <select id="filterTodoState">
-            <option value="ALL">全部状态</option>
-            <option value="PENDING">仅未完成</option>
-            <option value="DONE">仅已完成</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="todoList"></div>
-    </section>
-
-    <!-- ================= TAB 4: EXPERIMENT PROGRESS ================= -->
-    <section class="tab-panel" id="panel-progress">
-      <h2>方向一成果：JEPA 的定位与四范式受控擂台（Why JEPA?）</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Benchmark (4× H200, BF16)</th>
-              <th>JEPA (Ours)</th>
-              <th>FlowDiff-WM (16.7M)</th>
-              <th>VQ-AR GPT (15.3M)</th>
-              <th>Qwen3.5-2B (Zero-Shot)</th>
-              <th>Qwen3.5 × JEPA Hybrid</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="hl">
-              <td><strong>ARC-AGI (80 unseen)</strong></td>
-              <td class="mono"><strong>96.2% @ 30.7 ms</strong><br/>B=128: 3.25 ms</td>
-              <td class="mono">91.2% @ 336 ms<br/>(11× slower, 32.9 dB)</td>
-              <td class="mono">67.5% @ 996 ms<br/>(34× slower)</td>
-              <td class="mono">2.5% vis / 32.5% +Eng<br/>(496 ms)</td>
-              <td class="mono"><strong>92.5%</strong> (99.4% cell)<br/>53.8% 0-fallback</td>
-            </tr>
-            <tr>
-              <td><strong>2048 Stochastic (15 seeds)</strong></td>
-              <td class="mono">3,548–3,772 d=3 (14.2ms)<br/>Peak 10,172 / 1024块</td>
-              <td class="mono"><strong>5,178 d=2</strong> (31.8ms)<br/>→ d=3 drops 4,436 (65.9ms)</td>
-              <td class="mono">2,981 d=2<br/>(267 ms)</td>
-              <td class="mono">1,090<br/>(191 ms)</td>
-              <td class="mono">—</td>
-            </tr>
-            <tr>
-              <td><strong>Sokoban (40–60 unseen)</strong></td>
-              <td class="mono"><strong>42.5%–48.3%</strong><br/>(3.7–19.7 ms)</td>
-              <td class="mono">37.5%<br/>(36.0 ms)</td>
-              <td class="mono">0.0%<br/>(154 ms)</td>
-              <td class="mono">0.0%<br/>(197 ms)</td>
-              <td class="mono">—</td>
-            </tr>
-            <tr class="hl">
-              <td><strong>Real 384px CUA (Mind2Web)</strong></td>
-              <td class="mono">80.3% IDM / 78.0% Pol<br/><strong>0.48 ms</strong> (B=128: 40.4ms)</td>
-              <td class="mono">B=128 384px Diff:<br/>154–964 ms (3.8–24×)</td>
-              <td class="mono">~111 ms / step</td>
-              <td class="mono"><strong>85.0%</strong> (+Eng)<br/>205 ms (430× slower)</td>
-              <td class="mono">Sys-2 语义 +<br/>Sys-1.5 毫秒控制</td>
-            </tr>
-            <tr>
-              <td><strong>LIBERO / ViZDoom (384px 321M)</strong></td>
-              <td class="mono">LIBERO +13.5% 3-step / +17.1% MPPI<br/>ViZDoom +24.1% / 50.4% IDM</td>
-              <td class="mono">—</td>
-              <td class="mono">—</td>
-              <td class="mono">—</td>
-              <td class="mono">2,085–2,098 FPS<br/>(199–606ms MPPI)</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h2>方向二成果：JEPA 现有问题诊断与 v0.3 初步破局（How Next-Gen JEPA?）</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>诊断 / 破局模块</th>
-              <th>关键实测发现</th>
-              <th>原始 JSON</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>6-Variant 留一反坍塌消融</strong></td>
-              <td><code>full_jepa</code> 90.0% ±6.6 (eRank=14.5, GT-IDM=90.0%)；去 <code>VICReg+SIGReg</code> 掉到 <strong>70.0% (-20pts)</strong>；去 <code>EMA</code> eRank 塌到 <strong>4.1 (-3.5×)</strong>；去 <code>Decoupled GT-IDM</code> 跌至 <strong>37.5% (-52.5pts)</strong>；严重坍塌反而让 Step-1 L1 降低 2×–3×。</td>
-              <td class="mono">ablations_group_A/B.json</td>
-            </tr>
-            <tr>
-              <td><strong>H=1..5 交叉点 &amp; 失败归因</strong></td>
-              <td><code>H=4</code> JEPA <strong>87.5% (49.7ms)</strong> &gt; FlowDiff 75.0% (371ms) &gt; VQ-AR 55.0% (972ms)。160 题中 25 个失败样本里 <strong>80% (20/25) 是宽搜剪枝漏解</strong>，仅 20% 是模型漂移。</td>
-              <td class="mono">stress_horizon_and_taxonomy.json</td>
-            </tr>
-            <tr>
-              <td><strong>噪声压测 (σ=0→0.60)</strong></td>
-              <td>VQ-AR 崩溃 (67.5%→1.7%)；连续 FlowDiff 凭 L2 条件均值去噪竟与 JEPA 打平 (81.7–83.3%)，但慢 11×。</td>
-              <td class="mono">stress_visual_entropy.json</td>
-            </tr>
-            <tr class="hl">
-              <td><strong>v0.3 <code>LatentAStar-LTT</code></strong></td>
-              <td>零重训向量化 GPU 潜空间置换表：<strong>ARC H=5 从 62.5% → 75.0% (+12.5 pts)</strong>，剪枝 14.6% 重复态，H=1 提速 5.4× (48.2→8.9 ms)。</td>
-              <td class="mono">v03_search_innovations.json</td>
-            </tr>
-            <tr class="hl">
-              <td><strong>v0.3 <code>JEPA-V</code> 与稠密/稀疏二象性</strong></td>
-              <td>稀疏小物体暴涨：Breakout <strong>0.59 → 13.69 (23×)</strong>、Snake <strong>6.52 → 36.26 (5.6×, 75× Random)</strong>、3D MiniCraft <strong>-0.40 → 2.61 (+65% vs Random)</strong>；稠密 2048 仍由 Detached v0.2 (3,772) 胜过 JEPA-V (1,846)。</td>
-              <td class="mono">v03_game_*.json<br/>v03_jepa_v_2048.json</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ================= TAB 5: PROVENANCE MATRIX ================= -->
-    <section class="tab-panel" id="panel-provenance">
-      <div class="callout warn">
-        <strong>口径红线（写 Paper / Blog / Slides 必核对）：</strong>全仓库目前 <strong>0% Full SFT</strong>（没有任何一组模型做过全量 SFT）。请严格区分 <em>100% From-Scratch</em>、<em>Frozen Pretrained Backbone + Scratch Predictor</em> 与 <em>Pretrained Zero-Shot</em>。
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>模型 / 实验线</th>
-              <th>权重来源</th>
-              <th>监督信号细节</th>
-              <th>口径标签</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>MicroJEPA (13.9M) — ARC-AGI 搜索</strong></td>
-              <td>随机初始化（0 预训练权重）</td>
-              <td>纯自监督潜在动力学 <code>(x_t, a_t) → z_{t+1}</code> + 推理期 <code>L1(z, z_g)</code> 树搜索（无策略头）</td>
-              <td><span class="pill sage">100% From Scratch · Self-Sup</span></td>
-            </tr>
-            <tr>
-              <td><strong>MicroJEPA / JEPA-V — 2048 / Sokoban / Snake / Breakout / MiniCraft3D</strong></td>
-              <td>随机初始化（0 预训练权重）</td>
-              <td>自监督动力学 + 离线专家/随机混合轨迹上的 Policy(BC) / Value(MC) / Reward 头（无在线 RL）</td>
-              <td><span class="pill sage">100% From Scratch · Offline BC/V</span></td>
-            </tr>
-            <tr>
-              <td><strong>FlowDiff-WM (16.7M) / VQ-AR (15.3M) / 64.3M UNet</strong></td>
-              <td>随机初始化（0 预训练权重）</td>
-              <td>同数据集、同 64px/384px 分辨率、同优化预算下的受控公平对照基线</td>
-              <td><span class="pill">100% From Scratch · Baseline</span></td>
-            </tr>
-            <tr>
-              <td><strong>Macro 321M 三域模型 (LIBERO / ViZDoom / Mind2Web+AC)</strong></td>
-              <td>冻结 Meta <code>V-JEPA 2 ViT-g</code> + 从头训 321M Predictor</td>
-              <td>视觉 Encoder <strong>0 参数微调</strong>；321M 因果预测器与 IDM/Policy 在 5,883 条真实轨迹上从头训练</td>
-              <td><span class="pill purple">Frozen Backbone + Scratch Pred</span></td>
-            </tr>
-            <tr>
-              <td><strong>Qwen3.5-0.8B &amp; Qwen3.5-2B VLM</strong></td>
-              <td>官方预训练权重（未做任何 SFT/LoRA）</td>
-              <td>纯 Zero-Shot Prompt 推理；在 Hybrid 实验中作为零样本候选提议器接入 JEPA 验证（<strong>补 LoRA-SFT 见 D-01 / S-06</strong>）</td>
-              <td><span class="pill amber">Pretrained Zero-Shot (No SFT)</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h2>新人 5 分钟复现命令</h2>
-      <pre id="reproCmds">cd LatentLab &amp;&amp; pip install -e ".[dev,bench]" &amp;&amp; pytest -v tests/test_latentlab.py
-
-# 核心评测一键复现（微模型仅需 &lt;4 GB VRAM）
-python scripts/run_tiny_benchmarks.py --task arc
-python scripts/run_paradigm_showdown.py --mode flow
-python scripts/run_vlm_jepa_hybrid.py --vlm Qwen/Qwen3.5-2B --n-tasks 80
-python scripts/run_bestpaper_ablations.py --group A
-python scripts/run_bestpaper_ablations.py --group B
-python scripts/run_entropy_and_horizon.py --mode horizon
-python scripts/run_v03_innovations.py --mode all</pre>
-      <button id="btnCopyRepro">复制复现命令</button>
-    </section>
-
-    <footer>
-      <span>LatentLab Two-Pillar Research Sync · Apache 2.0 · Local-First Static Board</span>
-      <span><a href="../docs/COLLABORATOR_SYNC.md">docs/COLLABORATOR_SYNC.md</a> · <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">GitHub Repo ↗</a></span>
-    </footer>
+    </div>
   </main>
 
-  <!-- Markdown Export Modal -->
-  <div class="modal-backdrop" id="mdModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>导出的团队同步 Markdown（含两大方向缺陷、参数搜索进度与 TODO）</h3>
-        <button id="btnCloseModal">关闭</button>
-      </div>
-      <textarea id="mdModalText" readonly></textarea>
-      <div class="btn-row" style="justify-content: flex-end;">
-        <button class="primary" id="btnCopyModalText">复制到剪贴板</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
   <script>
-    (function () {
-      "use strict";
-
-      const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentLab/issues/new";
-      const STORAGE_KEY = "latentlab_collab_board_v7";
-      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v6";
-      const HANDLE_KEY = "latentlab_collab_handle_v1";
-
-      const DEFAULT_DEFECTS = [
-        {
-          id: "D-01", direction: "P1_WHY", severity: "P0", category: "评测公平性",
-          title: "缺少 LoRA-SFT 后的 Qwen3.5-2B 公平对比基线",
-          sweepRef: "S-06 · benchmarks/showdown_qwen35_multidomain.json",
-          desc: "当前 Qwen3.5-2B 全部为纯 Zero-Shot（ARC 32.5%、2048 1,090、Sokoban 0%）。顶会审稿人必然追问：如果把 Qwen3.5-2B 在同一批轨迹上做 LoRA-SFT，它的精度和延迟 Pareto 曲线与 JEPA 相比如何？",
-          fix: "执行参数搜索 S-06：在 4× H200 上跑 Qwen3.5-2B (r∈{8,16,32}) 同轨迹 SFT，公平对比最终精度、单步推理延迟与 Hybrid 路由阈值。",
-          status: "Investigating", author: "@core", owner: "@agent", votes: 6, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19", text: "Mitigated — S-06 done (r=16, 1,120 samples, 2 ep): ARC 5.0% @ 241.5ms, 2048 724.4 @ 206.8ms, Sokoban 7.5% @ 206.4ms. Larger SFT/RLVR budget queued as S-06b."}]
-        },
-        {
-          id: "D-02", direction: "P1_WHY", severity: "P0", category: "范式定位",
-          title: "ARC-Ops 评测暂非官方 ARC Prize Few-Shot 3-Pair 规则归纳",
-          sweepRef: "S-06 · scripts/run_tiny_benchmarks.py",
-          desc: "当前 Goal-Conditioned ARC-Ops 给定 z_goal 评测 12 种视觉算子的潜空间组合搜索（96.2% / H=5: 75.0%），并非官方 ARC Prize 给定 3 个 demo pair 盲猜隐藏变换规则。对外表述已诚实区分。",
-          fix: "构建真正回答「为什么需要 System 2 × System 1.5」的闭环：Qwen3.5 从 3 个 demo pair 归纳候选规则，MicroJEPA 在全部 demo pair 上验证潜空间一致性得分。",
-          status: "Open", author: "@core", owner: "", votes: 5, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        },
-        {
-          id: "D-03", direction: "P2_HOW", severity: "P0", category: "算法/表征",
-          title: "2048 清晰数字精度落后 FlowDiff d=2，且 JEPA-V 在 2048 反退化",
-          sweepRef: "S-00-s2 / WaveD-3 · benchmarks/sweep_fair_flowdiff_and_readout.json",
-          desc: "已通过公平调优与机制隔离彻底查明：MicroJEPA (8e-4, wu=0.10, wd=5e-2) 在 2048 d=3 达 5,242.9 (66.7% ≥512, 15.1ms)，Breakout 达 18.51；公平调优 FlowDiff (4e-4, wu=0.10) 为 5,532.4 @ 66.2ms (40% ≥512)，双方 CI 内打平且 JEPA 快 4.4×。WaveD-1 证实 Breakout 36× 落差源于缺少 policy 先验锚定。",
-          fix: "已闭环（见 docs/LATENT_SPACE_SCIENCE_REPORT.md）。",
-          status: "Fixed", author: "@core", owner: "@agent", votes: 5, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        },
-        {
-          id: "D-04", direction: "P2_HOW", severity: "P1", category: "搜索/随机性",
-          title: "2048 d=4 规划退化：确定性 Rollout 无法建模随机刷块",
-          sweepRef: "S-03 · benchmarks/sweep_S03_stochastic_2048.json",
-          desc: "已通过 S-03 批处理 WTA K=3 集成闭环：spread vs 误差校准 Pearson r=0.9619，oracle L1 降 11.6%；叠加 policy 先验锚定后 d=4 直接冲至 4,909.3 (peak 10,856, 53.3% ≥512, 19.6ms)。",
-          fix: "已闭环。",
-          status: "Fixed", author: "@core", owner: "@agent", votes: 4, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        },
-        {
-          id: "D-05", direction: "P2_HOW", severity: "P1", category: "3D/POMDP",
-          title: "MiniCraft3D 单帧编码器缺乏时序记忆（POMDP 盲区）",
-          sweepRef: "S-05 / WaveD-2 · benchmarks/sweep_S05_pomdp_minicraft.json",
-          desc: "无小地图真 POMDP 下 FrameStack n=2..8 仍为 -1.06..-1.69；GRU n=4 跃升至 +2.16（2.0 挖矿 20×，263 FPS），但打乱划分后的身后矿石探针 R² 仍为负 (-0.148 → -0.016)。",
-          fix: "后续 S-05b：引入显式 2D/3D 空间潜状态地图（SLAM-JEPA）。",
-          status: "Investigating", author: "@core", owner: "@agent", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19", text: "Partial: GRU n=4 boosts score to +2.16 (20x mined), but behind-camera ore R^2 remains negative (-0.016)."}]
-        },
-        {
-          id: "D-06", direction: "P2_HOW", severity: "P1", category: "长程规划",
-          title: "Sokoban 停滞在 45%：10+ 步多箱死锁搜不穿",
-          sweepRef: "S-04 / S-07 · benchmarks/sweep_S04_L02_mcts_metrics.json",
-          desc: "调优后 Sokoban Pol-1 升至 60.0%（21.3ms），但纯 L1(z, z_g) beam/LTT 仍为 0–1.7%（会惩罚「绕到箱子后面」的非单调步）。",
-          fix: "后续 S-04b：分层 H-JEPA + 子目标规划。",
-          status: "Investigating", author: "@core", owner: "@agent", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19", text: "Partial: tuned Sokoban Pol-1 reaches 60.0% (21.3ms), while pure L1(z,z_g) beam/LTT stalls at 0-1.7%."}]
-        },
-        {
-          id: "D-07", direction: "P1_WHY", severity: "P1", category: "真实系统/MC",
-          title: "桌面 CUA 实机 OS 驱动 & 真实 MineRL/VPT 数据尚未端到端闭环",
-          sweepRef: "latentlab/adapters/minecraft.py",
-          desc: "MineRLBridge、LiveMinecraftOSBridge 与 VPT JSONL 解析器已完成并通过单测，但尚未在真实 Java Minecraft 或 macOS/Linux 桌面上跑通端到端实机录屏控制演示。",
-          fix: "下载 OpenAI VPT / MineRL 真实轨迹微调 321M Macro JEPA，并接入 PipeWire / ScreenCaptureKit / DXGI 实机回环。",
-          status: "Open", author: "@core", owner: "", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        },
-        {
-          id: "D-08", direction: "P1_WHY", severity: "P2", category: "统计/稳定性",
-          title: "消融与多步评测仍为单随机种子，部分 95% CI 偏宽",
-          sweepRef: "benchmarks/ablations_group_A.json",
-          desc: "6-Variant 消融（40 题/组）与 H=1..5 目前仅单次训练种子，95% 置信区间宽度在 ±6.6% 到 ±15.1% 之间。",
-          fix: "在 4× H200 上对核心消融与 LTT-A* 补跑 3 个独立随机种子，汇报 mean ± std 与 paired bootstrap p-value。",
-          status: "Fixed", author: "@core", owner: "@agent", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: [{author: "@agent", time: "2026-12-19 00:53", text: "Completed 3-seed (42/123/2026) in benchmarks/stats_3seed_ablations.json: full 89.2±0.7%, -VICReg 70.9±2.6%, -Decoupled IDM GT-IDM 32.9±4.0%, -EMA eRank 4.2±0.2 (Pol1 jumps to 53.3% while Beam-24 drops to 82.9%!)."}]
-        },
-        {
-          id: "D-09", direction: "P2_HOW", severity: "P2", category: "统计/稳定性",
-          title: "反坍塌超参仍需人工盯盘，缺少自动坍塌熔断/自适应权重",
-          sweepRef: "S-02 · latentlab/models/micro_jepa.py",
-          desc: "高静态背景任务（桌面 CUA）与高频小物体任务（Breakout）对 CF-Margin、VICReg 和 noop_cos 敏感，目前依赖人工盯 eRank / min_std / GT-IDM。",
-          fix: "基于 S-02 相变扫描结果内置 CollapseGuard 回调：实时追踪 eRank、min_std 与线上 GT-IDM，低于阈值自动调节正则权重。",
-          status: "Open", author: "@core", owner: "", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        },
-        {
-          id: "D-10", direction: "P1_WHY", severity: "P1", category: "交互模态",
-          title: "缺少开放语言/语音指令到 z_goal 的通用投影适配器",
-          sweepRef: "S-06 · scripts/run_vlm_jepa_hybrid.py",
-          desc: "当前 Qwen3.5 × JEPA 仅在 ARC 离散 12 算子空间验证了耦合；桌面 CUA 与 Minecraft 尚未把自然语言指令直接投影成 V-JEPA 2 潜空间目标 z_goal。",
-          fix: "训练轻量 SigLIP / Qwen-Hidden → V-JEPA 2 z_goal 投影头，跑通真实 Mind2Web 自然语言目标驱动的 384px MPPI。",
-          status: "Open", author: "@core", owner: "", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        },
-        { id: "D-11", direction: "P2_HOW", severity: "P1", category: "参数搜索",
-          title: "缺少 α_task 连续插值与空间分辨率 (8×8→16×16) 参数搜索",
-          sweepRef: "S-01 · benchmarks/sweep_S01_2048_probes.json",
-          desc: "已完成 2048 与 Breakout 双域线性可读性扫描（α_task ∈ {0..1}, side ∈ {1,4,8,16}, dim ∈ {64,256,512}）。",
-          fix: "已闭环。",
-          status: "Fixed", author: "@core", owner: "@agent", votes: 3, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        },
-        {
-          id: "D-12", direction: "P2_HOW", severity: "P2", category: "参数搜索",
-          title: "缺少反坍塌正则相变图谱 (λ_vicreg × λ_cf × ema_tau)",
-          sweepRef: "S-00 / S-00b / S-02 · benchmarks/sweep_S02_phase_map.json",
-          desc: "已完成 Micro S-00/S-00-s2、Macro S-00b (lr=7.2e-4) 与 S-02 相变热力图，固化 v0.4 默认超参。",
-          fix: "已闭环。",
-          status: "Fixed", author: "@core", owner: "@agent", votes: 2, voted: false, custom: false, createdAt: "2026-12-18", comments: []
-        }
-      ];
-
-      const DEFAULT_SWEEPS = [
-        {
-          id: "S-00", direction: "P2_HOW", status: "Done",
-          title: "MicroJEPA LR / Warmup / Weight Decay → BS / Clip / EMA 调优",
-          grid: "18-trial screen: lr ∈ {1e-4..1.2e-3} × warmup ∈ {0..0.20} × wd ∈ {1e-3..1e-1} × bs ∈ {64,128,256} × clip=0.5 × ema ∈ {0.985,0.996}",
-          question: "现有脚本全写死 lr=4e-4 / warmup=0 / wd=1e-2；扫清真最优优化点，验证 ARC-Ops / 2048 / Breakout 是否欠调优。",
-          budget: "benchmarks/sweep_S00_micro_lr_optim.json · 2× H200 (24m)",
-          bestResult: "BEST lr8e4_wu10 (lr=8e-4, wu=0.10, wd=1e-2, betas=(0.9,0.95)): Beam-24=96.2%, GT-IDM=93.8%, eRank=40.9, Drift=1.36 (+5.0 pts & +10.6 eRank vs lr8e4_wu0). lr=1e-4 underfits (71.2%); lr=1.2e-3 stays stable (95.0%, eRank=45.6).", owner: "@agent", custom: false
-        },
-        {
-          id: "S-00b", direction: "P2_HOW", status: "Done",
-          title: "Macro 321M 三域 LR / Warmup / WD / Grad-Clip 调优",
-          grid: "lr ∈ {9e-5..2.4e-3} × wd ∈ {0.01,0.05} × warmup ∈ {0,50,100} × clip ∈ {0.5,0.8} + 全 1,454 条 normalize_latents() 复核",
-          question: "h200_4gpu.yaml 目前仅测了单点 lr=1.8e-4；确认 321M 零 NaN 下能否拉升 3-step gain 与 IDM 准确率。",
-          budget: "benchmarks/sweep_S00b_macro_normalized_verify.json · 1× H200",
-          bestResult: "BEST lr=7.2e-4 (4× 旧默认，零 NaN 至 2.4e-3): LIBERO g3 +9.08→+12.59% (+38.7%), ViZDoom g3 +21.65→+23.58%, Mind2Web+AC IDM 79.79→82.28%!", owner: "@agent", custom: false
-        },
-        {
-          id: "S-01", direction: "P2_HOW", status: "Done",
-          title: "任务梯度缩放 α_task × 空间网格分辨率 × 维度扫描（含线性可读性探针）",
-          grid: "α_task ∈ {0,0.05,0.2,0.5,1.0} × side ∈ {1,4,8,16} × dim ∈ {64,256,512} on 2048 & Breakout",
-          question: "定位 α_task、空间粒度、表征维度对线性状态可读性 R² 与闭环控制的影响。",
-          budget: "benchmarks/sweep_S01_{2048,breakout}_probes.json · 2× H200",
-          bestResult: "α:0→1 使 eRank 58→87 但 maxlog R² 0.779→0.630 (-15 pts); 2048 最优 side=4×4 (eRank 92.7, maxlog 0.779); dim=64 瓶颈 (0.618) vs 512 (0.746)。", owner: "@agent", custom: false
-        },
-        {
-          id: "S-02", direction: "P2_HOW", status: "Done",
-          title: "反坍塌正则相变边界网格搜索",
-          grid: "4×4 grid: λ_vicreg ∈ {0,0.05,0.25,1.0} × ema_decay ∈ {0,0.90,0.985,0.996}",
-          question: "精确画出 eRank / min_std / Val GT-IDM 的坍塌相变热力图，为 CollapseGuard 自动调节提供安全区间。",
-          budget: "benchmarks/sweep_S02_phase_map.json · 1× H200",
-          bestResult: "发现 EMA=0.90 死亡谷（全 λ 仅 0–3.3%！）；安全区 EMA≥0.985 & λ≥0.25，峰值 λ=1.0, EMA=0.996: 91.7%, eRank=39.8, drift=1.18。", owner: "@agent", custom: false
-        },
-        {
-          id: "S-03", direction: "P2_HOW", status: "Done",
-          title: "随机潜空间动力学 WTA K=3 集成与不确定性校准",
-          grid: "Det vs WTA K=3 avg vs pessimistic β∈{2,5} vs policy-anchored on 2048 d∈{2,3,4}",
-          question: "修复 2048 d=4 规划退化，检验多头潜空间集成的校准度。",
-          budget: "benchmarks/sweep_S03_stochastic_2048.json · 1× H200",
-          bestResult: "校准 Pearson r=0.9619 (oracle L1 -11.6%); WTA avg d=2/3 胜 det +44%/+27%; 叠加 policy 锚定后 d=4 达 4,909.3 (peak 10,856, 53.3%≥512, 19.6ms)!", owner: "@agent", custom: false
-        },
-        {
-          id: "S-04", direction: "P2_HOW", status: "Done",
-          title: "潜空间度量几何 (L-02)、LTT 去重 PR 与 LTT-A* vs MCTS 对比",
-          grid: "L1/L2/Cos/Whitened × dedup_cos ∈ {0.95..0.999} × MCTS (n_sim 64..192) on ARC H=5 & Sokoban",
-          question: "量化距离度量、LTT 误合并率、以及批处理 LTT-A* 对比串行 MCTS 的速度与精度。",
-          budget: "benchmarks/sweep_S04_L02_mcts_metrics.json · 1× H200",
-          bestResult: "L2/Cos (85% @ 52ms) > L1 (83.3% @ 86ms); dedup_cos=0.992 达 100% R / 0.35% FP; ARC H=5 LTT-A* 70% @ 160ms >> MCTS 45% @ 1,709ms。", owner: "@agent", custom: false
-        },
-        {
-          id: "S-05", direction: "P2_HOW", status: "Done",
-          title: "3D POMDP 时序记忆长度与结构扫描（无小地图 MiniCraft3D）",
-          grid: "single / FrameStack(2,4,8) / GRU(4,8,12) on draw_minimap=False",
-          question: "量化多帧时序记忆对无小地图 3D MiniCraft 的净收益及身后矿石记忆保留。",
-          budget: "benchmarks/sweep_S05_pomdp_minicraft.json + WaveD-2 · 1× H200",
-          bestResult: "FrameStack 全负 (-1.06..-1.69, 0.1 挖矿); GRU n=4 达 +2.16 (2.0 挖矿 20×, 263 FPS); 身后探针 R² -0.148→-0.016。", owner: "@agent", custom: false
-        },
-        {
-          id: "S-06", direction: "P1_WHY", status: "Done",
-          title: "Qwen3.5-2B LoRA-SFT 公平基线（r=16, 1,120 样本, 2 epochs）",
-          grid: "ARC-Ops (60), 2048 (10, cap 120), Sokoban (40)",
-          question: "验证同域 LoRA-SFT 后的 VLM 精度与延迟前沿。",
-          budget: "benchmarks/sweep_S06_qwen35_lora_pareto.json · 1× H200 (860s)",
-          bestResult: "ARC 5.0% @ 241.5ms · 2048 724.4 @ 206.8ms (peak 1,136) · Sokoban 7.5% @ 206.4ms（仍慢于 JEPA 10–14×）。", owner: "@agent", custom: false
-        },
-        {
-          id: "S-07", direction: "P2_HOW", status: "Done",
-          title: "Pretrain → Action-SFT → Online DAgger & Dyna Reward-Hacking 消融",
-          grid: "stage ∈ {scratch_bc, pretrain→sft, dagger_r1/r2} × H ∈ {1,2,3,5} × anchor ∈ {False,True}",
-          question: "验证 LLM 的 Pretrain→SFT→RL 能否套用到 JEPA 并量化想象奖励黑客。",
-          budget: "benchmarks/sweep_S07_pretrain_sft_rl.json · 1× H200",
-          bestResult: "Pretrain+SFT 16.04 胜 Scratch BC 12.33 (+30%); 无过滤 DAgger 回退 (13.85); 无锚点 H=3 黑客 (imag 0.94↑ / real 4.11↓) vs BC 锚定 15.73–15.91!", owner: "@agent", custom: false
-        },
-        {
-          id: "S-08", direction: "P2_HOW", status: "Done",
-          title: "2026 前沿对比：Exact Cramér–Wold SIGReg (LeWM) vs VICReg+EMA+CF",
-          grid: "Unreg / VICReg-noEMA / SIGReg(0.05,0.20)-noEMA / SIGReg(0.10)+EMA / VICReg+EMA+CF on Clean/Noisy ARC & Breakout",
-          question: "检验 SIGReg 能否无需 EMA 防坍塌并兼顾噪声与稀疏游戏。",
-          budget: "benchmarks/sweep_S08_latent_regularizers.json · 1× H200",
-          bestResult: "SIGReg(0.10)+EMA 综合最佳: Clean 95.0% / Noisy 92.5% / Breakout 15.99 (peak 27), eRank 55.8; 揭露假 eRank 57–69 (std=0.0002) 陷阱！", owner: "@agent", custom: false
-        },
-        {
-          id: "P-01/02", direction: "P2_HOW", status: "Done",
-          title: "v0.5 社区最关心的 4 类真实场景微缩探针 (Push-T + 动态干扰 / Stateful GUI / Driving 高架桥遮挡 VoE / Two-Room)",
-          grid: "Clean vs Moving Distractors × Std SIGReg vs CALI × Single-Frame vs GRU(W=6) × Pure CEM-L2 vs Policy-CEM",
-          question: "复现并修复 2026 CALI 动态干扰劫持、96% 静态 GUI 3×3 光标恒等捷径失明、桥洞遮挡恒常性 VoE 与欧氏绕墙陷阱。",
-          budget: "benchmarks/v05_P01_*.json & v05_P02_*.json · 2× H200",
-          bestResult: "零特权 CALI 让干扰下 Push-T block_xy R² 翻倍 (0.23→0.46)、Kendall τ 恢复 0.549、BC 翻 3 倍; GUI 光标 R² -14.8→+0.944 (82% SR); 桥下遮挡车 VoE AUROC 0.91–1.00!", owner: "@agent", custom: false
-        },
-        {
-          id: "DM-01", direction: "P2_HOW", status: "Done",
-          title: "Data-Mix 定律 I & II：Expert:Play 配比曲线 × 10% 标签 + 90% 无动作被动视频混合",
-          grid: "Expert:Play ∈ {0:100, 10:90, 30:70, 70:30, 100:0} + {10% Labeled, Cold 10:90 IDM, Staged 50:50 Warm-IDM, 100% Oracle}",
-          question: "量化 100% 窄专家的反事实幻觉悬崖，以及如何在少动作标签下安全混入 90% 被动无动作视频。",
-          budget: "benchmarks/v05_DM01*.json · 1× H200",
-          bestResult: "100:0 窄专家触发 -98.2% OOD 幻觉悬崖 (BC 57.1→42.9%)，30:70–70:30 为黄金区; 两阶段 IDM 预热 + 50:50 分层采样消除 3.2× 伪标漂移，零样本 CEM-L2 从 0% 跃升至 11.4% (达全标 80%)!", owner: "@agent", custom: false
-        },
-        {
-          id: "DM-02", direction: "P2_HOW", status: "Done",
-          title: "Data-Mix 定律 III：多域通用混合 (Push-T + GUI + Driving) 与视觉尺度霸权修复",
-          grid: "Specialists vs Skewed 15:15:70 vs Uniform 33:33:33 vs Temp τ=0.5 + Per-Domain SIGReg ± IDM/CALI",
-          question: "把高动态驾驶、96% 静态 GUI 与精细接触操作混进同一模型时，如何消除负迁移与视觉尺度霸权？",
-          budget: "benchmarks/v05_DM02*.json · 1× H200",
-          bestResult: "偏斜 15:15:70 致 -47% 负迁移 (15.2%)；均匀 33:33:33 解锁正迁移 (Push-T 11.4→25.7%, 均值 31.4% > 专家 28.6%)；IDM+CALI 防止大目标驾驶吞噬小光标/T块 (R² 0.09/0.50 → 0.97/0.95)!", owner: "@agent", custom: false
-        },
-        {
-          id: "C-01..04", direction: "P1_WHY", status: "Done",
-          title: "v0.6 传统自控 (PD/MPPI/Grid-A*/Kalman+MPC) vs 强化学习 (PPO/GRU-PPO/DrQ-SAC/IQL/TD3+BC/DDQN) vs JEPA 速度与准确率全量横评",
-          grid: "7 场景 (Push-T 3 干扰态 / Two-Room 零样本禁区 / GUI 广告与破坏点击 / Driving 遮挡杂波 / Breakout / 2048 / Sokoban) × 0.001ms–242ms 延迟谱",
-          question: "正面回答为什么不直接用零训练 >1kHz 的传统自控或单步 ~2ms (500Hz) 的 RL，诚实划定三者胜负边界与互补关系。",
-          budget: "benchmarks/v06_C01*.json ~ v06_C04*.json · 4× H200",
-          bestResult: "干净色块下传统自控完胜 (Clean Push-T CV+MPPI 70%@3.7ms, Clean Driving KF+MPC 100%@0.27ms, Breakout CV+PD 12.28@0.09ms & PPO-100k 12.43@1.88ms)；但同色伪装使 CV+MPPI 崩 -67.5pts (70→2.5%, CALI-JEPA 保 32.5%)，路边红杂波使 KF+MPC 掉至 62% (GRU-JEPA 82%@3.8ms 零训练撞车 vs SAC 7,800 次撞车)，GUI 在线 RL 0% 且误点 135 次 [Delete] (Grounded JEPA 70%/42% 零踩雷)，Sokoban RL 0–2% vs JEPA 66%，且 Frozen JEPA+IQL 10s 内将离线 IQL 从 0% 拉至 57.5%@470Hz!", owner: "@agent", custom: false
-        }
-      ];
-
-      const DEFAULT_TODOS = [
-        { id: "T-01", direction: "P1_WHY", priority: "P0", title: "[S-06] 跑 Qwen3.5-2B LoRA-SFT 参数搜索 (r=16, 1,120 样本已完成首轮; 更大预算见 S-06b)", effort: "1.5d · 4× H200", owner: "@agent", done: true, custom: false },
-        { id: "T-02", direction: "P1_WHY", priority: "P0", title: "实现 ARC Few-Shot 3-Pair Hybrid：Qwen3.5 归纳规则提议 + MicroJEPA 潜空间一致性打分", effort: "2d · 1× H200", owner: "", done: false, custom: false },
-        { id: "T-03", direction: "P1_WHY", priority: "P0", title: "补跑 3-seed 核心留一消融 + H=1..5 Paired Bootstrap 显著性检验，更新 BESTPAPER_EVALUATION.md", effort: "0.5d · 4× H200", owner: "@agent", done: true, custom: false },
-        { id: "T-04", direction: "P1_WHY", priority: "P1", title: "训练 SigLIP / Qwen → V-JEPA 2 z_goal 投影层，跑通自然语言目标驱动 Mind2Web 384px MPPI", effort: "2d · 2× H200", owner: "", done: false, custom: false },
-        { id: "T-05", direction: "P1_WHY", priority: "P2", title: "拉取 OpenAI VPT / MineRL 真实轨迹微调 321M Macro JEPA，并接入 PipeWire/ScreenCaptureKit 实机桌面 CUA 驱动", effort: "3d · 4× H200", owner: "", done: false, custom: false },
-        { id: "T-06", direction: "P1_WHY", priority: "P2", title: "整理公开发布包：HuggingFace Checkpoints + 一键复现 Docker / Colab + 更新版 Paper/Blog", effort: "1d · Local", owner: "", done: false, custom: false },
-        { id: "T-07", direction: "P2_HOW", priority: "P0", title: "[S-01] 执行 α_task × 空间网格分辨率 (1..16) × 维度 (64..512) 参数搜索 + 线性可读性探针", effort: "1.5d · 2× H200", owner: "@agent", done: true, custom: false },
-        { id: "T-08", direction: "P2_HOW", priority: "P1", title: "[S-03] 实现 WTA K=3 随机潜空间集成并校准 Pearson r=0.962 + policy 锚定 2048 d=4 达 4,909.3", effort: "2d · 1× H200", owner: "@agent", done: true, custom: false },
-        { id: "T-09", direction: "P2_HOW", priority: "P1", title: "[S-05] 实现 Multi-Frame Temporal MicroJEPA (GRU n=4..12) 跑通无小地图 MiniCraft3D；待 SLAM-JEPA (S-05b)", effort: "1.5d · 1× H200", owner: "@agent", done: false, custom: false },
-        { id: "T-10", direction: "P2_HOW", priority: "P1", title: "[S-04] 完成 LTT-A* vs MCTS 与 L-02 度量/去重扫描；待分层 H-JEPA 突破 Sokoban (S-04b)", effort: "3d · 2× H200", owner: "@agent", done: false, custom: false },
-        { id: "T-11", direction: "P2_HOW", priority: "P1", title: "[S-02] 执行反坍塌正则相变网格搜索 (λ_vicreg × ema_tau)，揭露 EMA=0.90 死亡谷", effort: "1d · 4× H200", owner: "@agent", done: true, custom: false },
-        { id: "T-12", direction: "P2_HOW", priority: "P2", title: "基于 S-02 相图实现 CollapseGuard 自动诊断回调与自适应正则调度器 (micro_jepa.py & train_ddp.py)", effort: "1d · 1× GPU", owner: "", done: false, custom: false }
-      ];
-
-      function deepCopy(obj) { return JSON.parse(JSON.stringify(obj)); }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.defects) && Array.isArray(parsed.sweeps) && Array.isArray(parsed.todos)) {
-              return parsed;
-            }
-          }
-          // Gracefully migrate custom user additions from v1 if present
-          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-          const fresh = {
-            defects: deepCopy(DEFAULT_DEFECTS),
-            sweeps: deepCopy(DEFAULT_SWEEPS),
-            todos: deepCopy(DEFAULT_TODOS),
-            editCount: 0
-          };
-          if (legacyRaw) {
-            const leg = JSON.parse(legacyRaw);
-            if (Array.isArray(leg.defects)) {
-              leg.defects.filter(d => d.custom).forEach(d => {
-                if (!fresh.defects.some(x => x.id === d.id)) {
-                  d.direction = d.direction || "P2_HOW";
-                  d.sweepRef = d.sweepRef || d.evidenceFile || "";
-                  fresh.defects.unshift(d);
-                }
-              });
-            }
-          }
-          return fresh;
-        } catch (e) {
-          return { defects: deepCopy(DEFAULT_DEFECTS), sweeps: deepCopy(DEFAULT_SWEEPS), todos: deepCopy(DEFAULT_TODOS), editCount: 0 };
-        }
+    const TRACKS = [
+      {
+        id: "NEXT-01", tier: "1× GPU", tags: ["1gpu", "what"],
+        enTitle: "Object-Slot / Particle-Graph & SE(2) Latent JEPA",
+        zhTitle: "对象槽 / 粒子图与 SE(2) 旋转等变潜空间 JEPA",
+        enDesc: "8×8 spatial grids blur permutation-invariant pucks on GranularSweep and erase sub-patch Push-T angle (θ R² = -14.7).",
+        zhDesc: "解决 8×8 空间特征图抹平多颗粒集合（GranularSweep）与刚体旋转角（Push-T θ R² = -14.7）的硬伤。",
+        gate: "Locked 18k transitions: GranularSweep (+4 Debris) full-pile SR 7.5% → >40% (0% clutter drop); Push-T Camouflage 52.5% → >75%.",
+        files: "latentlab/models/, latentlab/envs/granular_sweep.py"
+      },
+      {
+        id: "NEXT-02", tier: "1× GPU", tags: ["1gpu", "what"],
+        enTitle: "Discrete / Mixture Stochastic Residual Predictor",
+        zhTitle: "离散 / 混合分布随机残差预测器（消除遮挡均值模糊）",
+        enDesc: "Deterministic spatial rollouts blur occluded cross-traffic into asphalt behind the DrivingOccluder bridge (Spatial CEM = 16%).",
+        zhDesc: "消除确定性空间 token 推演把桥后遮挡来车均值模糊成柏油路的问题（纯空间 CEM 仅 16%）。",
+        gate: "DrivingOccluder Spatial-CEM 16.0% → >75% without explicit kinematic belief formulas, plus 2048 d=4 gain.",
+        files: "latentlab/models/jepa_ecosystem.py"
+      },
+      {
+        id: "NEXT-03", tier: "1× GPU", tags: ["1gpu", "what"],
+        enTitle: "Hybrid Discrete-Continuous Mode-Switch Rollout (Jump-JEPA)",
+        zhTitle: "离散模态跳变 + 连续控制混合展开（Jump-JEPA）",
+        enDesc: "Continuous Gaussian CEM drifts across instantaneous binary UI modal-close transitions on 4D ScrollModalGUI (G-02c).",
+        zhDesc: "解决连续高斯 CEM 在点击关闭弹窗导致全屏画面突变时的多步想象漂移（G-02c）。",
+        gate: "4D ScrollModalGUI 4-step CEM 0% → >80%, matching or beating 0-step reactive H-JEPA (72.5%).",
+        files: "latentlab/models/jepa_ecosystem.py, scroll_modal_gui.py"
+      },
+      {
+        id: "NEXT-04", tier: "1× GPU", tags: ["1gpu", "what"],
+        enTitle: "Explicit 3D Spatial Memory (SLAM-JEPA) + Waypoint Coupling",
+        zhTitle: "显式 3D 空间记忆（SLAM-JEPA）与拓扑航点耦合",
+        enDesc: "Fixes rear-camera ore forgetting in MiniCraft3D (R² = -0.016) and couples Open-Jev (0% crash) with global detour routing.",
+        zhDesc: "补齐 MiniCraft3D 身后盲区记忆（R² = -0.016）并将 Open-Jev 零碰撞防线与拓扑绕路航点结合。",
+        gate: "MiniCraft3D behind-camera ore R² > +0.35; Two-Room 0-Shot Runtime Hazard detour SR 4.0% → >80% (0% crash).",
+        files: "latentlab/models/, latentlab/envs/{minicraft3d,tworoom}.py"
+      },
+      {
+        id: "NEXT-05", tier: "1× GPU", tags: ["1gpu", "why"],
+        enTitle: "<3 ms (>330 Hz) CUDA-Graph / Triton Spatial-CEM Kernel",
+        zhTitle: "<3 ms (>330 Hz) CUDA-Graph / Triton 编译级空间 CEM 内核",
+        enDesc: "Eager Python/PyTorch spatial CEM takes 40–65 ms/step vs <1 ms Classical Control and 2 ms reactive heads.",
+        zhDesc: "将当前 Eager PyTorch 下 40–65 ms/步的空间 CEM 规划压缩至毫秒级高频闭环。",
+        gate: "N=96, H=6 HazardAwareHJEPA.plan_cem + OpenJev < 3.0 ms/step on 1 GPU with bit-verified SR parity.",
+        files: "latentlab/planner/, latentlab/models/jepa_ecosystem.py"
+      },
+      {
+        id: "PLUGIN-01", tier: "1× GPU", tags: ["1gpu", "why"],
+        enTitle: "Natural-Language → Open-Jev (<0.3 ms) Constraint Compiler",
+        zhTitle: "自然语言安全规则 → Open-Jev (<0.3 ms) 实时张量约束编译器",
+        enDesc: "Compile English safety instructions once per episode into batched Open-Jev tensor predicates inside CEM.",
+        zhDesc: "把自然语言禁令一次性编译为 CEM 内部 <0.3 ms 的批量潜空间约束谓词。",
+        gate: "Zero-shot safety compilation on Two-Room & ScrollModalGUI (<0.3 ms/576 imagined states, 0% violations).",
+        files: "latentlab/models/jepa_ecosystem.py"
+      },
+      {
+        id: "SCALE-01", tier: "4–16 GPUs", multi: true, tags: ["scale", "what"],
+        enTitle: "Foundation LoRA + HA-CALI (DINOv2/v3 & V-JEPA 2.1)",
+        zhTitle: "预训练视觉基座顶层 LoRA + HA-CALI 动作接地微调",
+        enDesc: "Test whether top-2-block LoRA + HA-CALI resolves Frozen DINO-WM's multi-particle blur while keeping 95% 4D UI SR.",
+        zhDesc: "验证仅微调预训练基座顶层 2 个 Block + HA-CALI 能否兼得 95% UI 准确率与多颗粒物理分辨力。",
+        gate: "ScrollModalGUI ≥ 92% SR AND GranularSweep (+4 Debris) bin coverage > 40% under locked 18k demos.",
+        files: "latentlab/encoders/, latentlab/models/jepa_ecosystem.py"
+      },
+      {
+        id: "SCALE-02", tier: "4–8 GPUs", multi: true, tags: ["scale", "why"],
+        enTitle: "Closed-Loop ManiSkill3 / LIBERO 3D Robotics Harness",
+        zhTitle: "闭环 ManiSkill3 / LIBERO 三维机械臂公平对比套件",
+        enDesc: "Extend our fixed-budget 7-family comparison from 2D contact probes to GPU-vectorized 3D manipulation.",
+        zhDesc: "把固定预算 7 大门派公平对比扩展至 GPU 并行 3D 机械臂闭环操作。",
+        gate: "Same-demo comparison across Diffusion Policy, DrQ-SAC, DINO-WM, and H-JEPA + Open-Jev.",
+        files: "latentlab/envs/, scripts/"
+      },
+      {
+        id: "SCALE-03", tier: "2–8 GPUs", multi: true, tags: ["scale", "why"],
+        enTitle: "1080p BrowserGym / OSWorld-Lite Foveated Desktop CUA",
+        zhTitle: "1080p BrowserGym / OSWorld-Lite 双尺度注视点桌面智能体",
+        enDesc: "Combine coarse screen tokens + high-res cursor crop + Qwen3.5 subgoals + Open-Jev destructive-click shield.",
+        zhDesc: "全局粗粒度 token + 光标局部高清裁剪 + Qwen3.5 子目标 + Open-Jev 恶意弹窗护盾。",
+        gate: "0% destructive adware/delete clicks + >3× speedup over pure VLM screenshot loops.",
+        files: "latentlab/runtime/cua_runtime.py, scroll_modal_gui.py"
+      },
+      {
+        id: "SCALE-04", tier: "2–8 GPUs", multi: true, tags: ["scale", "why"],
+        enTitle: "Waymax 32-Agent Traffic & Open-Vocab ARC-AGI-2 Routines",
+        zhTitle: "Waymax 多车博弈交通与开放原语 ARC-AGI-2 规则归纳",
+        enDesc: "Stress-test NEXT-02 stochastic belief rollouts in reactive traffic and Qwen3.5 × 3-Pair JEPA beyond the 12-op DSL.",
+        zhDesc: "在 32 车交互交通与超越 12 算子 DSL 的完整 ARC-AGI-2 上检验潜空间并行验证的上限。",
+        gate: " Raw benchmarks/scale04_*.json under 4-Lock protocol with full latency & collision metrics.",
+        files: "latentlab/models/, latentlab/envs/arc_agi.py"
       }
+    ];
 
-      let state = loadState();
-      let activeDir = "ALL";
-      let activeTodoDir = "ALL";
-      const openCommentIds = new Set();
+    const KEY = "lj_v08_claimed_tracks";
+    const claimed = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const box = document.getElementById("trackContainer");
 
-      function saveState(incEdit) {
-        if (incEdit) state.editCount = (state.editCount || 0) + 1;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        renderAll();
-      }
-
-      function escHtml(str) {
-        return String(str == null ? "" : str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function getHandle() {
-        const val = (document.getElementById("collabHandle").value || "").trim();
-        if (!val) return "@collaborator";
-        return val.startsWith("@") ? val : "@" + val;
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
-      }
-
-      function copyText(text, successMsg, fallbackOpenModal) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
-            () => showToast(successMsg),
-            () => { if (fallbackOpenModal) openMdModal(text); else showToast("复制受限，请手动复制"); }
-          );
-        } else if (fallbackOpenModal) {
-          openMdModal(text);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
-          document.body.removeChild(ta);
-        }
-      }
-
-      function openMdModal(text) {
-        document.getElementById("mdModalText").value = text;
-        document.getElementById("mdModal").classList.add("open");
-      }
-
-      function dirLabel(dir) { return dir === "P1_WHY" ? "方向一 · Why JEPA" : "方向二 · How Next-Gen"; }
-      function dirShort(dir) { return dir === "P1_WHY" ? "方向一·定位" : "方向二·问题"; }
-      function dirPillClass(dir) { return dir === "P1_WHY" ? "" : "purple"; }
-      function sevRank(s) { return s === "P0" ? 0 : s === "P1" ? 1 : 2; }
-      function sevBadgeClass(s) { return s === "P0" ? "coral" : s === "P1" ? "amber" : ""; }
-      function statusCssClass(st) {
-        if (st === "Won't Fix") return "st-WontFix";
-        return "st-" + st.replace(/\s+/g, "");
-      }
-
-      function buildSingleIssueUrl(d) {
-        const title = `[${d.severity}][${dirShort(d.direction)}][${d.category}] ${d.id}: ${d.title}`;
-        const commentsMd = (d.comments || []).length
-          ? "\n\n### Collaborator Discussion\n" + d.comments.map(c => `- **${c.author}** (${c.time}): ${c.text}`).join("\n")
-          : "";
-        const body = [
-          `**ID:** \`${d.id}\` · **Pillar:** \`${dirLabel(d.direction)}\` · **Severity:** \`${d.severity}\` · **Category:** \`${d.category}\` · **Status:** \`${d.status}\``,
-          `**Reported by:** ${d.author || "@collaborator"}${d.owner ? " · **Owner:** " + d.owner : ""}`,
-          d.sweepRef ? `**Linked Param Sweep / File:** \`${d.sweepRef}\`` : "",
-          "",
-          "### Observation / Evidence",
-          d.desc,
-          "",
-          "### Proposed Fix / Parameter Sweep Idea",
-          d.fix || "_TBD_"
-        ].filter(Boolean).join("\n") + commentsMd;
-        return `${REPO_ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-      }
-
-      function buildSweepIssueUrl(s) {
-        const title = `[ParamSweep][${dirShort(s.direction)}] ${s.id}: ${s.title}`;
-        const body = [
-          `**Sweep ID:** \`${s.id}\` · **Pillar:** \`${dirLabel(s.direction)}\` · **Status:** \`${s.status}\`${s.owner ? " · **Owner:** " + s.owner : ""}`,
-          "",
-          "### Search Grid / Hyperparameters",
-          `\`${s.grid}\``,
-          "",
-          "### Scientific Question",
-          s.question,
-          "",
-          "### Target Metric & Compute Budget",
-          s.budget || "_TBD_",
-          s.bestResult ? `\n### Best Result Logged\n${s.bestResult}` : ""
-        ].filter(Boolean).join("\n");
-        return `${REPO_ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-      }
-
-      function defectToMarkdownRow(d) {
-        const clean = s => String(s || "").replace(/\|/g, "\\|").replace(/\n+/g, " ");
-        return `| **\`${d.id}\`** | **${dirShort(d.direction)}** | \`${d.severity}\` | ${clean(d.category)} | **${clean(d.title)}** | ${clean(d.desc)} | \`${clean(d.sweepRef || "—")}\` | \`${d.status}\` | ${clean(d.owner || "*Unassigned*")} |`;
-      }
-
-      function buildFullSyncMarkdown() {
-        const today = new Date().toISOString().slice(0, 10);
-        const lines = [];
-        lines.push(`## LatentLab Two-Pillar Research Sync (${today})`);
-        lines.push(`> Exported from \`demo/collaborator_board.html\` by **${getHandle()}**`);
-        lines.push("");
-        lines.push("### 1. Parameter Search Matrix (v0.4)");
-        lines.push("| ID | 方向 | 扫描空间 | 核心科学问题 | 最优结果 / 状态 | Owner |");
-        lines.push("| :---: | :---: | :--- | :--- | :--- | :---: |");
-        state.sweeps.forEach(s => {
-          const clean = x => String(x || "").replace(/\|/g, "\\|").replace(/\n+/g, " ");
-          const res = s.bestResult ? `\`${s.status}\`: ${clean(s.bestResult)}` : `\`${s.status}\``;
-          lines.push(`| **\`${s.id}\`** | ${dirShort(s.direction)} | \`${clean(s.grid)}\` | ${clean(s.question)} | ${res} | ${clean(s.owner || "*Unassigned*")} |`);
-        });
-        lines.push("");
-        lines.push("### 2. Defect & Critique Registry");
-        lines.push("| ID | 方向 | 严重度 | 类别 | 缺陷 / 质疑摘要 | 现象与实测证据 | 关联参数搜索/文件 | 状态 | Owner |");
-        lines.push("| :---: | :---: | :---: | :--- | :--- | :--- | :---: | :---: | :---: |");
-        state.defects.forEach(d => lines.push(defectToMarkdownRow(d)));
-
-        const commented = state.defects.filter(d => (d.comments || []).length > 0);
-        if (commented.length) {
-          lines.push("");
-          lines.push("### 3. Collaborator Comments");
-          commented.forEach(d => {
-            lines.push(`- **${d.id} (${d.title})**:`);
-            d.comments.forEach(c => lines.push(`  - ${c.author} (${c.time}): ${c.text}`));
-          });
-        }
-
-        lines.push("");
-        lines.push("### 4. v0.4 TODO Checklist (Grouped by Two Pillars)");
-        [["P1_WHY", "方向一 · 探索 JEPA 定位 (Why JEPA)"], ["P2_HOW", "方向二 · 分析 JEPA 现有问题 (How Next-Gen)"]].forEach(([key, heading]) => {
-          lines.push(`\n#### ${heading}`);
-          state.todos.filter(t => t.direction === key).forEach(t => {
-            lines.push(`- [${t.done ? "x" : " "}] **\`${t.id}\`** [${t.priority}] ${t.title} · *${t.effort} · Owner: ${t.owner || "—"}*`);
-          });
-        });
-        return lines.join("\n");
-      }
-
-      function renderStats() {
-        const openDefects = state.defects.filter(d => d.status !== "Fixed" && d.status !== "Won't Fix");
-        const p0Open = openDefects.filter(d => d.severity === "P0").length;
-        const doneSweeps = state.sweeps.filter(s => s.status === "Done").length;
-        const runSweeps = state.sweeps.filter(s => s.status === "Running").length;
-        const doneTodos = state.todos.filter(t => t.done).length;
-        const claimedTodos = state.todos.filter(t => t.owner && t.owner.trim() !== "").length;
-
-        document.getElementById("kpiOpenDefects").textContent = String(openDefects.length);
-        document.getElementById("kpiP0Sub").textContent = `含 ${p0Open} 项 P0 硬伤 · 共 ${state.defects.length} 条`;
-        document.getElementById("kpiSweeps").textContent = `${doneSweeps} / ${state.sweeps.length}`;
-        document.getElementById("kpiSweepsSub").textContent = `进行中 ${runSweeps} 组 · 另已完成 4 组基线扫描`;
-        document.getElementById("kpiTodoProgress").textContent = `${doneTodos} / ${state.todos.length}`;
-        document.getElementById("kpiClaimedSub").textContent = `${claimedTodos} 项已被合作者认领`;
-        document.getElementById("kpiLocalEdits").textContent = String(state.editCount || 0);
-
-        document.getElementById("tabCountDefects").textContent = String(state.defects.length);
-        document.getElementById("tabCountSweeps").textContent = String(state.sweeps.length);
-        document.getElementById("tabCountTodos").textContent = String(state.todos.length);
-
-        const p1D = openDefects.filter(d => d.direction === "P1_WHY").length;
-        const p1S = state.sweeps.filter(s => s.direction === "P1_WHY" && s.status !== "Done").length;
-        const p1T = state.todos.filter(t => t.direction === "P1_WHY" && !t.done).length;
-        document.getElementById("pillar1Stats").textContent = `待解质疑 ${p1D} · 参数搜索 ${p1S} · 待办 TODO ${p1T}`;
-
-        const p2D = openDefects.filter(d => d.direction === "P2_HOW").length;
-        const p2S = state.sweeps.filter(s => s.direction === "P2_HOW" && s.status !== "Done").length;
-        const p2T = state.todos.filter(t => t.direction === "P2_HOW" && !t.done).length;
-        document.getElementById("pillar2Stats").textContent = `待解问题 ${p2D} · 参数搜索 ${p2S} · 待办 TODO ${p2T}`;
-
-        document.getElementById("pillarCard1").classList.toggle("active-p1", activeDir === "P1_WHY");
-        document.getElementById("pillarCard2").classList.toggle("active-p2", activeDir === "P2_HOW");
-      }
-
-      function renderDefects() {
-        const sev = document.getElementById("filterSeverity").value;
-        const st = document.getElementById("filterStatus").value;
-        const sortBy = document.getElementById("sortDefects").value;
-        const q = (document.getElementById("searchDefects").value || "").trim().toLowerCase();
-
-        let items = state.defects.filter(d => {
-          if (activeDir !== "ALL" && d.direction !== activeDir) return false;
-          if (sev !== "ALL" && d.severity !== sev) return false;
-          if (st !== "ALL" && d.status !== st) return false;
-          if (q) {
-            const hay = `${d.id} ${d.title} ${d.category} ${d.desc} ${d.fix} ${d.sweepRef} ${d.owner} ${d.author}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
-
-        items.sort((a, b) => {
-          if (sortBy === "votes") return (b.votes || 0) - (a.votes || 0);
-          if (sortBy === "newest") return b.id.localeCompare(a.id, undefined, { numeric: true });
-          const sr = sevRank(a.severity) - sevRank(b.severity);
-          if (sr !== 0) return sr;
-          return (b.votes || 0) - (a.votes || 0);
-        });
-
-        const container = document.getElementById("defectList");
-        if (!items.length) {
-          container.innerHTML = `<div class="callout">当前筛选条件下暂无条目。点击顶部方向卡片可重置筛选，或点击「＋ 提交新缺陷」直接补充。</div>`;
-          return;
-        }
-
-        container.innerHTML = items.map(d => {
-          const isFixed = d.status === "Fixed" || d.status === "Won't Fix";
-          const commentsOpen = openCommentIds.has(d.id);
-          const comments = d.comments || [];
-          return `
-            <article class="item-card ${isFixed ? "is-done" : ""}" data-id="${escHtml(d.id)}">
-              <div class="card-top">
-                <div class="meta-left">
-                  <span class="mono-id">${escHtml(d.id)}</span>
-                  <span class="pill ${dirPillClass(d.direction)}">${escHtml(dirLabel(d.direction))}</span>
-                  <span class="pill ${sevBadgeClass(d.severity)}">${escHtml(d.severity)}</span>
-                  <span class="pill quiet">${escHtml(d.category)}</span>
-                  ${d.custom ? `<span class="pill sage">NEW</span>` : ""}
-                  ${d.sweepRef ? `<code>${escHtml(d.sweepRef)}</code>` : ""}
-                </div>
-                <div class="card-actions">
-                  <button type="button" class="upvote-btn ${d.voted ? "voted" : ""}" data-act="vote" data-id="${escHtml(d.id)}">▲ ${d.votes || 0}</button>
-                  <select class="status-select ${statusCssClass(d.status)}" data-act="status" data-id="${escHtml(d.id)}">
-                    ${["Open", "Investigating", "Fixed", "Won't Fix"].map(opt => `<option value="${opt}" ${d.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
-                  </select>
-                </div>
-              </div>
-              <div class="card-title">${escHtml(d.title)}</div>
-              <div class="card-grid">
-                <div class="info-box">
-                  <div class="info-box-label">现象与实测证据</div>
-                  <div>${escHtml(d.desc)}</div>
-                </div>
-                <div class="info-box">
-                  <div class="info-box-label">建议解决方向 / 参数搜索思路</div>
-                  <div>${escHtml(d.fix || "待讨论 — 欢迎评论补充")}</div>
-                </div>
-              </div>
-              <div class="card-footer">
-                <div>
-                  提出：<strong>${escHtml(d.author || "@core")}</strong> · ${escHtml(d.createdAt || "2026-12-18")}
-                  &nbsp;|&nbsp;
-                  负责人：<strong>${d.owner ? escHtml(d.owner) : "待认领"}</strong>
-                </div>
-                <div class="card-actions">
-                  <button type="button" class="ghost" data-act="claim" data-id="${escHtml(d.id)}">${d.owner ? "变更认领" : "我来认领"}</button>
-                  <button type="button" class="ghost" data-act="toggle-comments" data-id="${escHtml(d.id)}">评论 (${comments.length})</button>
-                  <button type="button" class="ghost" data-act="copy-md" data-id="${escHtml(d.id)}">复制 MD</button>
-                  <a class="btn" style="padding:4px 9px;font-size:12.5px;" href="${buildSingleIssueUrl(d)}" target="_blank" rel="noopener">发 GitHub Issue ↗</a>
-                  ${d.custom ? `<button type="button" class="danger-ghost" data-act="delete" data-id="${escHtml(d.id)}">删除</button>` : ""}
-                </div>
-              </div>
-              <div class="comments-wrap ${commentsOpen ? "open" : ""}">
-                ${comments.length ? comments.map(c => `
-                  <div class="comment-item">
-                    <div class="comment-meta">${escHtml(c.author)} · ${escHtml(c.time)}</div>
-                    <div>${escHtml(c.text)}</div>
-                  </div>
-                `).join("") : `<div style="font-size:13px;color:var(--ink-3);margin-bottom:8px;">暂无讨论，欢迎写下你的补充证据或思路。</div>`}
-                <form class="comment-form" data-act="add-comment" data-id="${escHtml(d.id)}">
-                  <input type="text" placeholder="以 ${escHtml(getHandle())} 身份发表评论..." required />
-                  <button type="submit" class="primary">发送</button>
-                </form>
-              </div>
-            </article>
-          `;
-        }).join("");
-      }
-
-      function renderSweeps() {
-        const items = state.sweeps.filter(s => activeDir === "ALL" || s.direction === activeDir);
-        const container = document.getElementById("sweepList");
-        if (!items.length) {
-          container.innerHTML = `<div class="callout">当前方向筛选下暂无待跑参数搜索。</div>`;
-          return;
-        }
-        container.innerHTML = items.map(s => `
-          <article class="item-card ${s.status === "Done" ? "is-done" : ""}" data-sid="${escHtml(s.id)}">
-            <div class="card-top">
-              <div class="meta-left">
-                <span class="mono-id">${escHtml(s.id)}</span>
-                <span class="pill ${dirPillClass(s.direction)}">${escHtml(dirLabel(s.direction))}</span>
-                ${s.custom ? `<span class="pill sage">NEW</span>` : ""}
-              </div>
-              <div class="card-actions">
-                <select class="status-select ${statusCssClass(s.status)}" data-sact="status" data-sid="${escHtml(s.id)}">
-                  ${["Planned", "Running", "Done"].map(opt => `<option value="${opt}" ${s.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
-                </select>
-              </div>
+    function renderTracks(filter = "all") {
+      box.innerHTML = "";
+      TRACKS.filter(t => filter === "all" || t.tags.includes(filter)).forEach(t => {
+        const isClaimed = !!claimed[t.id];
+        const issueUrl = `https://github.com/WayneJin0918/LatentLab/issues/new?title=${encodeURIComponent("[" + t.id + "] " + t.enTitle)}&body=${encodeURIComponent("## Track: " + t.id + "\n- Compute Tier: " + t.tier + "\n- Target Files: `" + t.files + "`\n- Locked Acceptance Gate: " + t.gate + "\n\n## Proposed Plan under 4-Lock Fair Protocol\n")}`;
+        const el = document.createElement("div");
+        el.className = "track";
+        el.innerHTML = `
+          <div>
+            <div class="track-top">
+              <span class="tid">${t.id}</span>
+              <span class="tier ${t.multi ? "multi" : ""}">${t.tier}</span>
             </div>
-            <div class="card-title">${escHtml(s.title)}</div>
-            <div class="card-grid">
-              <div class="info-box">
-                <div class="info-box-label">搜索空间 / 超参网格</div>
-                <div style="font-family:var(--font-mono);font-size:12.5px;">${escHtml(s.grid)}</div>
-              </div>
-              <div class="info-box">
-                <div class="info-box-label">回答的科学问题 &amp; 算力预算</div>
-                <div>${escHtml(s.question)}</div>
-                <div style="margin-top:6px;font-family:var(--font-mono);font-size:12px;color:var(--ink-3);">${escHtml(s.budget || "")}</div>
-              </div>
-            </div>
-            ${s.bestResult ? `
-              <div class="info-box result-box" style="margin-bottom:10px;">
-                <div class="info-box-label" style="color:var(--sage-ink);">已记录的最优超参 / 实验结论</div>
-                <div>${escHtml(s.bestResult)}</div>
-              </div>
-            ` : ""}
-            <div class="card-footer">
-              <div>负责人：<strong>${s.owner ? escHtml(s.owner) : "待认领"}</strong></div>
-              <div class="card-actions">
-                <button type="button" class="ghost" data-sact="claim" data-sid="${escHtml(s.id)}">${s.owner ? "变更认领" : "认领扫描"}</button>
-                <button type="button" class="primary" style="padding:4px 10px;font-size:12.5px;" data-sact="log-result" data-sid="${escHtml(s.id)}">${s.bestResult ? "更新最优结果" : "记录最优参数/结论"}</button>
-                <a class="btn" style="padding:4px 9px;font-size:12.5px;" href="${buildSweepIssueUrl(s)}" target="_blank" rel="noopener">发 Issue ↗</a>
-                ${s.custom ? `<button type="button" class="danger-ghost" data-sact="delete" data-sid="${escHtml(s.id)}">删除</button>` : ""}
-              </div>
-            </div>
-          </article>
-        `).join("");
-      }
-
-      function renderTodos() {
-        const prio = document.getElementById("filterTodoPrio").value;
-        const st = document.getElementById("filterTodoState").value;
-        const effDir = activeTodoDir !== "ALL" ? activeTodoDir : activeDir;
-        const items = state.todos.filter(t => {
-          if (effDir !== "ALL" && t.direction !== effDir) return false;
-          if (prio !== "ALL" && t.priority !== prio) return false;
-          if (st === "PENDING" && t.done) return false;
-          if (st === "DONE" && !t.done) return false;
-          return true;
-        });
-
-        const container = document.getElementById("todoList");
-        if (!items.length) {
-          container.innerHTML = `<div class="callout">该筛选条件下暂无 TODO。</div>`;
-          return;
-        }
-        container.innerHTML = items.map(t => `
-          <div class="todo-item ${t.done ? "done" : ""}" data-tid="${escHtml(t.id)}">
-            <div class="todo-left">
-              <input type="checkbox" data-tact="toggle" data-tid="${escHtml(t.id)}" ${t.done ? "checked" : ""} />
-              <div>
-                <div class="todo-title">
-                  <span class="mono-id" style="margin-right:6px;">${escHtml(t.id)}</span>
-                  <span class="pill ${dirPillClass(t.direction)}" style="margin-right:5px;">${escHtml(dirShort(t.direction))}</span>
-                  <span class="pill ${sevBadgeClass(t.priority)}" style="margin-right:6px;">${escHtml(t.priority)}</span>
-                  ${escHtml(t.title)}
-                </div>
-                <div class="todo-sub">
-                  <span>${escHtml(t.effort)}</span>
-                  <span>·</span>
-                  <span>Owner: ${t.owner ? escHtml(t.owner) : "Unassigned"}</span>
-                </div>
-              </div>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="ghost" data-tact="claim" data-tid="${escHtml(t.id)}">${t.owner ? "改认领" : "认领"}</button>
-              ${t.custom ? `<button type="button" class="danger-ghost" data-tact="delete" data-tid="${escHtml(t.id)}">删除</button>` : ""}
-            </div>
+            <h3 data-en>${t.enTitle}</h3>
+            <h3 data-zh>${t.zhTitle}</h3>
+            <p data-en>${t.enDesc}</p>
+            <p data-zh>${t.zhDesc}</p>
           </div>
-        `).join("");
-      }
-
-      function renderAll() {
-        renderStats();
-        renderDefects();
-        renderSweeps();
-        renderTodos();
-      }
-
-      function setGlobalDirection(dir) {
-        activeDir = (activeDir === dir) ? "ALL" : dir;
-        document.querySelectorAll("#dirFilterPills .filter-pill").forEach(b => b.classList.toggle("active", b.dataset.dir === activeDir));
-        renderAll();
-      }
-
-      // --- Event Bindings ---
-      const handleInput = document.getElementById("collabHandle");
-      try { const sh = localStorage.getItem(HANDLE_KEY); if (sh) handleInput.value = sh; } catch (e) {}
-      handleInput.addEventListener("input", () => {
-        try { localStorage.setItem(HANDLE_KEY, handleInput.value.trim()); } catch (e) {}
-        document.getElementById("fAuthor").value = handleInput.value.trim();
+          <div class="gate"><strong>Gate:</strong> ${t.gate}<br/><code>${t.files}</code></div>
+          <div class="track-actions">
+            <button class="claim-btn ${isClaimed ? "claimed" : ""}" data-id="${t.id}" type="button">
+              ${isClaimed ? "✓ Marked Interested (Local)" : "+ Mark Interested"}
+            </button>
+            <a href="${issueUrl}" target="_blank" rel="noopener">Open GitHub Issue / Claim →</a>
+          </div>
+        `;
+        box.appendChild(el);
       });
-      document.getElementById("fAuthor").value = handleInput.value.trim();
-
-      document.getElementById("pillarCard1").addEventListener("click", () => setGlobalDirection("P1_WHY"));
-      document.getElementById("pillarCard2").addEventListener("click", () => setGlobalDirection("P2_HOW"));
-
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
-          document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      box.querySelectorAll(".claim-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          const id = b.dataset.id;
+          claimed[id] = !claimed[id];
+          localStorage.setItem(KEY, JSON.stringify(claimed));
+          const active = document.querySelector("#boardFilters .pill.active").dataset.f;
+          renderTracks(active);
         });
       });
+    }
 
-      // Defect Composer
-      function setComposerOpen(open) {
-        document.getElementById("defectForm").classList.toggle("collapsed", !open);
-        document.getElementById("btnToggleComposer").textContent = open ? "收起表单" : "展开填写";
-      }
-      document.getElementById("toggleComposer").addEventListener("click", () => {
-        setComposerOpen(document.getElementById("defectForm").classList.contains("collapsed"));
+    renderTracks("all");
+    document.getElementById("langToggle").addEventListener("click", () => document.body.classList.toggle("zh"));
+    document.querySelectorAll("#boardFilters .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#boardFilters .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTracks(btn.dataset.f);
       });
-      document.getElementById("btnCancelComposer").addEventListener("click", () => setComposerOpen(false));
-
-      document.getElementById("defectForm").addEventListener("submit", e => {
-        e.preventDefault();
-        const title = document.getElementById("fTitle").value.trim();
-        const desc = document.getElementById("fDesc").value.trim();
-        if (!title || !desc) return;
-        const maxNum = state.defects.reduce((m, d) => {
-          const n = parseInt(String(d.id).replace(/\D+/g, ""), 10);
-          return isNaN(n) ? m : Math.max(m, n);
-        }, 12);
-        const newId = "D-" + String(maxNum + 1).padStart(2, "0");
-        const authorRaw = document.getElementById("fAuthor").value.trim() || getHandle();
-        const author = authorRaw.startsWith("@") ? authorRaw : "@" + authorRaw;
-
-        state.defects.unshift({
-          id: newId,
-          direction: document.getElementById("fDirection").value,
-          severity: document.getElementById("fSeverity").value,
-          category: document.getElementById("fCategory").value,
-          title,
-          sweepRef: document.getElementById("fSweepRef").value.trim(),
-          desc,
-          fix: document.getElementById("fFix").value.trim(),
-          status: "Open",
-          author,
-          owner: "",
-          votes: 1,
-          voted: true,
-          custom: true,
-          createdAt: new Date().toISOString().slice(0, 10),
-          comments: []
-        });
-        e.target.reset();
-        document.getElementById("fAuthor").value = handleInput.value.trim();
-        setComposerOpen(false);
-        saveState(true);
-        showToast(`已添加新缺陷 ${newId}！`);
-      });
-
-      // Defect Filters
-      document.getElementById("dirFilterPills").addEventListener("click", e => {
-        const btn = e.target.closest(".filter-pill");
-        if (!btn) return;
-        activeDir = btn.dataset.dir;
-        document.querySelectorAll("#dirFilterPills .filter-pill").forEach(b => b.classList.toggle("active", b === btn));
-        renderAll();
-      });
-      ["filterSeverity", "filterStatus", "sortDefects", "searchDefects"].forEach(id => {
-        document.getElementById(id).addEventListener("input", renderDefects);
-        document.getElementById(id).addEventListener("change", renderDefects);
-      });
-
-      const defectListEl = document.getElementById("defectList");
-      defectListEl.addEventListener("click", e => {
-        const btn = e.target.closest("[data-act]");
-        if (!btn) return;
-        const d = state.defects.find(x => x.id === btn.dataset.id);
-        if (!d) return;
-        const act = btn.dataset.act;
-        if (act === "vote") {
-          d.voted = !d.voted;
-          d.votes = Math.max(0, (d.votes || 0) + (d.voted ? 1 : -1));
-          saveState(true);
-        } else if (act === "claim") {
-          const input = window.prompt(`为 ${d.id} 指定负责人（留空清除）：`, d.owner || getHandle());
-          if (input !== null) { d.owner = input.trim(); saveState(true); }
-        } else if (act === "toggle-comments") {
-          if (openCommentIds.has(d.id)) openCommentIds.delete(d.id); else openCommentIds.add(d.id);
-          renderDefects();
-        } else if (act === "copy-md") {
-          copyText(defectToMarkdownRow(d), `已复制 ${d.id} 的 Markdown 行`, true);
-        } else if (act === "delete") {
-          if (window.confirm(`删除自定义条目 ${d.id}？`)) {
-            state.defects = state.defects.filter(x => x.id !== d.id);
-            saveState(true);
-          }
-        }
-      });
-      defectListEl.addEventListener("change", e => {
-        const sel = e.target.closest("select[data-act='status']");
-        if (!sel) return;
-        const d = state.defects.find(x => x.id === sel.dataset.id);
-        if (!d) return;
-        d.status = sel.value;
-        saveState(true);
-      });
-      defectListEl.addEventListener("submit", e => {
-        const form = e.target.closest("form[data-act='add-comment']");
-        if (!form) return;
-        e.preventDefault();
-        const text = (form.querySelector("input").value || "").trim();
-        if (!text) return;
-        const d = state.defects.find(x => x.id === form.dataset.id);
-        if (!d) return;
-        d.comments = d.comments || [];
-        d.comments.push({ author: getHandle(), time: new Date().toISOString().slice(0, 16).replace("T", " "), text });
-        openCommentIds.add(d.id);
-        saveState(true);
-      });
-
-      // Sweep Composer & Actions
-      document.getElementById("toggleSweepComposer").addEventListener("click", () => {
-        const body = document.getElementById("sweepForm");
-        const closed = body.classList.contains("collapsed");
-        body.classList.toggle("collapsed", !closed);
-        document.getElementById("btnToggleSweepComposer").textContent = closed ? "收起" : "展开新增";
-      });
-      document.getElementById("sweepForm").addEventListener("submit", e => {
-        e.preventDefault();
-        const title = document.getElementById("sTitle").value.trim();
-        const grid = document.getElementById("sGrid").value.trim();
-        const question = document.getElementById("sQuestion").value.trim();
-        if (!title || !grid || !question) return;
-        const maxNum = state.sweeps.reduce((m, s) => {
-          const n = parseInt(String(s.id).replace(/\D+/g, ""), 10);
-          return isNaN(n) ? m : Math.max(m, n);
-        }, 6);
-        const newId = "S-" + String(maxNum + 1).padStart(2, "0");
-        state.sweeps.unshift({
-          id: newId,
-          direction: document.getElementById("sDirection").value,
-          status: "Planned",
-          title,
-          grid,
-          question,
-          budget: document.getElementById("sBudget").value.trim(),
-          bestResult: "",
-          owner: getHandle(),
-          custom: true
-        });
-        e.target.reset();
-        document.getElementById("sweepForm").classList.add("collapsed");
-        document.getElementById("btnToggleSweepComposer").textContent = "展开新增";
-        saveState(true);
-        showToast(`已新增参数搜索 ${newId}`);
-      });
-
-      const sweepListEl = document.getElementById("sweepList");
-      sweepListEl.addEventListener("change", e => {
-        const sel = e.target.closest("select[data-sact='status']");
-        if (!sel) return;
-        const s = state.sweeps.find(x => x.id === sel.dataset.sid);
-        if (!s) return;
-        s.status = sel.value;
-        saveState(true);
-      });
-      sweepListEl.addEventListener("click", e => {
-        const btn = e.target.closest("[data-sact]");
-        if (!btn) return;
-        const s = state.sweeps.find(x => x.id === btn.dataset.sid);
-        if (!s) return;
-        if (btn.dataset.sact === "claim") {
-          const input = window.prompt(`为 ${s.id} 指定负责人：`, s.owner || getHandle());
-          if (input !== null) { s.owner = input.trim(); saveState(true); }
-        } else if (btn.dataset.sact === "log-result") {
-          const input = window.prompt(`记录 ${s.id} 的最优超参与实测结果：`, s.bestResult || "");
-          if (input !== null) {
-            s.bestResult = input.trim();
-            if (s.bestResult && s.status === "Planned") s.status = "Done";
-            saveState(true);
-            showToast(`已更新 ${s.id} 的最优参数结论`);
-          }
-        } else if (btn.dataset.sact === "delete") {
-          if (window.confirm(`删除自定义参数搜索 ${s.id}？`)) {
-            state.sweeps = state.sweeps.filter(x => x.id !== s.id);
-            saveState(true);
-          }
-        }
-      });
-
-      // TODO Composer & Actions
-      document.getElementById("toggleTodoComposer").addEventListener("click", () => {
-        const body = document.getElementById("todoForm");
-        const closed = body.classList.contains("collapsed");
-        body.classList.toggle("collapsed", !closed);
-        document.getElementById("btnToggleTodoComposer").textContent = closed ? "收起" : "展开添加";
-      });
-      document.getElementById("todoForm").addEventListener("submit", e => {
-        e.preventDefault();
-        const title = document.getElementById("tTitle").value.trim();
-        if (!title) return;
-        const maxNum = state.todos.reduce((m, t) => {
-          const n = parseInt(String(t.id).replace(/\D+/g, ""), 10);
-          return isNaN(n) ? m : Math.max(m, n);
-        }, 12);
-        state.todos.push({
-          id: "T-" + String(maxNum + 1).padStart(2, "0"),
-          direction: document.getElementById("tDirection").value,
-          priority: document.getElementById("tPriority").value,
-          title,
-          effort: document.getElementById("tEffort").value.trim() || "1d · 1× H200",
-          owner: document.getElementById("tOwner").value.trim(),
-          done: false,
-          custom: true
-        });
-        e.target.reset();
-        document.getElementById("tEffort").value = "1.5d · 2× H200";
-        saveState(true);
-      });
-      document.getElementById("todoDirPills").addEventListener("click", e => {
-        const btn = e.target.closest(".filter-pill");
-        if (!btn) return;
-        activeTodoDir = btn.dataset.tdir;
-        document.querySelectorAll("#todoDirPills .filter-pill").forEach(b => b.classList.toggle("active", b === btn));
-        renderTodos();
-      });
-      ["filterTodoPrio", "filterTodoState"].forEach(id => document.getElementById(id).addEventListener("change", renderTodos));
-
-      const todoListEl = document.getElementById("todoList");
-      todoListEl.addEventListener("change", e => {
-        const cb = e.target.closest("input[data-tact='toggle']");
-        if (!cb) return;
-        const t = state.todos.find(x => x.id === cb.dataset.tid);
-        if (t) { t.done = cb.checked; saveState(true); }
-      });
-      todoListEl.addEventListener("click", e => {
-        const btn = e.target.closest("[data-tact]");
-        if (!btn || btn.dataset.tact === "toggle") return;
-        const t = state.todos.find(x => x.id === btn.dataset.tid);
-        if (!t) return;
-        if (btn.dataset.tact === "claim") {
-          const input = window.prompt(`为 ${t.id} 指定负责人：`, t.owner || getHandle());
-          if (input !== null) { t.owner = input.trim(); saveState(true); }
-        } else if (btn.dataset.tact === "delete") {
-          state.todos = state.todos.filter(x => x.id !== t.id);
-          saveState(true);
-        }
-      });
-
-      // Global Sync Buttons
-      document.getElementById("btnExportMd").addEventListener("click", () => {
-        const md = buildFullSyncMarkdown();
-        openMdModal(md);
-        copyText(md, "已复制完整 Markdown 同步报告", false);
-      });
-      document.getElementById("btnCloseModal").addEventListener("click", () => document.getElementById("mdModal").classList.remove("open"));
-      document.getElementById("mdModal").addEventListener("click", e => { if (e.target.id === "mdModal") e.target.classList.remove("open"); });
-      document.getElementById("btnCopyModalText").addEventListener("click", () => copyText(document.getElementById("mdModalText").value, "Markdown 已复制！", false));
-
-      document.getElementById("btnBatchIssue").addEventListener("click", () => {
-        const customDefects = state.defects.filter(d => d.custom);
-        const title = customDefects.length
-          ? `[Two-Pillar Sync] ${customDefects.length} new defect(s) from ${getHandle()}`
-          : `[Two-Pillar Sync] Defect / Param Sweep Report from ${getHandle()}`;
-        const body = customDefects.length
-          ? "### Newly Reported Defects\n\n" + customDefects.map(d =>
-              `- **${d.id} [${dirShort(d.direction)} · ${d.severity}] ${d.title}**\n  - Evidence: ${d.desc}\n  - Proposed Fix / Sweep: ${d.fix || "TBD"}`
-            ).join("\n\n")
-          : buildFullSyncMarkdown().slice(0, 3500);
-        window.open(`${REPO_ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, "_blank", "noopener");
-      });
-
-      document.getElementById("btnExportJson").addEventListener("click", () => {
-        const payload = {
-          schema: "latentlab-collab-sync-v2",
-          exportedBy: getHandle(),
-          exportedAt: new Date().toISOString(),
-          defects: state.defects,
-          sweeps: state.sweeps,
-          todos: state.todos
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `latentlab-two-pillar-sync-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("已导出 JSON 快照");
-      });
-
-      document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("fileImportJson").click());
-      document.getElementById("fileImportJson").addEventListener("change", e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const inc = JSON.parse(String(reader.result));
-            let added = 0;
-            if (Array.isArray(inc.defects)) {
-              inc.defects.forEach(item => {
-                const ex = state.defects.find(x => x.id === item.id);
-                if (!ex) { item.direction = item.direction || "P2_HOW"; state.defects.unshift(item); added++; }
-                else {
-                  const exSet = new Set((ex.comments || []).map(c => `${c.author}|${c.time}|${c.text}`));
-                  (item.comments || []).forEach(c => {
-                    if (!exSet.has(`${c.author}|${c.time}|${c.text}`)) { ex.comments = ex.comments || []; ex.comments.push(c); }
-                  });
-                  if (!ex.owner && item.owner) ex.owner = item.owner;
-                  if (item.status && item.status !== "Open" && ex.status === "Open") ex.status = item.status;
-                }
-              });
-            }
-            if (Array.isArray(inc.sweeps)) {
-              inc.sweeps.forEach(item => {
-                const ex = state.sweeps.find(x => x.id === item.id);
-                if (!ex) { state.sweeps.unshift(item); added++; }
-                else {
-                  if (item.bestResult && !ex.bestResult) ex.bestResult = item.bestResult;
-                  if (!ex.owner && item.owner) ex.owner = item.owner;
-                  if (item.status && item.status !== "Planned" && ex.status === "Planned") ex.status = item.status;
-                }
-              });
-            }
-            if (Array.isArray(inc.todos)) {
-              inc.todos.forEach(item => {
-                const ex = state.todos.find(x => x.id === item.id);
-                if (!ex) state.todos.push(item);
-                else { if (item.done) ex.done = true; if (!ex.owner && item.owner) ex.owner = item.owner; }
-              });
-            }
-            saveState(true);
-            showToast(`合并完成（新增 ${added} 项记录）`);
-          } catch (err) {
-            showToast("JSON 解析失败");
-          }
-          e.target.value = "";
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById("btnResetDefaults").addEventListener("click", () => {
-        if (window.confirm("确定清除本地修改并恢复到最新基线吗？")) {
-          state = { defects: deepCopy(DEFAULT_DEFECTS), sweeps: deepCopy(DEFAULT_SWEEPS), todos: deepCopy(DEFAULT_TODOS), editCount: 0 };
-          saveState(false);
-          showToast("已恢复基线版本");
-        }
-      });
-
-      document.getElementById("btnCopyRepro").addEventListener("click", () => copyText(document.getElementById("reproCmds").textContent, "复现命令已复制", false));
-
-      renderAll();
-    })();
+    });
   </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 # Latent Journey: What Action-Conditioned JEPA Can Do, What Still Breaks It, and How the Open-Source JEPA / `Jev` Ecosystem Compares (`v0.8.0`)
 
 > **Raw Reproducible Evidence:** [`benchmarks/v07_G01_granular_and_latch_open_jepa_showdown.json`](../../benchmarks/v07_G01_granular_and_latch_open_jepa_showdown.json) · [`benchmarks/v07_G02_open_jev_constraints_and_scroll_gui.json`](../../benchmarks/v07_G02_open_jev_constraints_and_scroll_gui.json) · [`benchmarks/v07_G02b_open_jev_saddle_detour_fix.json`](../../benchmarks/v07_G02b_open_jev_saddle_detour_fix.json) · [`benchmarks/v07_G02c_scroll_jev_anchored.json`](../../benchmarks/v07_G02c_scroll_jev_anchored.json) · [`benchmarks/v07_G03_hacali_paradox_fix_and_2box_sokoban.json`](../../benchmarks/v07_G03_hacali_paradox_fix_and_2box_sokoban.json) · [`benchmarks/v07_G04_fewshot_3pair_arc_induction.json`](../../benchmarks/v07_G04_fewshot_3pair_arc_induction.json)  
-> **Companion Developer & Scaling Guide:** [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](../DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) (*explicit `4× H200` scaling boundary + `SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04` community tracks*)
+> **Merged Roadmap & Developer Guide:** [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](../WHY_JEPA_AND_WHAT_JEPA.md) §4 & [`docs/DEVELOPER_GUIDE.md`](../DEVELOPER_GUIDE.md) (*explicit `4× H200` scaling boundary + `NEXT-01`–`NEXT-05` & `SCALE-01`–`SCALE-04` tracks*)
 
 ---
 
@@ -42,7 +42,7 @@ Across `v0.1`–`v0.7`, `LatentLab` expanded from 3 discrete games to **14 close
    - When object colors/geometry are clean (`Clean Push-T CV+MPPI = 70.0% @ 3.7 ms`, `Clean GranularSweep CV Flank-PD = 35.0% @ 0.11 ms`, `Clean Driving CV+KF+MPC = 100.0% @ 0.27 ms`, `Breakout CV+PD = 12.28 @ 0.09 ms` & `PPO-100k = 12.43 @ 1.88 ms`), classical geometry and high-throughput on-policy RL remain faster and sharper than `64×64` spatial-token JEPA.
 
 6. **Remaining Unsolved Bottlenecks & `4× H200` Scaling Limits (Open for Community TODO):**
-   - Multi-particle permutation-invariant object slots (`GranularSweep` full-pile SR is still `7.5%–10.0%` despite `39.4%` bin coverage), discontinuous modal-jump imagination drift in continuous Gaussian `CEM` (`G-02c`), and foundation-scale video/robot/VM scaling (`SCALE-01`–`SCALE-06` in [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](../DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)).
+   - Multi-particle permutation-invariant object slots (`GranularSweep` full-pile SR is still `7.5%–10.0%` despite `39.4%` bin coverage), discontinuous modal-jump imagination drift in continuous Gaussian `CEM` (`G-02c`), and foundation-scale video/robot/VM scaling (`NEXT-01`–`NEXT-05` & `SCALE-01`–`SCALE-04` in [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](../WHY_JEPA_AND_WHAT_JEPA.md)).
 
 ---
 
@@ -179,4 +179,4 @@ Prior `LatentLab` versions (`v0.2`–`v0.4`) evaluated `Goal-Conditioned ARC-Ops
 
 All results above were obtained on **a single `4× NVIDIA H200` node** under strict scientific controls. While 4 GPUs are ideal for isolating algorithmic failure modes and fair head-to-head laws, **4 GPUs cannot pretrain 1B+ action-aware video foundation encoders, run 50-arm real-robot fleets (`Open-X / DROID`), host 500 concurrent `OSWorld` desktop VMs, or engineer fused `<3 ms` Triton/CUDA-Graph spatial-CEM kernels alone**.
 
-We have organized every unscaled frontier into **10 concrete, claimable Community Tracks (`SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04`)** with module targets, compute tiers, and extension recipes in **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](../DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)**.
+We have organized every unscaled frontier into claimable tracks (`NEXT-01`–`NEXT-05`, `PLUGIN-01`, `SCALE-01`–`SCALE-04`) with module targets, compute tiers, and extension recipes in **[`docs/WHY_JEPA_AND_WHAT_JEPA.md`](../WHY_JEPA_AND_WHAT_JEPA.md)** and **[`docs/DEVELOPER_GUIDE.md`](../DEVELOPER_GUIDE.md)**.

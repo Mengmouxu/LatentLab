@@ -69,7 +69,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         provenance="zero_data_analytical_or_cv",
         typical_latency="0.03-3.7 ms (270-31k Hz)",
         summary="Classical PD / Hybrid-PD / Analytical MPPI (wins clean Push-T at 70%, collapses to 2.5% under camouflage).",
-        builder=lambda: PushTClassicalController,
+        builder=lambda: PushTClassicalController(),
     ),
     "classical_tworoom_astar": BaselineSpec(
         key="classical_tworoom_astar",
@@ -78,7 +78,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         provenance="zero_data_cv_planner",
         typical_latency="0.65 ms (1,540 Hz)",
         summary="Classical CV + 2D Grid A* / APF (100% global topological rerouting on Two-Room runtime hazards).",
-        builder=lambda: TwoRoomClassicalController,
+        builder=lambda: TwoRoomClassicalController(),
     ),
     "classical_driving_kf_mpc": BaselineSpec(
         key="classical_driving_kf_mpc",
@@ -87,7 +87,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         provenance="zero_data_kalman_mpc",
         typical_latency="0.27 ms (3,700 Hz)",
         summary="CV + Constant-Velocity Kalman Filter + 1D MPC (100% clean bridge, drops to 62% under crimson clutter).",
-        builder=lambda: DrivingKalmanMPCController,
+        builder=lambda use_kalman_memory=True: DrivingKalmanMPCController(use_kalman_memory=use_kalman_memory),
     ),
     "classical_gui_servo": BaselineSpec(
         key="classical_gui_servo",
@@ -96,7 +96,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         provenance="zero_data_template_cv",
         typical_latency="0.14 ms (7,000 Hz)",
         summary="Pixel-Diff / Template GUI PD Servo (0% when target requires causal unlock or off-screen scrolling).",
-        builder=lambda: GUIClassicalController,
+        builder=lambda: GUIClassicalController(),
     ),
     "classical_breakout_pd": BaselineSpec(
         key="classical_breakout_pd",
@@ -105,7 +105,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         provenance="zero_data_cv_pd",
         typical_latency="0.09 ms (10,600 Hz)",
         summary="Ball-Paddle CV PD tracker (12.28 bricks @ 0.09ms; beats 20k world models on pure reflex Breakout).",
-        builder=lambda: BreakoutClassicalPD,
+        builder=lambda: BreakoutClassicalPD(),
     ),
     "rl_online_ppo": BaselineSpec(
         key="rl_online_ppo",
@@ -145,7 +145,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
     ),
     "flow_diffusion_wm": BaselineSpec(
         key="flow_diffusion_wm",
-        family="4_generative_world_model",
+        family="4_generative_and_vlm",
         question="why_jepa",
         provenance="from_scratch_pixel_flow",
         typical_latency="66-336 ms (3-15 Hz)",
@@ -154,12 +154,21 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
     ),
     "vq_ar_wm": BaselineSpec(
         key="vq_ar_wm",
-        family="4_generative_world_model",
+        family="4_generative_and_vlm",
         question="why_jepa",
         provenance="from_scratch_vq_gpt",
         typical_latency="154-996 ms (1-6 Hz)",
         summary="15.3M VQ-Tokenizer + Causal GPT World Model (34x slower than JEPA; collapses to 1.7% under background noise).",
         builder=lambda num_actions=12: ARVisualTokenWorldModel(num_actions=num_actions),
+    ),
+    "qwen35_2b_vlm": BaselineSpec(
+        key="qwen35_2b_vlm",
+        family="4_generative_and_vlm",
+        question="why_jepa",
+        provenance="pretrained_zeroshot_or_lora_vlm",
+        typical_latency="205-3,058 ms (0.3-4.9 Hz)",
+        summary="Qwen/Qwen3.5-2B VLM (0% alone on 3-Pair ARC @ 3.06s & 5-7.5% LoRA on ARC/Sokoban, but lifts H=3 to 88% when paired with JEPA).",
+        builder=lambda model_id="Qwen/Qwen3.5-2B": {"model_id": model_id, "runner": "scripts/run_qwen35_lora_sft.py"},
     ),
     # --- Question 2: WHAT JEPA? (Open-Source JEPA Variants & Next-Gen Fixes) ---
     "lewm_minimal": BaselineSpec(
@@ -187,7 +196,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         provenance="frozen_dinov2_small_plus_scratch_predictor",
         typical_latency="45-62 ms (16-22 Hz)",
         summary="Frozen facebook/dinov2-small DINO-WM (0% pure CEM-L2 -> 95% on 4D GUI with Policy-CEM, but blurs colliding particle piles).",
-        builder=lambda action_dim=2: DINOWMWorldModel(action_dim=action_dim),
+        builder=lambda action_dim=2, **kw: DINOWMWorldModel(action_dim=action_dim, **kw),
     ),
     "macro_vjepa2_ac": BaselineSpec(
         key="macro_vjepa2_ac",

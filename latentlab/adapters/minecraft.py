@@ -9,7 +9,7 @@ Supported Backends:
                              OpenAI VPT .jsonl transcripts, and LatentLab GAMING tensors.
   2. MineRLBridge          : Drop-in BaseGameEnv adapter for `minerl` / `minedojo` envs.
   3. LiveMinecraftOSBridge : Zero-mod live desktop Minecraft 20Hz capture + WASD/mouse hook
-                             with Skydive instant human-input safety yield.
+                             with instant human-input safety yield.
   4. VPTDatasetAdapter     : Converts real VPT (.mp4 + .jsonl) trajectories into LatentLab
                              frozen V-JEPA 2 .safetensors shards for 321M macro training.
 """
@@ -359,7 +359,7 @@ class MineRLBridge(BaseGameEnv):
 
 
 class LiveMinecraftOSBridge:
-    """Zero-mod live desktop Minecraft 20 Hz Skydive controller with instant human-yield.
+    """Zero-mod live desktop Minecraft 20 Hz OS controller with instant human-yield.
 
     Accepts pluggable screen capture (`capture_fn() -> rgb`) and OS input emitter
     (`emit_fn(MinecraftAction) -> None`), defaulting to dry-run telemetry mode when no

@@ -2,7 +2,7 @@
 
 Welcome to **Latent Journey** — *Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes Across Meaningful Control and Reasoning Tasks*.
 
-> **Read First:** [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) defines our **4-Lock Fair Comparison Protocol**, our **honest `4× H200` scaling boundary**, **6 single-GPU Next-Gen JEPA TODOs (`NEXT-01`–`NEXT-05`, `PLUGIN-01`)**, and **multi-GPU community scaling relays (`SCALE-01`–`SCALE-05`)**. Check [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) before starting long runs so contributors and coding agents never duplicate GPU work.
+> **Read First:** [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) (§4 Roadmap: `NEXT-01`–`NEXT-05` & `SCALE-01`–`SCALE-04`) and [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) (**4-Lock Fair Comparison Protocol** & 3 copy-paste extension recipes). Check [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) before starting long runs so contributors never duplicate GPU work.
 
 ## What Makes a Great PR Here ("Not Chasing SOTA")
 

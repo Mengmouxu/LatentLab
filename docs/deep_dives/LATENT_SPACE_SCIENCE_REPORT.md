@@ -9,7 +9,7 @@
 > - **Frozen Backbone + Scratch Predictor:** Macro `321.1M` freezes `facebook/vjepa2-vitg-fpc64-384` (`0` backbone params tuned). `LIBERO`, `ViZDoom`, and `Mind2Web+AC` are **offline held-out metrics** (not closed-loop simulator success rates).
 > - **VLM Baselines:** `Qwen3.5-2B` tested both **Zero-Shot** and **`S-06` LoRA-SFT** (`r=16`, `1,120` in-domain samples, `2` epochs, `0.067%` trainable params — explicit compute budget disclosed below).
 > - **ARC Naming:** **`Goal-Conditioned ARC-Ops`** provides `z_goal` for 12-operator latent search; it is **NOT** official ARC Prize few-shot rule induction.
-> - **Out-of-Scope Community Tracks:** Live Desktop CUA OS drivers (`latentlab/runtime/skydive.py`) and JVM `MineRL-VPT` loops (`latentlab/adapters/minecraft.py`) remain decoupled community plugin tracks.
+> - **Out-of-Scope Community Tracks:** Live Desktop CUA OS drivers (`latentlab/runtime/cua_runtime.py`) and JVM `MineRL-VPT` loops (`latentlab/adapters/minecraft.py`) remain decoupled community plugin tracks.
 
 ---
 

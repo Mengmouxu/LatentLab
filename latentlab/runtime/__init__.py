@@ -1,3 +1,3 @@
-from latentlab.runtime.skydive import CUAEvent, SkydiveAction, SkydiveRuntime
+from latentlab.runtime.cua_runtime import CUAEvent, DesktopCUAAction, DesktopCUARuntime
 
-__all__ = ["CUAEvent", "SkydiveAction", "SkydiveRuntime"]
+__all__ = ["CUAEvent", "DesktopCUAAction", "DesktopCUARuntime"]

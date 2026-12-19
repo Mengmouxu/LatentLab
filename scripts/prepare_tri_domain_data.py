@@ -636,7 +636,7 @@ def main() -> None:
         vis_d = (vis_root / "cua") if (split == "val" and local_rank == 0) else None
         c_m2w = process_mind2web(shard_list(manifest[m_key]), encoder, device, args.resolution, args.encode_chunk, vis_d)
         c_ac = process_android_control(shard_list(manifest[a_key]), encoder, device, args.resolution, args.encode_chunk)
-        n = save_shard(c_m2w + c_ac, Domain.CUA, out_dir / split / f"cua_skydive_rank{local_rank}.safetensors")
+        n = save_shard(c_m2w + c_ac, Domain.CUA, out_dir / split / f"cua_desktop_rank{local_rank}.safetensors")
         print(
             f"[Rank {local_rank}] CUA {split}: {n} clips (Mind2Web={len(c_m2w)}, AndroidControl={len(c_ac)})",
             flush=True,

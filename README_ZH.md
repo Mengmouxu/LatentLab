@@ -4,16 +4,20 @@
 
 ### *不刷 SOTA：在固定预算与公平对比下，用 14 类诊断任务收敛回答两个问题——`Why JEPA?` 与 `What JEPA?`*
 
-**合并 7 大范式共 18 个基线算法（传统自控、在线/离线 RL、Diffusion/AR、`Qwen3.5`、`LeWM`、`EB-JEPA`、冻结 `DINO-WM`、`Open-Jev` 与 `H-JEPA + HA-CALI`），用同预算胜负与负结果共同给下一代潜空间世界模型探路。**
+**合并 7 大范式共 19 个基线算法（传统自控、在线/离线 RL、Diffusion/AR、`Qwen3.5`、`LeWM`、`EB-JEPA`、冻结 `DINO-WM`、`Open-Jev` 与 `H-JEPA + HA-CALI`），用同预算胜负与负结果共同给下一代潜空间世界模型探路。**
 
 [![Tests](https://img.shields.io/badge/Checks-ruff_0_%7C_pytest_11%2F11-137333.svg)](docs/ci-template.yml)
 [![Version](https://img.shields.io/badge/Version-v0.8.0-1A73E8.svg)](pyproject.toml)
-[![Protocol](https://img.shields.io/badge/Protocol-Fixed_Setting_%26_Fair_Baselines-0B57D0.svg)](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)
+[![Protocol](https://img.shields.io/badge/Protocol-Fixed_Setting_%26_Fair_Baselines-0B57D0.svg)](docs/DEVELOPER_GUIDE.md)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 <br/>
 
-**[English README](README.md) · [旗舰总报告：Why JEPA & What JEPA?](docs/WHY_JEPA_AND_WHAT_JEPA.md) · [下一代 TODO 与社区参与协议](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) · [65 组实验溯源账本](docs/COLLABORATOR_SYNC.md) · [可视化主页](demo/index.html) · [协作看板](demo/collaborator_board.html)**
+**[English README](README.md) · [核心结论与下一代路线图](docs/WHY_JEPA_AND_WHAT_JEPA.md) · [开发者与四锁公平协议](docs/DEVELOPER_GUIDE.md) · [64 份实验溯源账本](docs/deep_dives/EXPERIMENT_LEDGER.md) · [可视化主页](demo/index.html) · [路线图看板](demo/collaborator_board.html)**
+
+<br/>
+
+<img src="assets/card_hero_why_and_what_jepa.png" alt="Latent Journey: Why JEPA & What JEPA 统一合成总表" width="98%"/>
 
 </div>
 
@@ -21,7 +25,7 @@
 
 ## 两大核心问题与九条初步结论（欢迎社区证伪与讨论）
 
-> 7 大门派合并总表与全部 65 份 JSON 证据链见 **[`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md)**
+> 7 大门派合并总表与全部 64 份 JSON 证据链见 **[`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md)**
 
 ### 问题一：`Why JEPA?`（传统自控、RL、VLM 都在牌桌上，为什么还需要 JEPA？）
 
@@ -31,7 +35,7 @@
 
 1. **别在画面干净的 `<1 ms` 快反射任务上硬套世界模型：** 干净 `Push-T`（`CV+MPPI 70.0% @ 3.7 ms`）、干净跟车（`CV+KF+MPC 100% @ 0.27 ms`）和 `Breakout`（`CV+PD 12.28 @ 0.09 ms`、`PPO-100k 12.43 @ 1.9 ms`）上，传统自控与廉价仿真 RL 又快又准。
 2. **不可替代生态位 A · 视觉伪装杂波下的零碰撞离线学习：** 在线 RL 训练期在路口撞车 `7,800` 次、在 GUI 误触 `90–135` 次恶意广告/删除键；传统视觉遇同色伪装直接崩盘（`Push-T` `70% → 2.5%`；多颗粒清扫 `35% → 0%`）。仅靠 **`1.8 万–2 万` 步离线混合数据（训练期 `0` 事故）**，`HA-CALI JEPA` 稳住 **`52.5%`（传统视觉的 `21×`）** 与 **`39.4%` 零衰减颗粒入仓率（`7.4×`）**。
-3. **不可替代生态位 B · 毫秒级并行搜索解开死锁与 Few-Shot 规则归纳：** 单次 batch 推演 `128` 条未来仅 **`3.25 ms`**（比 `FlowDiff` / `VQ-AR` 快 `4.4×–34×`），在 **50 个未见双箱 `Sokoban` 上拿 `78.0% @ 14.5 ms`**（`PPO-80k` / `DDQN-60k` 全 `0%`）；在**零接触 `test_output` 的 3-Pair Few-Shot `ARC-AGI`** 上 **`27.5 ms/题` 达 `94.7%`**（比 `Qwen3.5-2B` 快 `111×`，`H=3` 深层组合 `Qwen3.5 × JEPA` 达 **`88.0%`**）。
+3. **不可替代生态位 B · 毫秒级并行搜索解开死锁与 Few-Shot 规则归纳：** 单次 batch 推演 `128` 条未来仅 **`3.25 ms`**（比 `FlowDiff` / `VQ-AR` 快 `4.4×–34×`），在 **50 个未见双箱 `Sokoban` 上拿 `78.0% @ 14.5 ms`**（`PPO-80k` / `DDQN-60k` 全 `0%`）；在**零接触 `test_output` 的 3-Pair Few-Shot `ARC-AGI`（`12-op DSL`）** 上 **`27.5 ms/题` 达 `94.7%`**（比 `Qwen3.5-2B` 快 `111×`，`H=3` 深层组合 `Qwen3.5 × JEPA` 达 **`88.0%`**）。
 4. **不可替代生态位 C · 治好小样本离线 RL 的“表征饥饿”并做 VLM 物理验算器：** `2 万` 步纯像素离线 `IQL` 在 `Two-Room` 得 `0.0%`；**冻结 JEPA 编码器接 `Latent-IQL` 仅训 `10.3 秒` 即飙升至 `57.5% @ 2.13 ms (470 Hz)`**。
 
 ---
@@ -58,9 +62,9 @@
 git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab && pip install -e ".[dev]"
 
-# 一键列出合并后的 7 大门派 18 个基线、14 个探针及两大问题核心结论
+# 一键列出合并后的 7 大门派 19 个基线、14 个探针及两大问题核心结论
 python scripts/run_latent_journey.py --list --summary
-python scripts/run_latent_journey.py --smoke-probe articulated_latch
+python scripts/run_latent_journey.py --smoke-all
 
 # 全仓代码检查与 11/11 单元测试（CPU <5 秒）
 ruff check latent_journey/ latentlab/ tests/ scripts/
@@ -71,28 +75,28 @@ pytest -v tests/
 
 ## 单机 `4× H200` 边界与社区如何参与讨论/共建
 
-本仓全部 65 份评测 JSON 均在单机 `4× H200` 上固定预算跑出——足以把控制机制与范式边界剥离清楚，但**无法单靠 4 张卡完成百万小时视频基座预训练、多机械臂 `Open-X / ManiSkill3` 集群或数百并发 `BrowserGym / OSWorld` 虚拟机扩容**。
+本仓全部 64 份评测 JSON 均在单机 `4× H200` 上固定预算跑出——足以把控制机制与范式边界剥离清楚，但**无法单靠 4 张卡完成百万小时视频基座预训练、多机械臂 `Open-X / ManiSkill3` 集群或数百并发 `BrowserGym / OSWorld` 虚拟机扩容**。
 
-欢迎在 **「四锁固定 Setting 公平协议」**（锁数据量、锁主干标签、锁延迟+碰撞全账单、**负结果一等公民**，详见 **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)**）下参与讨论或打擂：
+欢迎在 **「四锁固定 Setting 公平协议」**（锁数据量、锁主干标签、锁延迟+碰撞全账单、**负结果一等公民**，详见 **[`docs/WHY_JEPA_AND_WHAT_JEPA.md` §4](docs/WHY_JEPA_AND_WHAT_JEPA.md)** 与 **[`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md)**）下参与讨论或打擂：
 - **Path 1（笔记本/零算力，40 行代码）：** 用 [诊断探针 Issue 模板](.github/ISSUE_TEMPLATE/new_diagnostic_probe.md) 提一个专门难倒现有 JEPA 的「破壁小任务」。
 - **Path 2（单张 `<8 GB` 显卡，10 分钟一轮）：** 在锁死 `1.8 万–2 万` 样本下攻关 `NEXT-01`~`NEXT-05`，直接证伪或刷新上述初步结论。
-- **Path 3 & 4（生态联动与多卡实验室接力）：** 接入 `PLDM / DreamerV3 / DINOv3` 或自然语言 `Open-Jev` 编译器（`PLUGIN-01`），或在 `ManiSkill3 / LIBERO / BrowserGym / Waymax`（`SCALE-01`~`SCALE-05`）上做大规模验证。
+- **Path 3 & 4（生态联动与多卡实验室接力）：** 接入 `PLDM / DreamerV3 / DINOv3` 或自然语言 `Open-Jev` 编译器（`PLUGIN-01`），或在 `ManiSkill3 / LIBERO / BrowserGym / Waymax`（`SCALE-01`~`SCALE-04`）上做大规模验证。
 
 ---
 
 ## 精简后的仓库目录
 
 ```text
-Latent-Journey/
+LatentLab/
 ├── latent_journey/              # 顶层统一 API (`list_baselines`, `list_probes`, `build_baseline`, `build_probe`)
-├── latentlab/                   # 核心引擎 (`envs/` 14 探针, `models/unified_baselines.py` 7 大门派合并注册表)
+├── latentlab/                   # 核心引擎 (`envs/` 14 探针, `models/unified_baselines.py` 7 大门派 19 基线注册表)
 ├── docs/
-│   ├── WHY_JEPA_AND_WHAT_JEPA.md                # 旗舰总纲：两大问题合并基线总表 + 9 条初步结论 + 5 个开放擂台
-│   ├── DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md # 四锁公平协议、4x H200 边界、NEXT-01..05 与社区参与指南
-│   ├── COLLABORATOR_SYNC.md                     # 65 份实验 JSON 完整复现账本
-│   └── deep_dives/                              # 8 篇分专题深度实验附录
+│   ├── WHY_JEPA_AND_WHAT_JEPA.md   # 核心总纲：7 大门派合并总表 + 9 条初步结论 + NEXT-01..05 / SCALE-01..04 路线图
+│   ├── DEVELOPER_GUIDE.md          # 开发者指南：60 秒上手、四锁公平协议、复现索引与 3 个扩展模板
+│   └── deep_dives/                 # EXPERIMENT_LEDGER.md (64 份 JSON 账本) + 4 篇分波次实验深潜报告
+├── assets/                      # 精简至 4.2 MB 的统一浅色学术图表集 (15 张 PNG + 15 份矢量 PDF)
 ├── scripts/                     # `run_latent_journey.py` 统一入口、各波次复现实验脚本、`figures/` 绘图器
-├── benchmarks/                  # 65 份不可覆盖的原始评测 JSON
+├── benchmarks/                  # 64 份不可覆盖的原始评测 JSON + `eval_tri_domain.py`
 ├── demo/                        # 浅色极简交互演示页与协作看板
 └── tests/test_latentlab.py      # CPU 快速单测套件 (11/11 全绿)
 ```

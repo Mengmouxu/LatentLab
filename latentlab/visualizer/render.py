@@ -88,7 +88,7 @@ def save_tri_domain_showcase(
     fps: int = 4,
 ) -> None:
     """Stack Robotics, Gaming, and CUA strips vertically into a viral GIF and hero PNG."""
-    keys = [k for k in ["Robotics", "Gaming", "CUA (Skydive)"] if k in domain_frames and domain_frames[k]]
+    keys = [k for k in ["Robotics", "Gaming", "Desktop CUA"] if k in domain_frames and domain_frames[k]]
     if not keys:
         raise ValueError("No domain frames provided for showcase.")
 
