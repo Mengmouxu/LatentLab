@@ -161,3 +161,52 @@ def test_universal_game_sdk_and_minecraft_interface(tmp_path) -> None:
         agent = UniversalJEPAGameAgent(MicroJEPAWorldModel(cfg), action_names=env.action_names, planner="expectimax", depth=2)
         ep = agent.run_episode(env, max_steps=4, seed=3)
         assert ep["steps"] >= 1 and ep["avg_ms"] >= 0.0
+
+
+def test_v05_real_scenario_probes_and_continuous_jepa() -> None:
+    from latentlab.envs import DrivingOccluderEnv, PushTContactEnv, StatefulGUICUAEnv, TwoRoomWallEnv
+    from latentlab.models.continuous_jepa import ContinuousActionJEPA, ContinuousJEPAConfig
+
+    # 1. All 4 real-scenario probes step, render goal RGB, and expose ground-truth state probes
+    for env in (
+        PushTContactEnv(n_distractors=3, seed=7),
+        StatefulGUICUAEnv(ad_distractor=True, seed=7),
+        DrivingOccluderEnv(enable_occluder=True, seed=7),
+        TwoRoomWallEnv(seed=7),
+    ):
+        obs0 = env.reset(seed=7)
+        goal = env.render_goal_rgb(64)
+        assert obs0.shape == (64, 64, 3) and goal.shape == (64, 64, 3)
+        act = env.heuristic_expert_action()
+        res = env.step(act)
+        assert res.obs_rgb.shape == (64, 64, 3) and env.state_vector().ndim == 1
+
+    # Verify IntPhys-2 VoE matched physical vs impossible occlusion generator
+    drv = DrivingOccluderEnv(seed=11)
+    phys_f, imp_f, acts = drv.generate_voe_pair(seed=11)
+    assert phys_f.shape == (8, 64, 64, 3) and imp_f.shape == (8, 64, 64, 3) and acts.shape == (7, 2)
+    assert (phys_f[:7] == imp_f[:7]).all() and not (phys_f[7] == imp_f[7]).all()
+
+    # 2. ContinuousActionJEPA multi-domain loss, semi-supervised IDM pseudo-actions, CALI & CEM modes
+    cfg = ContinuousJEPAConfig(action_dim=3, latent_dim=64, ctrl_dim=16, n_layers=1, n_heads=4, num_domains=3, temporal_gru=True)
+    model = ContinuousActionJEPA(cfg)
+    xb = torch.rand(8, 3, 3, 64, 64)
+    ab = torch.rand(8, 2, 3) * 2.0 - 1.0
+    rb = torch.randn(8, 2)
+    vb = torch.randn(8, 3)
+    xg = torch.rand(8, 3, 64, 64)
+    has_act = torch.tensor([True, True, True, True, False, False, False, False])
+    dom_ids = torch.tensor([0, 0, 0, 1, 1, 1, 2, 2])
+    loss, met = model.compute_loss(
+        xb, ab, rb, vb, xg,
+        has_action=has_act, domain_ids=dom_ids, use_domain_sigreg=True, cali_weight=0.5,
+    )
+    loss.backward()
+    assert torch.isfinite(loss) and "cali" in met
+
+    z_seq = model.encode_sequence(xb[:2], prev_actions=ab[:2], domain_ids=dom_ids[:2])
+    assert z_seq.shape == (2, 64, 64)
+    z_g = model.encode_target(xg[:1], domain_ids=dom_ids[:1])
+    for mode in ("pure_l2", "cali_subspace", "value_l2", "policy_anchored"):
+        a0 = model.plan_cem(z_seq[:1], z_g, horizon=3, num_samples=16, num_elites=4, num_iters=2, mode=mode, domain_id=0)
+        assert a0.shape == (3,) and bool((a0.abs() <= 1.001).all())

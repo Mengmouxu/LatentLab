@@ -6,15 +6,15 @@
 
 **Moving beyond toy JEPA benchmarks: probing action-conditioned JEPA from real application angles to answer *Why JEPA?* and *How to build next-gen JEPA?***
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_7%2F7-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.3.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_8%2F8-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.5.0-1A73E8.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 [![Backbone](https://img.shields.io/badge/Macro_Encoder-V--JEPA_2_ViT--g_(Frozen)-6E56CF.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
 
 <br/>
 
-**[中文版 (README_ZH)](README_ZH.md) · [v0.4 Latent Space Science Report](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync Doc (Start Here)](docs/COLLABORATOR_SYNC.md) · [Interactive Board & Param Sweeps](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Interactive Demo](demo/index.html)**
+**[中文版 (README_ZH)](README_ZH.md) · [v0.5 Community Probes & Data-Mix Laws](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 Latent Space Science](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync Doc](docs/COLLABORATOR_SYNC.md) · [Interactive Board](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Interactive Demo](demo/index.html)**
 
 <br/>
 
@@ -32,6 +32,7 @@
 
 ## Start Here — Collaborator & Code-Agent Docs
 
+- **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md)** — **`v0.5` Community Real-Scenario Probes & Data-Mix Laws (`4× H200`):** 4 new continuous/hybrid application worlds (`Push-T + Distractors`, `Stateful GUI CUA`, `Driving + Bridge Occluder VoE`, `Two-Room Wall`) + zero-privilege `CALI` + **3 Data-Mix Laws** (`Expert:Play` `-98.2%` narrow-expert hallucination cliff, staged `50:50` warm-IDM action-free passive video mixing, and multi-domain `IDM+CALI` preventing visual-scale dominance).
 - **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)** — **`v0.4` Research Synthesis (`15+` controlled experiments):** optimization reversal (`Micro +74.5%` on `2048 d=3`, `Macro LIBERO gain3 +38.7%`), fair tuned `FlowDiff-WM` check, `EMA=0.90` Death Valley, Fake `eRank`/Isotropy trap, `SIGReg+EMA`, `36×` policy-prior anchoring law, `WTA K=3` (`r=0.962`), `MiniCraft3D` GRU POMDP, `Pretrain → SFT → RL` reward hacking, and `Qwen3.5-2B` LoRA-SFT Pareto.
 - **[`AGENTS.md`](AGENTS.md)** — Fast onboarding contract for coding agents (repo identity, invariants, exact verified commands, file-scope rules).
 - **[`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md)** — `2023–2026` JEPA lineage (`I-JEPA` → `V-JEPA 2-AC` → `LeJEPA/SIGReg` → `LeWM` → `V-JEPA 2.1`): what's solved, what's still broken, and **whether LLM's `Pretrain → SFT → RL` transfers to JEPA**.
@@ -56,6 +57,7 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 | Component | Role | Status Today |
 | :--- | :--- | :--- |
 | **`Goal-Conditioned ARC-Ops`** (official `fchollet/ARC-AGI` grids, 12 ops) | Core Closed-Loop Probe | **Verified** — *Note: given `z_goal` for latent operator search, **NOT** official ARC Prize few-shot rule induction!* |
+| **`Push-T` / `Stateful GUI CUA` / `Driving + Occluder` / `Two-Room`** | `v0.5` Continuous Real-Scenario Probes | **Verified** — Continuous `CEM-L2`, `CALI`, `IntPhys 2 VoE`, & 3-axis Data-Mix suite (`latentlab/envs/{pusht,gui_cua,driving,tworoom}.py`) |
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | Core Closed-Loop Probes | **Verified** — Raw `64×64` RGB closed-loop eval (`benchmarks/*.json`) |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`** (`321.1M`, 384px) | Offline Held-Out Probes | **Verified (Offline)** — 1-step/3-step latent, IDM, Policy & KV-MPPI metrics (*not yet closed-loop simulator SR*) |
 | **`Live Desktop CUA OS Drivers`** (`latentlab/runtime/skydive.py`) | Downstream Community Track | **Interface / Dry-Run Ready** — human-yield safety hooks unit-tested; **no live OS screen capture/injection yet** |
@@ -120,6 +122,25 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 - **Unifying Anchoring Law (`WaveD-1`, `S-03`, `S-04`, `S-07`):** Unanchored imagined value search collapses on sparse tasks (`Breakout`: `18.06` w/ policy prior vs **`0.50`** without — **`36×` drop**; `Dyna H=3`: imag `0.942↑` vs real **`4.11↓`** vs BC-anchored **`15.73`**). On `2048`, `WTA K=3` calibrates at `Pearson r=0.962`, and policy-anchored `d=4` reaches **`4,909.3` (`peak 10,856`, `19.6 ms`)**.
 - **LoRA-SFT `Qwen3.5-2B` (`S-06`):** `r=16`, `1,120` in-domain samples → `5.0%` ARC-Ops (`241.5 ms`), `724.4` 2048 (`206.8 ms`), `7.5%` Sokoban (`206.4 ms`).
 - **3D POMDP Memory (`S-05`, `WaveD-2`):** Strictly no-minimap `MiniCraft3D` improves from `-1.69` (`FrameStack`) to **`+2.16` (`GRU n=4`, `20×` ore mined, `263 FPS`)**.
+
+### 6. `v0.5` Real-Scenario Community Probes & Data-Mix Laws ([Full Report](docs/COMMUNITY_PROBES_AND_DATAMIX.md))
+
+<div align="center">
+<img src="assets/card_v05_community_probes.png" alt="v0.5 Community Probes: Push-T CALI, GUI Identity Shortcut, and Driving Bridge Occlusion VoE" width="95%"/>
+<br/><br/>
+<img src="assets/card_v05_behavioral_datamix.png" alt="Data-Mix Science I: Expert:Play Ratio, Narrow-Expert Hallucination Cliff, and Passive Video Mixing" width="95%"/>
+<br/><br/>
+<img src="assets/card_v05_multidomain_datamix.png" alt="Data-Mix Science II: Multi-Domain Generalist Transfer, Action-Grounding, and Probe Gallery" width="95%"/>
+</div>
+
+- **4 Canonical Real-Scenario Probes (`P-01`, `P-02`):**
+  - **`Push-T` + Moving Distractors (`CALI`):** 3 bouncing distractors crash standard `SIGReg` `block_xy R²` (`0.629 → 0.226`) and `Plan-Ranking Kendall τ` (`0.451 → 0.284`); zero-privilege **`CALI` control-subspace** doubles `block_xy R²` (`0.464`), restores `Kendall τ` (`0.549`), and triples `BC` (`10% → 30%`).
+  - **Closed-Loop `Stateful GUI CUA` ("Identity Shortcut"):** Pure self-supervised `Detached JEPA` is blind to a `3×3` cursor on a `96%`-static screen (`cursor R² = -14.8`, `0%` SR, `10%–12%` `[Delete]` trap); **`Task-Grounded + CALI`** lifts `cursor R²` to **`0.944` (`0.902` w/ animated ad)** and clean SR to **`82.0%` (`0%` trap)**.
+  - **`Driving + Bridge Occluder` (`IntPhys 2 VoE`):** Memoryless visible-only driving crashes `100%` (`0%` SR); `W=6 GRU-JEPA` reaches **`72.0%` SR**, lifts 100%-occluded car `R²` (`0.424 → 0.515`), and detects impossible vanish violations at **`AUROC = 0.911–1.000` (`1.36×–1.65×` surprise)**.
+- **3 Data-Mix Laws Without Web-Scale Pretraining (`DM-01`, `DM-01b`, `DM-02`, `DM-02b`):**
+  1. **`Expert : Random Play` Law:** `100%` narrow expert causes **`-98.2%` off-manifold world-model hallucination** (`BC` drops `57.1% → 42.9%`); `100%` random play yields best global physics (`+36.7%` OOD gain, `17.1%` zero-shot `CEM-L2`); **`30%–70%` Expert + `30%–70%` Play** is the golden zone (`51.4%–57.1%` SR).
+  2. **Action-Free Passive Video Law:** Naive step-0 `10:90` pseudo-labeling drifts `IDM MAE` `3.2×` (`0.162 → 0.517`); **600-step IDM warmup + `50:50` stratified batches** cut `IDM MAE` to `0.183` and lift zero-shot `CEM-L2` **`0.0% → 11.4%` (`80%` of 100%-labeled oracle!)**.
+  3. **Multi-Domain Generalist Law:** Skewed `15:15:70` causes **`-47%` negative transfer** (`28.6% → 15.2%`), while `33:33:33` unlocks **positive physics transfer** (`Push-T` **`11.4% → 25.7%`**, `Driving` **`60.0% → 62.9%`**, `31.4%` avg), and **`IDM + CALI` is mandatory** to stop high-motion `Driving` from erasing `GUI` cursors (`R² 0.50 → 0.95`) and `Push-T` blocks (`R² 0.09 → 0.97`).
 
 ### Visual Demos (Luminous Editorial Suite)
 - **[Interactive Demo Page (`demo/index.html`)](demo/index.html)** · **[60s Uncut `2048` Mind's Eye (`10,172` score / `1024` tile)](assets/latentlab_2048_60s_demo.mp4)** · **[26s Multi-Domain Hook](assets/latentlab_x_demo.mp4)** · **[`v0.3` Games & MiniCraft3D](assets/latentlab_v03_games_demo.mp4)**

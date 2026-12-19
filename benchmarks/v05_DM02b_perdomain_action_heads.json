@@ -1,0 +1,51 @@
+{
+  "experiment": "DM-02b_perdomain_action_policy_adapters",
+  "results": [
+    {
+      "tag": "shared_3d_action_and_policy_head",
+      "per_domain_heads": false,
+      "train_time_s": 168.4,
+      "avg_3domain_sr_pct": 39.2,
+      "domains": {
+        "pusht_dist": {
+          "probe_r2_xy": -0.1864,
+          "sr_pct": 27.5,
+          "sr_ci95": 13.5
+        },
+        "gui_cua": {
+          "probe_r2_xy": 0.5583,
+          "sr_pct": 0.0,
+          "sr_ci95": 0.0
+        },
+        "driving": {
+          "probe_r2_xy": 0.7442,
+          "sr_pct": 90.0,
+          "sr_ci95": 9.2
+        }
+      }
+    },
+    {
+      "tag": "per_domain_action_and_policy_adapters",
+      "per_domain_heads": true,
+      "train_time_s": 175.3,
+      "avg_3domain_sr_pct": 35.8,
+      "domains": {
+        "pusht_dist": {
+          "probe_r2_xy": 0.0931,
+          "sr_pct": 17.5,
+          "sr_ci95": 11.6
+        },
+        "gui_cua": {
+          "probe_r2_xy": 0.5036,
+          "sr_pct": 0.0,
+          "sr_ci95": 0.0
+        },
+        "driving": {
+          "probe_r2_xy": 0.8793,
+          "sr_pct": 90.0,
+          "sr_ci95": 9.5
+        }
+      }
+    }
+  ]
+}

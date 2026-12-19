@@ -1,0 +1,183 @@
+{
+  "experiment": "DM-01_behavioral_quality_and_passive_video_mix",
+  "pusht_behavioral_mix": [
+    {
+      "tag": "exp0_play100",
+      "expert_ratio": 0.0,
+      "train_time_s": 128.8,
+      "ood_exploratory_2step_gain_pct": 36.65,
+      "ood_norm_l1": 0.06,
+      "bc_reactive": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 2.29,
+        "coverage_mean": 0.367
+      },
+      "cem_pure_l2": {
+        "sr_pct": 17.1,
+        "sr_ci95": 12.3,
+        "ms_per_step": 42.44,
+        "coverage_mean": 0.527
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 69.35,
+        "coverage_mean": 0.464
+      }
+    },
+    {
+      "tag": "exp10_play90",
+      "expert_ratio": 0.1,
+      "train_time_s": 129.3,
+      "ood_exploratory_2step_gain_pct": 34.75,
+      "ood_norm_l1": 0.0578,
+      "bc_reactive": {
+        "sr_pct": 22.9,
+        "sr_ci95": 14.0,
+        "ms_per_step": 2.31,
+        "coverage_mean": 0.44
+      },
+      "cem_pure_l2": {
+        "sr_pct": 11.4,
+        "sr_ci95": 10.2,
+        "ms_per_step": 42.15,
+        "coverage_mean": 0.502
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 28.6,
+        "sr_ci95": 14.6,
+        "ms_per_step": 69.57,
+        "coverage_mean": 0.559
+      }
+    },
+    {
+      "tag": "exp30_play70",
+      "expert_ratio": 0.3,
+      "train_time_s": 135.0,
+      "ood_exploratory_2step_gain_pct": 32.84,
+      "ood_norm_l1": 0.0607,
+      "bc_reactive": {
+        "sr_pct": 37.1,
+        "sr_ci95": 15.7,
+        "ms_per_step": 2.27,
+        "coverage_mean": 0.497
+      },
+      "cem_pure_l2": {
+        "sr_pct": 14.3,
+        "sr_ci95": 11.2,
+        "ms_per_step": 42.41,
+        "coverage_mean": 0.554
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 42.9,
+        "sr_ci95": 15.6,
+        "ms_per_step": 70.27,
+        "coverage_mean": 0.701
+      }
+    },
+    {
+      "tag": "exp70_play30",
+      "expert_ratio": 0.7,
+      "train_time_s": 133.0,
+      "ood_exploratory_2step_gain_pct": 29.58,
+      "ood_norm_l1": 0.0697,
+      "bc_reactive": {
+        "sr_pct": 57.1,
+        "sr_ci95": 16.5,
+        "ms_per_step": 2.33,
+        "coverage_mean": 0.593
+      },
+      "cem_pure_l2": {
+        "sr_pct": 5.7,
+        "sr_ci95": 7.8,
+        "ms_per_step": 42.98,
+        "coverage_mean": 0.519
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 51.4,
+        "sr_ci95": 16.3,
+        "ms_per_step": 69.84,
+        "coverage_mean": 0.712
+      }
+    },
+    {
+      "tag": "exp100_narrow0",
+      "expert_ratio": 1.0,
+      "train_time_s": 133.4,
+      "ood_exploratory_2step_gain_pct": -98.21,
+      "ood_norm_l1": 0.1566,
+      "bc_reactive": {
+        "sr_pct": 42.9,
+        "sr_ci95": 16.0,
+        "ms_per_step": 2.3,
+        "coverage_mean": 0.518
+      },
+      "cem_pure_l2": {
+        "sr_pct": 5.7,
+        "sr_ci95": 7.8,
+        "ms_per_step": 42.85,
+        "coverage_mean": 0.523
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 45.7,
+        "sr_ci95": 16.1,
+        "ms_per_step": 74.03,
+        "coverage_mean": 0.72
+      }
+    }
+  ],
+  "passive_video_semi_supervised_mix": [
+    {
+      "tag": "labeled_10pct_only_2k",
+      "train_time_s": 133.1,
+      "unseen_idm_mae": 0.1621,
+      "cem_pure_l2": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 42.66,
+        "coverage_mean": 0.477
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 8.6,
+        "sr_ci95": 9.1,
+        "ms_per_step": 69.96,
+        "coverage_mean": 0.369
+      }
+    },
+    {
+      "tag": "labeled_10pct_plus_90pct_passive_idm_pseudo_20k",
+      "train_time_s": 130.7,
+      "unseen_idm_mae": 0.5168,
+      "cem_pure_l2": {
+        "sr_pct": 2.9,
+        "sr_ci95": 5.6,
+        "ms_per_step": 42.5,
+        "coverage_mean": 0.474
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 2.9,
+        "sr_ci95": 5.6,
+        "ms_per_step": 69.85,
+        "coverage_mean": 0.377
+      }
+    },
+    {
+      "tag": "oracle_100pct_labeled_20k",
+      "train_time_s": 132.8,
+      "unseen_idm_mae": 0.0884,
+      "cem_pure_l2": {
+        "sr_pct": 14.3,
+        "sr_ci95": 11.2,
+        "ms_per_step": 42.48,
+        "coverage_mean": 0.556
+      },
+      "cem_policy_anchored": {
+        "sr_pct": 42.9,
+        "sr_ci95": 16.0,
+        "ms_per_step": 69.61,
+        "coverage_mean": 0.592
+      }
+    }
+  ]
+}

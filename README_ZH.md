@@ -6,14 +6,14 @@
 
 **超越过于 toy 的早期 JEPA 设定——从真实应用视角系统 Probe 动作条件 JEPA，集中回答两个问题：*为什么做 JEPA？* 和 *未来 JEPA 怎么做？***
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_7%2F7-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.3.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_8%2F8-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.5.0-1A73E8.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 
 <br/>
 
-**[English README](README.md) · [v0.4 潜空间科学报告（必看）](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式缺陷与参数看板](demo/collaborator_board.html) · [顶会级评估报告](docs/BESTPAPER_EVALUATION.md) · [架构详解](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [交互演示页](demo/index.html)**
+**[English README](README.md) · [v0.5 社区核心探针与 Data Mix 报告（最新）](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 潜空间科学报告](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式缺陷与参数看板](demo/collaborator_board.html) · [顶会级评估报告](docs/BESTPAPER_EVALUATION.md) · [交互演示页](demo/index.html)**
 
 <br/>
 
@@ -42,6 +42,7 @@
 | 组件 | 定位角色 | 当前真实状态 | 训练来源 |
 | :--- | :--- | :--- | :--- |
 | **`Goal-Conditioned ARC-Ops`**（基于官方 `fchollet/ARC-AGI` 网格 + 12 算子） | 核心闭环探针 | **已验证**（注意：给定 `z_goal` 搜算子，**不是**官方 ARC Prize Few-Shot 规则归纳） | `100% From Scratch`（纯自监督动力学） |
+| **`Push-T` / `Stateful GUI` / `Driving 遮挡` / `Two-Room`** | `v0.5` 真实场景连续控制与物理探针 | **已验证**（`CEM-L2`、`CALI` 抗干扰、`IntPhys 2 VoE`、三轴 Data Mix） | `100% From Scratch`（`ContinuousActionJEPA`） |
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | 核心闭环探针 | **已验证**（纯 `64×64` RGB 闭环评测） | `100% From Scratch`（自监督 + 离线 BC/V） |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`**（`321.1M`, 384px） | 离线 Held-Out 探针 | **已验证（离线）**（1/3 步潜空间、IDM、Policy、KV-MPPI；**尚未接闭环模拟器 SR**） | `冻结 V-JEPA 2 主干 + 从头训 Predictor` |
 | **`Qwen3.5-2B`** | VLM 对照基线 | **Zero-Shot & `S-06` LoRA-SFT 已测**（`r=16`, 1,120 样本, 2 epochs） | `Pretrained + LoRA-SFT` |
@@ -51,6 +52,7 @@
 
 ## 核心文档与协作入口（置顶导航）
 
+- **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md)**：**`v0.5` 社区最关心的 5 类 JEPA 探针迁移 + 真实微缩场景 + 三大 Data Mix 定律**（`Push-T` 动态干扰 `CALI` 修复、闭环 GUI `3×3` 光标恒等捷径、高架桥遮挡恒常性 `IntPhys 2 VoE`、`100%` 窄专家 `-98.2%` 幻觉悬崖、`10%+90%` 无动作视频两阶段预热修复、多域视觉尺度霸权与正迁移）
 - **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)**：`v0.4` 15+ 组受控实验终极报告（优化大反转、公平调优 `FlowDiff` 复赛、`EMA=0.90` 死亡谷、假 `eRank` 陷阱、`SIGReg+EMA`、`36×` policy 锚定定律、`WTA K=3`、`GRU` POMDP、Dyna Reward Hacking、`Qwen3.5-2B` LoRA-SFT Pareto）
 - **[`AGENTS.md`](AGENTS.md)**：给其他 Code Agent 的快速上手契约（唯一主定位、红线、验证命令、文件边界）
 - **[`docs/JEPA_LINEAGE_AND_PARADIGM.md`](docs/JEPA_LINEAGE_AND_PARADIGM.md)**：`2023–2026` JEPA 脉络复盘（`I-JEPA` → `V-JEPA 2-AC` → `LeJEPA/SIGReg` → `LeWM` → `V-JEPA 2.1`）+ **LLM 的 `Pretrain → SFT → RL` 能否套用到 JEPA** 深度分析

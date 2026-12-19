@@ -568,6 +568,34 @@
       </figure>
     </section>
 
+    <section id="v05">
+      <h2>v0.5 Real-Scenario Community Probes &amp; Data-Mix Science</h2>
+      <p>
+        Moving beyond discrete arcade grids without needing 10,000-GPU web pretraining, <code>v0.5</code> (<a href="../docs/COMMUNITY_PROBES_AND_DATAMIX.md">full report</a>) adds <strong>4 continuous/hybrid application micro-worlds</strong> (<code>PushTContactEnv</code>, <code>StatefulGUICUAEnv</code>, <code>DrivingOccluderEnv</code>, <code>TwoRoomWallEnv</code>) and establishes <strong>three Data-Mix laws</strong> for downstream JEPA training.
+      </p>
+
+      <figure class="poster">
+        <img src="../assets/card_v05_community_probes.png" alt="v0.5 Real-Scenario JEPA Probes: Push-T CALI, GUI Identity Shortcut, and Driving Bridge Occlusion VoE" />
+        <figcaption>
+          <strong>Figure 11 — Real-Scenario Probes (<code>P-01</code>, <code>P-02</code>):</strong> Zero-privilege <code>CALI</code> recovers <code>Push-T</code> plan-ranking <code>Kendall τ</code> (<code>0.284 → 0.549</code>) under 3 moving distractors; <code>Task-Grounded + CALI</code> fixes the <code>96%</code>-static GUI <code>3×3</code> cursor blindness (<code>R² −14.8 → +0.944</code>, <code>82%</code> SR); <code>GRU-JEPA (W=6)</code> tracks vehicles 100% hidden under an overpass (<code>VoE AUROC = 0.91–1.00</code>).
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_v05_behavioral_datamix.png" alt="Data-Mix Science I: Expert:Play Ratio, Narrow-Expert Hallucination Cliff, and Passive Video Mixing" />
+        <figcaption>
+          <strong>Figure 12 — Data-Mix Laws I &amp; II (<code>DM-01</code>, <code>DM-01b</code>):</strong> Training on <code>100%</code> narrow expert trajectories triggers a <strong><code>−98.2%</code> off-manifold hallucination cliff</strong>, whereas <code>30%–70%</code> Expert + Play is optimal. Mixing <code>90%</code> action-free passive video requires <code>IDM</code> warmup + <code>50:50</code> stratified batches (lifting zero-shot <code>CEM-L2</code> from <code>0.0% → 11.4%</code>).
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_v05_multidomain_datamix.png" alt="Data-Mix Science II: Multi-Domain Generalist Transfer, Action-Grounding, and Probe Gallery" />
+        <figcaption>
+          <strong>Figure 13 — Data-Mix Law III (<code>DM-02</code>, <code>DM-02b</code>):</strong> Balanced multi-domain mixing doubles <code>Push-T</code> SR (<code>11.4% → 25.7%</code>), while <code>IDM + CALI</code> grounding prevents high-motion driving scenes from erasing tiny GUI cursors (<code>R² 0.50 → 0.95</code>) and contact blocks (<code>R² 0.09 → 0.97</code>).
+        </figcaption>
+      </figure>
+    </section>
+
     <section id="reproduce">
       <h2>Reproduce on a Single GPU (&lt;4 GB VRAM for Micro Benchmarks)</h2>
       <pre>git clone https://github.com/WayneJin0918/LatentLab.git

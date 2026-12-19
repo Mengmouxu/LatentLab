@@ -1,9 +1,13 @@
 from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv, apply_arc_primitive
 from latentlab.envs.breakout import BREAKOUT_ACTIONS, BreakoutWorldEnv
+from latentlab.envs.driving import DrivingOccluderEnv
 from latentlab.envs.game2048 import Game2048Env
+from latentlab.envs.gui_cua import StatefulGUICUAEnv
 from latentlab.envs.minicraft3d import MiniCraft3DEnv
+from latentlab.envs.pusht import ContinuousStepResult, PushTContactEnv
 from latentlab.envs.snake import SNAKE_ACTIONS, SnakeWorldEnv
 from latentlab.envs.sokoban import SokobanEnv
+from latentlab.envs.tworoom import TwoRoomWallEnv
 
 __all__ = [
     "ARC_ACTION_NAMES",
@@ -11,9 +15,14 @@ __all__ = [
     "apply_arc_primitive",
     "BREAKOUT_ACTIONS",
     "BreakoutWorldEnv",
+    "ContinuousStepResult",
+    "DrivingOccluderEnv",
     "Game2048Env",
     "MiniCraft3DEnv",
+    "PushTContactEnv",
     "SNAKE_ACTIONS",
     "SnakeWorldEnv",
     "SokobanEnv",
+    "StatefulGUICUAEnv",
+    "TwoRoomWallEnv",
 ]

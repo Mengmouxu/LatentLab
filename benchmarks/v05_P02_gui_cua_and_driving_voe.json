@@ -1,0 +1,149 @@
+{
+  "experiment": "P-02_stateful_gui_cua_and_driving_occluder_voe",
+  "stateful_gui_cua": [
+    {
+      "env": "gui_clean",
+      "ad_distractor": false,
+      "variant": "detached_jepa",
+      "train_time_s": 104.4,
+      "probe_r2_cursor_xy": -14.8223,
+      "probe_r2_ui_toggle_state": 0.8434,
+      "bc_reactive": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 2.03,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.0
+      },
+      "cem_pure_l2": {
+        "sr_pct": 4.0,
+        "sr_ci95": 5.5,
+        "ms_per_step": 31.95,
+        "trap_rate_pct": 10.0,
+        "stagnant_clicks_mean": 18.04
+      },
+      "cem_safety_lookahead": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 52.37,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.0
+      }
+    },
+    {
+      "env": "gui_clean",
+      "ad_distractor": false,
+      "variant": "task_grounded_cali_jepa",
+      "train_time_s": 130.4,
+      "probe_r2_cursor_xy": 0.9437,
+      "probe_r2_ui_toggle_state": 0.9005,
+      "bc_reactive": {
+        "sr_pct": 82.0,
+        "sr_ci95": 10.4,
+        "ms_per_step": 2.05,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.08
+      },
+      "cem_pure_l2": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 32.29,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 9.28
+      },
+      "cem_safety_lookahead": {
+        "sr_pct": 70.0,
+        "sr_ci95": 12.5,
+        "ms_per_step": 52.8,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.24
+      }
+    },
+    {
+      "env": "gui_animated_ad_distractor",
+      "ad_distractor": true,
+      "variant": "detached_jepa",
+      "train_time_s": 108.1,
+      "probe_r2_cursor_xy": -5.5897,
+      "probe_r2_ui_toggle_state": 0.5739,
+      "bc_reactive": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 2.11,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.32
+      },
+      "cem_pure_l2": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 32.03,
+        "trap_rate_pct": 12.0,
+        "stagnant_clicks_mean": 19.3
+      },
+      "cem_safety_lookahead": {
+        "sr_pct": 0.0,
+        "sr_ci95": 0.0,
+        "ms_per_step": 52.75,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.12
+      }
+    },
+    {
+      "env": "gui_animated_ad_distractor",
+      "ad_distractor": true,
+      "variant": "task_grounded_cali_jepa",
+      "train_time_s": 138.6,
+      "probe_r2_cursor_xy": 0.9019,
+      "probe_r2_ui_toggle_state": 0.8962,
+      "bc_reactive": {
+        "sr_pct": 32.0,
+        "sr_ci95": 12.6,
+        "ms_per_step": 2.06,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.02
+      },
+      "cem_pure_l2": {
+        "sr_pct": 2.0,
+        "sr_ci95": 3.9,
+        "ms_per_step": 31.72,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 10.0
+      },
+      "cem_safety_lookahead": {
+        "sr_pct": 10.0,
+        "sr_ci95": 8.2,
+        "ms_per_step": 52.94,
+        "trap_rate_pct": 0.0,
+        "stagnant_clicks_mean": 0.0
+      }
+    }
+  ],
+  "driving_occluder_and_voe": [
+    {
+      "tag": "single_frame_w1",
+      "context_frames": 1,
+      "train_time_s": 64.5,
+      "occluded_car_x_probe_r2": 0.4243,
+      "occluded_car_v_probe_r2": -0.2647,
+      "voe_surprise_auroc": 1.0,
+      "voe_surprise_ratio_imp_over_phys": 1.648,
+      "closed_loop_sr_pct": 66.0,
+      "closed_loop_sr_ci95": 13.2,
+      "crash_rate_pct": 34.0,
+      "ms_per_step": 70.04
+    },
+    {
+      "tag": "temporal_gru_w6",
+      "context_frames": 6,
+      "train_time_s": 87.7,
+      "occluded_car_x_probe_r2": 0.5151,
+      "occluded_car_v_probe_r2": -0.1397,
+      "voe_surprise_auroc": 0.9106,
+      "voe_surprise_ratio_imp_over_phys": 1.363,
+      "closed_loop_sr_pct": 72.0,
+      "closed_loop_sr_ci95": 12.6,
+      "crash_rate_pct": 28.0,
+      "ms_per_step": 69.16
+    }
+  ]
+}

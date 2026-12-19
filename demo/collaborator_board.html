@@ -1260,8 +1260,8 @@ python scripts/run_v03_innovations.py --mode all</pre>
       "use strict";
 
       const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentLab/issues/new";
-      const STORAGE_KEY = "latentlab_collab_board_v5";
-      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v4";
+      const STORAGE_KEY = "latentlab_collab_board_v6";
+      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v5";
       const HANDLE_KEY = "latentlab_collab_handle_v1";
 
       const DEFAULT_DEFECTS = [
@@ -1442,6 +1442,30 @@ python scripts/run_v03_innovations.py --mode all</pre>
           question: "检验 SIGReg 能否无需 EMA 防坍塌并兼顾噪声与稀疏游戏。",
           budget: "benchmarks/sweep_S08_latent_regularizers.json · 1× H200",
           bestResult: "SIGReg(0.10)+EMA 综合最佳: Clean 95.0% / Noisy 92.5% / Breakout 15.99 (peak 27), eRank 55.8; 揭露假 eRank 57–69 (std=0.0002) 陷阱！", owner: "@agent", custom: false
+        },
+        {
+          id: "P-01/02", direction: "P2_HOW", status: "Done",
+          title: "v0.5 社区最关心的 4 类真实场景微缩探针 (Push-T + 动态干扰 / Stateful GUI / Driving 高架桥遮挡 VoE / Two-Room)",
+          grid: "Clean vs Moving Distractors × Std SIGReg vs CALI × Single-Frame vs GRU(W=6) × Pure CEM-L2 vs Policy-CEM",
+          question: "复现并修复 2026 CALI 动态干扰劫持、96% 静态 GUI 3×3 光标恒等捷径失明、桥洞遮挡恒常性 VoE 与欧氏绕墙陷阱。",
+          budget: "benchmarks/v05_P01_*.json & v05_P02_*.json · 2× H200",
+          bestResult: "零特权 CALI 让干扰下 Push-T block_xy R² 翻倍 (0.23→0.46)、Kendall τ 恢复 0.549、BC 翻 3 倍; GUI 光标 R² -14.8→+0.944 (82% SR); 桥下遮挡车 VoE AUROC 0.91–1.00!", owner: "@agent", custom: false
+        },
+        {
+          id: "DM-01", direction: "P2_HOW", status: "Done",
+          title: "Data-Mix 定律 I & II：Expert:Play 配比曲线 × 10% 标签 + 90% 无动作被动视频混合",
+          grid: "Expert:Play ∈ {0:100, 10:90, 30:70, 70:30, 100:0} + {10% Labeled, Cold 10:90 IDM, Staged 50:50 Warm-IDM, 100% Oracle}",
+          question: "量化 100% 窄专家的反事实幻觉悬崖，以及如何在少动作标签下安全混入 90% 被动无动作视频。",
+          budget: "benchmarks/v05_DM01*.json · 1× H200",
+          bestResult: "100:0 窄专家触发 -98.2% OOD 幻觉悬崖 (BC 57.1→42.9%)，30:70–70:30 为黄金区; 两阶段 IDM 预热 + 50:50 分层采样消除 3.2× 伪标漂移，零样本 CEM-L2 从 0% 跃升至 11.4% (达全标 80%)!", owner: "@agent", custom: false
+        },
+        {
+          id: "DM-02", direction: "P2_HOW", status: "Done",
+          title: "Data-Mix 定律 III：多域通用混合 (Push-T + GUI + Driving) 与视觉尺度霸权修复",
+          grid: "Specialists vs Skewed 15:15:70 vs Uniform 33:33:33 vs Temp τ=0.5 + Per-Domain SIGReg ± IDM/CALI",
+          question: "把高动态驾驶、96% 静态 GUI 与精细接触操作混进同一模型时，如何消除负迁移与视觉尺度霸权？",
+          budget: "benchmarks/v05_DM02*.json · 1× H200",
+          bestResult: "偏斜 15:15:70 致 -47% 负迁移 (15.2%)；均匀 33:33:33 解锁正迁移 (Push-T 11.4→25.7%, 均值 31.4% > 专家 28.6%)；IDM+CALI 防止大目标驾驶吞噬小光标/T块 (R² 0.09/0.50 → 0.97/0.95)!", owner: "@agent", custom: false
         }
       ];
 

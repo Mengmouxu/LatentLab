@@ -1,0 +1,27 @@
+{
+  "experiment": "DM-01b_staged_passive_video_fix",
+  "result": {
+    "tag": "staged_50_50_warm_idm_10pct_labeled_plus_90pct_passive",
+    "train_time_s": 129.5,
+    "unseen_idm_mae": 0.1829,
+    "ood_exploratory_2step_gain_pct": 23.6,
+    "bc_reactive": {
+      "sr_pct": 2.9,
+      "sr_ci95": 5.6,
+      "ms_per_step": 2.2,
+      "coverage_mean": 0.359
+    },
+    "cem_pure_l2": {
+      "sr_pct": 11.4,
+      "sr_ci95": 10.1,
+      "ms_per_step": 39.86,
+      "coverage_mean": 0.537
+    },
+    "cem_policy_anchored": {
+      "sr_pct": 11.4,
+      "sr_ci95": 10.2,
+      "ms_per_step": 66.36,
+      "coverage_mean": 0.516
+    }
+  }
+}
