@@ -1,19 +1,19 @@
 <div align="center">
 
-# LatentLab
+# Latent Journey
 
-### *可复现、诚实评测的 JEPA-for-Control 科学实验台与极速潜空间搜索底座*
+### *不刷 SOTA：在固定预算与公平对比下，通过 14 类有意义的控制与推理任务探明未来 JEPA 该怎么做*
 
-**超越过于 toy 的早期 JEPA 设定——从真实应用视角系统 Probe 动作条件 JEPA，集中回答两个问题：*为什么做 JEPA？* 和 *未来 JEPA 怎么做？***
+**Charting How Future Action-Conditioned JEPA Should Be Built — Through Fixed-Budget, Fair Multi-Paradigm Probes Across Meaningful Control and Reasoning Tasks**
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_10%2F10-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.7.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_11%2F11-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.8.0-1A73E8.svg)](pyproject.toml)
+[![Protocol](https://img.shields.io/badge/Protocol-Fixed_Setting_%26_Fair_Eval-0B57D0.svg)](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 
 <br/>
 
-**[English README](README.md) · [v0.7 JEPA 能力边界与开源 JEPA/Jev 生态横评（最新）](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) · [开发者文档与社区扩容 TODO (`SCALE-01..06`)](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) · [v0.6 传统自控 vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 社区探针与 Data Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 潜空间科学报告](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式看板](demo/collaborator_board.html) · [交互演示页](demo/index.html)**
+**[English README](README.md) · [14 任务全景评估与开源 JEPA/Jev 横评](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) · [未来 TODO 与社区参与指南（核心）](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) · [传统自控 vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [场景探针与 Data Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [潜空间科学报告](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [协作总账本](docs/COLLABORATOR_SYNC.md) · [交互看板](demo/collaborator_board.html) · [可视化主页](demo/index.html)**
 
 <br/>
 
@@ -25,15 +25,15 @@
 
 ---
 
-## 为什么从应用视角 Probe JEPA？
+## 为什么叫 **Latent Journey**？（不刷 SOTA，用固定 Setting 与有意义的任务给未来 JEPA 探路）
 
-此前不少 JEPA 控制实验停留在偏 toy 的设定（简单 2D 点移动或极简合成场景），很容易掩盖真实应用里才暴露的核心矛盾：**静态背景坍塌、小物体失明、随机分支退化、部分可观测 POMDP 盲区和长程死锁**。
+当前世界模型领域最大的痛点，是各家工作的数据配比、主干规模、测试种子与延迟口径互不对齐，“刷榜 SOTA”掩盖了算法真正的结构性缺陷。
 
-**LatentLab 把 JEPA 放进真实、贴近应用的控制探针里统一检验**：
+**Latent Journey 的唯一准则：锁死数据预算、参数规模、评测种子与延迟/安全代价（Fixed-Setting & Fair Comparison），把动作条件 JEPA 放进 14 个各有明确物理/因果诊断意义的任务里，和传统自控、在线/离线 RL、Diffusion/AR、VLM (`Qwen3.5`) 以及主流开源 JEPA (`LeWM` / `EB-JEPA` / `DINO-WM` / `Open-Jev`) 同台硬碰硬——在这里，“干净地测出 JEPA 输在哪里、为什么输”，和测出它赢在哪里同等重要：**
 
-1. **方向一 · 探索 JEPA 的定位（*Why JEPA?*）**：在桌面 CUA（`Mind2Web+AC`）、机器人（`LIBERO`）、3D FPS（`ViZDoom`）和闭环游戏/推理场景中，量化毫秒级并行潜空间搜索护城河（`B=128` 仅 `3.25 ms` / `40.4 ms`）、与 VLM (`Qwen3.5`) 的 **System 2 × System 1.5** 互补收益（`Goal-Conditioned ARC-Ops` `32.5% → 92.5%`），并补齐公平的 LoRA-SFT Pareto 曲线（`S-06`）。
-2. **方向二 · 分析 JEPA 现有的问题（*How Next-Gen JEPA?*）**：直面真实应用里暴露出的短板，用 **LR/优化器调优（`S-00`/`S-00b`）**、反坍塌相图（`S-02`）、稠密 vs 稀疏表征二象性（`S-01`）、随机动力学（`S-03`）、长程死锁（`S-04`）与 3D 时序记忆（`S-05`）给出下一代改进路径。
-3. **清晰的下游社区 Track**：`桌面 CUA 实机驱动` 与 `真实 MineRL-VPT` 目前提供经过单测的协议编解码器与 Human-Yield 安全接口，作为下游插件与社区贡献者共同推进。
+1. **探明 JEPA 现在的真实生态位（它该干什么、不该干什么）**：传感器干净的高频反射控制直接用 `<0.5 ms` 传统自控或 `500 Hz` `PPO`；而在**同色伪装/漂移杂物抗干扰、零破坏离线安全学习、遮挡 POMDP 信念规划、双箱组合死锁搜索、以及 3-Pair Few-Shot 抽象规则归纳**上，潜空间并行推演与 VLM / RL 形成了清晰的互补闭环。
+2. **探明未来 JEPA 需要怎么造（6 条明确的下一代技术路线）**：我们的 14 项探针直接把下一代 JEPA 的必修课暴露了出来——**① 对象槽/粒子图潜空间（解决 `GranularSweep` 多体集合模糊）、② 离散/混合随机残差预测器（解决桥下遮挡空间 patch 均值化模糊）、③ 混合离散-连续模态跳变推演（解决 GUI 弹窗跳变漂移）、④ 显式空间记忆 `SLAM-JEPA` + 全局拓扑重规划耦合（解决 `Open-Jev` 局部鞍点死胡同）、⑤ `<3 ms` 编译级 CUDA-Graph/Triton 潜空间搜索算子、⑥ 冻结/微调视觉基座与动作可控子空间（`HA-CALI`）的大规模协同**。
+3. **低门槛社区共建协议（1 张消费级显卡即可参与，负结果一等公民）**：单机 `4× H200` 无法独立完成大规模预训练与真机/多 VM 扩容；社区既可以提交 40 行代码的**“专治各种不服”新诊断任务**，也可以在**锁死 `18k–20k` 样本同预算下测试新模块**，或接力多卡真实基准扩容（详见 [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)）。
 
 ---
 

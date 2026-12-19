@@ -18,14 +18,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import time
 from pathlib import Path
 from typing import Dict
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
@@ -58,7 +56,7 @@ def compute_ablated_loss(
     r0: torch.Tensor,
     v0: torch.Tensor,
     xg: torch.Tensor,
-) -> Tuple[torch.Tensor, Dict[str, float]]:
+) -> tuple[torch.Tensor, Dict[str, float]]:
     """Identical loss to MicroJEPAWorldModel.compute_loss with surgical leave-one-out switches."""
     z0 = model.encode(x0)
     if variant == "wo_ema_target":

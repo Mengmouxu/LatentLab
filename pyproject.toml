@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "latentlab"
-version = "0.7.0"
-description = "Beyond toy benchmarks: probing action-conditioned JEPA from real application angles."
+name = "latent-journey"
+version = "0.8.0"
+description = "Latent Journey: Charting how future action-conditioned JEPA should be built through fixed-budget, fair multi-paradigm probes across meaningful control and reasoning tasks."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
@@ -25,4 +25,8 @@ dev = ["pytest", "ruff"]
 bench = ["wandb", "opencv-python", "datasets"]
 
 [tool.setuptools.packages.find]
-include = ["latentlab*"]
+include = ["latent_journey*", "latentlab*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+

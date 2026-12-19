@@ -1,13 +1,14 @@
-# AGENTS.md — Coding Agent Onboarding for LatentLab (`v0.7.0`)
+# AGENTS.md — Coding Agent Onboarding for Latent Journey (`v0.8.0`)
 
 > Read this file first, then read:
-> 1. [`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) (`v0.7` panoramic synthesis across 14 probes + open-source `LeWM`, `EB-JEPA`, `DINO-WM`, `Open-Jev / LeJudge`, `H-JEPA`, RL & Classical Control)
-> 2. [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) (`4× H200` scaling boundary, `SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04` community TODOs, and extension recipes)
-> 3. [`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md) (`v0.6` speed & accuracy showdown) and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) (live Experiment State Ledger).
+> 1. [`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) (14-probe panoramic synthesis + open-source `LeWM`, `EB-JEPA`, `DINO-WM`, `Open-Jev / LeJudge`, `H-JEPA`, RL & Classical Control)
+> 2. [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) (`4× H200` scaling boundary, `NEXT-01`–`NEXT-05` single-GPU algorithmic TODOs, `SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04` community tracks, and the 4-Lock Fair Comparison Protocol)
+> 3. [`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md) (speed & accuracy showdown) and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) (live Experiment State Ledger).
 
 ## 1. Repository Identity (Locked)
-- **Name:** `LatentLab` (`v0.7.0`, Apache-2.0) — keep this name and package slug.
-- **Single Primary Mission:** *Move beyond toy JEPA settings — probe action-conditioned JEPA across 14 closed-loop application worlds (contact/deformable/articulated manipulation, safety geofencing, occluded POMDP driving, 4D scroll+modal CUA, 1-box & 2-box combinatorial planning, 3-pair few-shot ARC rule induction, 3D voxel & arcade) against Classical Control, RL, VLMs, and open-source JEPA variants to answer What JEPA Can Do, What Breaks It, and Where Community Scaling Is Needed.*
+- **Project Name:** **Latent Journey** (`v0.8.0`, Apache-2.0; Python packages `latent_journey` and backward-compatible `latentlab`).
+- **Full Title:** *Latent Journey: Charting How Future Action-Conditioned JEPA Should Be Built — Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*.
+- **Single Primary Mission (Not SOTA-Chasing):** *Evaluate action-conditioned JEPA under locked data, compute, seed, and latency settings across 14 meaningful diagnostic worlds against Classical Control, RL, Diffusion/AR, VLMs, and open-source JEPA/Open-Jev variants — treating clean failure modes as first-class signals for how next-gen JEPA must be built.*
 
 ## 2. Hard Invariants (Never Break or Misstate)
 1. **Scientific Honesty, Provenance & Scaling Boundary:**

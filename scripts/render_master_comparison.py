@@ -73,12 +73,12 @@ def main() -> None:
 
     x = np.arange(len(tasks))
     w = 0.165
-    b_j = ax.bar(x - 1.5 * w, y_jepa, w, color="#34d399", label="JEPA (13.9M)")
-    b_f = ax.bar(x - 0.5 * w, y_flow, w, color="#818cf8", label="Flow-Diffusion (16.7M)")
-    b_a = ax.bar(x + 0.5 * w, y_ar, w, color="#fb7185", label="VQ-AR GPT (15.3M)")
-    b_q = ax.bar(x + 1.5 * w, y_qwen, w, color="#fbbf24", label="Qwen3.5-2B VLM")
+    ax.bar(x - 1.5 * w, y_jepa, w, color="#34d399", label="JEPA (13.9M)")
+    ax.bar(x - 0.5 * w, y_flow, w, color="#818cf8", label="Flow-Diffusion (16.7M)")
+    ax.bar(x + 0.5 * w, y_ar, w, color="#fb7185", label="VQ-AR GPT (15.3M)")
+    ax.bar(x + 1.5 * w, y_qwen, w, color="#fbbf24", label="Qwen3.5-2B VLM")
     # Overlay Hybrid bar cleanly on task 3 (ARC + English)
-    b_h = ax.bar([3 - 0.5 * w], [y_hyb[3]], w * 1.4, color="#38bdf8", edgecolor="#ffffff", lw=1.0, label="Qwen3.5 x JEPA Hybrid")
+    ax.bar([3 - 0.5 * w], [y_hyb[3]], w * 1.4, color="#38bdf8", edgecolor="#ffffff", lw=1.0, label="Qwen3.5 x JEPA Hybrid")
 
     # Crisp native annotations
     ann_j = [f"{y_jepa[0]:.1f}%", f"{round(j_2048)}", f"{y_jepa[2]:.1f}%", ""]
@@ -185,7 +185,7 @@ def main() -> None:
     ax3.set_title("C. Test-Time Latent Search Scaling Law (+51 pts @ ~29 ms)", fontsize=11.5, fontweight="bold", pad=10)
     ax3.grid(True, alpha=0.45)
     lns = l1 + l2
-    ax3.legend(lns, [l.get_label() for l in lns], frameon=True, facecolor="#090f1d", edgecolor="#22314e", fontsize=8.0, loc="upper left")
+    ax3.legend(lns, [ln.get_label() for ln in lns], frameon=True, facecolor="#090f1d", edgecolor="#22314e", fontsize=8.0, loc="upper left")
 
     # ------------------------------------------------------------------
     # PANEL D: Real-World 384x384 Scale Wall (321M JEPA vs 384px Diffusion)
@@ -205,13 +205,13 @@ def main() -> None:
     ax4.plot(x4, d8, marker="s", lw=2.4, markersize=6, color="#818cf8", label=f"384px Latent Diff 8-step ({sc384['latent_diff_384_params_m']:.0f}M)")
     ax4.plot(x4, d50, marker="D", lw=2.2, markersize=6, color="#fb7185", label="384px Diff 50-step (H3-World steps)")
 
-    ax4.annotate(f"40.4ms (3.2k rollouts/s!)", xy=(4, mj[-1]), xytext=(2.10, 9.0),
+    ax4.annotate("40.4ms (3.2k rollouts/s!)", xy=(4, mj[-1]), xytext=(2.10, 9.0),
                  color="#34d399", fontsize=8.4, fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color="#34d399", lw=1.2))
-    ax4.annotate(f"154ms (3.8x slower)", xy=(4, d8[-1]), xytext=(2.22, 235),
+    ax4.annotate("154ms (3.8x slower)", xy=(4, d8[-1]), xytext=(2.22, 235),
                  color="#a5b4fc", fontsize=8.2, fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color="#818cf8", lw=1.1))
-    ax4.annotate(f"964ms (23.9x slower!)", xy=(4, d50[-1]), xytext=(1.65, 680),
+    ax4.annotate("964ms (23.9x slower!)", xy=(4, d50[-1]), xytext=(1.65, 680),
                  color="#fda4af", fontsize=8.5, fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color="#fb7185", lw=1.1))
 

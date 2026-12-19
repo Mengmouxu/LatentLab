@@ -21,12 +21,11 @@ import torch.nn.functional as F
 
 from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
 from latentlab.envs.game2048 import (
-    ACTION_NAMES_2048,
     Game2048Env,
     expert_action_2048,
     heuristic_score,
 )
-from latentlab.envs.sokoban import SOKOBAN_ACTION_NAMES, SokobanEnv
+from latentlab.envs.sokoban import SokobanEnv
 from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 
 

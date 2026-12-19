@@ -330,3 +330,13 @@ def test_v07_new_downstream_envs_open_jev_and_hjepa() -> None:
         jev_judge=judge, jev_rule={"type": "avoid_circle", "hx": 0.5, "hy": 0.4, "hr": 0.08},
     )
     assert a0.shape == (2,) and bool((a0.abs() <= 1.001).all())
+
+
+def test_latent_journey_package_alias() -> None:
+    import latent_journey
+
+    assert latent_journey.__project_name__ == "Latent Journey"
+    assert latent_journey.__version__ == "0.8.0"
+    assert hasattr(latent_journey, "HazardAwareHJEPA")
+    assert hasattr(latent_journey, "OpenJevConstraintJudge")
+    assert hasattr(latent_journey, "CollapseGuard")

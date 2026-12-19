@@ -72,15 +72,17 @@ def main() -> None:
 
         iters_fast = 20
         iters_ar = 2 if b >= 16 else 4
-        results["micro_jepa_13.9m_ms"][str(b)] = time_fn(lambda: jepa.predict_next(zb, ab), warmup=5, iters=iters_fast)
+        results["micro_jepa_13.9m_ms"][str(b)] = time_fn(
+            lambda _j=jepa, _z=zb, _a=ab: _j.predict_next(_z, _a), warmup=5, iters=iters_fast
+        )
         results["flow_diff_4step_16.7m_ms"][str(b)] = time_fn(
-            lambda: flow.sample_next(xb, ab, num_steps=4), warmup=3, iters=8 if b <= 64 else 4
+            lambda _f=flow, _x=xb, _a=ab: _f.sample_next(_x, _a, num_steps=4), warmup=3, iters=8 if b <= 64 else 4
         )
         results["flow_diff_8step_16.7m_ms"][str(b)] = time_fn(
-            lambda: flow.sample_next(xb, ab, num_steps=8), warmup=3, iters=8 if b <= 64 else 4
+            lambda _f=flow, _x=xb, _a=ab: _f.sample_next(_x, _a, num_steps=8), warmup=3, iters=8 if b <= 64 else 4
         )
         results["ar_token_gpt_15.3m_ms"][str(b)] = time_fn(
-            lambda: ar.generate_next_tokens(tb, ab), warmup=1, iters=iters_ar
+            lambda _ar=ar, _t=tb, _a=ab: _ar.generate_next_tokens(_t, _a), warmup=1, iters=iters_ar
         )
         print(
             f"[B={b:3d}] JEPA={results['micro_jepa_13.9m_ms'][str(b)]:6.2f}ms | "

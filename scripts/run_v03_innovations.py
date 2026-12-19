@@ -22,7 +22,6 @@ import numpy as np
 import torch
 
 from latentlab.envs import (
-    ARC_ACTION_NAMES,
     ARCWorldEnv,
     BreakoutWorldEnv,
     Game2048Env,

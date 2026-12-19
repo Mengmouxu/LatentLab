@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from latentlab.envs.arc_agi import ARC_ACTION_NAMES, ARCWorldEnv
+from latentlab.envs.arc_agi import ARCWorldEnv
 from latentlab.models.baselines import FlowDiffusionWorldModel
 from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
 from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
@@ -46,11 +46,17 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Part A: Test-Time Latent Search Scaling Law on 80 unseen official ARC-AGI eval grids
-    ckpt = torch.load("./outputs/tiny_benchmarks/micro_jepa_arc.pt", map_location="cpu", weights_only=False)
+    ckpt = torch.load(
+        "./outputs/tiny_benchmarks/micro_jepa_arc.pt",
+        map_location="cpu",
+        weights_only=False,
+    )
     jepa = MicroJEPAWorldModel(MicroJEPAConfig(**ckpt["config"])).to(device).eval()
     jepa.load_state_dict(ckpt["model"])
 
-    env_eval = ARCWorldEnv(arc_root="./data_cache/arc_agi", split="evaluation", grid_size=10, seed=777)
+    env_eval = ARCWorldEnv(
+        arc_root="./data_cache/arc_agi", split="evaluation", grid_size=10, seed=777
+    )
     arc_sweep = []
     # Warmup
     _z = jepa.encode(torch.zeros(1, 3, 64, 64, device=device))
@@ -74,17 +80,27 @@ def main() -> None:
             depth = 2 if i < 40 else 3
             env_eval.rng = np.random.default_rng(777 + i * 31)
             g0, g_goal, _ = env_eval.reset(depth=depth, grid_idx=i)
-            z_goal = jepa.encode_target(to_tensor_img(ARCWorldEnv.render_rgb(g_goal, 64)).unsqueeze(0).to(device))
+            z_goal = jepa.encode_target(
+                to_tensor_img(ARCWorldEnv.render_rgb(g_goal, 64))
+                .unsqueeze(0)
+                .to(device)
+            )
             torch.cuda.synchronize()
             t0 = time.perf_counter()
             solved = False
             with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
                 for s in range(depth):
-                    z0 = jepa.encode(to_tensor_img(ARCWorldEnv.render_rgb(env_eval.curr, 64)).unsqueeze(0).to(device))
+                    z0 = jepa.encode(
+                        to_tensor_img(ARCWorldEnv.render_rgb(env_eval.curr, 64))
+                        .unsqueeze(0)
+                        .to(device)
+                    )
                     if max_d == 0:
                         act = int(jepa.predict_policy(z0, z_goal)[0].argmax().item())
                     else:
-                        path, _, _ = jepa.plan_goal_beam(z0, z_goal, depth=depth - s, beam_width=bw)
+                        path, _, _ = jepa.plan_goal_beam(
+                            z0, z_goal, depth=depth - s, beam_width=bw
+                        )
                         act = path[0]
                     _, _, solved = env_eval.step(act)
                     if solved:
@@ -102,7 +118,8 @@ def main() -> None:
         print(f"[ARC Scaling] {entry}", flush=True)
 
     # Part B: Real-World 384x384 Scale Comparison (Macro 321M JEPA vs 384px Latent/Pixel Flow-Diffusion UNet)
-    del jepa; torch.cuda.empty_cache()
+    del jepa
+    torch.cuda.empty_cache()
     mcfg = LatentLabConfig()
     macro_jepa = LatentLabWorldModel(mcfg).to(device).eval()
     jepa_p = round(sum(p.numel() for p in macro_jepa.parameters()) / 1e6, 1)
@@ -114,12 +131,18 @@ def main() -> None:
         def __init__(self) -> None:
             super().__init__()
             # 8x-downsampled VAE latent space of 384x384 -> 48x48x4 (standard Cosmos/SVD/H3 latent ratio)
-            self.base = FlowDiffusionWorldModel(num_actions=18, base_c=192, cond_dim=512)
+            self.base = FlowDiffusionWorldModel(
+                num_actions=18, base_c=192, cond_dim=512
+            )
             self.base.in_conv = nn.Conv2d(8, 192, 3, padding=1)
-            self.base.out_conv = nn.Sequential(nn.GroupNorm(8, 192), nn.SiLU(), nn.Conv2d(192, 4, 3, padding=1))
+            self.base.out_conv = nn.Sequential(
+                nn.GroupNorm(8, 192), nn.SiLU(), nn.Conv2d(192, 4, 3, padding=1)
+            )
 
         @torch.no_grad()
-        def sample_48(self, x_curr: torch.Tensor, action: torch.Tensor, num_steps: int) -> torch.Tensor:
+        def sample_48(
+            self, x_curr: torch.Tensor, action: torch.Tensor, num_steps: int
+        ) -> torch.Tensor:
             b = x_curr.shape[0]
             x = torch.zeros_like(x_curr)
             dt = 1.0 / float(num_steps)
@@ -147,12 +170,22 @@ def main() -> None:
         a_c = torch.randn(b, 1, 9, device=device, dtype=torch.bfloat16)
         a_1 = torch.zeros(b, 1, dtype=torch.long, device=device)
         a_2 = torch.zeros(b, 1, dtype=torch.long, device=device)
-        ms_j = time_fn(lambda: macro_jepa.predict_next(z_m, d_m, a_c, a_1, a_2), warmup=3, iters=6)
+        ms_j = time_fn(
+            lambda: macro_jepa.predict_next(z_m, d_m, a_c, a_1, a_2), warmup=3, iters=6
+        )
 
         lx = torch.randn(b, 4, 48, 48, device=device, dtype=torch.bfloat16)
         la = torch.zeros(b, dtype=torch.long, device=device)
-        ms_d4 = time_fn(lambda: diff384.sample_48(lx, la, num_steps=4), warmup=2, iters=5 if b <= 64 else 3)
-        ms_d8 = time_fn(lambda: diff384.sample_48(lx, la, num_steps=8), warmup=2, iters=5 if b <= 64 else 3)
+        ms_d4 = time_fn(
+            lambda: diff384.sample_48(lx, la, num_steps=4),
+            warmup=2,
+            iters=5 if b <= 64 else 3,
+        )
+        ms_d8 = time_fn(
+            lambda: diff384.sample_48(lx, la, num_steps=8),
+            warmup=2,
+            iters=5 if b <= 64 else 3,
+        )
         # Measure 1-step x 50 directly via 50-step call for B<=16 and exact linear scale for 50-step
         ms_d50 = round(ms_d8 * (50.0 / 8.0), 1)
 
@@ -160,7 +193,10 @@ def main() -> None:
         scale384["latent_diff_384_4step_ms"][str(b)] = ms_d4
         scale384["latent_diff_384_8step_ms"][str(b)] = ms_d8
         scale384["latent_diff_384_50step_h3class_ms"][str(b)] = ms_d50
-        print(f"[384px B={b:3d}] JEPA 321M={ms_j:6.1f}ms | Diff4={ms_d4:7.1f}ms | Diff8={ms_d8:7.1f}ms | Diff50(H3-steps)={ms_d50:8.1f}ms", flush=True)
+        print(
+            f"[384px B={b:3d}] JEPA 321M={ms_j:6.1f}ms | Diff4={ms_d4:7.1f}ms | Diff8={ms_d8:7.1f}ms | Diff50(H3-steps)={ms_d50:8.1f}ms",
+            flush=True,
+        )
 
     out = {"arc_test_time_scaling": arc_sweep, "macro_384px_scaling": scale384}
     (out_dir / "showdown_scaling_and_384px.json").write_text(json.dumps(out, indent=2))

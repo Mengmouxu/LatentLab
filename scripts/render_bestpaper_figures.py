@@ -489,7 +489,7 @@ def render_anticollapse_training_curves(data: Dict, out_paths: List[Path]) -> No
     v2 = [0.0432, 0.8861, 1.1501]
     x = np.arange(len(doms))
     w = 0.34
-    b1 = ax.bar(x - w / 2, v1, width=w, color=C["rule"], edgecolor=C["muted"], lw=0.7, label="v0.1 Naive JEPA")
+    ax.bar(x - w / 2, v1, width=w, color=C["rule"], edgecolor=C["muted"], lw=0.7, label="v0.1 Naive JEPA")
     b2 = ax.bar(x + w / 2, v2, width=w, color=C["jepa"], alpha=0.90, edgecolor=C["ink2"], lw=0.5, label="v0.2 Anti-Collapse (Ours)")
     drops = ["-51%", "-39%", "-43%"]
     for bi, val, dr in zip(b2, v2, drops):

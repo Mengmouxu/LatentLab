@@ -1,6 +1,6 @@
-"""LatentLab: Reproducible JEPA-for-Control Science Bench & Millisecond Latent Search Engine."""
+"""Latent Journey (core package `latentlab` / `latent_journey`): Fixed-Setting JEPA Diagnostic Bench."""
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 from latentlab.adapters.actions import Domain, UnifiedActionAdapter
 from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel

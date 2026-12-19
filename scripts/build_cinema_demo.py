@@ -48,7 +48,6 @@ from scripts.demo_gfx import (
     PAPER_BLUE,
     PLUM,
     PLUM_INK,
-    PLUM_TINT,
     RED,
     RED_INK,
     RED_TINT,

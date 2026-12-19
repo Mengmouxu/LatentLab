@@ -1,11 +1,11 @@
-# LatentLab — Collaborator & Code-Agent Sync Ledger (`v0.7.0`)
+# Latent Journey — Collaborator & Code-Agent Sync Ledger (`v0.8.0`)
 
-> **Last Synced:** `2026-12-19` · **Repo Identity (Locked):** `LatentLab` — *Reproducible, honest JEPA-for-Control science bench & millisecond latent search engine*  
-> **Definitive Reports:** **[`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md)** (`v0.7` 14-probe open-source JEPA / `Open-Jev` / Few-Shot ARC synthesis, `fig16`–`fig18`) · **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)** (`4× H200` scaling boundary & `SCALE-01`–`SCALE-06` community TODOs) · **[`docs/CONTROL_VS_RL_VS_JEPA.md`](CONTROL_VS_RL_VS_JEPA.md)** (`v0.6` Classical Control vs RL vs JEPA, `fig13`–`fig15`) · **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](COMMUNITY_PROBES_AND_DATAMIX.md)** (`v0.5`, `fig10`–`fig12`) · **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](LATENT_SPACE_SCIENCE_REPORT.md)** (`v0.4`, `fig5`–`fig9`).  
-> **Code Agents Start Here:** Read [`AGENTS.md`](../AGENTS.md) and [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) before claiming any `QUEUED` scaling or plugin track.  
+> **Last Synced:** `2026-12-19` · **Project Identity:** **Latent Journey** — *Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*  
+> **Definitive Reports:** **[`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md)** (14-probe open-source JEPA / `Open-Jev` / Few-Shot ARC synthesis, `fig16`–`fig18`) · **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)** (`NEXT-01`–`NEXT-05` next-gen JEPA TODOs, `4× H200` scaling boundary & 4-Lock Community Protocol) · **[`docs/CONTROL_VS_RL_VS_JEPA.md`](CONTROL_VS_RL_VS_JEPA.md)** (Classical Control vs RL vs JEPA, `fig13`–`fig15`) · **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](COMMUNITY_PROBES_AND_DATAMIX.md)** (`fig10`–`fig12`) · **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](LATENT_SPACE_SCIENCE_REPORT.md)** (`fig5`–`fig9`).  
+> **Code Agents Start Here:** Read [`AGENTS.md`](../AGENTS.md) and [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) before claiming any `QUEUED` track.  
 > **Interactive Human Board (localStorage preview):** [`demo/collaborator_board.html`](../demo/collaborator_board.html) · **Real-Time Team Source of Truth:** GitHub Issues / PRs + this file.  
 > **Hardware Snapshot (`2026-12-19`):** `4× NVIDIA H200 (143 GB each)` — **currently ALL 4 GPUs idle (Waves 1–G complete!)**.  
-> **Checks:** `ruff check` (**0 errors**) · `pytest -v tests/` (**10/10 passing**) · CI template in [`docs/ci-template.yml`](ci-template.yml).
+> **Checks:** `ruff check` (**0 errors**) · `pytest -v tests/` (**11/11 passing**) · CI template in [`docs/ci-template.yml`](ci-template.yml).
 
 ---
 

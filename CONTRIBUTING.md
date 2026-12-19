@@ -1,28 +1,26 @@
-# Contributing to LatentLab (`v0.7.0`)
+# Contributing to Latent Journey (`v0.8.0`)
 
-Thanks for joining! **LatentLab** is a **reproducible, honest JEPA-for-Control science bench & millisecond latent search engine** probing action-conditioned JEPA across **14 closed-loop worlds** against Classical Control, Online/Offline RL, VLMs (`Qwen3.5-2B`), and open-source JEPA architectures (`LeWM`, `EB-JEPA`, `DINO-WM`, `Open-Jev / LeJudge`).
+Welcome to **Latent Journey** — *Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes Across Meaningful Control and Reasoning Tasks*.
 
-> **Start Here:** Read [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) for our **honest `4× H200` scaling boundary**, step-by-step extension recipes, and claimable **Community Scaling & Plugin Tracks (`SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04`)**, then check [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) to avoid duplicate GPU runs.
+> **Read First:** [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) defines our **4-Lock Fair Comparison Protocol**, our **honest `4× H200` scaling boundary**, **6 single-GPU Next-Gen JEPA TODOs (`NEXT-01`–`NEXT-05`, `PLUGIN-01`)**, and **multi-GPU community scaling relays (`SCALE-01`–`SCALE-05`)**. Check [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) before starting long runs so contributors and coding agents never duplicate GPU work.
 
-## Two Core Research Pillars + Community Scaling Tracks
+## What Makes a Great PR Here ("Not Chasing SOTA")
 
-1. **Track 1 — Positioning JEPA (*"What Can JEPA Do?"*):** Fair speed-accuracy-safety Pareto comparisons against Classical Control (`PD`, `MPPI`, `Kalman+MPC`, `A*`), Online/Offline RL (`PPO`, `DrQ-SAC`, `Dueling-DDQN`, `IQL`, `TD3+BC`), Flow-Diffusion, VQ-AR, VLMs (`Qwen3.5` Zero-Shot & LoRA-SFT), and open-source JEPA paradigms (`LeWM`, `EB-JEPA`, `DINO-WM`, `Open-Jev / LeJudge`).
-2. **Track 2 — Diagnosing & Fixing JEPA's Limits (*"What Breaks JEPA & How to Fix It?"*):** Collapse phase maps & `CollapseGuard`, dense vs. sparse duality, behavioral data-mix laws, `HA-CALI + GRU-Unrolled CEM` for exogenous POMDP hazards, `Hierarchical Subgoal H-JEPA` for non-monotonic multi-stage locks/deadlocks, and `<0.3 ms` `Open-Jev` runtime constraint planes.
-3. **Track 3 — Community Scaling & Ecosystem Plugins (`SCALE-01`–`SCALE-06`, `PLUGIN-01`–`PLUGIN-04`):** Because `LatentLab` core experiments run on a single `4× H200` node, foundation-scale encoder pretraining, closed-loop `LIBERO`/`ManiSkill3`/`Open-X` robot scaling, live `BrowserGym`/`OSWorld` VM clusters, `nuPlan`/`Waymax` multi-agent traffic, and `<3 ms` compiled CUDA-Graph/Triton spatial-CEM kernels are open for community co-development!
+We value **diagnostic clarity and strict fairness** over leaderboard numbers:
+1. **New "JEPA-Breaker" Diagnostic Tasks (`Path 1`, ~40 LOC, CPU-fast):** A compact closed-loop task that cleanly isolates a physical/causal failure mode of current JEPA (and benchmarks Classical Control, RL, `LeWM`, `DINO-WM`, and `H-JEPA` under identical budgets).
+2. **Same-Budget Next-Gen JEPA Modules (`Path 2`, `NEXT-01`–`NEXT-05`, `1 GPU`):** Object-slot latents for multi-particle piles, stochastic residual predictors for occluded POMDPs, hybrid discrete-continuous jump rollouts for modal UIs, `SLAM-JEPA` 3D memory, or `<3 ms` compiled CUDA-Graph/Triton `CEM` kernels.
+3. **Open-Source Ecosystem Adapters & `Open-Jev` Rule Compilers (`Path 3`, `1 GPU`):** Fair same-data adapters for `PLDM`, `DreamerV3`, `Diffusion Policy`, `DINOv3`, or natural-language → `Open-Jev` (`<0.3 ms`) constraint compilation.
+4. **Clean Negative Results (`First-Class Citizens`):** Showing rigorously *why* an architecture or regularizer fails under locked settings is merged and credited alongside positive breakthroughs.
 
-## Development Setup
+## Quick Verification Before Opening a PR
 
 ```bash
-git clone https://github.com/WayneJin0918/LatentLab.git
-cd LatentLab
 pip install -e ".[dev]"
-ruff check latentlab/ tests/ scripts/
+ruff check latent_journey/ latentlab/ tests/ scripts/
 pytest -v tests/
 ```
 
-## Pull Request Checklist
+## PR Hygiene Checklist
 
-- **Scientific Honesty & Provenance:** State exact training provenance (*100% From-Scratch* vs. *Frozen Backbone (`DINOv2` / `V-JEPA 2`) + Scratch Predictor* vs. *Zero-Shot / LoRA-SFT VLM* vs. *Privileged / Vision Classical Control*), report both **latency (`ms/step` & `Hz`)** and **success/safety rates**, and never conflate offline held-out metrics with closed-loop rollouts.
-- **Collapse Hygiene:** Never judge encoder health by Step-1 L1, `eRank`, or `isotropy` alone — always log `CollapseGuard` (`mean_std`, `min_std`, Fake-`eRank` check) alongside closed-loop task success.
-- **Reproducibility:** No hardcoded personal filesystem paths; commit raw evaluation JSON under `benchmarks/` (never `.pt`/`.safetensors` weights or `data_cache/`).
-- **Verification:** `ruff check latentlab/ tests/` and `pytest -v tests/` must pass on CPU.
+- **4-Lock Fair Protocol:** State exact data/step budget, provenance tag (`From-Scratch` vs `Frozen Pretrained Backbone` vs `VLM` vs `Classical`), step latency (`ms/step` & `Hz`), safety violations (`train` & `eval` crashes/traps), and `CollapseGuard` metrics (`mean_std`, `min_std`, `eRank`, `fake_erank_trap`).
+- **Lean Git History:** Commit raw evaluation JSON under `benchmarks/`; never commit `.pt`/`.safetensors` weights, `data_cache/`, large raw videos, or hardcoded personal paths.

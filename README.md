@@ -1,24 +1,24 @@
 <div align="center">
 
-# LatentLab
+# Latent Journey
 
-### *A reproducible, honest JEPA-for-Control science bench & millisecond latent search engine.*
+### *Charting How Future Action-Conditioned JEPA Should Be Built — Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*
 
-**Moving beyond toy JEPA benchmarks: probing action-conditioned JEPA from real application angles to answer *Why JEPA?* and *How to build next-gen JEPA?***
+**Not a SOTA leaderboard: locking data budgets, evaluation seeds, latency accounting, and safety violations to compare JEPA, Open-Jev, Classical Control, RL, Diffusion/AR, and VLMs fairly — so wins and failures alike tell us how next-gen latent world models must be built.**
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_10%2F10-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.7.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_11%2F11-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.8.0-1A73E8.svg)](pyproject.toml)
+[![Protocol](https://img.shields.io/badge/Protocol-Fixed_Budget_%26_Fair_Comparison-0B57D0.svg)](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
-[![Backbone](https://img.shields.io/badge/Macro_Encoder-V--JEPA_2_%26_DINOv2_(Frozen)-6E56CF.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
+[![Backbone](https://img.shields.io/badge/Encoders-Scratch_%7C_DINOv2_%7C_V--JEPA_2-6E56CF.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
 
 <br/>
 
-**[中文版 (README_ZH)](README_ZH.md) · [v0.7 Capabilities, Limits & Open-JEPA/Jev Ecosystem](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) · [Developer Guide & Community Scaling TODOs](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) · [v0.6 Control vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 Probes & Data-Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 Latent Space Science](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync](docs/COLLABORATOR_SYNC.md) · [Interactive Board](demo/collaborator_board.html) · [Interactive Demo](demo/index.html)**
+**[中文版 (README_ZH)](README_ZH.md) · [14-Task Panorama & Open-JEPA/Jev Ecosystem](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) · [Developer Guide, Next TODOs & Community Protocol](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) · [Classical Control vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [Probes & Data-Mix Laws](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [Latent Space Science](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync](docs/COLLABORATOR_SYNC.md) · [Interactive Board](demo/collaborator_board.html) · [Interactive Demo](demo/index.html)**
 
 <br/>
 
-> *"JEPA is the fastest algorithm I've seen with strong parallel search in latent space. It has real rough edges today — our job is to measure them honestly and chart a path forward."*
+> *"We do not chase SOTA numbers with hidden data or mismatched budgets. Under fixed settings, a clean failure mode of JEPA teaches us more about what future latent world models need than another cherry-picked benchmark win."*
 
 <br/>
 
@@ -216,36 +216,39 @@ python benchmarks/eval_tri_domain.py \
 
 ---
 
-## Repository Layout
+## Clean Repository Layout (`v0.8.0` — Pruned & Consolidated)
 
 ```text
-LatentLab/
-├── latentlab/
-│   ├── encoders/vjepa2.py       # Strictly causal V-JEPA 2 ViT-g encoder + CUA cursor ring
-│   ├── adapters/                # Unified action codec + Game SDK + Minecraft (VPT/MineRL) codecs
-│   ├── models/                  # predictor.py (321M), micro_jepa.py (13.9M / JEPA-V / LTT-A*), baselines.py
-│   ├── envs/                    # Goal-Conditioned ARC-Ops, 2048, Sokoban, MiniCraft3D, Snake, Breakout
-│   ├── planner/mppi.py          # GPU-parallel KV-Cached Latent MPPI
-│   ├── runtime/skydive.py       # Desktop CUA runtime interface (dry-run + human-yield safety)
-│   ├── data/ & visualizer/      # Fast .safetensors loader & spatial delta heatmap renderer
-├── benchmarks/                  # Raw JSON artifacts + eval_tri_domain.py
-├── scripts/                     # Training, showdown, ablation, v0.3 sweep & figure renderers
-├── docs/                        # COLLABORATOR_SYNC.md, BESTPAPER_EVALUATION.md, ARCHITECTURE.md, BENCHMARKS.md, MINECRAFT_AND_GAMES_SDK.md
-├── demo/                        # index.html & collaborator_board.html (luminous editorial static pages)
-├── blog/                        # Bilingual EN/ZH release write-ups
-├── .github/                     # ISSUE_TEMPLATE/, PULL_REQUEST_TEMPLATE.md (copy docs/ci-template.yml → .github/workflows/ci.yml to enable CI)
-└── tests/test_latentlab.py     # CPU-safe CI unit tests
+Latent-Journey/
+├── latent_journey/              # Top-level `import latent_journey` Python entry point
+├── latentlab/                   # Core engine (`import latentlab` preserved for 100% script compatibility)
+│   ├── envs/                    # 14 Fixed-Setting Probe Tasks (Push-T, GranularSweep, ArticulatedLatch,
+│   │                            #   Two-Room, DrivingOccluder, StatefulGUI, ScrollModalGUI, 1/2-Box Sokoban,
+│   │                            #   Goal-ARC & 3-Pair Few-Shot ARC, MiniCraft3D, 2048, Snake, Breakout)
+│   ├── models/                  # jepa_ecosystem.py (LeWM, EB-JEPA, Frozen DINO-WM, Open-Jev, H-JEPA, CollapseGuard),
+│   │                            #   classical_and_rl.py (PD/MPPI/KF-MPC/A*, PPO/DrQ-SAC/DDQN/IQL/TD3+BC),
+│   │                            #   continuous_jepa.py, micro_jepa.py, baselines.py (FlowDiff, VQ-AR), predictor.py (321M)
+│   ├── encoders/ & adapters/    # Frozen V-JEPA 2 / DINOv2 wrappers + unified action / Game / Minecraft codecs
+│   ├── planner/ & runtime/      # Parallel CEM / KV-MPPI planners & human-yield CUA runtime interface
+│   └── data/ & visualizer/      # .safetensors loader & latent spatial delta heatmaps
+├── benchmarks/                  # 65 immutable raw JSON evaluation logs (every claim traces to a JSON here)
+├── configs/                     # Fixed 4x H200 budgets & S-00..S-08 hyperparameter sweep definitions
+├── scripts/                     # Reproducible Wave A–G benchmark runners & Epoch-AI figure renderers
+├── docs/                        # Focused technical reports, 4x H200 scaling boundary & collaborator ledger
+├── demo/                        # index.html & collaborator_board.html (light editorial interactive pages)
+├── .github/                     # Standardized Issue templates (new diagnostic probe / fixed-setting PR)
+└── tests/test_latentlab.py      # Fast CPU unit test suite (<6s via pytest)
 ```
 
 ---
 
 ## Citation & License
 
-Released under the full [Apache License 2.0](LICENSE). Contributions are warmly welcome — start with [CONTRIBUTING.md](CONTRIBUTING.md) and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md).
+Released under the full [Apache License 2.0](LICENSE). Contributions are warmly welcome — especially **new diagnostic failure probes**, **fixed-budget next-gen JEPA modules**, and **community scaling relays**! Start with **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)** and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bibtex
-@software{jin2026latentlab,
-  title   = {LatentLab: A Reproducible JEPA-for-Control Science Bench and Latent Search Engine},
+@software{jin2026latentjourney,
+  title   = {Latent Journey: Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes},
   author  = {Jin, Weiyang},
   year    = {2026},
   url     = {https://github.com/WayneJin0918/LatentLab}
