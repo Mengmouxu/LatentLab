@@ -6,15 +6,15 @@
 
 **Moving beyond toy JEPA benchmarks: probing action-conditioned JEPA from real application angles to answer *Why JEPA?* and *How to build next-gen JEPA?***
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_9%2F9-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.6.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_10%2F10-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.7.0-1A73E8.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
-[![Backbone](https://img.shields.io/badge/Macro_Encoder-V--JEPA_2_ViT--g_(Frozen)-6E56CF.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
+[![Backbone](https://img.shields.io/badge/Macro_Encoder-V--JEPA_2_%26_DINOv2_(Frozen)-6E56CF.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
 
 <br/>
 
-**[中文版 (README_ZH)](README_ZH.md) · [v0.6 Classical Control vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 Community Probes & Data-Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 Latent Space Science](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync Doc](docs/COLLABORATOR_SYNC.md) · [Interactive Board](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Interactive Demo](demo/index.html)**
+**[中文版 (README_ZH)](README_ZH.md) · [v0.7 Capabilities, Limits & Open-JEPA/Jev Ecosystem](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) · [Developer Guide & Community Scaling TODOs](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) · [v0.6 Control vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 Probes & Data-Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 Latent Space Science](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync](docs/COLLABORATOR_SYNC.md) · [Interactive Board](demo/collaborator_board.html) · [Interactive Demo](demo/index.html)**
 
 <br/>
 
@@ -30,8 +30,10 @@
 
 ---
 
-## Start Here — Collaborator & Code-Agent Docs
+## Start Here — Collaborator, Developer & Code-Agent Docs
 
+- **[`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md)** — **`v0.7` What JEPA Can Do, What Breaks It & Open-Source JEPA / `Jev` Showdown (`4× H200`, 14 closed-loop worlds):** Head-to-head comparison of `LeWM` (`lucas-maes/le-wm`), `EB-JEPA` (`facebookresearch/eb_jepa`), Frozen `DINO-WM` (`facebook/dinov2-small`), `Open-Jev / LeJudge` (`AbdelStark/lejudge-jev-jepa`, **`0.126 ms` per `576` states**), Classical Control, and RL across 3 new downstream worlds (`GranularSweep`, `ArticulatedLatch`, `ScrollModalGUI`), plus **`HA-CALI + GRU + Open-Jev Belief-CEM` (`100.0%` SR, `0.0%` crashes @ `9.09 ms`)**, **Hard 2-Box `Sokoban` (`78.0%` vs `0.0%` RL)**, and **Official-Format 3-Pair Few-Shot `ARC-AGI` Rule Induction (`94.7% @ 27.5 ms`, `H=3` `Qwen3.5×JEPA = 88.0%`, zero access to `test_output`)**.
+- **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)** — **Honest `4× H200` Scaling Boundary, Developer Extension Recipes & Claimable Community TODOs (`SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04`):** Explicitly separates what a single `4× H200` node can prove (controlled mechanism & data-mix laws) from what requires community co-scaling (`V-JEPA 2.1`/`DINOv3` backbone tuning, `LIBERO`/`ManiSkill3`/`Open-X` robot farms, live `BrowserGym`/`OSWorld` VMs, `Waymax` multi-agent traffic, and `<3 ms` compiled CUDA-Graph/Triton spatial-CEM kernels).
 - **[`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md)** — **`v0.6` Traditional Automatic Control vs. RL vs. JEPA Speed & Accuracy Showdown (`4× H200`, 7 probes):** Privileged & Pixels-Only Classical Control (`PD`, `Hybrid-PD`, `MPPI`, `APF`, `Grid A*`, `Kalman+MPC`, `Template FSM`) vs. Online/Offline RL (`PPO`, `GRU-PPO`, `DrQ-SAC`, `State-SAC`, `IQL`, `TD3+BC`, `Dueling-DDQN`) vs. `JEPA` — covering the `0.001 ms → 242 ms` (`10^6 Hz → 4 Hz`) latency spectrum, `-67.5 pts` CV camouflage collapse, `C-01b` Scalar-TD Representation Starvation proof (`JEPA + Latent-IQL: 0.0% → 57.5% @ 2.13 ms / 470 Hz`), live destructive RL exploration (`135` `[Delete]` clicks, `7,800` crashes), and `C-03b` `CALI` Exogenous Hazard Paradox.
 - **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md)** — **`v0.5` Community Real-Scenario Probes & Data-Mix Laws (`4× H200`):** 4 new continuous/hybrid application worlds (`Push-T + Distractors`, `Stateful GUI CUA`, `Driving + Bridge Occluder VoE`, `Two-Room Wall`) + zero-privilege `CALI` + **3 Data-Mix Laws** (`Expert:Play` `-98.2%` narrow-expert hallucination cliff, staged `50:50` warm-IDM action-free passive video mixing, and multi-domain `IDM+CALI` preventing visual-scale dominance).
 - **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)** — **`v0.4` Research Synthesis (`15+` controlled experiments):** optimization reversal (`Micro +74.5%` on `2048 d=3`, `Macro LIBERO gain3 +38.7%`), fair tuned `FlowDiff-WM` check, `EMA=0.90` Death Valley, Fake `eRank`/Isotropy trap, `SIGReg+EMA`, `36×` policy-prior anchoring law, `WTA K=3` (`r=0.962`), `MiniCraft3D` GRU POMDP, `Pretrain → SFT → RL` reward hacking, and `Qwen3.5-2B` LoRA-SFT Pareto.
@@ -57,7 +59,9 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 
 | Component | Role | Status Today |
 | :--- | :--- | :--- |
-| **`Goal-Conditioned ARC-Ops`** (official `fchollet/ARC-AGI` grids, 12 ops) | Core Closed-Loop Probe | **Verified** — *Note: given `z_goal` for latent operator search, **NOT** official ARC Prize few-shot rule induction!* |
+| **`3-Pair Few-Shot ARC Rule Induction`** (`G-04`, 12-op DSL) | `v0.7` Few-Shot Induction Probe | **Verified (`94.7% @ 27.5 ms`)** — Given 3 `(in_k, out_k)` pairs + unseen `test_in`, **zero access to `test_out`** |
+| **`GranularSweep` / `ArticulatedLatch` / `ScrollModalGUI`** | `v0.7` Deformable, Kinematic & 4D CUA Probes | **Verified** — Benchmarked vs `LeWM`, `EB-JEPA`, Frozen `DINO-WM`, `Open-Jev`, Classical CV & RL (`latentlab/envs/{granular_sweep,articulated_latch,scroll_modal_gui}.py`) |
+| **`Goal-Conditioned ARC-Ops`** (official `fchollet/ARC-AGI` grids, 12 ops) | Core Closed-Loop Probe | **Verified** — *Note: given `z_goal` for latent operator search (distinct from `G-04` 3-pair few-shot induction)* |
 | **`Push-T` / `Stateful GUI CUA` / `Driving + Occluder` / `Two-Room`** | `v0.5` Continuous Real-Scenario Probes | **Verified** — Continuous `CEM-L2`, `CALI`, `IntPhys 2 VoE`, & 3-axis Data-Mix suite (`latentlab/envs/{pusht,gui_cua,driving,tworoom}.py`) |
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | Core Closed-Loop Probes | **Verified** — Raw `64×64` RGB closed-loop eval (`benchmarks/*.json`) |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`** (`321.1M`, 384px) | Offline Held-Out Probes | **Verified (Offline)** — 1-step/3-step latent, IDM, Policy & KV-MPPI metrics (*not yet closed-loop simulator SR*) |
@@ -117,6 +121,21 @@ Most prior JEPA control evaluations stop at overly toy settings (simple 2D reach
 <br/><br/>
 <img src="assets/card_latent_pretrain_rl.png" alt="Pretrain-SFT-RL, Dyna Reward Hacking, and Optimization Reversal" width="95%"/>
 </div>
+
+### 6. `v0.6`–`v0.7` Classical Control, RL & Open-Source JEPA / `Open-Jev` Ecosystem Showdown ([Full `v0.7` Report](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md))
+
+<div align="center">
+<img src="assets/card_v07_open_jepa_ecosystem.png" alt="Open-Source JEPA Ecosystem vs Classical Control and RL" width="95%"/>
+<br/><br/>
+<img src="assets/card_v07_open_jev_and_hacali.png" alt="Open-Jev Constraint Plane, 4D Modal GUI, and HA-CALI Belief-CEM" width="95%"/>
+<br/><br/>
+<img src="assets/card_v07_fewshot_arc_and_2box.png" alt="Few-Shot 3-Pair ARC-AGI Rule Induction and Hard 2-Box Sokoban" width="95%"/>
+</div>
+
+- **Non-Collapsed ≠ Convex `L2` Control (`G-01`):** Open-source 2-term `LeWM` (`SIGReg`) and `EB-JEPA` (`VICReg`) pass `CollapseGuard` (`eRank = 22.7–147.5`) yet score **`0.0%`** across `GranularSweep`, `ArticulatedLatch`, `Two-Room`, and `ScrollModalGUI` under `Pure CEM-L2`. Adding Policy-Prior Anchoring lifts Frozen `DINO-WM` from `0.0% → 95.0%` on `ScrollModalGUI` and `27.5% → 100.0%` on `ArticulatedLatch`, while `LatentLab v0.7 H-JEPA + HA-CALI` holds **`39.4%` zero-degradation particle bin coverage** under `+4` drifting debris (`CV Flank-PD` collapses `35.0% → 0.0%`) and runs **`25.7×` faster (`2.36 ms / 423 Hz`)** in reactive mode.
+- **`Open-Jev / LeJudge` (`0.126 ms / 576` states) & Resolving the Occlusion Paradox (`G-02`, `G-03`):** Spatial-token `GRU-CEM` blurs occluded cross-traffic into road asphalt (`16.0%` SR, `84.0%` crash); **`HA-CALI + GRU + Open-Jev Belief-CEM` jumps to `100.0%` SR (`0.0%` crashes) @ `9.09 ms` (`110 Hz`)** while retaining **`52.5%` SR on `Push-T Camouflage` (`21×` CV)**. On `Two-Room` zero-shot runtime hazards, `Open-Jev` cuts crashes `88.0% → 0.0%` while exposing why topological corridor blockage requires global `Grid A*` (`100% @ 0.65 ms`).
+- **3-Pair Few-Shot `ARC-AGI` Induction & Hard 2-Box `Sokoban` (`G-04`, `G-03`):** With zero access to `test_output`, `3-Pair MicroJEPA` achieves **`94.7%` exact solve in `27.5 ms` (`111×` faster than `Qwen3.5-2B`, `+16 pts` over 1-pair at `H=3`)**, and `Qwen3.5 × JEPA` lifts `H=3` to **`88.0%`**. On unseen `2-Box Sokoban`, `JEPA Tree+LTT` (`20k`) hits **`78.0% @ 14.5 ms`** vs. `0.0%` for `PPO-80k` & `Dueling-DDQN-60k`.
+- **Honest `4× H200` Scaling Boundary:** Foundation video encoder pretraining, multi-robot `Open-X`/`ManiSkill3` farms, live 1080p `OSWorld`/`BrowserGym` VM clusters, `Waymax` traffic, and `<3 ms` compiled CUDA-Graph/Triton spatial-CEM kernels are open for community co-development — see **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)**.
 
 - **Optimization Reversal (`S-00`, `S-00-s2`, `S-00b-norm`, `WaveD-3`):** Switching MicroJEPA to `lr=8e-4, wu=0.10, wd=5e-2, β=(0.9,0.95)` lifted **`2048 d=3` `3,004 → 5,242.9` (`66.7% ≥512`, `15.1 ms`)**, **`Breakout` `13.69 → 18.51` (`peak 27`)**, **`Snake` `min_std 8.5×` (`13.12` apples)**, and **`Sokoban Pol-1` `48.3% → 60.0%`**. Macro `321M` at `lr=7.2e-4` lifted **`LIBERO gain3` `+9.08% → +12.59%`**, **`ViZDoom` `+21.65% → +23.58%`**, and **`Mind2Web+AC IDM` `79.79% → 82.28%`**. Fairly tuning `FlowDiff-WM` (`lr=4e-4, wu=0.10, β₂=0.95`) lifted `2048 d=3` `3,978 → 5,532.4 @ 66.2 ms` (`40.0% ≥512`) — leaving **tuned `MicroJEPA` statistically tied on score at `4.4×` lower latency**.
 - **Collapse Traps & `SIGReg+EMA` (`S-02`, `S-08`, `T-03`):** Discovered the **`EMA=0.90` Death Valley** (`0%–3.3%` across all `λ_vicreg`) and the **Fake `eRank`/Isotropy trap** (`eRank=57–69, iso=0.92–0.97` while `mean_std=0.0002`, solve `0%–3.8%`). **`SIGReg(0.10) + EMA(0.992)`** is the strongest balanced regularizer (`95.0%` clean, `92.5%` noisy, `15.99` Breakout).

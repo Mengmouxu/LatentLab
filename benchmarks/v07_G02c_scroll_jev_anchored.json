@@ -1,0 +1,16 @@
+{
+  "scroll_modal_anchored_jev": {
+    "sr_pct": 0.0,
+    "sr_ci95": 0.0,
+    "ms_per_step": 61.309,
+    "p50_ms": 59.227,
+    "p99_ms": 67.474,
+    "hz": 16.3,
+    "coverage_mean": 0.713,
+    "trap_rate_pct": 0.0,
+    "family": "latentlab_v07",
+    "method": "LatentLab v0.7 H-JEPA + Open-Jev Policy-Anchored CEM",
+    "env_steps": 18000,
+    "train_time_s": 113.9
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "experiment": "G-04_official_format_fewshot_3pair_arc_rule_induction",
+  "protocol": "3 (input_k, output_k) demo pairs + unseen test_input -> predict test_output (ZERO access to test_output!)",
+  "n_tasks": 75,
+  "vlm_loaded": true,
+  "results": [
+    {
+      "method": "pixel_l1_1step_heuristic",
+      "overall_exact_solve_pct": 18.7,
+      "overall_ci95": 8.9,
+      "cell_accuracy_pct": 76.1,
+      "mean_ms_per_task": 0.51,
+      "H=1_exact_solve_pct": 48.0,
+      "H=2_exact_solve_pct": 8.0,
+      "H=3_exact_solve_pct": 0.0
+    },
+    {
+      "method": "jepa_1pair_latent_induction",
+      "overall_exact_solve_pct": 85.3,
+      "overall_ci95": 8.2,
+      "cell_accuracy_pct": 98.5,
+      "mean_ms_per_task": 23.74,
+      "H=1_exact_solve_pct": 96.0,
+      "H=2_exact_solve_pct": 92.0,
+      "H=3_exact_solve_pct": 68.0
+    },
+    {
+      "method": "jepa_3pair_cross_consistency_beam",
+      "overall_exact_solve_pct": 94.7,
+      "overall_ci95": 5.3,
+      "cell_accuracy_pct": 99.7,
+      "mean_ms_per_task": 27.47,
+      "H=1_exact_solve_pct": 100.0,
+      "H=2_exact_solve_pct": 100.0,
+      "H=3_exact_solve_pct": 84.0
+    },
+    {
+      "method": "qwen35_2b_zeroshot_3pair",
+      "overall_exact_solve_pct": 0.0,
+      "overall_ci95": 0.0,
+      "cell_accuracy_pct": 66.6,
+      "mean_ms_per_task": 3057.56,
+      "H=1_exact_solve_pct": 0.0,
+      "H=2_exact_solve_pct": 0.0,
+      "H=3_exact_solve_pct": 0.0
+    },
+    {
+      "method": "qwen35_x_jepa_3pair_hybrid",
+      "overall_exact_solve_pct": 92.0,
+      "overall_ci95": 6.2,
+      "cell_accuracy_pct": 99.3,
+      "mean_ms_per_task": 3087.65,
+      "H=1_exact_solve_pct": 92.0,
+      "H=2_exact_solve_pct": 96.0,
+      "H=3_exact_solve_pct": 88.0
+    }
+  ]
+}

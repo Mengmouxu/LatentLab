@@ -6,14 +6,14 @@
 
 **超越过于 toy 的早期 JEPA 设定——从真实应用视角系统 Probe 动作条件 JEPA，集中回答两个问题：*为什么做 JEPA？* 和 *未来 JEPA 怎么做？***
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_9%2F9-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.6.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_10%2F10-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.7.0-1A73E8.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 
 <br/>
 
-**[English README](README.md) · [v0.6 传统自控 vs RL vs JEPA 速度与准确率总评（最新）](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 社区探针与 Data Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 潜空间科学报告](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式看板](demo/collaborator_board.html) · [交互演示页](demo/index.html)**
+**[English README](README.md) · [v0.7 JEPA 能力边界与开源 JEPA/Jev 生态横评（最新）](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) · [开发者文档与社区扩容 TODO (`SCALE-01..06`)](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) · [v0.6 传统自控 vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 社区探针与 Data Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 潜空间科学报告](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式看板](demo/collaborator_board.html) · [交互演示页](demo/index.html)**
 
 <br/>
 
@@ -41,7 +41,9 @@
 
 | 组件 | 定位角色 | 当前真实状态 | 训练来源 |
 | :--- | :--- | :--- | :--- |
-| **`Goal-Conditioned ARC-Ops`**（基于官方 `fchollet/ARC-AGI` 网格 + 12 算子） | 核心闭环探针 | **已验证**（注意：给定 `z_goal` 搜算子，**不是**官方 ARC Prize Few-Shot 规则归纳） | `100% From Scratch`（纯自监督动力学） |
+| **`3-Pair Few-Shot ARC 规则归纳`**（`G-04`，12 算子 DSL，**零接触 `test_output`**） | `v0.7` Few-Shot 规则归纳探针 | **已验证（`94.7% @ 27.5 ms`，`H=3` 混合 `88.0%`）** | `MicroJEPA` 跨样本一致性 + `Qwen3.5-2B` |
+| **`GranularSweep` / `ArticulatedLatch` / `ScrollModalGUI`** | `v0.7` 多体颗粒、二阶机械锁与 4D 弹窗 GUI | **已验证**（横评 `LeWM`、`EB-JEPA`、冻结 `DINO-WM`、`Open-Jev`、传统自控与 RL） | `From Scratch` & `冻结 DINOv2 + Predictor` |
+| **`Goal-Conditioned ARC-Ops`**（基于官方 `fchollet/ARC-AGI` 网格 + 12 算子） | 核心闭环探针 | **已验证**（给定 `z_goal` 搜算子，与 `G-04` Few-Shot 严格区分） | `100% From Scratch`（纯自监督动力学） |
 | **`Push-T` / `Stateful GUI` / `Driving 遮挡` / `Two-Room`** | `v0.5` 真实场景连续控制与物理探针 | **已验证**（`CEM-L2`、`CALI` 抗干扰、`IntPhys 2 VoE`、三轴 Data Mix） | `100% From Scratch`（`ContinuousActionJEPA`） |
 | **`2048` / `Sokoban` / `Snake` / `Breakout` / `MiniCraft3D`** | 核心闭环探针 | **已验证**（纯 `64×64` RGB 闭环评测） | `100% From Scratch`（自监督 + 离线 BC/V） |
 | **`LIBERO` / `ViZDoom` / `Mind2Web+AC`**（`321.1M`, 384px） | 离线 Held-Out 探针 | **已验证（离线）**（1/3 步潜空间、IDM、Policy、KV-MPPI；**尚未接闭环模拟器 SR**） | `冻结 V-JEPA 2 主干 + 从头训 Predictor` |
@@ -52,6 +54,8 @@
 
 ## 核心文档与协作入口（置顶导航）
 
+- **[`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md)**：**`v0.7` JEPA 到底能干什么、卡在哪，以及与开源 `LeWM` / `EB-JEPA` / `DINO-WM` / `Open-Jev (LeJudge)` / RL / 传统自控的 14 世界公平总评**（揭示“不坍塌 ≠ 欧氏 `L2` 规划凸景观”、`DINO-WM` 在结构化 GUI 的 `95%` 优势与多体碰撞颗粒的模糊短板、`Open-Jev` `0.126 ms / 576 态` 的“同流形时序避让 `100%` vs 跨流形拓扑堵路 `0%` 碰撞但需全局 `A*`”边界定律、遮挡路口空间 patch 模糊根因与 `HA-CALI + Open-Jev` 信念 `CEM` `100%` 零碰撞修复、双箱推箱子 `78% vs RL 0%`、以及零接触 `test_output` 的 3-Pair Few-Shot `ARC-AGI` `94.7% @ 27.5 ms`）
+- **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)**：**`4× H200` 诚实算力边界、40 行扩展示例与社区 TODO 认领路线图（`SCALE-01`~`SCALE-06` & `PLUGIN-01`~`PLUGIN-04`）**（明确交代单机四卡能证伪算法规律但无法独立完成大规模视频主干预训练、`Open-X`/`ManiSkill3` 多机器人扩展、实时 `OSWorld`/`BrowserGym` 虚拟机集群、`Waymax` 多车博弈与 `<3 ms` 编译级 Triton/CUDA-Graph `CEM` 算子）
 - **[`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md)**：**`v0.6` 传统自控（`PD / MPPI / APF / Grid-A* / Kalman+MPC / Template-FSM`）vs 强化学习（`PPO / GRU-PPO / DrQ-SAC / IQL / TD3+BC / DDQN`）vs JEPA 速度与准确率全量横评**（涵盖 `0.001 ms ~ 242 ms` 延迟谱、传统视觉在同色伪装下 `-67.5 pts` 崩盘、`JEPA+IQL` `0%→57.5% @ 470Hz` 证实纯标量奖励 RL 视觉表征饥饿、在线 RL 训练期 `135` 次 `[Delete]` 破坏点击与 `7,800` 次撞车，以及多智能体交通中 `CALI` 的外生障碍悖论）
 - **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md)**：**`v0.5` 社区最关心的 5 类 JEPA 探针迁移 + 真实微缩场景 + 三大 Data Mix 定律**（`Push-T` 动态干扰 `CALI` 修复、闭环 GUI `3×3` 光标恒等捷径、高架桥遮挡恒常性 `IntPhys 2 VoE`、`100%` 窄专家 `-98.2%` 幻觉悬崖、`10%+90%` 无动作视频两阶段预热修复、多域视觉尺度霸权与正迁移）
 - **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)**：`v0.4` 15+ 组受控实验终极报告（优化大反转、公平调优 `FlowDiff` 复赛、`EMA=0.90` 死亡谷、假 `eRank` 陷阱、`SIGReg+EMA`、`36×` policy 锚定定律、`WTA K=3`、`GRU` POMDP、Dyna Reward Hacking、`Qwen3.5-2B` LoRA-SFT Pareto）
@@ -74,7 +78,7 @@
   - **两条新坍塌陷阱 + `SIGReg+EMA`：** `EMA=0.90` 构成全参数 **`0%` 死亡谷**；坍塌表征会出现**假 `eRank=57–69` / 假各向同性 `0.92–0.97`**（`mean_std=0.0002`）。**`SIGReg(0.10)+EMA(0.992)`** 是最佳均衡默认（Clean `95.0%` / Noisy `92.5%` / Breakout `15.99`）。
   - **统一锚定定律（`36×` 差距）：** 去掉 policy/BC 先验锚定，纯想象优化在 Breakout（`18.06 → 0.50`）、Sokoban（`60% → 0%`）、Dyna RL `H=3`（`15.73 → 4.11` 奖励黑客）全面失效；`2048` 加上 policy 锚定后 **`d=4` 冲至 `4,909.3`（峰值 `10,856`）**。
   - **公平 `Qwen3.5-2B` LoRA-SFT (`S-06`) & 3D POMDP：** LoRA-SFT（`1,120` 样本）仅得 ARC `5.0%` / 2048 `724.4` / Sokoban `7.5%`（`206–242 ms/step`）；无小地图 `MiniCraft3D` 上 **`GRU n=4` 挖矿提升 `20×`（`+2.16` vs `FrameStack -1.69`）**。
-- **诚实局限：** `S-06` 仅微调 `0.067%` LoRA 参数；`GRU` 身后矿石记忆 `R²` 仍为负（`-0.016`）；`ARC-Ops` 非官方 Few-Shot 归纳；权重尚未上传 HuggingFace Hub。
+- **诚实局限与单机 `4× H200` 扩容边界（急需社区协同）：** 单节点四张 H200 足以跑清 14 个受控闭环探针与数据配比/反坍塌定律，但**无法独立 Scale 到百万小时动作视频编码器预训练（`SCALE-01`）、`Open-X / ManiSkill3` 多本体真机/仿真集群（`SCALE-02`）、1080p `OSWorld / BrowserGym` 虚拟机并发闭环（`SCALE-03`）、多车博弈 `Waymax`（`SCALE-04`）、开放原语全量 `ARC-AGI-2`（`SCALE-05`）以及 `<3 ms` (`>330 Hz`) CUDA-Graph/Triton 融合 `CEM` 内核（`SCALE-06`）**。详见 [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)。
 
 ---
 

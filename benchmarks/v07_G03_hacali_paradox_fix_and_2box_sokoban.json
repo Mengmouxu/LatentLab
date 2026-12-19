@@ -1,0 +1,152 @@
+{
+  "experiment": "G-03_hacali_gru_cem_paradox_fix_collapse_guard_and_2box_sokoban",
+  "driving_hacali_gru_cem_ablation": [
+    {
+      "sr_pct": 46.0,
+      "sr_ci95": 13.7,
+      "ms_per_step": 68.587,
+      "p50_ms": 65.485,
+      "p99_ms": 73.69,
+      "hz": 14.6,
+      "crash_rate_pct": 54.0,
+      "variant": "idm_only_cali_static_cem (v0.6 failure)",
+      "train_time_s": 113.2
+    },
+    {
+      "sr_pct": 20.0,
+      "sr_ci95": 11.1,
+      "ms_per_step": 74.21,
+      "p50_ms": 73.685,
+      "p99_ms": 86.576,
+      "hz": 13.5,
+      "crash_rate_pct": 80.0,
+      "variant": "idm_only_cali_gru_unrolled_cem",
+      "train_time_s": 108.8
+    },
+    {
+      "sr_pct": 16.0,
+      "sr_ci95": 10.1,
+      "ms_per_step": 73.777,
+      "p50_ms": 73.38,
+      "p99_ms": 77.006,
+      "hz": 13.6,
+      "crash_rate_pct": 84.0,
+      "variant": "v07_ha_cali_gru_unrolled_cem (IDM + Hazard V/R)",
+      "train_time_s": 110.1
+    },
+    {
+      "sr_pct": 80.0,
+      "sr_ci95": 11.2,
+      "ms_per_step": 4.379,
+      "p50_ms": 2.889,
+      "p99_ms": 30.69,
+      "hz": 228.4,
+      "crash_rate_pct": 20.0,
+      "variant": "v07_ha_cali_gru_0step_belief_policy",
+      "train_time_s": 114.8
+    },
+    {
+      "sr_pct": 100.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 9.089,
+      "p50_ms": 9.169,
+      "p99_ms": 13.937,
+      "hz": 110.0,
+      "crash_rate_pct": 0.0,
+      "variant": "v07_ha_cali_gru_open_jev_belief_cem",
+      "train_time_s": 114.8
+    }
+  ],
+  "pusht_camouflage_hacali_retention": [
+    {
+      "sr_pct": 45.0,
+      "sr_ci95": 15.3,
+      "ms_per_step": 64.984,
+      "p50_ms": 63.944,
+      "p99_ms": 69.71,
+      "hz": 15.4,
+      "coverage_mean": 0.555,
+      "variant": "No-CALI JEPA CEM on Push-T Same-Hue Camouflage",
+      "ha_cali_weight": 0.0,
+      "train_time_s": 90.7
+    },
+    {
+      "sr_pct": 52.5,
+      "sr_ci95": 15.7,
+      "ms_per_step": 64.336,
+      "p50_ms": 63.912,
+      "p99_ms": 71.465,
+      "hz": 15.5,
+      "coverage_mean": 0.685,
+      "variant": "v0.7 HA-CALI H-JEPA CEM on Push-T Same-Hue Camouflage",
+      "ha_cali_weight": 0.85,
+      "train_time_s": 99.2
+    }
+  ],
+  "collapse_guard_live_recovery": [
+    {
+      "mode": "unmonitored_micro_sigreg_0.0005",
+      "guard_triggered": false,
+      "first_trigger_reason": "none",
+      "final_report": {
+        "healthy": false,
+        "mean_std": 0.81185,
+        "min_std": 0.62074,
+        "erank": 5.67,
+        "fake_erank_trap": false,
+        "recommended_sigreg_mult": 1.5
+      }
+    },
+    {
+      "mode": "collapse_guard_auto_recovery",
+      "guard_triggered": true,
+      "first_trigger_reason": "low_std_or_erank",
+      "final_report": {
+        "healthy": false,
+        "mean_std": 0.88915,
+        "min_std": 0.79487,
+        "erank": 6.64,
+        "fake_erank_trap": false,
+        "recommended_sigreg_mult": 4.0
+      }
+    }
+  ],
+  "sokoban_2box_results": [
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Pixel-PPO (80k)",
+      "env_steps": 80000,
+      "train_time_s": 85.4,
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 2.328
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Dueling-DDQN + DrQ (60k)",
+      "env_steps": 60000,
+      "train_time_s": 204.5,
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 2.061
+    },
+    {
+      "family": "jepa",
+      "method": "Flat Terminal-Goal JEPA Tree+LTT (No Subgoal, 20k)",
+      "env_steps": 20000,
+      "train_time_s": 121.8,
+      "sr_pct": 78.0,
+      "sr_ci95": 11.3,
+      "ms_per_step": 14.466
+    },
+    {
+      "family": "latentlab_v07",
+      "method": "LatentLab v0.7 Hierarchical Subgoal H-JEPA Tree+LTT (20k)",
+      "env_steps": 20000,
+      "train_time_s": 138.2,
+      "sr_pct": 72.0,
+      "sr_ci95": 12.6,
+      "ms_per_step": 11.646
+    }
+  ]
+}

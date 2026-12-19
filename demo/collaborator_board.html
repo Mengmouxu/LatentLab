@@ -692,8 +692,9 @@
       </div>
       <nav class="nav">
         <a href="index.html">Main Demo</a>
+        <a href="../docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md">v0.7 Ecosystem Report</a>
+        <a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md">Dev Guide &amp; Scaling TODO</a>
         <a href="../docs/COLLABORATOR_SYNC.md">Sync Doc (.md)</a>
-        <a href="../docs/BESTPAPER_EVALUATION.md">Best-Paper Eval</a>
         <a href="https://github.com/WayneJin0918/LatentLab/issues" target="_blank" rel="noopener">GitHub Issues ↗</a>
         <label class="handle-box" title="输入你的合作者代号，提交缺陷/参数搜索/评论/认领时自动记录">
           <span>我是</span>
@@ -705,10 +706,15 @@
 
   <main>
     <div class="kicker-row">
-      <span class="pill">JEPA-for-Control Science Bench · v0.3.0</span>
-      <span class="pill purple">Param Search · S-00..S-08 (incl. LR &amp; Pretrain→SFT→RL)</span>
-      <span class="pill sage">ruff 0 · pytest 7/7 · CI Template Ready</span>
-      <span class="pill amber">0% Full SFT · Honest Scope</span>
+      <span class="pill">JEPA-for-Control Science Bench · v0.7.0 (14 Worlds)</span>
+      <span class="pill purple">Open-JEPA &amp; Open-Jev Ecosystem · Few-Shot 3-Pair ARC</span>
+      <span class="pill sage">ruff 0 · pytest 10/10 · CI Template Ready</span>
+      <span class="pill amber">4× H200 Honest Scaling Boundary · SCALE-01..06 Open</span>
+    </div>
+
+    <div class="callout">
+      <strong>v0.7.0 最新同步（Waves 1–G 全量完结 + 社区扩容招募）：</strong>
+      14 个闭环世界横评开源 <code>LeWM</code> / <code>EB-JEPA</code> / 冻结 <code>DINO-WM</code> / <code>Open-Jev (0.126ms)</code> / 传统自控 / RL 已全部落盘（详见 <a href="../docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md"><code>JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md</code></a>）；<code>D-02</code>（3-Pair Few-Shot ARC <code>94.7% @ 27.5ms</code>）、<code>D-06</code>（双箱 Sokoban <code>78.0%</code>）、<code>D-09</code>（<code>CollapseGuard</code>）均已闭环。单机 <code>4× H200</code> 无法独立 Scale 的大规模主干微调、多机器人 <code>ManiSkill3/LIBERO</code>、实时 <code>BrowserGym/OSWorld</code> 与 <code>&lt;3ms</code> 编译级 <code>CEM</code> 内核已整理进 <a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md"><code>DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md</code></a>（<code>SCALE-01..06</code> &amp; <code>PLUGIN-01..04</code>）供社区直接认领！
     </div>
 
     <h1>LatentLab：从应用视角 Probe JEPA 的可复现实验台与搜索底座</h1>

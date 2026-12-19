@@ -1,0 +1,49 @@
+{
+  "experiment": "G-02b_open_jev_collinear_saddle_vs_tangential_detour",
+  "results": [
+    {
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 83.046,
+      "p50_ms": 80.528,
+      "p99_ms": 91.289,
+      "hz": 12.0,
+      "hazard_hit_pct": 84.0,
+      "method": "H-JEPA CEM (No Open-Jev, Clean Geofence Sensor)",
+      "train_time_s": 116.9
+    },
+    {
+      "sr_pct": 4.0,
+      "sr_ci95": 5.5,
+      "ms_per_step": 88.979,
+      "p50_ms": 88.647,
+      "p99_ms": 96.709,
+      "hz": 11.2,
+      "hazard_hit_pct": 0.0,
+      "method": "H-JEPA + Vanilla Radial Open-Jev (Collinear Saddle Freeze)",
+      "train_time_s": 116.9
+    },
+    {
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 92.028,
+      "p50_ms": 89.745,
+      "p99_ms": 116.395,
+      "hz": 10.9,
+      "hazard_hit_pct": 0.0,
+      "method": "H-JEPA + Detour-Aware Open-Jev (Raw Unseen Red Pixels)",
+      "train_time_s": 116.9
+    },
+    {
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 90.632,
+      "p50_ms": 89.822,
+      "p99_ms": 110.854,
+      "hz": 11.0,
+      "hazard_hit_pct": 0.0,
+      "method": "H-JEPA + Detour-Aware Open-Jev (Clean Geofence + Tangential Rule)",
+      "train_time_s": 116.9
+    }
+  ]
+}

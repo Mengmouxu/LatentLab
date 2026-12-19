@@ -322,9 +322,9 @@
       <nav class="nav">
         <a href="#demos">Demos</a>
         <a href="#regimes">Regimes</a>
-        <a href="#ablations">Ablations</a>
-        <a href="#v03">v0.3 &amp; MC SDK</a>
-        <a href="#verdict">Fair Evaluation</a>
+        <a href="#v06">Control vs RL</a>
+        <a href="#v07">v0.7 Open-JEPA &amp; Jev</a>
+        <a href="#roadmap">Community TODO</a>
         <a href="#reproduce">Reproduce</a>
         <a href="collaborator_board.html">Collab Sync</a>
         <a href="https://github.com/WayneJin0918/LatentLab">GitHub ↗</a>
@@ -334,9 +334,9 @@
 
   <main>
     <div class="kicker-row">
-      <span class="pill">v0.2.0-beta · Apache 2.0</span>
+      <span class="pill">v0.7.0 · 14 Closed-Loop Worlds · Apache 2.0</span>
       <span class="pill sage">4× NVIDIA H200 · 95% Bootstrap CI</span>
-      <span class="pill quiet">V-JEPA 2 ViT-g + 13.9M MicroJEPA</span>
+      <span class="pill quiet">Open-JEPA &amp; Open-Jev Ecosystem Bench</span>
     </div>
 
     <h1>LatentLab: Searching in Latent Space Without Predicting Pixels</h1>
@@ -622,6 +622,46 @@
           <strong>Figure 16 — Discrete Reflex → Tactical → Combinatorial Spectrum (<code>C-04</code>, <code>C-04c</code>):</strong> On reflex <code>Breakout</code>, <code>Classical CV+PD</code> (<code>12.28 @ 0.09 ms</code>) &amp; <code>PPO-100k</code> (<code>12.43 @ 1.88 ms</code>) beat <code>20k</code> <code>JEPA-TG</code> (<code>8.47</code>); on unseen combinatorial <code>Sokoban</code>, <code>PPO-100k</code> (<code>0%</code>) &amp; <code>DDQN-80k</code> (<code>2%</code>) hit a wall while <code>JEPA-TG Tree+LTT</code> reaches <strong><code>66.0% @ 15.9 ms</code></strong>.
         </figcaption>
       </figure>
+    </section>
+
+    <section id="v07">
+      <h2>v0.7 Open-Source JEPA &amp; Open-Jev Ecosystem, New Downstream Worlds &amp; 3-Pair Few-Shot ARC</h2>
+      <p>
+        <code>v0.7</code> (<a href="../docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md">full report</a>) expands <code>LatentLab</code> to <strong>14 closed-loop worlds</strong> with 3 new downstream tasks (<code>GranularSweep</code>, <code>ArticulatedLatch</code>, <code>4D ScrollModalGUI</code>) and compares open-source <code>LeWM</code>, <code>EB-JEPA</code>, Frozen <code>DINO-WM</code> (<code>facebook/dinov2-small</code>), and <code>Open-Jev / LeJudge</code> (<code>0.126 ms / 576 states</code>) head-to-head against Classical Control, RL, and <code>LatentLab v0.7 H-JEPA + HA-CALI</code>.
+      </p>
+
+      <figure class="poster">
+        <img src="../assets/card_v07_open_jepa_ecosystem.png" alt="v0.7 Open-Source JEPA Ecosystem Showdown on GranularSweep and ArticulatedLatch" />
+        <figcaption>
+          <strong>Figure 17 — Open-Source JEPA Ecosystem vs. Classical Control &amp; RL (<code>G-01</code>):</strong> Non-collapsed <code>LeWM</code> and <code>EB-JEPA</code> score <code>0.0%</code> under pure <code>CEM-L2</code> on non-convex pile sweeping and 2-stage locks. Under <code>+4</code> drifting debris, <code>Classical CV Flank-PD</code> collapses <code>35.0% → 0.0%</code> while <code>LatentLab v0.7 H-JEPA + HA-CALI</code> holds <strong><code>39.4%</code> zero-degradation particle bin coverage</strong>; on <code>ArticulatedLatch</code>, Policy-Anchored <code>DINO-WM</code> and <code>H-JEPA + Open-Jev</code> reach <strong><code>100.0%</code> (<code>0%</code> jam)</strong>.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_v07_open_jev_and_hacali.png" alt="v0.7 System-1 Open-Jev Constraint Plane, 4D ScrollModalGUI, and HA-CALI Belief-CEM Fix" />
+        <figcaption>
+          <strong>Figure 18 — System-1 <code>Open-Jev / LeJudge</code> (<code>0.13 ms</code>), 4D Modal GUI &amp; Occlusion Belief-CEM (<code>G-02</code>, <code>G-03</code>):</strong> (a) <code>Open-Jev</code> cuts zero-shot runtime hazard crashes <code>88% → 0%</code> while revealing why corridor topology changes still require global <code>Grid A*</code> (<code>100%</code>). (b) On <code>4D ScrollModalGUI</code>, Frozen <code>DINO-WM + Policy-CEM</code> hits <strong><code>95.0% @ 60.8 ms</code></strong> while <code>H-JEPA 0-Step</code> reaches <strong><code>72.5% @ 2.36 ms (423 Hz)</code></strong> (<code>0</code> training adware clicks vs. <code>DrQ-SAC</code>'s <code>90</code>). (c) Decoding occluded traffic belief via <code>Open-Jev</code> fixes spatial-token occlusion blurring on <code>Driving + Clutter</code> (<strong><code>16.0% → 100.0%</code> SR, <code>0.0%</code> crash @ <code>9.09 ms</code></strong>) while keeping <strong><code>52.5%</code> on <code>Push-T Camouflage</code></strong>.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_v07_fewshot_arc_and_2box.png" alt="v0.7 Few-Shot 3-Pair ARC-AGI Rule Induction and Hard 2-Box Sokoban" />
+        <figcaption>
+          <strong>Figure 19 — Official-Format 3-Pair Few-Shot <code>ARC-AGI</code> Rule Induction &amp; Hard 2-Box <code>Sokoban</code> (<code>G-04</code>, <code>G-03</code>):</strong> With <strong>zero access to <code>test_output</code></strong>, batched 3-pair latent cross-consistency reaches <strong><code>94.7% @ 27.5 ms</code></strong> (<code>111×</code> faster than <code>Qwen3.5-2B</code>, <code>+16 pts</code> over 1-pair at <code>H=3</code>), while <code>Qwen3.5 × JEPA</code> lifts <code>H=3</code> to <strong><code>88.0%</code></strong>. On 50 unseen <code>2-Box Sokoban</code> puzzles, <code>JEPA Tree+LTT</code> (<code>20k</code>) reaches <strong><code>78.0% @ 14.5 ms</code></strong> vs. <code>0.0%</code> for <code>PPO-80k</code> &amp; <code>DDQN-60k</code>.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="roadmap">
+      <h2>Honest 4× H200 Scaling Boundary &amp; Community TODO Roadmap</h2>
+      <div class="callout">
+        <p>
+          <strong>What 4× H200 Proved vs. What Needs Community Co-Scaling:</strong> A single 4-GPU node cleanly isolates collapse phase boundaries, behavioral data-mix cliffs, Euclidean cost-misalignment, and <code>Open-Jev</code> safety boundaries across 14 controlled worlds. However, <strong>4 GPUs cannot pretrain 1B+ video encoders on 10<sup>6</sup> hours of video, scale across multi-robot <code>Open-X / ManiSkill3</code> farms, host 500 concurrent 1080p <code>OSWorld / BrowserGym</code> VMs, or engineer sub-<code>3 ms</code> fused Triton/CUDA-Graph spatial-CEM kernels alone</strong>.
+        </p>
+        <p>
+          See <a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md"><code>docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md</code></a> to claim open tracks <code>SCALE-01</code>–<code>SCALE-06</code> and <code>PLUGIN-01</code>–<code>PLUGIN-04</code>.
+        </p>
+      </div>
     </section>
 
     <section id="reproduce">

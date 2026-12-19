@@ -17,24 +17,42 @@ from latentlab.models.continuous_jepa import (
     domain_conditional_sigreg,
     epps_pulley_sigreg,
 )
+from latentlab.models.jepa_ecosystem import (
+    CollapseGuard,
+    CollapseGuardReport,
+    DINOWMWorldModel,
+    HazardAwareHJEPA,
+    HazardAwareHJEPAConfig,
+    MinimalOpenJEPA,
+    OpenJevConstraintJudge,
+    vicreg_spatial_loss,
+)
 from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
 
 __all__ = [
     "BreakoutClassicalPD",
+    "CollapseGuard",
+    "CollapseGuardReport",
     "ContinuousActionJEPA",
     "ContinuousJEPAConfig",
     "ContinuousPPOAgent",
     "ContinuousSACAgent",
+    "DINOWMWorldModel",
     "DiscretePPOAgent",
     "DrivingKalmanMPCController",
     "DuelingDoubleDQN",
     "GUIClassicalController",
+    "HazardAwareHJEPA",
+    "HazardAwareHJEPAConfig",
     "LatentLabConfig",
     "LatentLabWorldModel",
+    "MinimalOpenJEPA",
     "OfflinePixelIQL",
     "OfflinePixelTD3BC",
+    "OpenJevConstraintJudge",
     "PushTClassicalController",
     "TwoRoomClassicalController",
     "domain_conditional_sigreg",
     "epps_pulley_sigreg",
+    "vicreg_spatial_loss",
 ]

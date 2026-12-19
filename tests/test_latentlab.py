@@ -265,3 +265,68 @@ def test_v06_classical_control_and_rl_baselines() -> None:
     assert OfflinePixelIQL(action_dim=2).act(x6).shape == (4, 2)
     assert OfflinePixelTD3BC(action_dim=2).act(x6).shape == (4, 2)
     assert DuelingDoubleDQN(num_actions=4)(x).shape == (4, 4)
+
+
+
+def test_v07_new_downstream_envs_open_jev_and_hjepa() -> None:
+    from latentlab.envs import ArticulatedLatchEnv, GranularSweepEnv, ScrollModalGUIEnv
+    from latentlab.models.jepa_ecosystem import (
+        CollapseGuard,
+        HazardAwareHJEPA,
+        HazardAwareHJEPAConfig,
+        MinimalOpenJEPA,
+        OpenJevConstraintJudge,
+    )
+
+    # 1. All 3 new v0.7 downstream probes step, render goal RGB, and expose state vectors
+    for env in (GranularSweepEnv(n_debris=3, seed=4), ArticulatedLatchEnv(seed=4), ScrollModalGUIEnv(seed=4)):
+        obs = env.reset(seed=4)
+        goal = env.render_goal_rgb(64)
+        assert obs.shape == (64, 64, 3) and goal.shape == (64, 64, 3)
+        res = env.step(env.heuristic_expert_action())
+        assert res.obs_rgb.shape == (64, 64, 3) and env.state_vector().ndim == 1
+
+    # 2. CollapseGuard catches Fake-eRank collapse (high rank isotropic noise at 1e-4 std)
+    guard = CollapseGuard()
+    fake_z = torch.randn(32, 64, 128) * 1e-4
+    rep = guard.inspect(fake_z)
+    assert rep.healthy is False and rep.fake_erank_trap is True and rep.recommended_sigreg_mult > 1.0
+
+    # 3. MinimalOpenJEPA (LeWM & EB-JEPA), OpenJevConstraintJudge, and HazardAwareHJEPA
+    xb = torch.rand(6, 3, 3, 64, 64)
+    ab = torch.rand(6, 2, 2) * 2.0 - 1.0
+    for mode in ("lewm", "eb_jepa"):
+        m_open = MinimalOpenJEPA(action_dim=2, latent_dim=64, n_layers=1, n_heads=4, mode=mode)
+        l_o, _ = m_open.compute_loss(xb, ab)
+        l_o.backward()
+        assert torch.isfinite(l_o)
+
+    hj = HazardAwareHJEPA(HazardAwareHJEPAConfig(action_dim=2, latent_dim=64, ha_dim=16, n_layers=1, n_heads=4, temporal_gru=True))
+    rb = torch.randn(6, 2)
+    vb = torch.randn(6, 3)
+    xg = torch.rand(6, 3, 64, 64)
+    l_h, _ = hj.compute_loss(xb, ab, rb, vb, xg, x_subgoal=xb[:, 2])
+    l_h.backward()
+    assert torch.isfinite(l_h)
+
+    judge = OpenJevConstraintJudge(latent_dim=64, desc_dim=5)
+    z_seq, h_seq = hj.encode_sequence_with_hidden(xb[:2], prev_actions=ab[:2])
+    judge.fit_probe(hj.pool(z_seq.detach()), torch.rand(2, 5), steps=4)
+    # Regression test: fit_probe handles mismatched (zp_n != states_n) without OOB indexing
+    judge.fit_probe(torch.randn(19, 64), torch.rand(11, 5), steps=4)
+    p_mod = judge.violation_probability(torch.randn(4, 64), torch.randn(4, 4), {"type": "dismiss_modal_no_trap"})
+    assert p_mod.shape == (4,)
+
+    # Regression test: CollapseGuard catches Fake-eRank trap (isotropic tiny-variance noise)
+    from latentlab.models.jepa_ecosystem import CollapseGuard
+
+    fake_z = torch.randn(64, 64, 64) * 0.0005
+    rep_fake = CollapseGuard().inspect(fake_z)
+    assert (not rep_fake.healthy) and rep_fake.fake_erank_trap
+
+    zg = hj.encode_target(xg[:1])
+    a0 = hj.plan_cem(
+        z_seq[:1], zg, h0_gru=h_seq[:1], horizon=3, num_samples=16, num_elites=4, num_iters=2,
+        jev_judge=judge, jev_rule={"type": "avoid_circle", "hx": 0.5, "hy": 0.4, "hr": 0.08},
+    )
+    assert a0.shape == (2,) and bool((a0.abs() <= 1.001).all())
