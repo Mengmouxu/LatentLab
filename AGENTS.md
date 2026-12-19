@@ -1,9 +1,9 @@
 # AGENTS.md — Coding Agent Onboarding for LatentLab
 
-> Read this file first, then read [`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md) (`v0.5` real-scenario probes & Data-Mix laws), [`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md) (`v0.4` latent space science), and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md).
+> Read this file first, then read [`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md) (`v0.6` Classical Control vs RL vs JEPA speed & accuracy), [`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md) (`v0.5` probes & Data-Mix laws), [`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md), and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md).
 
 ## 1. Repository Identity (Locked)
-- **Name:** `LatentLab` (`v0.5.0`, Apache-2.0) — keep this name and package slug.
+- **Name:** `LatentLab` (`v0.6.0`, Apache-2.0) — keep this name and package slug.
 - **Single Primary Mission:** *Move beyond toy JEPA settings — probe action-conditioned JEPA from real application angles (Desktop CUA, Robotics, 3D FPS, 3D voxel exploration, strategy/physics games, visual operator search) to answer Why JEPA and How to build next-gen JEPA.*
 - **Two Research Pillars:**
   1. **Track 1 (`P1_WHY`):** Positioning JEPA — *"Why JEPA?"* (speed/search moat, fair Pareto vs. Flow-Diff / VQ-AR / VLM, System 2 × System 1.5 synergy).

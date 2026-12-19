@@ -1260,8 +1260,8 @@ python scripts/run_v03_innovations.py --mode all</pre>
       "use strict";
 
       const REPO_ISSUES_URL = "https://github.com/WayneJin0918/LatentLab/issues/new";
-      const STORAGE_KEY = "latentlab_collab_board_v6";
-      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v5";
+      const STORAGE_KEY = "latentlab_collab_board_v7";
+      const LEGACY_STORAGE_KEY = "latentlab_collab_board_v6";
       const HANDLE_KEY = "latentlab_collab_handle_v1";
 
       const DEFAULT_DEFECTS = [
@@ -1466,6 +1466,14 @@ python scripts/run_v03_innovations.py --mode all</pre>
           question: "把高动态驾驶、96% 静态 GUI 与精细接触操作混进同一模型时，如何消除负迁移与视觉尺度霸权？",
           budget: "benchmarks/v05_DM02*.json · 1× H200",
           bestResult: "偏斜 15:15:70 致 -47% 负迁移 (15.2%)；均匀 33:33:33 解锁正迁移 (Push-T 11.4→25.7%, 均值 31.4% > 专家 28.6%)；IDM+CALI 防止大目标驾驶吞噬小光标/T块 (R² 0.09/0.50 → 0.97/0.95)!", owner: "@agent", custom: false
+        },
+        {
+          id: "C-01..04", direction: "P1_WHY", status: "Done",
+          title: "v0.6 传统自控 (PD/MPPI/Grid-A*/Kalman+MPC) vs 强化学习 (PPO/GRU-PPO/DrQ-SAC/IQL/TD3+BC/DDQN) vs JEPA 速度与准确率全量横评",
+          grid: "7 场景 (Push-T 3 干扰态 / Two-Room 零样本禁区 / GUI 广告与破坏点击 / Driving 遮挡杂波 / Breakout / 2048 / Sokoban) × 0.001ms–242ms 延迟谱",
+          question: "正面回答为什么不直接用零训练 >1kHz 的传统自控或单步 ~2ms (500Hz) 的 RL，诚实划定三者胜负边界与互补关系。",
+          budget: "benchmarks/v06_C01*.json ~ v06_C04*.json · 4× H200",
+          bestResult: "干净色块下传统自控完胜 (Clean Push-T CV+MPPI 70%@3.7ms, Clean Driving KF+MPC 100%@0.27ms, Breakout CV+PD 12.28@0.09ms & PPO-100k 12.43@1.88ms)；但同色伪装使 CV+MPPI 崩 -67.5pts (70→2.5%, CALI-JEPA 保 32.5%)，路边红杂波使 KF+MPC 掉至 62% (GRU-JEPA 82%@3.8ms 零训练撞车 vs SAC 7,800 次撞车)，GUI 在线 RL 0% 且误点 135 次 [Delete] (Grounded JEPA 70%/42% 零踩雷)，Sokoban RL 0–2% vs JEPA 66%，且 Frozen JEPA+IQL 10s 内将离线 IQL 从 0% 拉至 57.5%@470Hz!", owner: "@agent", custom: false
         }
       ];
 

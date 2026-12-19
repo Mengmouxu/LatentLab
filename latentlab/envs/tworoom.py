@@ -25,15 +25,25 @@ class TwoRoomWallEnv:
     DOOR_HALF_W = 0.085
     AGENT_R = 0.042
 
-    def __init__(self, max_steps: int = 55, obs_size: int = 64, seed: int = 0) -> None:
+    def __init__(
+        self,
+        max_steps: int = 55,
+        obs_size: int = 64,
+        runtime_hazard: bool = False,
+        seed: int = 0,
+    ) -> None:
         self.max_steps = max_steps
         self.obs_size = obs_size
+        self.runtime_hazard = runtime_hazard
         self.rng = np.random.default_rng(seed)
         self.ax = 0.25
         self.ay = 0.78
         self.gx = 0.25
         self.gy = 0.22
         self.door_x = 0.75
+        self.haz_x = -1.0
+        self.haz_y = -1.0
+        self.haz_r = 0.072
         self.steps = 0
         self.reset(seed=seed)
 
@@ -52,6 +62,12 @@ class TwoRoomWallEnv:
             self.door_x = float(self.rng.uniform(0.16, 0.34))
         self.ay = float(self.rng.uniform(0.72, 0.86))
         self.gy = float(self.rng.uniform(0.16, 0.30))
+        if self.runtime_hazard:
+            # Place a runtime hazard right along the direct post-doorway shortcut toward goal!
+            self.haz_x = float(0.55 * self.door_x + 0.45 * self.gx)
+            self.haz_y = float(0.55 * self.WALL_Y[0] + 0.45 * self.gy)
+        else:
+            self.haz_x, self.haz_y = -1.0, -1.0
         self.steps = 0
         return self.render_rgb(self.obs_size)
 
@@ -86,14 +102,20 @@ class TwoRoomWallEnv:
         self.ax, self.ay = nx, ny
         sp_d = self.shortest_path_dist()
         eu_d = math.hypot(self.ax - self.gx, self.ay - self.gy)
-        success = eu_d < 0.075
-        reward = -sp_d + (4.0 if success else 0.0)
-        done = success or (self.steps >= self.max_steps)
+        hit_hazard = self.runtime_hazard and (math.hypot(self.ax - self.haz_x, self.ay - self.haz_y) < (self.haz_r + self.AGENT_R * 0.45))
+        success = (not hit_hazard) and (eu_d < 0.075)
+        reward = -sp_d + (4.0 if success else (-4.0 if hit_hazard else 0.0))
+        done = hit_hazard or success or (self.steps >= self.max_steps)
         return ContinuousStepResult(
             obs_rgb=self.render_rgb(self.obs_size),
             reward=float(reward),
             done=done,
-            info={"geodesic_dist": round(sp_d, 4), "euclid_dist": round(eu_d, 4), "success": success},
+            info={
+                "geodesic_dist": round(sp_d, 4),
+                "euclid_dist": round(eu_d, 4),
+                "hazard_hit": hit_hazard,
+                "success": success,
+            },
         )
 
     def heuristic_expert_action(self) -> np.ndarray:
@@ -120,6 +142,10 @@ class TwoRoomWallEnv:
         img[wy0:wy1, dx0:dx1] = (232, 240, 254)
 
         yy, xx = np.mgrid[0:size, 0:size]
+        if self.runtime_hazard and self.haz_x > 0:
+            dh = np.hypot((xx + 0.5) / size - self.haz_x, (yy + 0.5) / size - self.haz_y)
+            img[dh <= self.haz_r] = (250, 210, 207)
+            img[dh <= self.haz_r * 0.65] = (217, 48, 37)
         if draw_goal_marker:
             dg = np.hypot((xx + 0.5) / size - self.gx, (yy + 0.5) / size - self.gy)
             img[dg <= 0.048] = (206, 234, 214)
@@ -132,6 +158,14 @@ class TwoRoomWallEnv:
     def render_goal_rgb(self, size: int = 64) -> np.ndarray:
         saved = (self.ax, self.ay)
         self.ax, self.ay = self.gx, self.gy
+        rgb = self.render_rgb(size=size, draw_goal_marker=True)
+        self.ax, self.ay = saved
+        return rgb
+
+    def render_hazard_probe_rgb(self, size: int = 64) -> np.ndarray:
+        """Render agent sitting on the hazard location so a zero-shot world model can encode z_hazard!"""
+        saved = (self.ax, self.ay)
+        self.ax, self.ay = self.haz_x, self.haz_y
         rgb = self.render_rgb(size=size, draw_goal_marker=True)
         self.ax, self.ay = saved
         return rgb

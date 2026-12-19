@@ -1,0 +1,24 @@
+{
+  "pusht_distractors_3": {
+    "sr_pct": 15.0,
+    "sr_ci95": 11.2,
+    "ms_per_step": 2.36,
+    "p50_ms": 2.131,
+    "p99_ms": 2.591,
+    "hz": 423.8,
+    "coverage_mean": 0.346,
+    "jepa_train_s": 144.4,
+    "latent_iql_train_s": 11.2
+  },
+  "tworoom_normal": {
+    "sr_pct": 57.5,
+    "sr_ci95": 14.9,
+    "ms_per_step": 2.128,
+    "p50_ms": 2.084,
+    "p99_ms": 3.798,
+    "hz": 470.0,
+    "hazard_hit_pct": 0.0,
+    "jepa_train_s": 150.1,
+    "latent_iql_train_s": 10.3
+  }
+}

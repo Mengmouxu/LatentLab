@@ -6,14 +6,14 @@
 
 **超越过于 toy 的早期 JEPA 设定——从真实应用视角系统 Probe 动作条件 JEPA，集中回答两个问题：*为什么做 JEPA？* 和 *未来 JEPA 怎么做？***
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_8%2F8-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.5.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_9%2F9-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.6.0-1A73E8.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 
 <br/>
 
-**[English README](README.md) · [v0.5 社区核心探针与 Data Mix 报告（最新）](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 潜空间科学报告](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式缺陷与参数看板](demo/collaborator_board.html) · [顶会级评估报告](docs/BESTPAPER_EVALUATION.md) · [交互演示页](demo/index.html)**
+**[English README](README.md) · [v0.6 传统自控 vs RL vs JEPA 速度与准确率总评（最新）](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 社区探针与 Data Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 潜空间科学报告](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [合作者总对齐文档](docs/COLLABORATOR_SYNC.md) · [交互式看板](demo/collaborator_board.html) · [交互演示页](demo/index.html)**
 
 <br/>
 
@@ -52,6 +52,7 @@
 
 ## 核心文档与协作入口（置顶导航）
 
+- **[`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md)**：**`v0.6` 传统自控（`PD / MPPI / APF / Grid-A* / Kalman+MPC / Template-FSM`）vs 强化学习（`PPO / GRU-PPO / DrQ-SAC / IQL / TD3+BC / DDQN`）vs JEPA 速度与准确率全量横评**（涵盖 `0.001 ms ~ 242 ms` 延迟谱、传统视觉在同色伪装下 `-67.5 pts` 崩盘、`JEPA+IQL` `0%→57.5% @ 470Hz` 证实纯标量奖励 RL 视觉表征饥饿、在线 RL 训练期 `135` 次 `[Delete]` 破坏点击与 `7,800` 次撞车，以及多智能体交通中 `CALI` 的外生障碍悖论）
 - **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md)**：**`v0.5` 社区最关心的 5 类 JEPA 探针迁移 + 真实微缩场景 + 三大 Data Mix 定律**（`Push-T` 动态干扰 `CALI` 修复、闭环 GUI `3×3` 光标恒等捷径、高架桥遮挡恒常性 `IntPhys 2 VoE`、`100%` 窄专家 `-98.2%` 幻觉悬崖、`10%+90%` 无动作视频两阶段预热修复、多域视觉尺度霸权与正迁移）
 - **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)**：`v0.4` 15+ 组受控实验终极报告（优化大反转、公平调优 `FlowDiff` 复赛、`EMA=0.90` 死亡谷、假 `eRank` 陷阱、`SIGReg+EMA`、`36×` policy 锚定定律、`WTA K=3`、`GRU` POMDP、Dyna Reward Hacking、`Qwen3.5-2B` LoRA-SFT Pareto）
 - **[`AGENTS.md`](AGENTS.md)**：给其他 Code Agent 的快速上手契约（唯一主定位、红线、验证命令、文件边界）

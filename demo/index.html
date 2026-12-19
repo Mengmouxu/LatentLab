@@ -596,6 +596,34 @@
       </figure>
     </section>
 
+    <section id="v06">
+      <h2>v0.6 Traditional Automatic Control vs. Reinforcement Learning vs. JEPA</h2>
+      <p>
+        <code>v0.6</code> (<a href="../docs/CONTROL_VS_RL_VS_JEPA.md">full report</a>) benchmarks privileged &amp; pixels-only <strong>Traditional Control</strong> (<code>PD</code>, <code>Hybrid-PD</code>, <code>Analytical MPPI</code>, <code>APF</code>, <code>Grid A*</code>, <code>Kalman Filter + MPC</code>, <code>Template FSM</code>) and <strong>Online/Offline RL</strong> (<code>Pixel-PPO</code>, <code>GRU-PPO</code>, <code>DrQ-SAC</code>, <code>State-SAC</code>, <code>Offline IQL</code>, <code>TD3+BC</code>, <code>Dueling-DDQN</code>) against <code>JEPA</code> across all 7 continuous &amp; discrete probes on both latency (<code>0.001 ms → 242 ms</code>) and closed-loop accuracy.
+      </p>
+
+      <figure class="poster">
+        <img src="../assets/card_v06_speed_accuracy_pareto.png" alt="v0.6 Speed vs Accuracy Pareto on Push-T, Same-Hue Camouflage Fragility, and RL Representation Starvation Proof" />
+        <figcaption>
+          <strong>Figure 14 — Speed–Accuracy Pareto &amp; RL Representation Starvation (<code>C-01</code>, <code>C-01b</code>):</strong> Clean <code>CV + MPPI</code> leads at <code>70.0% @ 3.7 ms</code> (<code>0</code> data) but collapses by <strong><code>−67.5 pts</code> (<code>2.5%</code>)</strong> under same-hue camouflage where <code>CALI-JEPA CEM</code> recovers <code>32.5%</code> (<code>13×</code>). Freezing <code>CALI-JEPA</code> lifts <code>20k</code> <code>Offline IQL</code> on <code>Two-Room</code> from <strong><code>0.0% → 57.5% @ 2.13 ms (470 Hz)</code></strong> in <code>10.3 s</code>.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_v06_safety_adaptation_pomdp.png" alt="v0.6 Zero-Shot Runtime Hazard Collisions, Destructive GUI RL Training, and Driving Occlusion Kalman vs RL vs JEPA" />
+        <figcaption>
+          <strong>Figure 15 — Runtime Safety, Destructive Exploration &amp; Occlusion POMDPs (<code>C-02</code>, <code>C-03</code>):</strong> <code>DrQ-SAC (80k)</code> crashes <code>90%</code> into an unseen runtime hazard vs. <code>20%</code> with zero-shot <code>JEPA + z_avoid</code>; online GUI RL triggers <code>61–135</code> live <code>[Delete]</code> clicks (<code>0%</code> SR) vs. <code>70%</code> clean / <code>42%</code> ad for <code>Grounded JEPA</code> (<code>0</code> traps); roadside crimson clutter drops <code>CV + Kalman + MPC</code> <code>100% → 62%</code> while <code>GRU-JEPA</code> leads at <code>82.0% @ 3.82 ms</code>.
+        </figcaption>
+      </figure>
+
+      <figure class="poster">
+        <img src="../assets/card_v06_discrete_and_decision_map.png" alt="v0.6 Discrete Reflex vs Tactical vs Combinatorial Showdown across Breakout, 2048, and Sokoban" />
+        <figcaption>
+          <strong>Figure 16 — Discrete Reflex → Tactical → Combinatorial Spectrum (<code>C-04</code>, <code>C-04c</code>):</strong> On reflex <code>Breakout</code>, <code>Classical CV+PD</code> (<code>12.28 @ 0.09 ms</code>) &amp; <code>PPO-100k</code> (<code>12.43 @ 1.88 ms</code>) beat <code>20k</code> <code>JEPA-TG</code> (<code>8.47</code>); on unseen combinatorial <code>Sokoban</code>, <code>PPO-100k</code> (<code>0%</code>) &amp; <code>DDQN-80k</code> (<code>2%</code>) hit a wall while <code>JEPA-TG Tree+LTT</code> reaches <strong><code>66.0% @ 15.9 ms</code></strong>.
+        </figcaption>
+      </figure>
+    </section>
+
     <section id="reproduce">
       <h2>Reproduce on a Single GPU (&lt;4 GB VRAM for Micro Benchmarks)</h2>
       <pre>git clone https://github.com/WayneJin0918/LatentLab.git

@@ -1,0 +1,46 @@
+{
+  "clean_bridge_occlusion": {
+    "reactive_no_cali": {
+      "sr_pct": 80.0,
+      "sr_ci95": 10.8,
+      "ms_per_step": 6.37,
+      "p50_ms": 3.778,
+      "p99_ms": 50.019,
+      "hz": 157.0,
+      "crash_rate_pct": 20.0,
+      "train_time_s": 89.9
+    },
+    "policy_cem_no_cali": {
+      "sr_pct": 38.0,
+      "sr_ci95": 13.3,
+      "ms_per_step": 79.114,
+      "p50_ms": 74.851,
+      "p99_ms": 113.61,
+      "hz": 12.6,
+      "crash_rate_pct": 62.0,
+      "train_time_s": 89.9
+    }
+  },
+  "roadside_crimson_clutter": {
+    "reactive_no_cali": {
+      "sr_pct": 82.0,
+      "sr_ci95": 10.7,
+      "ms_per_step": 4.361,
+      "p50_ms": 3.748,
+      "p99_ms": 31.421,
+      "hz": 229.3,
+      "crash_rate_pct": 18.0,
+      "train_time_s": 82.8
+    },
+    "policy_cem_no_cali": {
+      "sr_pct": 38.0,
+      "sr_ci95": 13.4,
+      "ms_per_step": 71.116,
+      "p50_ms": 70.573,
+      "p99_ms": 79.842,
+      "hz": 14.1,
+      "crash_rate_pct": 62.0,
+      "train_time_s": 82.8
+    }
+  }
+}

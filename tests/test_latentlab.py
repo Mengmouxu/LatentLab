@@ -210,3 +210,58 @@ def test_v05_real_scenario_probes_and_continuous_jepa() -> None:
     for mode in ("pure_l2", "cali_subspace", "value_l2", "policy_anchored"):
         a0 = model.plan_cem(z_seq[:1], z_g, horizon=3, num_samples=16, num_elites=4, num_iters=2, mode=mode, domain_id=0)
         assert a0.shape == (3,) and bool((a0.abs() <= 1.001).all())
+
+
+
+def test_v06_classical_control_and_rl_baselines() -> None:
+    import numpy as np
+
+    from latentlab.envs import BreakoutWorldEnv, DrivingOccluderEnv, PushTContactEnv, StatefulGUICUAEnv, TwoRoomWallEnv
+    from latentlab.models.classical_and_rl import (
+        BreakoutClassicalPD,
+        ContinuousPPOAgent,
+        ContinuousSACAgent,
+        DrivingKalmanMPCController,
+        DuelingDoubleDQN,
+        GUIClassicalController,
+        OfflinePixelIQL,
+        OfflinePixelTD3BC,
+        PushTClassicalController,
+        TwoRoomClassicalController,
+        drq_random_shift,
+    )
+
+    # 1. Verify Classical Control perception-to-action pipelines on raw 64x64 RGB
+    pt = PushTContactEnv(n_distractors=3, camouflage_distractor=True, seed=5)
+    pose = PushTClassicalController.extract_pose_cv(pt.render_rgb(64))
+    assert len(pose) == 8
+    a_pd = PushTClassicalController.hybrid_pd_from_state(*pose)
+    a_mppi = PushTClassicalController.mppi_from_state(*pose, rng=np.random.default_rng(0), horizon=4, num_samples=16)
+    assert a_pd.shape == (2,) and a_mppi.shape == (2,)
+
+    tr = TwoRoomWallEnv(runtime_hazard=True, seed=5)
+    a_tr = TwoRoomClassicalController.vision_grid_astar_pd(tr.render_rgb(64))
+    assert a_tr.shape == (2,) and tr.render_hazard_probe_rgb(64).shape == (64, 64, 3)
+
+    drv = DrivingOccluderEnv(roadside_clutter=True, seed=5)
+    kf_ctrl = DrivingKalmanMPCController(use_kalman_memory=True)
+    assert kf_ctrl.step_from_rgb(drv.render_rgb(64)).shape == (2,)
+
+    gui = StatefulGUICUAEnv(ad_distractor=True, seed=5)
+    assert GUIClassicalController.color_template_fsm_pd(gui.render_rgb(64)).shape == (3,)
+    assert BreakoutClassicalPD.vision_cv_pd(BreakoutWorldEnv(seed=5).render_rgb(64)) in (0, 1, 2)
+
+    # 2. Verify RL architectures & DrQ augmentation forward passes
+    x = drq_random_shift(torch.rand(4, 3, 64, 64))
+    assert x.shape == (4, 3, 64, 64)
+    ppo = ContinuousPPOAgent(action_dim=2, obs_mode="pixel", temporal_gru=True)
+    act, logp, ent, val, h1 = ppo.get_action_and_value(x)
+    assert act.shape == (4, 2) and logp.shape == (4,) and ent.shape == (4,) and val.shape == (4,) and h1 is not None
+
+    sac = ContinuousSACAgent(action_dim=2, obs_mode="pixel")
+    assert sac.act(x).shape == (4, 2)
+
+    x6 = torch.rand(4, 6, 64, 64)
+    assert OfflinePixelIQL(action_dim=2).act(x6).shape == (4, 2)
+    assert OfflinePixelTD3BC(action_dim=2).act(x6).shape == (4, 2)
+    assert DuelingDoubleDQN(num_actions=4)(x).shape == (4, 4)

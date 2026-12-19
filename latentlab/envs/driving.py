@@ -32,11 +32,13 @@ class DrivingOccluderEnv:
         max_steps: int = 55,
         obs_size: int = 64,
         enable_occluder: bool = True,
+        roadside_clutter: bool = False,
         seed: int = 0,
     ) -> None:
         self.max_steps = max_steps
         self.obs_size = obs_size
         self.enable_occluder = enable_occluder
+        self.roadside_clutter = roadside_clutter
         self.rng = np.random.default_rng(seed)
         self.ego_x = 0.50
         self.ego_y = 0.88
@@ -207,6 +209,12 @@ class DrivingOccluderEnv:
         if self.car1_present:
             _car(self.car1_x, self.car1_y, 0.045, 0.030, (217, 48, 37))  # Crimson car 1
         _car(self.car2_x, self.car2_y, 0.045, 0.030, (227, 116, 0))      # Ochre car 2
+
+        if self.roadside_clutter:
+            # Non-colliding roadside crimson/ochre billboards & pedestrians near bridge entrance
+            ped_x = 0.10 + 0.24 * (0.5 + 0.5 * float(np.sin(0.35 * self.steps + 0.7)))
+            _car(ped_x, 0.30, 0.040, 0.026, (215, 50, 39))
+            _car(0.28, 0.63, 0.046, 0.028, (220, 46, 36))
 
         # Opaque concrete highway overpass occluder!
         if self.enable_occluder:

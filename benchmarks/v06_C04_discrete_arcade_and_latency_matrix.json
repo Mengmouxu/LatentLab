@@ -1,0 +1,229 @@
+{
+  "experiment": "C-04_discrete_arcade_puzzle_showdown_and_latency_matrix",
+  "breakout_results": [
+    {
+      "family": "classical_privileged",
+      "method": "Privileged 1D Lead-PD Servo",
+      "env_steps": 0,
+      "train_time_s": 0.0,
+      "bricks_mean": 12.28,
+      "bricks_ci95": 1.3,
+      "ms_per_step": 0.001,
+      "hz": 1286135.1
+    },
+    {
+      "family": "classical_vision",
+      "method": "Pixels CV (Ball+Trail) Lead-PD Servo",
+      "env_steps": 0,
+      "train_time_s": 0.0,
+      "bricks_mean": 12.28,
+      "bricks_ci95": 1.32,
+      "ms_per_step": 0.094,
+      "hz": 10602.5
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Pixel-PPO (20k)",
+      "env_steps": 20000,
+      "train_time_s": 14.5,
+      "bricks_mean": 2.27,
+      "bricks_ci95": 1.01,
+      "ms_per_step": 2.231,
+      "hz": 448.3
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Pixel-PPO (100k)",
+      "env_steps": 100000,
+      "train_time_s": 55.0,
+      "bricks_mean": 12.43,
+      "bricks_ci95": 1.89,
+      "ms_per_step": 1.877,
+      "hz": 532.7
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Dueling-DDQN + DrQ (20k)",
+      "env_steps": 20000,
+      "train_time_s": 56.7,
+      "bricks_mean": 2.27,
+      "bricks_ci95": 1.01,
+      "ms_per_step": 2.056,
+      "hz": 486.5
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Dueling-DDQN + DrQ (80k)",
+      "env_steps": 80000,
+      "train_time_s": 225.6,
+      "bricks_mean": 2.27,
+      "bricks_ci95": 1.01,
+      "ms_per_step": 2.106,
+      "hz": 474.8
+    },
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA Policy (0-step, 20k)",
+      "env_steps": 20000,
+      "train_time_s": 104.9,
+      "bricks_mean": 2.25,
+      "bricks_ci95": 0.87,
+      "ms_per_step": 1.886,
+      "hz": 530.2
+    },
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA Expectimax d=2 (20k)",
+      "env_steps": 20000,
+      "train_time_s": 104.9,
+      "bricks_mean": 2.08,
+      "bricks_ci95": 0.79,
+      "ms_per_step": 9.793,
+      "hz": 102.1
+    }
+  ],
+  "game2048_results": [
+    {
+      "family": "classical_privileged",
+      "method": "Privileged Symbolic 2-Ply Snake-Weight Search",
+      "env_steps": 0,
+      "train_time_s": 0.0,
+      "score_mean": 8845.6,
+      "score_ci95": 893.9,
+      "ms_per_step": 2.456,
+      "hz": 407.2
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Pixel-PPO (20k)",
+      "env_steps": 20000,
+      "train_time_s": 14.6,
+      "score_mean": 2208.3,
+      "score_ci95": 378.1,
+      "ms_per_step": 2.229,
+      "hz": 448.6
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Pixel-PPO (100k)",
+      "env_steps": 100000,
+      "train_time_s": 137.0,
+      "score_mean": 930.5,
+      "score_ci95": 151.4,
+      "ms_per_step": 2.292,
+      "hz": 436.3
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Dueling-DDQN + DrQ (20k)",
+      "env_steps": 20000,
+      "train_time_s": 66.3,
+      "score_mean": 1499.5,
+      "score_ci95": 259.1,
+      "ms_per_step": 2.179,
+      "hz": 458.9
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Dueling-DDQN + DrQ (80k)",
+      "env_steps": 80000,
+      "train_time_s": 242.1,
+      "score_mean": 2508.8,
+      "score_ci95": 452.8,
+      "ms_per_step": 2.203,
+      "hz": 454.0
+    },
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA Policy (0-step, 20k)",
+      "env_steps": 20000,
+      "train_time_s": 113.8,
+      "score_mean": 2660.4,
+      "score_ci95": 474.8,
+      "ms_per_step": 2.351,
+      "hz": 425.4
+    },
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA Value-Tree d=3 (20k)",
+      "env_steps": 20000,
+      "train_time_s": 113.8,
+      "score_mean": 2660.4,
+      "score_ci95": 474.8,
+      "ms_per_step": 13.564,
+      "hz": 73.7
+    }
+  ],
+  "sokoban_results": [
+    {
+      "family": "classical_privileged",
+      "method": "Privileged Symbolic Grid BFS (Requires Simulator)",
+      "env_steps": 0,
+      "train_time_s": 0.0,
+      "sr_pct": 100.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 0.108,
+      "hz": 9290.5
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Pixel-PPO (20k)",
+      "env_steps": 20000,
+      "train_time_s": 12.4,
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 2.983,
+      "hz": 335.3
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Pixel-PPO (100k)",
+      "env_steps": 100000,
+      "train_time_s": 67.0,
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 1.854,
+      "hz": 539.4
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Dueling-DDQN + DrQ (20k)",
+      "env_steps": 20000,
+      "train_time_s": 59.3,
+      "sr_pct": 0.0,
+      "sr_ci95": 0.0,
+      "ms_per_step": 2.133,
+      "hz": 468.9
+    },
+    {
+      "family": "rl_online_pixel",
+      "method": "Online Dueling-DDQN + DrQ (80k)",
+      "env_steps": 80000,
+      "train_time_s": 259.0,
+      "sr_pct": 2.0,
+      "sr_ci95": 3.8,
+      "ms_per_step": 2.015,
+      "hz": 496.2
+    },
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA Policy (0-step, 20k)",
+      "env_steps": 20000,
+      "train_time_s": 120.9,
+      "sr_pct": 36.0,
+      "sr_ci95": 13.5,
+      "ms_per_step": 2.077,
+      "hz": 481.4
+    },
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA LTT-A* Search (N=48, 20k)",
+      "env_steps": 20000,
+      "train_time_s": 120.9,
+      "sr_pct": 8.0,
+      "sr_ci95": 7.6,
+      "ms_per_step": 38.129,
+      "hz": 26.2
+    }
+  ]
+}

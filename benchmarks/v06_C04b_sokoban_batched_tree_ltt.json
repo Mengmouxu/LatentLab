@@ -1,0 +1,24 @@
+{
+  "sokoban_v03_matched": [
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA Policy (0-step, lr=4e-4, 20k)",
+      "env_steps": 20000,
+      "train_time_s": 137.9,
+      "sr_pct": 20.0,
+      "sr_ci95": 10.9,
+      "ms_per_step": 2.193,
+      "hz": 456.0
+    },
+    {
+      "family": "jepa",
+      "method": "Micro-JEPA Batched Tree d=4 + LTT Cycle (256 leaves, 20k)",
+      "env_steps": 20000,
+      "train_time_s": 137.9,
+      "sr_pct": 18.0,
+      "sr_ci95": 10.2,
+      "ms_per_step": 17.421,
+      "hz": 57.4
+    }
+  ]
+}

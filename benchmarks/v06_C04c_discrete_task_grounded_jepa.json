@@ -1,0 +1,56 @@
+{
+  "breakout_task_grounded": [
+    {
+      "method": "Task-Grounded JEPA Policy (0-step, 20k)",
+      "train_time_s": 108.4,
+      "bricks_mean": 8.43,
+      "bricks_ci95": 1.79,
+      "ms_per_step": 2.011,
+      "hz": 497.2
+    },
+    {
+      "method": "Task-Grounded JEPA Expectimax d=2 (20k)",
+      "train_time_s": 108.4,
+      "bricks_mean": 8.47,
+      "bricks_ci95": 1.92,
+      "ms_per_step": 9.43,
+      "hz": 106.0
+    }
+  ],
+  "game2048_task_grounded": [
+    {
+      "method": "Task-Grounded JEPA Policy (0-step, 20k)",
+      "train_time_s": 114.8,
+      "score_mean": 2656.9,
+      "score_ci95": 673.6,
+      "ms_per_step": 2.055,
+      "hz": 486.6
+    },
+    {
+      "method": "Task-Grounded JEPA Value-Tree d=3 (20k)",
+      "train_time_s": 114.8,
+      "score_mean": 3109.6,
+      "score_ci95": 529.4,
+      "ms_per_step": 12.139,
+      "hz": 82.4
+    }
+  ],
+  "sokoban_task_grounded": [
+    {
+      "method": "Task-Grounded JEPA Policy (0-step, 20k)",
+      "train_time_s": 122.0,
+      "sr_pct": 64.0,
+      "sr_ci95": 13.5,
+      "ms_per_step": 2.141,
+      "hz": 467.0
+    },
+    {
+      "method": "Task-Grounded JEPA Batched Tree d=4 + LTT Cycle (20k)",
+      "train_time_s": 122.0,
+      "sr_pct": 66.0,
+      "sr_ci95": 13.2,
+      "ms_per_step": 15.928,
+      "hz": 62.8
+    }
+  ]
+}

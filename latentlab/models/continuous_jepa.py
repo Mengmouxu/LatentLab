@@ -383,6 +383,8 @@ class ContinuousActionJEPA(nn.Module):
         mode: str = "pure_l2",
         anchor_weight: float = 0.35,
         domain_id: Optional[int] = None,
+        z_avoid: Optional[torch.Tensor] = None,
+        avoid_weight: float = 0.0,
     ) -> torch.Tensor:
         """Batched GPU CEM planner returning first action (action_dim,) in [-1, 1].
 
@@ -426,10 +428,15 @@ class ContinuousActionJEPA(nn.Module):
 
             zc = z0.expand(num_samples, -1, -1)
             cum_r = torch.zeros(num_samples, device=device, dtype=torch.float32)
+            haz_pen = torch.zeros(num_samples, device=device, dtype=torch.float32)
+            za_flat = z_avoid.float().flatten(1) if (z_avoid is not None and avoid_weight > 0.0) else None
             for t in range(horizon):
                 if mode == "policy_anchored":
                     cum_r = cum_r + (0.94**t) * self.predict_reward(zc, acts[:, t]).float()
                 zc = self.predict_next(zc, acts[:, t], domain_ids=dom_t)
+                if za_flat is not None:
+                    d_av = (zc.float().flatten(1) - za_flat).pow(2).mean(dim=-1)
+                    haz_pen = haz_pen + avoid_weight * torch.exp(-d_av / 0.35)
 
             if mode == "pure_l2":
                 cost = (zc.float().flatten(1) - zg_flat).pow(2).mean(dim=-1)
@@ -450,6 +457,7 @@ class ContinuousActionJEPA(nn.Module):
             else:
                 raise ValueError(f"Unknown CEM mode: {mode}")
 
+            cost = cost + haz_pen
             elite_idx = torch.topk(cost, k=num_elites, largest=False).indices
             elites = acts[elite_idx]
             mean = elites.mean(dim=0)

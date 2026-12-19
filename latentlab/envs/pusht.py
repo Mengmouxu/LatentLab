@@ -42,11 +42,13 @@ class PushTContactEnv:
         max_steps: int = 80,
         obs_size: int = 64,
         n_distractors: int = 0,
+        camouflage_distractor: bool = False,
         seed: int = 0,
     ) -> None:
         self.max_steps = max_steps
         self.obs_size = obs_size
         self.n_distractors = n_distractors
+        self.camouflage_distractor = camouflage_distractor
         self.rng = np.random.default_rng(seed)
         self.px = 0.5
         self.py = 0.75
@@ -83,10 +85,17 @@ class PushTContactEnv:
         self.py = float(np.clip(self.by + 0.17 * math.sin(ang), 0.12, 0.88))
 
         if self.n_distractors > 0:
-            palette = np.array(
-                [[217, 48, 37], [249, 171, 0], [147, 52, 230], [18, 181, 203]],
-                dtype=np.uint8,
-            )
+            if self.camouflage_distractor:
+                # Same-hue distractors matching cobalt T-block & green target ghost to stress color-blob CV!
+                palette = np.array(
+                    [[30, 118, 228], [42, 142, 72], [36, 38, 42], [249, 171, 0]],
+                    dtype=np.uint8,
+                )
+            else:
+                palette = np.array(
+                    [[217, 48, 37], [249, 171, 0], [147, 52, 230], [18, 181, 203]],
+                    dtype=np.uint8,
+                )
             self.dist_pos = self.rng.uniform(0.08, 0.92, size=(self.n_distractors, 2)).astype(np.float32)
             ang_d = self.rng.uniform(0, 2 * math.pi, size=(self.n_distractors,))
             spd_d = self.rng.uniform(0.075, 0.115, size=(self.n_distractors,))

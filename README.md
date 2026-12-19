@@ -6,15 +6,15 @@
 
 **Moving beyond toy JEPA benchmarks: probing action-conditioned JEPA from real application angles to answer *Why JEPA?* and *How to build next-gen JEPA?***
 
-[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_8%2F8-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.5.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Local_Checks-ruff_0_%7C_pytest_9%2F9-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v0.6.0-1A73E8.svg)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 [![Backbone](https://img.shields.io/badge/Macro_Encoder-V--JEPA_2_ViT--g_(Frozen)-6E56CF.svg)](https://huggingface.co/facebook/vjepa2-vitg-fpc64-384)
 
 <br/>
 
-**[中文版 (README_ZH)](README_ZH.md) · [v0.5 Community Probes & Data-Mix Laws](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 Latent Space Science](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync Doc](docs/COLLABORATOR_SYNC.md) · [Interactive Board](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Interactive Demo](demo/index.html)**
+**[中文版 (README_ZH)](README_ZH.md) · [v0.6 Classical Control vs RL vs JEPA](docs/CONTROL_VS_RL_VS_JEPA.md) · [v0.5 Community Probes & Data-Mix](docs/COMMUNITY_PROBES_AND_DATAMIX.md) · [v0.4 Latent Space Science](docs/LATENT_SPACE_SCIENCE_REPORT.md) · [Collaborator Sync Doc](docs/COLLABORATOR_SYNC.md) · [Interactive Board](demo/collaborator_board.html) · [Best-Paper Eval](docs/BESTPAPER_EVALUATION.md) · [Interactive Demo](demo/index.html)**
 
 <br/>
 
@@ -32,6 +32,7 @@
 
 ## Start Here — Collaborator & Code-Agent Docs
 
+- **[`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md)** — **`v0.6` Traditional Automatic Control vs. RL vs. JEPA Speed & Accuracy Showdown (`4× H200`, 7 probes):** Privileged & Pixels-Only Classical Control (`PD`, `Hybrid-PD`, `MPPI`, `APF`, `Grid A*`, `Kalman+MPC`, `Template FSM`) vs. Online/Offline RL (`PPO`, `GRU-PPO`, `DrQ-SAC`, `State-SAC`, `IQL`, `TD3+BC`, `Dueling-DDQN`) vs. `JEPA` — covering the `0.001 ms → 242 ms` (`10^6 Hz → 4 Hz`) latency spectrum, `-67.5 pts` CV camouflage collapse, `C-01b` Scalar-TD Representation Starvation proof (`JEPA + Latent-IQL: 0.0% → 57.5% @ 2.13 ms / 470 Hz`), live destructive RL exploration (`135` `[Delete]` clicks, `7,800` crashes), and `C-03b` `CALI` Exogenous Hazard Paradox.
 - **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](docs/COMMUNITY_PROBES_AND_DATAMIX.md)** — **`v0.5` Community Real-Scenario Probes & Data-Mix Laws (`4× H200`):** 4 new continuous/hybrid application worlds (`Push-T + Distractors`, `Stateful GUI CUA`, `Driving + Bridge Occluder VoE`, `Two-Room Wall`) + zero-privilege `CALI` + **3 Data-Mix Laws** (`Expert:Play` `-98.2%` narrow-expert hallucination cliff, staged `50:50` warm-IDM action-free passive video mixing, and multi-domain `IDM+CALI` preventing visual-scale dominance).
 - **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](docs/LATENT_SPACE_SCIENCE_REPORT.md)** — **`v0.4` Research Synthesis (`15+` controlled experiments):** optimization reversal (`Micro +74.5%` on `2048 d=3`, `Macro LIBERO gain3 +38.7%`), fair tuned `FlowDiff-WM` check, `EMA=0.90` Death Valley, Fake `eRank`/Isotropy trap, `SIGReg+EMA`, `36×` policy-prior anchoring law, `WTA K=3` (`r=0.962`), `MiniCraft3D` GRU POMDP, `Pretrain → SFT → RL` reward hacking, and `Qwen3.5-2B` LoRA-SFT Pareto.
 - **[`AGENTS.md`](AGENTS.md)** — Fast onboarding contract for coding agents (repo identity, invariants, exact verified commands, file-scope rules).
