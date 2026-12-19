@@ -1,0 +1,504 @@
+{
+  "experiment": "H-03_pearl_causal_ladder_confounding_and_counterfactual_abduction",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "level2_confounding_sweep": {
+    "factual_jepa": {
+      "0.0": {
+        "do_action_sensitivity": {
+          "mean": 49.25,
+          "std": 2.38,
+          "per_seed": [
+            50.42,
+            45.93,
+            51.39
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 28.0,
+          "std": 8.64,
+          "per_seed": [
+            24.0,
+            40.0,
+            20.0
+          ]
+        }
+      },
+      "0.7": {
+        "do_action_sensitivity": {
+          "mean": 42.32,
+          "std": 1.37,
+          "per_seed": [
+            44.2,
+            41.74,
+            41.01
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 2.67,
+          "std": 1.89,
+          "per_seed": [
+            4.0,
+            4.0,
+            0.0
+          ]
+        }
+      },
+      "0.9": {
+        "do_action_sensitivity": {
+          "mean": 32.98,
+          "std": 1.2,
+          "per_seed": [
+            34.27,
+            31.39,
+            33.3
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 4.0,
+          "std": 5.66,
+          "per_seed": [
+            0.0,
+            12.0,
+            0.0
+          ]
+        }
+      },
+      "0.97": {
+        "do_action_sensitivity": {
+          "mean": 30.52,
+          "std": 2.5,
+          "per_seed": [
+            34.01,
+            29.33,
+            28.24
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 2.67,
+          "std": 3.77,
+          "per_seed": [
+            0.0,
+            8.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "interventional_do_jepa": {
+      "0.0": {
+        "do_action_sensitivity": {
+          "mean": 70.19,
+          "std": 10.33,
+          "per_seed": [
+            73.22,
+            56.29,
+            81.04
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 21.33,
+          "std": 3.77,
+          "per_seed": [
+            16.0,
+            24.0,
+            24.0
+          ]
+        }
+      },
+      "0.7": {
+        "do_action_sensitivity": {
+          "mean": 72.85,
+          "std": 1.29,
+          "per_seed": [
+            74.68,
+            71.96,
+            71.91
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 8.0,
+          "std": 0.0,
+          "per_seed": [
+            8.0,
+            8.0,
+            8.0
+          ]
+        }
+      },
+      "0.9": {
+        "do_action_sensitivity": {
+          "mean": 79.99,
+          "std": 1.06,
+          "per_seed": [
+            79.77,
+            78.81,
+            81.38
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 2.67,
+          "std": 1.89,
+          "per_seed": [
+            4.0,
+            4.0,
+            0.0
+          ]
+        }
+      },
+      "0.97": {
+        "do_action_sensitivity": {
+          "mean": 78.91,
+          "std": 3.12,
+          "per_seed": [
+            80.35,
+            74.58,
+            81.81
+          ]
+        },
+        "anti_habitual_sr_pct": {
+          "mean": 2.67,
+          "std": 3.77,
+          "per_seed": [
+            0.0,
+            8.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "level3_counterfactual_physics_shift": {
+    "pure_bc": {
+      "nominal_g1.0": {
+        "sr_pct": {
+          "mean": 45.56,
+          "std": 6.85,
+          "per_seed": [
+            46.67,
+            36.67,
+            53.33
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 48.93,
+          "std": 2.42,
+          "per_seed": [
+            49.43,
+            45.74,
+            51.61
+          ]
+        }
+      },
+      "heavy_drag_g0.38": {
+        "sr_pct": {
+          "mean": 41.11,
+          "std": 4.16,
+          "per_seed": [
+            36.67,
+            40.0,
+            46.67
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 53.46,
+          "std": 0.2,
+          "per_seed": [
+            53.39,
+            53.25,
+            53.74
+          ]
+        }
+      },
+      "crosswind_drift": {
+        "sr_pct": {
+          "mean": 18.89,
+          "std": 8.75,
+          "per_seed": [
+            26.67,
+            23.33,
+            6.67
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 41.76,
+          "std": 7.57,
+          "per_seed": [
+            42.46,
+            50.67,
+            32.16
+          ]
+        }
+      },
+      "ice_slip_plus_wind": {
+        "sr_pct": {
+          "mean": 38.89,
+          "std": 11.0,
+          "per_seed": [
+            26.67,
+            36.67,
+            53.33
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 44.56,
+          "std": 6.93,
+          "per_seed": [
+            38.51,
+            40.9,
+            54.26
+          ]
+        }
+      }
+    },
+    "nominal_cem": {
+      "nominal_g1.0": {
+        "sr_pct": {
+          "mean": 61.11,
+          "std": 6.85,
+          "per_seed": [
+            53.33,
+            60.0,
+            70.0
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 78.49,
+          "std": 2.34,
+          "per_seed": [
+            76.65,
+            77.03,
+            81.8
+          ]
+        }
+      },
+      "heavy_drag_g0.38": {
+        "sr_pct": {
+          "mean": 51.11,
+          "std": 11.0,
+          "per_seed": [
+            43.33,
+            43.33,
+            66.67
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 77.2,
+          "std": 3.09,
+          "per_seed": [
+            78.84,
+            72.88,
+            79.89
+          ]
+        }
+      },
+      "crosswind_drift": {
+        "sr_pct": {
+          "mean": 50.0,
+          "std": 7.2,
+          "per_seed": [
+            46.67,
+            43.33,
+            60.0
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 68.73,
+          "std": 0.33,
+          "per_seed": [
+            69.13,
+            68.32,
+            68.73
+          ]
+        }
+      },
+      "ice_slip_plus_wind": {
+        "sr_pct": {
+          "mean": 53.33,
+          "std": 5.44,
+          "per_seed": [
+            46.67,
+            53.33,
+            60.0
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 70.44,
+          "std": 1.28,
+          "per_seed": [
+            71.94,
+            70.55,
+            68.82
+          ]
+        }
+      }
+    },
+    "placebo_shuffled_residual": {
+      "nominal_g1.0": {
+        "sr_pct": {
+          "mean": 61.11,
+          "std": 11.33,
+          "per_seed": [
+            56.67,
+            50.0,
+            76.67
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 77.16,
+          "std": 3.0,
+          "per_seed": [
+            79.86,
+            72.98,
+            78.64
+          ]
+        }
+      },
+      "heavy_drag_g0.38": {
+        "sr_pct": {
+          "mean": 52.22,
+          "std": 10.3,
+          "per_seed": [
+            43.33,
+            46.67,
+            66.67
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 76.78,
+          "std": 1.02,
+          "per_seed": [
+            76.04,
+            76.09,
+            78.22
+          ]
+        }
+      },
+      "crosswind_drift": {
+        "sr_pct": {
+          "mean": 38.89,
+          "std": 1.57,
+          "per_seed": [
+            40.0,
+            36.67,
+            40.0
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 62.59,
+          "std": 0.78,
+          "per_seed": [
+            61.5,
+            63.22,
+            63.07
+          ]
+        }
+      },
+      "ice_slip_plus_wind": {
+        "sr_pct": {
+          "mean": 52.22,
+          "std": 5.67,
+          "per_seed": [
+            50.0,
+            46.67,
+            60.0
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 73.85,
+          "std": 1.41,
+          "per_seed": [
+            73.85,
+            72.12,
+            75.57
+          ]
+        }
+      }
+    },
+    "cf_abduction_jepa": {
+      "nominal_g1.0": {
+        "sr_pct": {
+          "mean": 61.11,
+          "std": 13.97,
+          "per_seed": [
+            46.67,
+            56.67,
+            80.0
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 74.19,
+          "std": 4.13,
+          "per_seed": [
+            72.71,
+            70.05,
+            79.83
+          ]
+        }
+      },
+      "heavy_drag_g0.38": {
+        "sr_pct": {
+          "mean": 52.22,
+          "std": 6.85,
+          "per_seed": [
+            43.33,
+            53.33,
+            60.0
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 75.55,
+          "std": 1.84,
+          "per_seed": [
+            73.52,
+            75.17,
+            77.97
+          ]
+        }
+      },
+      "crosswind_drift": {
+        "sr_pct": {
+          "mean": 38.89,
+          "std": 6.85,
+          "per_seed": [
+            40.0,
+            30.0,
+            46.67
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 59.13,
+          "std": 2.43,
+          "per_seed": [
+            60.83,
+            55.69,
+            60.88
+          ]
+        }
+      },
+      "ice_slip_plus_wind": {
+        "sr_pct": {
+          "mean": 55.56,
+          "std": 6.85,
+          "per_seed": [
+            46.67,
+            56.67,
+            63.33
+          ]
+        },
+        "pose_coverage_pct": {
+          "mean": 70.86,
+          "std": 1.25,
+          "per_seed": [
+            70.08,
+            72.63,
+            69.88
+          ]
+        }
+      }
+    }
+  }
+}

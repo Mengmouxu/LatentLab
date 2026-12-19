@@ -31,17 +31,19 @@ class GranularSweepEnv:
         max_steps: int = 85,
         obs_size: int = 64,
         n_debris: int = 0,
+        n_particles: int = 8,
         seed: int = 0,
     ) -> None:
         self.max_steps = max_steps
         self.obs_size = obs_size
         self.n_debris = n_debris
+        self.n_particles = int(n_particles)
         self.rng = np.random.default_rng(seed)
         self.sx = 0.5
         self.sy = 0.8
         self.gx = 0.5
         self.gy = 0.25
-        self.p_pos = np.zeros((self.N_PARTICLES, 2), dtype=np.float32)
+        self.p_pos = np.zeros((self.n_particles, 2), dtype=np.float32)
         self.deb_pos = np.zeros((0, 2), dtype=np.float32)
         self.deb_vel = np.zeros((0, 2), dtype=np.float32)
         self.active_target_idx = 0
@@ -59,9 +61,9 @@ class GranularSweepEnv:
         if math.hypot(cx - self.gx, cy - self.gy) < 0.22:
             cy = 0.68
 
-        # Scatter 8 granular pucks in a wide cluster (naive centroid push spills flanks!)
-        angles = np.linspace(0.0, 2.0 * math.pi, self.N_PARTICLES, endpoint=False) + float(self.rng.uniform(0, 3.14))
-        radii = self.rng.uniform(0.035, 0.125, size=(self.N_PARTICLES,))
+        # Scatter granular pucks in a wide cluster (naive centroid push spills flanks!)
+        angles = np.linspace(0.0, 2.0 * math.pi, self.n_particles, endpoint=False) + float(self.rng.uniform(0, 3.14))
+        radii = self.rng.uniform(0.035, 0.125, size=(self.n_particles,))
         self.p_pos = np.stack([cx + radii * np.cos(angles), cy + radii * np.sin(angles)], axis=-1).astype(np.float32)
         self.p_pos = np.clip(self.p_pos, 0.12, 0.88)
         self._relax_particles(iters=3)
@@ -83,7 +85,7 @@ class GranularSweepEnv:
         min_d = 2.05 * self.PARTICLE_R
         for _ in range(iters):
             diff = self.p_pos[:, None, :] - self.p_pos[None, :, :]  # (N, N, 2)
-            dist = np.linalg.norm(diff, axis=-1) + np.eye(self.N_PARTICLES, dtype=np.float32) * 10.0
+            dist = np.linalg.norm(diff, axis=-1) + np.eye(self.n_particles, dtype=np.float32) * 10.0
             overlap = np.maximum(0.0, min_d - dist)
             if float(overlap.max()) <= 1e-6:
                 break
@@ -216,7 +218,7 @@ class GranularSweepEnv:
                 col = (34, 120, 224) if (k % 2 == 0) else (227, 116, 0)
                 self._stamp_disk(img, float(self.deb_pos[k, 0]), float(self.deb_pos[k, 1]), self.PARTICLE_R * 1.05, col)
 
-        for i in range(self.N_PARTICLES):
+        for i in range(self.n_particles):
             self._stamp_disk(img, float(self.p_pos[i, 0]), float(self.p_pos[i, 1]), self.PARTICLE_R, (26, 115, 232))
 
         self._stamp_disk(img, self.sx, self.sy, self.SWEEPER_R, (32, 33, 36))
@@ -226,7 +228,7 @@ class GranularSweepEnv:
     def render_goal_rgb(self, size: int = 64) -> np.ndarray:
         saved_p = self.p_pos.copy()
         saved_s = (self.sx, self.sy)
-        angs = np.linspace(0.0, 2.0 * math.pi, self.N_PARTICLES, endpoint=False)
+        angs = np.linspace(0.0, 2.0 * math.pi, self.n_particles, endpoint=False)
         self.p_pos[:, 0] = self.gx + 0.065 * np.cos(angs)
         self.p_pos[:, 1] = self.gy + 0.065 * np.sin(angs)
         self.sx = float(np.clip(self.gx, 0.12, 0.88))

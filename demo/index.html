@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — Why JEPA, and What JEPA? (v0.8)</title>
+  <title>Latent Journey — Why JEPA, and What JEPA? (v0.9)</title>
   <style>
     @font-face {
       font-family: "Hanken Grotesk";
@@ -206,11 +206,12 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v0.8.0</span></a>
+      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v0.9.0</span></a>
       <nav class="nav">
         <a href="#scorecard"><span data-en>7-Family Scorecard</span><span data-zh>7 大门派总表</span></a>
         <a href="#why-jepa">Why JEPA?</a>
         <a href="#what-jepa">What JEPA?</a>
+        <a href="#laws"><span data-en>4 Foundational Laws</span><span data-zh>4 大基础规律</span></a>
         <a href="collaborator_board.html"><span data-en>Roadmap Board →</span><span data-zh>下一代路线图看板 →</span></a>
         <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md"><span data-en>Full Report</span><span data-zh>完整报告</span></a>
         <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
@@ -226,15 +227,15 @@
     <h1 data-zh>Latent Journey：为什么做 JEPA，以及下一代 JEPA 该怎么做？</h1>
 
     <p class="lead" data-en>
-      Across <strong>14 closed-loop diagnostic tasks</strong> and <strong>64 immutable JSON logs</strong> on a single <code>4× H200</code> node, we merge <strong>19 baselines across 7 paradigm families</strong> (Classical Control, Online/Offline RL, Flow-Diffusion/VQ-AR, <code>Qwen3.5-2B</code>, <code>LeWM</code>, <code>EB-JEPA</code>, Frozen <code>DINO-WM</code>, <code>Open-Jev</code>, and <code>H-JEPA + HA-CALI</code>) under identical transition budgets to separate hype from mechanism.
+      Across <strong>14 closed-loop diagnostic tasks</strong> and <strong>69 immutable JSON logs</strong> on a single <code>4× H200</code> node, we merge <strong>20 baselines across 7 paradigm families</strong> (plus 3-seed placebo-controlled mechanistic laws) under identical transition budgets to separate hype from mechanism.
     </p>
     <p class="lead" data-zh>
-      在单机 <code>4× H200</code> 锁死离线样本预算（<code>1.8 万–2 万</code>步）、随机种子与延迟/碰撞全账单的前提下，我们在 <strong>14 个闭环诊断环境</strong>与 <strong>64 份原始评测 JSON</strong> 上合并对决了 <strong>7 大范式共 19 个基线算法</strong>，用同预算胜负与负结果共同给下一代潜空间世界模型探路。
+      在单机 <code>4× H200</code> 锁死离线样本预算（<code>1.8 万–2 万</code>步）、随机种子与延迟/碰撞全账单的前提下，我们在 <strong>14 个闭环诊断环境</strong>与 <strong>69 份原始评测 JSON</strong> 上合并对决了 <strong>7 大范式共 20 个基线算法</strong>（含 4 组 3-Seed 安慰剂对照证伪实验），用同预算胜负与负结果共同给下一代潜空间世界模型探路。
     </p>
 
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-num">7 Families / 19</div>
+        <div class="kpi-num">7 Families / 20</div>
         <div class="kpi-lbl" data-en>Classical, RL, Diff/AR, VLM, LeWM/EB-JEPA, DINO-WM, H-JEPA</div>
         <div class="kpi-lbl" data-zh>传统自控、RL、生成式、VLM、开源 JEPA、DINO-WM、H-JEPA</div>
       </div>
@@ -449,15 +450,32 @@
       <figcaption data-zh><strong>图 17 — 0.13 ms Open-Jev 极速约束面与遮挡信念规划。</strong>在信念态解码安全约束直接将遮挡路口成功率从 <code>16%</code> 拉满至 <code>100%</code>（<code>0%</code> 碰撞），同时揭示拓扑封路需结合全局航点规划（<code>NEXT-04</code>）。</figcaption>
     </figure>
 
+    <h2 id="laws">
+      <span data-en>4. Four 3-Seed, Placebo-Controlled Foundational Laws (Wave H)</span>
+      <span data-zh>4. 四条经过 3-Seed 与安慰剂对照组严格证伪的潜空间基础规律（Wave H）</span>
+    </h2>
+
+    <figure>
+      <img src="../assets/card_v09_placebo_and_metric_hijacking.png" alt="Foundational Laws I and II: Placebo World Models and Variance Hijacking" />
+      <figcaption data-en><strong>Figure 19 — Law I (Placebo-Predictor Guillotine) &amp; Law II (Nonlinear Variance Hijacking).</strong> Replacing <code>f(z,a)</code> with Identity/Action-Deaf/Shuffled placebos drops zero-prior planning from <code>92.2% ± 5.7%</code> to <code>0.0%</code> (<code>+28.9 pts</code> over Pure BC) and spikes runtime obstacle crashes from <code>0.0%</code> to <code>48–52%</code>. Under <code>K=6</code> distractors, post-hoc linear Mahalanobis fails because passive/2-term encoders already entangle features nonlinearly — proving <code>HA-CALI</code> must backprop into the encoder (<code>80.5%</code> task energy).</figcaption>
+      <figcaption data-zh><strong>图 19 — 规律 I（安慰剂预测器断头台）与规律 II（非线性方差劫持定理）。</strong>换成冻结/失聪/乱序安慰剂后无先验规划从 <code>92.2% ± 5.7%</code> 跌至 <code>0%</code>（真实预测器比纯 BC 高 <code>+28.9 pts</code> 且突发障碍 <code>0%</code> 违规）；<code>K=6</code> 同色干扰下事后线性马氏投影救不回已混叠特征，证明因果接地必须反传回编码器（<code>80.5%</code> 任务能量）。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../assets/card_v09_causal_ladder_and_object_slots.png" alt="Foundational Laws III and IV: Pearl Causal Ladder and Representation Triad" />
+      <figcaption data-en><strong>Figure 20 — Law III (Causal Confounding &amp; Spatial-Residual Trap) &amp; Law IV (The Representation Triad).</strong> <code>Do-JEPA</code> preserves <code>2.59×</code> interventional <code>do(a)</code> sensitivity under <code>ρ=0.97</code> confounding; <code>H=5</code> receding-horizon CEM beats Pure BC <code>2.65×</code> under unseen crosswind while spatial-token residual reuse stamps phantom dipoles at old pixel cells. <code>16×16</code> 2nd-Moment Keypoints flip Push-T angle <code>R²</code> from <code>-0.37 → +0.32</code> while trading off dense boundary contact — motivating Dual-Stream Spatial + Moment JEPAs (<code>NEXT-01</code>).</figcaption>
+      <figcaption data-zh><strong>图 20 — 规律 III（因果混杂与空间残差陷阱）与规律 IV（表征三角定律）。</strong><code>Do-JEPA</code> 在 <code>ρ=0.97</code> 混杂下保住 <code>2.59×</code> 干预敏感度；横风下滚动时域 CEM 胜出纯 BC <code>2.65×</code>，并证伪了空间特征图直接加残差的坐标错位陷阱；<code>16×16</code> 二阶空间矩关键点将旋转角 <code>R²</code> 从 <code>-0.37</code> 扭正至 <code>+0.32</code>，揭示「稠密接触网格 vs 二阶矩姿态」双流融合方向（<code>NEXT-01</code>）。</figcaption>
+    </figure>
+
     <h2>
-      <span data-en>4. Reproduce or Challenge Any Result in 60 Seconds</span>
-      <span data-zh>4. 60 秒本地复现与打擂入口</span>
+      <span data-en>5. Reproduce or Challenge Any Result in 60 Seconds</span>
+      <span data-zh>5. 60 秒本地复现与打擂入口</span>
     </h2>
 
     <pre>git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab &amp;&amp; pip install -e ".[dev]"
 
-# List all 19 merged baselines (7 families), 14 probes &amp; headline findings
+# List all 20 merged baselines (7 families), 14 probes &amp; headline findings
 python scripts/run_latent_journey.py --list --summary
 python scripts/run_latent_journey.py --smoke-all
 pytest -v tests/</pre>

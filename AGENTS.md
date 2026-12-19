@@ -1,12 +1,12 @@
-# AGENTS.md — Coding Agent Onboarding for Latent Journey (`v0.8.0`)
+# AGENTS.md — Coding Agent Onboarding for Latent Journey (`v0.9.0`)
 
 > Read this file first, then read:
 > 1. [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) (Merged 7-family baselines across 14 probes, 9 preliminary conclusions, and the `NEXT-01`–`NEXT-05` / `SCALE-01`–`SCALE-04` roadmap)
 > 2. [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) (Unified CLI, wave-to-script repro map, 4-Lock Fair Comparison Protocol, and 3 extension recipes)
-> 3. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (64-experiment reproducibility ledger & 4 wave deep-dives).
+> 3. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (69-experiment reproducibility ledger & 4 wave deep-dives).
 
 ## 1. Repository Identity (Locked)
-- **Project Name:** **Latent Journey** (`v0.8.0`, Apache-2.0; Python packages `latent_journey` and backward-compatible `latentlab`).
+- **Project Name:** **Latent Journey** (`v0.9.0`, Apache-2.0; Python packages `latent_journey` and backward-compatible `latentlab`).
 - **Full Title:** *Latent Journey: Charting How Future Action-Conditioned JEPA Should Be Built — Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*.
 - **Single Primary Mission (Not SOTA-Chasing):** *Evaluate action-conditioned JEPA under locked data, compute, seed, and latency settings across 14 meaningful diagnostic worlds against Classical Control, RL, Diffusion/AR, VLMs, and open-source JEPA/Open-Jev variants — treating clean failure modes as first-class signals for how next-gen JEPA must be built.*
 

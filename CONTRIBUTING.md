@@ -1,4 +1,4 @@
-# Contributing to Latent Journey (`v0.8.0`)
+# Contributing to Latent Journey (`v0.9.0`)
 
 Welcome to **Latent Journey** — *Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes Across Meaningful Control and Reasoning Tasks*.
 

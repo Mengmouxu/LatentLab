@@ -48,8 +48,8 @@ WHAT_JEPA_THESES = [
         "In-manifold temporal yielding (Occluded Driving Belief-CEM): 16% -> 100.0% SR (0% crash @ 9.1ms) | Out-of-manifold corridor block (Two-Room): 0% crash, 4% detour SR (needs global Grid A*)",
     ),
     (
-        "T9 · The ~25% hard architecture TODOs for next-gen JEPA",
-        "NEXT-01 Object-Slots (particle sets) | NEXT-02 Stochastic Residuals (occlusion blur) | NEXT-03 Jump-JEPA (UI modal switches) | NEXT-04 SLAM-JEPA | NEXT-05 <3ms Compiled CUDA-Graph CEM",
+        "T9 · Four 3-Seed Placebo-Controlled Foundational Laws (Wave H)",
+        "Law I Placebo Test: Causal JEPA 92.2%±5.7% (0% jam/crash) vs 0.0% Identity/Action-Deaf/Shuffled Placebos & +28.9 pts over Pure BC | Law II: Distractor variance hijacking (K=0->6 drops LeWM/DINO R2<=0.04, 26-29% energy) requires encoder-grounded HA-CALI (80.5% energy, R2=0.54) | Law III: Do-JEPA preserves 2.6x do(a) sensitivity under rho=0.97 confounding & H=5 MPC beats BC 2.65x under crosswind (while naive spatial-token residual reuse fails!) | Law IV: 16x16 Keypoint+2nd-Moment flips Push-T angle R2 -0.37 -> +0.32, exposing the Dense-Contact vs Pose-Moment Triad",
     ),
 ]
 
@@ -96,7 +96,7 @@ def run_smoke_probe(probe_key: str, steps: int = 24) -> Dict[str, object]:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Latent Journey: Unified Why-JEPA & What-JEPA Benchmark CLI")
     ap.add_argument("--question", choices=["why_jepa", "what_jepa", "all"], default="all")
-    ap.add_argument("--list", action="store_true", help="List all 19 merged baselines and 14 diagnostic probes")
+    ap.add_argument("--list", action="store_true", help="List all 20 merged baselines and 14 diagnostic probes")
     ap.add_argument("--summary", action="store_true", help="Print preliminary conclusions for Why JEPA & What JEPA")
     ap.add_argument("--smoke-probe", type=str, default=None, choices=sorted(PROBE_REGISTRY), help="Run a fast CPU smoke rollout on one probe")
     ap.add_argument("--smoke-all", action="store_true", help="Run a fast CPU smoke rollout across all 14 diagnostic probes")

@@ -43,12 +43,18 @@ class PushTContactEnv:
         obs_size: int = 64,
         n_distractors: int = 0,
         camouflage_distractor: bool = False,
+        push_gain: float = 1.0,
+        wind_xy: Tuple[float, float] = (0.0, 0.0),
+        confounder_cue: Optional[Tuple[float, float]] = None,
         seed: int = 0,
     ) -> None:
         self.max_steps = max_steps
         self.obs_size = obs_size
         self.n_distractors = n_distractors
         self.camouflage_distractor = camouflage_distractor
+        self.push_gain = float(push_gain)
+        self.wind_xy = (float(wind_xy[0]), float(wind_xy[1]))
+        self.confounder_cue = confounder_cue
         self.rng = np.random.default_rng(seed)
         self.px = 0.5
         self.py = 0.75
@@ -156,11 +162,12 @@ class PushTContactEnv:
         fx_w = c * fx_l - s * fy_l
         fy_w = s * fx_l + c * fy_l
 
-        # Translational push + lever-arm torque tau = r x F
-        self.bx = float(np.clip(self.bx + 0.68 * best_pen * fx_w, 0.16, 0.84))
-        self.by = float(np.clip(self.by + 0.68 * best_pen * fy_w, 0.16, 0.84))
+        # Translational push + lever-arm torque tau = r x F (modulated by unobserved surface friction/mass `push_gain`)
+        gain = self.push_gain
+        self.bx = float(np.clip(self.bx + 0.68 * gain * best_pen * fx_w, 0.16, 0.84))
+        self.by = float(np.clip(self.by + 0.68 * gain * best_pen * fy_w, 0.16, 0.84))
         torque = best_cl[0] * fy_l - best_cl[1] * fx_l
-        self.btheta = _wrap_angle(self.btheta + 4.2 * best_pen * torque)
+        self.btheta = _wrap_angle(self.btheta + 4.2 * gain * best_pen * torque)
 
         # Separate pusher outside surface
         self.px = float(np.clip(self.px - 0.35 * best_pen * fx_w, 0.07, 0.93))
@@ -182,9 +189,13 @@ class PushTContactEnv:
 
         n_sub = 4
         contacted = False
+        wx, wy = self.wind_xy
         for _ in range(n_sub):
-            self.px = float(np.clip(self.px + (0.072 / n_sub) * ax, 0.07, 0.93))
-            self.py = float(np.clip(self.py + (0.072 / n_sub) * ay, 0.07, 0.93))
+            self.px = float(np.clip(self.px + (0.072 * ax + wx) / n_sub, 0.07, 0.93))
+            self.py = float(np.clip(self.py + (0.072 * ay + wy) / n_sub, 0.07, 0.93))
+            if wx != 0.0 or wy != 0.0:
+                self.bx = float(np.clip(self.bx + (0.45 * wx) / n_sub, 0.16, 0.84))
+                self.by = float(np.clip(self.by + (0.45 * wy) / n_sub, 0.16, 0.84))
             if self._resolve_contact():
                 contacted = True
 
@@ -302,6 +313,13 @@ class PushTContactEnv:
 
         # Solid Cobalt T-block
         self._draw_t_polygon(img, self.bx, self.by, self.btheta, (26, 115, 232), alpha=1.0)
+
+        # Optional observational confounder cue (e.g., demonstrator turn/brake signal bar along top margin)
+        if self.confounder_cue is not None:
+            cx_cue = int(np.clip(0.5 + 0.38 * self.confounder_cue[0], 0.08, 0.92) * size)
+            cy_cue = int(np.clip(0.5 + 0.38 * self.confounder_cue[1], 0.08, 0.92) * size)
+            img[1:5, max(1, cx_cue - 4) : min(size - 1, cx_cue + 4)] = (217, 48, 37)
+            img[max(1, cy_cue - 4) : min(size - 1, cy_cue + 4), 1:5] = (249, 171, 0)
 
         # Pusher end-effector circle (dark charcoal + white center dot)
         yy, xx = np.mgrid[0:size, 0:size]

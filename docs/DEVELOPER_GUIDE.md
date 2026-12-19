@@ -1,4 +1,4 @@
-# Latent Journey — Developer & Community Guide (`v0.8.0`)
+# Latent Journey — Developer & Community Guide (`v0.9.0`)
 
 > **Two-Doc Architecture:** Scientific conclusions, merged 7-family baseline tables, and the `NEXT-01`–`NEXT-05` / `SCALE-01`–`SCALE-04` roadmap live in **[`docs/WHY_JEPA_AND_WHAT_JEPA.md`](WHY_JEPA_AND_WHAT_JEPA.md)**. This guide covers **how to run, extend, and contribute** under our fixed-setting fair protocol.
 
@@ -11,7 +11,7 @@ git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab
 pip install -e ".[dev]"
 
-# List all 19 merged baselines (7 paradigm families), 14 diagnostic probes & headline findings
+# List all 20 merged baselines (7 paradigm families), 14 diagnostic probes & headline findings
 python scripts/run_latent_journey.py --list --summary
 
 # Smoke-test any diagnostic probe or all 14 probes on CPU (<2 seconds, zero dataset download required)
@@ -22,7 +22,7 @@ python scripts/run_latent_journey.py --smoke-all
 # (ARCWorldEnv automatically uses 16 built-in canonical 10x10 grids when data_cache/arc_agi is absent)
 # git clone https://github.com/fchollet/ARC-AGI.git data_cache/arc_agi
 
-# Verify lint (0 errors) and unit test suite (11/11 passing on CPU)
+# Verify lint (0 errors) and unit test suite (12/12 passing on CPU)
 ruff check latent_journey/ latentlab/ tests/ scripts/
 pytest -v tests/
 ```
@@ -41,7 +41,7 @@ model = lj.build_baseline("hjepa_hacali_open_jev", action_dim=2)
 
 ## 2. Repository & Wave-to-Script Reproducibility Map
 
-All 64 verified JSON artifacts live in [`benchmarks/`](../benchmarks/) and are indexed row-by-row in [`docs/deep_dives/EXPERIMENT_LEDGER.md`](deep_dives/EXPERIMENT_LEDGER.md):
+All 69 verified JSON artifacts live in [`benchmarks/`](../benchmarks/) and are indexed row-by-row in [`docs/deep_dives/EXPERIMENT_LEDGER.md`](deep_dives/EXPERIMENT_LEDGER.md):
 
 | Wave | Scientific Focus | Repro Entrypoint (`scripts/`) | Output JSONs (`benchmarks/`) | Figures (`scripts/figures/`) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -50,6 +50,7 @@ All 64 verified JSON artifacts live in [`benchmarks/`](../benchmarks/) and are i
 | **Wave E** | Camouflaged `Push-T`, `Two-Room`, `GUI`, `Driving VoE` & 3 Data-Mix Laws | `run_waveE_probes_and_datamix.py`, `run_dm01b_staged_passive.py`, `run_dm02b_perdomain_heads.py` | `v05_P01*.json`, `v05_P02*.json`, `v05_DM01*.json`, `v05_DM02*.json` | `render_v05_probes_datamix.py` (`fig10`–`fig12`) |
 | **Wave F** | Classical Control (`PD`, `MPPI`, `KF+MPC`, `Grid A*`) vs Online/Offline RL vs JEPA | `run_waveF_control_vs_rl_vs_jepa.py` | `v06_C01*.json` – `v06_C04*.json` | `render_v06_control_vs_rl_vs_jepa.py` (`fig13`–`fig15`) |
 | **Wave G** | Open-Source `LeWM`, `EB-JEPA`, `DINO-WM`, `Open-Jev`, 2-Box `Sokoban` & 3-Pair Few-Shot `ARC-AGI` | `run_waveG_ecosystem_hjepa_and_fewshot.py` | `v07_G01*.json` – `v07_G04*.json` | `render_v07_ecosystem_and_hjepa.py` (`fig16`–`fig18`) |
+| **Wave H** | **3-Seed Placebo-Controlled Foundational Laws** (Placebo Predictors, Variance Hijacking, Causal Ladder, Representation Triad) | `run_waveH_foundational_laws.py`, `run_waveH_mechanistic_discoveries.py` | `v09_H01*.json` – `v09_H04*.json`, `v09_H03b_H04b*.json` | `render_v09_foundational_laws.py` (`fig19`–`fig20`) |
 
 ---
 

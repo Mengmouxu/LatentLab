@@ -8,6 +8,15 @@ from latentlab import (
     UnifiedActionAdapter,
     __version__,
 )
+from latentlab.models.foundational_laws import (
+    CounterfactualResidualPlanner,
+    ObjectSlotJEPA,
+    ObjectSlotJEPAConfig,
+    SelfSupervisedCausalMetric,
+    compute_do_interventional_loss,
+    measure_variance_hijacking,
+    plan_cem_placebo_and_trust,
+)
 from latentlab.models.jepa_ecosystem import (
     CollapseGuard,
     CollapseGuardReport,
@@ -45,6 +54,13 @@ __all__ = [
     "OpenJevConstraintJudge",
     "HazardAwareHJEPAConfig",
     "HazardAwareHJEPA",
+    "ObjectSlotJEPAConfig",
+    "ObjectSlotJEPA",
+    "SelfSupervisedCausalMetric",
+    "CounterfactualResidualPlanner",
+    "plan_cem_placebo_and_trust",
+    "compute_do_interventional_loss",
+    "measure_variance_hijacking",
     "BaselineSpec",
     "ProbeSpec",
     "BASELINE_REGISTRY",

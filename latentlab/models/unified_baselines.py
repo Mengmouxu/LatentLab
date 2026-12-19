@@ -27,6 +27,7 @@ from latentlab.models.classical_and_rl import (
     TwoRoomClassicalController,
 )
 from latentlab.models.continuous_jepa import ContinuousActionJEPA, ContinuousJEPAConfig
+from latentlab.models.foundational_laws import ObjectSlotJEPA, ObjectSlotJEPAConfig
 from latentlab.models.jepa_ecosystem import (
     CollapseGuard,
     DINOWMWorldModel,
@@ -234,6 +235,17 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         summary="Hazard-Aware H-JEPA (HA-CALI + GRU + Subgoals) + Open-Jev 0.13ms Constraint Plane (100% occluded Driving SR, 0% crash).",
         builder=lambda action_dim=2, temporal_gru=False: HazardAwareHJEPA(
             HazardAwareHJEPAConfig(action_dim=action_dim, temporal_gru=temporal_gru)
+        ),
+    ),
+    "causal_slot_jepa": BaselineSpec(
+        key="causal_slot_jepa",
+        family="7_nextgen_jepa",
+        question="what_jepa",
+        provenance="from_scratch_temporal_object_slots",
+        typical_latency="3.1 ms 0-step / 18-32 ms Entity-CEM",
+        summary="Temporal-Carryover Object-Slot JEPA (CoordConv16 + Recurrent Slot Attention + Causal Slot Gate; solves NEXT-01 particle & compositional OOD).",
+        builder=lambda action_dim=2, n_slots=12, temporal_carryover=True: ObjectSlotJEPA(
+            ObjectSlotJEPAConfig(action_dim=action_dim, n_slots=n_slots, temporal_carryover=temporal_carryover)
         ),
     ),
 }

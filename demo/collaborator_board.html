@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — Next-Gen JEPA Roadmap &amp; Community Board (v0.8)</title>
+  <title>Latent Journey — Next-Gen JEPA Roadmap &amp; Community Board (v0.9)</title>
   <style>
     @font-face {
       font-family: "Hanken Grotesk";
@@ -170,7 +170,7 @@
       <nav class="nav">
         <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md"><span data-en>Conclusions &amp; Roadmap</span><span data-zh>核心结论与路线图</span></a>
         <a href="../docs/DEVELOPER_GUIDE.md"><span data-en>Developer Guide</span><span data-zh>开发者指南</span></a>
-        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md"><span data-en>64-JSON Ledger</span><span data-zh>64 份 JSON 账本</span></a>
+        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md"><span data-en>69-JSON Ledger</span><span data-zh>69 份 JSON 账本</span></a>
         <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
       </nav>
     </div>
@@ -180,17 +180,17 @@
     <h1 data-en>Next-Gen JEPA Roadmap &amp; Open Community Tracks</h1>
     <h1 data-zh>下一代 JEPA 攻关路线图与社区共建看板</h1>
     <p class="lead" data-en>
-      Waves A–G (<strong>64 verified JSON benchmarks</strong> across 14 closed-loop probes &amp; 19 merged baselines) are <strong>100% complete</strong> on our <code>4× H200</code> node. Below are the <strong>10 open next-gen architecture &amp; scaling tracks</strong> isolated directly by our negative results — ready for 1-GPU researchers and multi-GPU labs under the 4-Lock Fair Comparison Protocol.
+      Waves A–H (<strong>69 verified JSON benchmarks</strong> across 14 closed-loop probes, 20 merged baselines &amp; 4 placebo-controlled 3-seed laws) are <strong>100% complete</strong> on our <code>4× H200</code> node. Below are the <strong>10 open next-gen architecture &amp; scaling tracks</strong> isolated directly by our negative results — ready for 1-GPU researchers and multi-GPU labs under the 4-Lock Fair Comparison Protocol.
     </p>
     <p class="lead" data-zh>
-      Waves A–G（覆盖 14 个闭环探针与 19 个合并基线的 <strong>64 份原始评测 JSON</strong>）已在本地 <code>4× H200</code> <strong>100% 跑通归档</strong>。以下 10 项开放课题直接对应实验剥离出的 <code>~25%</code> 架构硬伤与跨集群扩容需求，单张消费级显卡即可参与核心攻关。
+      Waves A–H（覆盖 14 个闭环探针、20 个合并基线与 4 组 3-Seed 安慰剂证伪实验的 <strong>69 份原始评测 JSON</strong>）已在本地 <code>4× H200</code> <strong>100% 跑通归档</strong>。以下 10 项开放课题直接对应实验剥离出的架构硬伤与跨集群扩容需求，单张消费级显卡即可参与核心攻关。
     </p>
 
     <div class="status-strip">
       <div class="stat-box">
-        <strong>64 / 64 DONE</strong>
-        <span data-en>Baseline waves A–G archived in <code>benchmarks/*.json</code></span>
-        <span data-zh>Waves A–G 全部 65 份 JSON 已锁定归档</span>
+        <strong>69 / 69 DONE</strong>
+        <span data-en>Baseline &amp; 3-seed law waves A–H archived in <code>benchmarks/*.json</code></span>
+        <span data-zh>Waves A–H 全部 69 份 JSON 已锁定归档</span>
       </div>
       <div class="stat-box">
         <strong>6 Single-GPU Tracks</strong>
@@ -251,12 +251,12 @@
     const TRACKS = [
       {
         id: "NEXT-01", tier: "1× GPU", tags: ["1gpu", "what"],
-        enTitle: "Object-Slot / Particle-Graph & SE(2) Latent JEPA",
-        zhTitle: "对象槽 / 粒子图与 SE(2) 旋转等变潜空间 JEPA",
-        enDesc: "8×8 spatial grids blur permutation-invariant pucks on GranularSweep and erase sub-patch Push-T angle (θ R² = -14.7).",
-        zhDesc: "解决 8×8 空间特征图抹平多颗粒集合（GranularSweep）与刚体旋转角（Push-T θ R² = -14.7）的硬伤。",
-        gate: "Locked 18k transitions: GranularSweep (+4 Debris) full-pile SR 7.5% → >40% (0% clutter drop); Push-T Camouflage 52.5% → >75%.",
-        files: "latentlab/models/, latentlab/envs/granular_sweep.py"
+        enTitle: "Dual-Stream Dense-Spatial + 2nd-Moment Keypoint / DINO-Slot JEPA",
+        zhTitle: "稠密空间网格 + 二阶空间矩关键点 / 预训练槽双流融合 JEPA",
+        enDesc: "Wave H (Law IV) proved 8×8 grids win dense contact (67.8%) while 16×16 2nd-moment keypoints cure SE(2) angle blindness (R² -0.37 → +0.32) — fuse both!",
+        zhDesc: "Wave H (规律 IV) 证明 8×8 网格赢密集接触 (67.8%) 而二阶矩关键点治好旋转角失明 (R² -0.37 → +0.32)，需双流融合兼得两者。",
+        gate: "Locked 18k transitions: Push-T Camouflage SR > 70% WITH θ R² > +0.45, AND GranularSweep (+4 Debris) full-pile SR > 40%.",
+        files: "latentlab/models/foundational_laws.py, granular_sweep.py"
       },
       {
         id: "NEXT-02", tier: "1× GPU", tags: ["1gpu", "what"],

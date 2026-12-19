@@ -336,11 +336,11 @@ def test_latent_journey_package_alias() -> None:
     import latent_journey
 
     assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "0.8.0"
+    assert latent_journey.__version__ == "0.9.0"
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
-    assert len(latent_journey.list_baselines()) == 19
+    assert len(latent_journey.list_baselines()) == 20
     assert len(latent_journey.list_baselines("why_jepa")) >= 11
     assert len(latent_journey.list_baselines("what_jepa")) >= 7
     assert len(latent_journey.list_probes()) == 14
@@ -356,3 +356,64 @@ def test_latent_journey_package_alias() -> None:
 
     arc_fallback = ARCWorldEnv(arc_root="./nonexistent_arc_cache_dir", split="evaluation", seed=7)
     assert arc_fallback.using_fallback_grids and arc_fallback.curr.shape == (10, 10)
+
+
+def test_v09_foundational_laws_placebo_mahalanobis_cf_and_slots() -> None:
+    import math
+    from latentlab.envs import GranularSweepEnv
+    from latentlab.models.foundational_laws import (
+        CounterfactualResidualPlanner,
+        ObjectSlotJEPA,
+        ObjectSlotJEPAConfig,
+        SelfSupervisedCausalMetric,
+        compute_do_interventional_loss,
+        plan_cem_placebo_and_trust,
+    )
+    from latentlab.models.jepa_ecosystem import HazardAwareHJEPA, HazardAwareHJEPAConfig
+
+    # 1. Law I: Placebo vs Causal CEM + inf Pure BC
+    hj = HazardAwareHJEPA(HazardAwareHJEPAConfig(action_dim=2, latent_dim=64, n_layers=1, n_heads=4, ha_dim=16)).eval()
+    z0 = torch.randn(1, 64, 64)
+    zg = torch.randn(1, 64, 64)
+    for mode in ("causal", "placebo_identity", "placebo_action_deaf", "placebo_shuffled_action"):
+        act = plan_cem_placebo_and_trust(hj, z0, zg, prior_lambda=0.25, predictor_mode=mode, horizon=3, num_samples=12, num_elites=4, num_iters=2)
+        assert act.shape == (2,) and bool((act.abs() <= 1.001).all())
+    act_bc = plan_cem_placebo_and_trust(hj, z0, zg, prior_lambda=math.inf)
+    assert act_bc.shape == (2,)
+
+    # 2. Law II: Zero-reward Self-Supervised Causal Mahalanobis Metric
+    met = SelfSupervisedCausalMetric(latent_dim=32, rank=8, action_dim=2)
+    f0, f1, fk = torch.randn(48, 32), torch.randn(48, 32), torch.randn(48, 32)
+    a0 = torch.randn(48, 2).clamp(-1, 1)
+    info_m = met.fit_self_supervised(f0, f1, fk, a0, steps=10)
+    assert "idm_mse" in info_m
+    assert met.project(f0[:4], "causal").shape == (4, 8)
+    assert met.project(f0[:4], "placebo_random_proj").shape == (4, 8)
+
+    # 3. Law III: Do-Interventional Loss & Counterfactual Residual Abduction
+    idm_fn = lambda za, zb: hj.ha_idm(  # noqa: E731
+        torch.cat([hj.ha_proj(hj.pool(za)), hj.ha_proj(hj.pool(zb)), hj.ha_proj(hj.pool(zb)) - hj.ha_proj(hj.pool(za))], dim=-1)
+    )
+    l_do = compute_do_interventional_loss(hj.predict_next, idm_fn, torch.randn(4, 64, 64), torch.randn(4, 2).clamp(-1, 1))
+    assert torch.isfinite(l_do)
+    cfp = CounterfactualResidualPlanner()
+    _ = cfp.observe_and_plan(hj, z0, zg, mode="cf_abduction", horizon=3, num_samples=10, num_elites=4, num_iters=1)
+    a_cf2 = cfp.observe_and_plan(hj, z0 + 0.1, zg, mode="cf_abduction", horizon=3, num_samples=10, num_elites=4, num_iters=1)
+    assert a_cf2.shape == (2,) and cfp.residual_ema is not None
+
+    # 4. Law IV: ObjectSlotJEPA & Compositional Particle-Count GranularSweepEnv
+    env_ood = GranularSweepEnv(n_particles=11, n_debris=3, seed=5)
+    assert env_ood.p_pos.shape == (11, 2) and env_ood.render_rgb(64).shape == (64, 64, 3)
+    slot_m = ObjectSlotJEPA(ObjectSlotJEPAConfig(action_dim=2, n_slots=6, slot_dim=32, slot_iters=2, n_pred_layers=1, n_heads=4))
+    xb = torch.rand(3, 3, 3, 64, 64)
+    ab = torch.randn(3, 2, 2).clamp(-1, 1)
+    rb = torch.randn(3, 2)
+    vb = torch.randn(3, 3)
+    xg_i = torch.rand(3, 3, 64, 64)
+    loss_s, m_s = slot_m.compute_loss(xb, ab, rb, vb, xg_i)
+    assert torch.isfinite(loss_s) and "slot_temporal_consistency" in m_s
+    loss_s.backward()
+    slot_m.eval()
+    s_cur, _ = slot_m.encode_slots(xg_i[:1], use_target=True)
+    a_sl = slot_m.plan_cem(s_cur, s_cur, horizon=3, num_samples=10, num_elites=4, num_iters=1)
+    assert a_sl.shape == (2,)

@@ -1,8 +1,8 @@
 # Latent Journey: Why JEPA, and What JEPA?
 
-### *Merged 7-Family Baselines, Preliminary Conclusions & Next-Gen JEPA Roadmap (`v0.8.0`)*
+### *Merged 7-Family Baselines, 3-Seed Placebo-Controlled Foundational Laws & Next-Gen JEPA Roadmap (`v0.9.0`)*
 
-> **One-Line Premise:** We do **not** chase SOTA leaderboards with private datasets or mismatched compute. Across **14 fixed-budget closed-loop diagnostic tasks** (plus 3 real-world `384×384` held-out suites) and **64 raw JSON logs** in [`benchmarks/`](../benchmarks/), we compare **19 merged baselines across 7 paradigm families** (`latent_journey.list_baselines()`) to answer two questions that divide the control, RL, and world-model communities today:
+> **One-Line Premise:** We do **not** chase SOTA leaderboards with private datasets or mismatched compute. Across **14 fixed-budget closed-loop diagnostic tasks** (plus 3 real-world `384×384` held-out suites) and **69 raw JSON logs** in [`benchmarks/`](../benchmarks/), we compare **20 merged baselines across 7 paradigm families** (`latent_journey.list_baselines()`) to answer two questions that divide the control, RL, and world-model communities today:
 > 1. **`Why JEPA?`** — When `>1 kHz` Classical Control, `500 Hz` Model-Free RL, Pixel Diffusion/AR, and Multimodal VLMs already exist, where is a latent world model genuinely irreplaceable (and where is it overkill)?
 > 2. **`What JEPA?`** — Why do minimalist open-source JEPAs (`LeWM`, `EB-JEPA`, vanilla `DINO-WM`, unanchored Dyna-RL) collapse to `0%` on non-convex tasks? Across our non-convex probe failures, roughly **three-quarters (`~75%`, 6 of 8 failure regimes)** stem from **unanchored optimization/usage** while **one-quarter (`~25%`)** reflect **hard architectural limits** that define our **Next-Gen JEPA Roadmap (`NEXT-01`–`NEXT-05`)**.
 
@@ -78,15 +78,41 @@ When people report that JEPA fails in control or Dyna-RL hacks rewards (`H=3` im
 
 ---
 
-## 4. Streamlined Next-Gen JEPA Roadmap & Community Challenges
+## 4. Part III — Four 3-Seed, Placebo-Controlled Foundational Laws of Latent World Models (`Wave H`)
 
-All 64 baseline JSONs were produced on a **single `4× NVIDIA H200` node** — sufficient to isolate paradigm and representation laws cleanly, **not** to run 1M-hour video pretraining, multi-robot `ManiSkill3` fleets, or 500-VM `BrowserGym` clusters alone. Every `25%` architectural bottleneck above maps directly to one claimable track under our **4-Lock Fair Protocol** ([`docs/DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md)):
+To push beyond engineering leaderboards into falsifiable science, we subjected our world-model claims to **lobotomized Placebo World Models** and **controlled counterfactual variance/confounding interventions** across **3 independent training seeds (`seeds = {42, 123, 2026}`, `mean ± 1 SD`)**:
+
+![Foundational Laws I and II: Placebo World Model Guillotine and Nonlinear Variance Hijacking](../assets/card_v09_placebo_and_metric_hijacking.png)
+
+1. **Law I — The Placebo-Predictor Guillotine (*Is the World Model Actually Thinking?* `H-01`):**
+   - *Critique:* When `Policy-CEM` succeeds, is `predict_next(z, a)` actually doing multi-step reasoning, or is `π_prior` doing 100% of the work?
+   - *3-Seed Falsification:* On noisy `25:75` `ArticulatedLatch`, at zero policy prior (`λ_prior = 0`), **all three lobotomized Placebo World Models** — `Identity` ($z'=z$), `Action-Deaf` ($f_\theta(z, 0)$), and `Shuffled-Action` ($f_\theta(z, a_{\text{perm}})$) — collapse to **`0.0% ± 0.0%`**, while `Pure Reactive BC` (`λ = ∞`) stalls at **`63.3% ± 14.4%`**. The **Causal Learned Predictor achieves `92.2% ± 5.7%` (`0.0%` jams, `+28.9 pts` genuine trajectory-stitching gain over Pure BC)**. Under an unseen central runtime obstacle on `Push-T Camouflage`, `Pure BC` (`46.7% ± 10.9%`) and `Identity/Action-Deaf Placebos` (`47.8%–52.2%`) crash blindly, whereas **5-step Causal Foresight + `Open-Jev` cuts runtime violations to `0.0% ± 0.0%` across all 3 seeds**.
+
+2. **Law II — Nonlinear Variance Hijacking & Post-Hoc Mahalanobis Impossibility (`H-02`):**
+   - *Why `LeWM`, `EB-JEPA`, and `Frozen DINOv2` fail under camouflaged clutter:* Using exact counterfactual twin frames (`K = 0 → 6` same-hue distractors), we prove that `LeWM` (`SIGReg`), `EB-JEPA` (`VICReg`), and `Frozen DINOv2` suffer **nonlinear convolutional/attention entanglement**: controllable state `R²` collapses to **`0.04 / -0.08 / -0.24`** (`71%–74%` of Euclidean distance energy hijacked by distractors!). Fitting a post-hoc self-supervised linear Mahalanobis metric $W z$ *on top of frozen encoders* lifts `K=0` clean task energy (`DINOv2`: `50.2% → 70.9%`) **but fails at `K=6` (`22.7%`)** because task and distractor tokens are already nonlinearly mixed — **proving causal grounding (`HA-CALI`) must backpropagate into the encoder (`R² = 0.54 ± 0.02`, `80.5% ± 4.3%` task energy at `K=6`)**. Moreover, zero-policy distance `CEM` still stalls at `0.5%–3.6%` on `GranularSweep` across *all* metrics because $\partial z_{\text{obj}} / \partial a \equiv 0$ prior to contact.
+
+![Foundational Laws III and IV: Pearl's Causal Ladder and The Representation Triad](../assets/card_v09_causal_ladder_and_object_slots.png)
+
+3. **Law III — Pearl's Causal Ladder in Latent Space: Encoder Cue Leakage & The Spatial-Residual Trap (`H-03` & `H-03b`):**
+   - *Level 1 → 2 (Observational Confounding `ρ = 0 → 0.97`):* When visual cues correlate with demonstrator actions (`ρ = 0.97`), standard factual JEPA loses **`-38%` of its interventional `do(a)` dynamics sensitivity** (`49.3 → 30.5 ± 2.5`), whereas our **Interventional `Do-JEPA` Jacobian regularizer preserves `78.9 ± 3.1` (`2.59×`)**. Yet closed-loop anti-habitual SR still drops (`28.0% → 2.7%`) when supervised `V/π` heads read the visual confounder out of $z_t$ — exposing **Encoder-Policy Confounder Leakage**.
+   - *Level 2 → 3 (Unseen `3×` Drag & Crosswind):* Under unseen crosswind + slope drift, **`H=5` Receding-Horizon JEPA CEM beats `H=0` Pure BC by `2.65×` (`50.0% ± 7.2%` vs. `18.9% ± 8.8%`)**. Crucially, **naive spatial-token residual reuse (`z' = f(z,a) + e_z`) hurts performance (`38.9%`, identical to Shuffled-Residual Placebo `38.9%`!)** because `8×8` token prediction errors are dipoles anchored to the object's *old* `(row, col)` pixel cell, and 1-step `IDM` residuals alias discontinuous contact impulses with external wind.
+
+4. **Law IV — The Representation No-Free-Lunch Triad: Dense Spatial Grids vs. Unsupervised Slots vs. 2nd-Moment Keypoints (`H-04` & `H-04b`):**
+   - **`8×8` Dense SpatialGrid `H-JEPA`** wins dense boundary contact (`Push-T Camouflage` 3-Seed SR **`67.8% ± 8.8%`**, Zero-Shot `N=12` OOD `GranularSweep` `32.1% ± 3.0%` bin coverage), **but** pooled spatial features erase second moments, making it linearly blind to rigid-body orientation **`(cos θ, sin θ)` (`R² = -0.37 ± 0.11`)**.
+   - **From-Scratch Unsupervised `ObjectSlotJEPA` (`18k` samples)** separates task vs. debris slots by **`25.8×`** via causal gating, yet collapses on dense contact (`4.4% ± 4.2%`, `θ R² = -0.68 ± 0.27`) due to small-sample pixel-slot starvation and 90-step recurrent carryover drift.
+   - **`16×16` `SpatialKeypointMomentJEPA`** (explicit 2D Spatial-Softmax Keypoints + Covariance Moments $\sigma_{xx}, \sigma_{yy}, \sigma_{xy}$) **flips orientation `θ R²` positive across all 3 seeds (`-0.37 → +0.32 ± 0.17`, peak `+0.49`)** and leads `GranularSweep N=12` OOD (`33.8% ± 2.1%`, `N=8` peak `16.7%` SR), while compressing patches into 24 point-moments trades off dense T-block edge contact (`30.0% ± 5.4%`) — **proving `NEXT-01` must fuse dense spatial tokens with a parallel 2nd-moment keypoint/slot branch!**
+
+---
+
+## 5. Streamlined Next-Gen JEPA Roadmap & Community Challenges
+
+All 69 baseline JSONs were produced on a **single `4× NVIDIA H200` node** — sufficient to isolate paradigm and representation laws cleanly, **not** to run 1M-hour video pretraining, multi-robot `ManiSkill3` fleets, or 500-VM `BrowserGym` clusters alone. Every `25%` architectural bottleneck above maps directly to one claimable track under our **4-Lock Fair Protocol** ([`docs/DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md)):
 
 ### A. Five Core Next-Gen JEPA Tracks (`1 Consumer GPU`, `<15 min/run`)
 
 | Track ID | Bottleneck Addressed (`What JEPA?`) | Target Module | Locked Acceptance Gate (`18k–20k` Transitions) |
 | :--- | :--- | :--- | :--- |
-| **`NEXT-01`** | **Object-Slot / Particle-Graph & `SE(2)` Latent** *(fixes `8×8` particle set blur & `Push-T` angle `R² = -14.7`)* | `latentlab/models/`, `granular_sweep.py` | Lift `GranularSweep (+4 Debris)` full-pile SR from `7.5% → >40%` (`0%` clutter drop) and `Push-T Camouflage` from `52.5% → >75%`. |
+| **`NEXT-01`** | **Dual-Stream Dense-Spatial + 2nd-Moment Keypoint / DINO-Slot JEPA** *(resolves Law IV's contact-vs-orientation trade-off)* | `latentlab/models/foundational_laws.py` | Achieve **both** `Push-T` `θ R² > +0.45` with `>70%` Camouflage SR **and** `GranularSweep (+4 Debris)` full-pile SR `>40%`. |
 | **`NEXT-02`** | **Discrete / Mixture Stochastic Residual Predictor** *(fixes spatial occlusion mean-blurring)* | `latentlab/models/jepa_ecosystem.py` | Lift spatial-token `CEM` on `DrivingOccluder` from `16.0% → >75%` *without* privileged kinematic belief formulas, and improve `2048 d=4`. |
 | **`NEXT-03`** | **Hybrid Discrete-Continuous Mode-Switch Rollout (`Jump-JEPA`)** *(fixes binary UI modal jump drift)* | `latentlab/models/jepa_ecosystem.py` | Lift 4-step `CEM` on `4D ScrollModalGUI` (`G-02c`) from `0% → >80%`, matching or beating 0-step reactive `H-JEPA` (`72.5%`). |
 | **`NEXT-04`** | **Explicit 3D Spatial Memory (`SLAM-JEPA`) + Topological Waypoints** *(fixes rear blindspot & blocked-corridor saddle)* | `latentlab/models/`, `{minicraft3d,tworoom}.py` | Lift behind-camera ore `R²` from `-0.016 → >+0.35`, and couple `Open-Jev` (`0%` crash) with latent waypoint search (`Two-Room Hazard` `4% → >80%`). |
@@ -106,9 +132,9 @@ All 64 baseline JSONs were produced on a **single `4× NVIDIA H200` node** — s
 
 ---
 
-## 5. Technical Deep-Dives & 64-Experiment Reproducibility Ledger (`docs/deep_dives/`)
+## 6. Technical Deep-Dives & 69-Experiment Reproducibility Ledger (`docs/deep_dives/`)
 
-- [`EXPERIMENT_LEDGER.md`](deep_dives/EXPERIMENT_LEDGER.md) — Complete 64-JSON experiment ledger (`E-01`–`G-04`) with exact provenance tags, raw JSON links, and 1-line CLI commands.
+- [`EXPERIMENT_LEDGER.md`](deep_dives/EXPERIMENT_LEDGER.md) — Complete 69-JSON experiment ledger (`E-01`–`H-04b`) with exact provenance tags, raw JSON links, and 1-line CLI commands.
 - [`JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](deep_dives/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) — `Wave G`: `LeWM`, `EB-JEPA`, `DINO-WM`, `Open-Jev`, 3-Pair Few-Shot `ARC-AGI` & 2-Box `Sokoban` (`fig16`–`fig18`).
 - [`CONTROL_VS_RL_VS_JEPA.md`](deep_dives/CONTROL_VS_RL_VS_JEPA.md) — `Wave F`: Classical Control (`PD`, `MPPI`, `KF+MPC`, `Grid A*`) vs. Online/Offline RL speed, accuracy & safety (`fig13`–`fig15`).
 - [`COMMUNITY_PROBES_AND_DATAMIX.md`](deep_dives/COMMUNITY_PROBES_AND_DATAMIX.md) — `Wave E`: Camouflaged probes, `IntPhys 2 VoE`, and the 3 Data-Mix scaling laws (`fig10`–`fig12`).

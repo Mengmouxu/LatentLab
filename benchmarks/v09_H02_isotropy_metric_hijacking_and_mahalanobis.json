@@ -1,0 +1,904 @@
+{
+  "experiment": "H-02_isotropy_metric_paradox_and_mahalanobis_rescue",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "distractor_counts": [
+    0,
+    2,
+    4,
+    6
+  ],
+  "variance_hijacking_curves": {
+    "lewm_euclid": {
+      "0": {
+        "linear_probe_r2": {
+          "mean": 0.13,
+          "std": 0.05,
+          "per_seed": [
+            0.1,
+            0.09,
+            0.2
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 57.63,
+          "std": 2.15,
+          "per_seed": [
+            55.57,
+            56.73,
+            60.59
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.22,
+          "std": 0.1,
+          "per_seed": [
+            0.21,
+            0.1,
+            0.35
+          ]
+        }
+      },
+      "2": {
+        "linear_probe_r2": {
+          "mean": 0.07,
+          "std": 0.04,
+          "per_seed": [
+            0.04,
+            0.05,
+            0.12
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 41.72,
+          "std": 2.4,
+          "per_seed": [
+            38.48,
+            44.2,
+            42.48
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.18,
+          "std": 0.08,
+          "per_seed": [
+            0.29,
+            0.1,
+            0.16
+          ]
+        }
+      },
+      "4": {
+        "linear_probe_r2": {
+          "mean": 0.03,
+          "std": 0.05,
+          "per_seed": [
+            0.01,
+            -0.02,
+            0.11
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 33.17,
+          "std": 1.13,
+          "per_seed": [
+            33.14,
+            34.57,
+            31.8
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.16,
+          "std": 0.01,
+          "per_seed": [
+            0.15,
+            0.18,
+            0.14
+          ]
+        }
+      },
+      "6": {
+        "linear_probe_r2": {
+          "mean": 0.04,
+          "std": 0.04,
+          "per_seed": [
+            0.01,
+            0.02,
+            0.1
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 28.72,
+          "std": 1.35,
+          "per_seed": [
+            27.09,
+            30.4,
+            28.67
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.16,
+          "std": 0.12,
+          "per_seed": [
+            0.09,
+            0.07,
+            0.34
+          ]
+        }
+      }
+    },
+    "eb_jepa_euclid": {
+      "0": {
+        "linear_probe_r2": {
+          "mean": 0.3,
+          "std": 0.02,
+          "per_seed": [
+            0.29,
+            0.32,
+            0.28
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 53.91,
+          "std": 1.69,
+          "per_seed": [
+            53.22,
+            52.27,
+            56.24
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.07,
+          "std": 0.12,
+          "per_seed": [
+            0.15,
+            0.14,
+            -0.1
+          ]
+        }
+      },
+      "2": {
+        "linear_probe_r2": {
+          "mean": 0.09,
+          "std": 0.04,
+          "per_seed": [
+            0.07,
+            0.05,
+            0.14
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 46.43,
+          "std": 1.3,
+          "per_seed": [
+            47.71,
+            44.65,
+            46.92
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.03,
+          "std": 0.06,
+          "per_seed": [
+            0.02,
+            -0.04,
+            0.1
+          ]
+        }
+      },
+      "4": {
+        "linear_probe_r2": {
+          "mean": -0.07,
+          "std": 0.05,
+          "per_seed": [
+            -0.06,
+            -0.15,
+            -0.02
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 44.1,
+          "std": 0.47,
+          "per_seed": [
+            43.54,
+            44.08,
+            44.68
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.08,
+          "std": 0.06,
+          "per_seed": [
+            0.06,
+            0.16,
+            0.03
+          ]
+        }
+      },
+      "6": {
+        "linear_probe_r2": {
+          "mean": -0.08,
+          "std": 0.02,
+          "per_seed": [
+            -0.05,
+            -0.1,
+            -0.09
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 41.23,
+          "std": 0.2,
+          "per_seed": [
+            41.26,
+            41.45,
+            40.97
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.15,
+          "std": 0.08,
+          "per_seed": [
+            0.04,
+            0.2,
+            0.21
+          ]
+        }
+      }
+    },
+    "dinov2_euclid": {
+      "0": {
+        "linear_probe_r2": {
+          "mean": 0.43,
+          "std": 0.06,
+          "per_seed": [
+            0.48,
+            0.47,
+            0.35
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 50.16,
+          "std": 1.0,
+          "per_seed": [
+            49.22,
+            49.7,
+            51.55
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.32,
+          "std": 0.1,
+          "per_seed": [
+            0.35,
+            0.19,
+            0.43
+          ]
+        }
+      },
+      "2": {
+        "linear_probe_r2": {
+          "mean": 0.17,
+          "std": 0.04,
+          "per_seed": [
+            0.17,
+            0.13,
+            0.22
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 41.23,
+          "std": 1.0,
+          "per_seed": [
+            42.28,
+            41.52,
+            39.89
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.42,
+          "std": 0.1,
+          "per_seed": [
+            0.28,
+            0.48,
+            0.49
+          ]
+        }
+      },
+      "4": {
+        "linear_probe_r2": {
+          "mean": -0.21,
+          "std": 0.22,
+          "per_seed": [
+            -0.08,
+            -0.52,
+            -0.02
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 28.46,
+          "std": 0.45,
+          "per_seed": [
+            28.52,
+            27.88,
+            28.97
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.44,
+          "std": 0.03,
+          "per_seed": [
+            0.47,
+            0.41,
+            0.43
+          ]
+        }
+      },
+      "6": {
+        "linear_probe_r2": {
+          "mean": -0.24,
+          "std": 0.09,
+          "per_seed": [
+            -0.32,
+            -0.28,
+            -0.12
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 25.98,
+          "std": 0.8,
+          "per_seed": [
+            25.96,
+            26.98,
+            25.01
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.31,
+          "std": 0.03,
+          "per_seed": [
+            0.29,
+            0.28,
+            0.36
+          ]
+        }
+      }
+    },
+    "lewm_causal_mahalanobis": {
+      "0": {
+        "linear_probe_r2": {
+          "mean": 0.13,
+          "std": 0.05,
+          "per_seed": [
+            0.1,
+            0.09,
+            0.2
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 59.28,
+          "std": 5.66,
+          "per_seed": [
+            53.09,
+            57.98,
+            66.77
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.09,
+          "std": 0.08,
+          "per_seed": [
+            0.05,
+            0.02,
+            0.21
+          ]
+        }
+      },
+      "2": {
+        "linear_probe_r2": {
+          "mean": 0.07,
+          "std": 0.04,
+          "per_seed": [
+            0.04,
+            0.05,
+            0.12
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 37.92,
+          "std": 4.65,
+          "per_seed": [
+            31.65,
+            42.79,
+            39.31
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.09,
+          "std": 0.09,
+          "per_seed": [
+            0.13,
+            -0.04,
+            0.17
+          ]
+        }
+      },
+      "4": {
+        "linear_probe_r2": {
+          "mean": 0.03,
+          "std": 0.05,
+          "per_seed": [
+            0.01,
+            -0.02,
+            0.11
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 28.49,
+          "std": 5.04,
+          "per_seed": [
+            29.93,
+            33.81,
+            21.73
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.12,
+          "std": 0.03,
+          "per_seed": [
+            0.16,
+            0.11,
+            0.08
+          ]
+        }
+      },
+      "6": {
+        "linear_probe_r2": {
+          "mean": 0.04,
+          "std": 0.04,
+          "per_seed": [
+            0.01,
+            0.02,
+            0.1
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 24.8,
+          "std": 1.94,
+          "per_seed": [
+            25.84,
+            26.48,
+            22.08
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.11,
+          "std": 0.06,
+          "per_seed": [
+            0.08,
+            0.06,
+            0.19
+          ]
+        }
+      }
+    },
+    "dinov2_causal_mahalanobis": {
+      "0": {
+        "linear_probe_r2": {
+          "mean": 0.43,
+          "std": 0.06,
+          "per_seed": [
+            0.48,
+            0.47,
+            0.35
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 70.89,
+          "std": 4.22,
+          "per_seed": [
+            65.76,
+            70.82,
+            76.09
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.46,
+          "std": 0.07,
+          "per_seed": [
+            0.54,
+            0.47,
+            0.38
+          ]
+        }
+      },
+      "2": {
+        "linear_probe_r2": {
+          "mean": 0.17,
+          "std": 0.04,
+          "per_seed": [
+            0.17,
+            0.13,
+            0.22
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 38.46,
+          "std": 1.12,
+          "per_seed": [
+            37.21,
+            39.93,
+            38.25
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.52,
+          "std": 0.03,
+          "per_seed": [
+            0.48,
+            0.55,
+            0.53
+          ]
+        }
+      },
+      "4": {
+        "linear_probe_r2": {
+          "mean": -0.21,
+          "std": 0.22,
+          "per_seed": [
+            -0.08,
+            -0.52,
+            -0.02
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 24.59,
+          "std": 1.36,
+          "per_seed": [
+            22.66,
+            25.45,
+            25.65
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.51,
+          "std": 0.05,
+          "per_seed": [
+            0.58,
+            0.48,
+            0.47
+          ]
+        }
+      },
+      "6": {
+        "linear_probe_r2": {
+          "mean": -0.24,
+          "std": 0.09,
+          "per_seed": [
+            -0.32,
+            -0.28,
+            -0.12
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 22.7,
+          "std": 1.1,
+          "per_seed": [
+            21.66,
+            24.22,
+            22.22
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.34,
+          "std": 0.02,
+          "per_seed": [
+            0.34,
+            0.31,
+            0.36
+          ]
+        }
+      }
+    },
+    "hacali_subspace": {
+      "0": {
+        "linear_probe_r2": {
+          "mean": 0.58,
+          "std": 0.01,
+          "per_seed": [
+            0.57,
+            0.59,
+            0.58
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 99.96,
+          "std": 0.01,
+          "per_seed": [
+            99.96,
+            99.94,
+            99.97
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.32,
+          "std": 0.15,
+          "per_seed": [
+            0.46,
+            0.4,
+            0.12
+          ]
+        }
+      },
+      "2": {
+        "linear_probe_r2": {
+          "mean": 0.57,
+          "std": 0.02,
+          "per_seed": [
+            0.6,
+            0.54,
+            0.58
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 89.66,
+          "std": 2.15,
+          "per_seed": [
+            88.12,
+            88.16,
+            92.71
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.5,
+          "std": 0.08,
+          "per_seed": [
+            0.52,
+            0.58,
+            0.39
+          ]
+        }
+      },
+      "4": {
+        "linear_probe_r2": {
+          "mean": 0.54,
+          "std": 0.04,
+          "per_seed": [
+            0.59,
+            0.49,
+            0.55
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 84.8,
+          "std": 2.94,
+          "per_seed": [
+            83.08,
+            82.38,
+            88.93
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.44,
+          "std": 0.14,
+          "per_seed": [
+            0.59,
+            0.48,
+            0.26
+          ]
+        }
+      },
+      "6": {
+        "linear_probe_r2": {
+          "mean": 0.54,
+          "std": 0.02,
+          "per_seed": [
+            0.55,
+            0.56,
+            0.52
+          ]
+        },
+        "task_energy_share_pct": {
+          "mean": 80.54,
+          "std": 4.26,
+          "per_seed": [
+            79.65,
+            75.82,
+            86.15
+          ]
+        },
+        "goal_dist_spearman": {
+          "mean": 0.27,
+          "std": 0.03,
+          "per_seed": [
+            0.31,
+            0.25,
+            0.25
+          ]
+        }
+      }
+    }
+  },
+  "zero_policy_zero_reward_metric_cem_rescue": {
+    "pusht_camouflage_pose_coverage_pct": {
+      "lewm": {
+        "euclidean": {
+          "mean": 35.6,
+          "std": 1.15,
+          "per_seed": [
+            37.19,
+            34.5,
+            35.12
+          ]
+        },
+        "placebo_random_proj": {
+          "mean": 34.55,
+          "std": 2.89,
+          "per_seed": [
+            37.1,
+            36.04,
+            30.51
+          ]
+        },
+        "causal": {
+          "mean": 33.33,
+          "std": 1.43,
+          "per_seed": [
+            31.31,
+            34.2,
+            34.47
+          ]
+        }
+      },
+      "eb_jepa": {
+        "euclidean": {
+          "mean": 31.77,
+          "std": 0.84,
+          "per_seed": [
+            30.81,
+            32.86,
+            31.65
+          ]
+        },
+        "placebo_random_proj": {
+          "mean": 33.39,
+          "std": 2.59,
+          "per_seed": [
+            30.05,
+            36.36,
+            33.77
+          ]
+        },
+        "causal": {
+          "mean": 31.08,
+          "std": 1.04,
+          "per_seed": [
+            30.4,
+            30.28,
+            32.54
+          ]
+        }
+      },
+      "dino_wm": {
+        "euclidean": {
+          "mean": 37.84,
+          "std": 2.96,
+          "per_seed": [
+            36.32,
+            35.21,
+            41.98
+          ]
+        },
+        "placebo_random_proj": {
+          "mean": 37.47,
+          "std": 4.28,
+          "per_seed": [
+            34.68,
+            34.21,
+            43.52
+          ]
+        },
+        "causal": {
+          "mean": 39.33,
+          "std": 1.47,
+          "per_seed": [
+            39.98,
+            37.3,
+            40.71
+          ]
+        }
+      }
+    },
+    "granular_debris_bin_coverage_pct": {
+      "lewm": {
+        "euclidean": {
+          "mean": 1.22,
+          "std": 1.37,
+          "per_seed": [
+            0.52,
+            0.0,
+            3.12
+          ]
+        },
+        "placebo_random_proj": {
+          "mean": 1.04,
+          "std": 0.85,
+          "per_seed": [
+            1.04,
+            0.0,
+            2.08
+          ]
+        },
+        "causal": {
+          "mean": 1.74,
+          "std": 1.37,
+          "per_seed": [
+            0.52,
+            1.04,
+            3.65
+          ]
+        }
+      },
+      "eb_jepa": {
+        "euclidean": {
+          "mean": 1.04,
+          "std": 0.85,
+          "per_seed": [
+            0.0,
+            1.04,
+            2.08
+          ]
+        },
+        "placebo_random_proj": {
+          "mean": 0.69,
+          "std": 0.98,
+          "per_seed": [
+            0.0,
+            0.0,
+            2.08
+          ]
+        },
+        "causal": {
+          "mean": 1.04,
+          "std": 0.74,
+          "per_seed": [
+            0.52,
+            0.52,
+            2.08
+          ]
+        }
+      },
+      "dino_wm": {
+        "euclidean": {
+          "mean": 3.65,
+          "std": 1.47,
+          "per_seed": [
+            2.6,
+            2.6,
+            5.73
+          ]
+        },
+        "placebo_random_proj": {
+          "mean": 1.91,
+          "std": 1.72,
+          "per_seed": [
+            0.0,
+            1.56,
+            4.17
+          ]
+        },
+        "causal": {
+          "mean": 4.34,
+          "std": 1.72,
+          "per_seed": [
+            3.12,
+            3.12,
+            6.77
+          ]
+        }
+      }
+    }
+  }
+}
