@@ -340,3 +340,11 @@ def test_latent_journey_package_alias() -> None:
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
+    assert len(latent_journey.list_baselines()) == 18
+    assert len(latent_journey.list_baselines("why_jepa")) >= 10
+    assert len(latent_journey.list_baselines("what_jepa")) >= 7
+    assert len(latent_journey.list_probes()) == 14
+    p = latent_journey.build_probe("granular_sweep", seed=1)
+    assert p.render_rgb(64).shape == (64, 64, 3)  # type: ignore[attr-defined]
+    b = latent_journey.build_baseline("lewm_minimal", action_dim=2)
+    assert hasattr(b, "plan_cem_l2")

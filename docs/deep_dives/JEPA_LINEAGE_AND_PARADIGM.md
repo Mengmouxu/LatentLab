@@ -59,7 +59,7 @@ Passive video / pixel SSL   Offline (x_t, a_t, x_{t+1}, r)          Interactive 
 
 ## 3. Turning This Analysis Into Concrete `LatentLab` Experiments
 
-Every item below maps straight into [`docs/COLLABORATOR_SYNC.md`](COLLABORATOR_SYNC.md) so coding agents and collaborators can execute cleanly:
+Every item below maps straight into [`docs/COLLABORATOR_SYNC.md`](../COLLABORATOR_SYNC.md) so coding agents and collaborators can execute cleanly:
 
 | Experiment ID | Question Directly Answered from §§1–2 | Concrete Controlled Comparison |
 | :---: | :--- | :--- |

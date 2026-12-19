@@ -1,4 +1,4 @@
-"""Latent Journey: Fixed-budget, fair multi-paradigm probes charting how future action-conditioned JEPA should be built."""
+"""Latent Journey: Fixed-budget, fair multi-paradigm probes answering WHY JEPA and WHAT JEPA."""
 
 from latentlab import (
     Domain,
@@ -16,6 +16,16 @@ from latentlab.models.jepa_ecosystem import (
     HazardAwareHJEPAConfig,
     MinimalOpenJEPA,
     OpenJevConstraintJudge,
+)
+from latentlab.models.unified_baselines import (
+    BASELINE_REGISTRY,
+    PROBE_REGISTRY,
+    BaselineSpec,
+    ProbeSpec,
+    build_baseline,
+    build_probe,
+    list_baselines,
+    list_probes,
 )
 
 __project_name__ = "Latent Journey"
@@ -35,4 +45,12 @@ __all__ = [
     "OpenJevConstraintJudge",
     "HazardAwareHJEPAConfig",
     "HazardAwareHJEPA",
+    "BaselineSpec",
+    "ProbeSpec",
+    "BASELINE_REGISTRY",
+    "PROBE_REGISTRY",
+    "list_baselines",
+    "list_probes",
+    "build_baseline",
+    "build_probe",
 ]

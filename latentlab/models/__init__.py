@@ -28,8 +28,20 @@ from latentlab.models.jepa_ecosystem import (
     vicreg_spatial_loss,
 )
 from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
+from latentlab.models.unified_baselines import (
+    BASELINE_REGISTRY,
+    PROBE_REGISTRY,
+    BaselineSpec,
+    ProbeSpec,
+    build_baseline,
+    build_probe,
+    list_baselines,
+    list_probes,
+)
 
 __all__ = [
+    "BASELINE_REGISTRY",
+    "BaselineSpec",
     "BreakoutClassicalPD",
     "CollapseGuard",
     "CollapseGuardReport",
@@ -50,9 +62,15 @@ __all__ = [
     "OfflinePixelIQL",
     "OfflinePixelTD3BC",
     "OpenJevConstraintJudge",
+    "PROBE_REGISTRY",
+    "ProbeSpec",
     "PushTClassicalController",
     "TwoRoomClassicalController",
+    "build_baseline",
+    "build_probe",
     "domain_conditional_sigreg",
     "epps_pulley_sigreg",
+    "list_baselines",
+    "list_probes",
     "vicreg_spatial_loss",
 ]

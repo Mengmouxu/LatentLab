@@ -1,7 +1,7 @@
 # Latent Journey — Collaborator & Code-Agent Sync Ledger (`v0.8.0`)
 
 > **Last Synced:** `2026-12-19` · **Project Identity:** **Latent Journey** — *Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*  
-> **Definitive Reports:** **[`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md)** (14-probe open-source JEPA / `Open-Jev` / Few-Shot ARC synthesis, `fig16`–`fig18`) · **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)** (`NEXT-01`–`NEXT-05` next-gen JEPA TODOs, `4× H200` scaling boundary & 4-Lock Community Protocol) · **[`docs/CONTROL_VS_RL_VS_JEPA.md`](CONTROL_VS_RL_VS_JEPA.md)** (Classical Control vs RL vs JEPA, `fig13`–`fig15`) · **[`docs/COMMUNITY_PROBES_AND_DATAMIX.md`](COMMUNITY_PROBES_AND_DATAMIX.md)** (`fig10`–`fig12`) · **[`docs/LATENT_SPACE_SCIENCE_REPORT.md`](LATENT_SPACE_SCIENCE_REPORT.md)** (`fig5`–`fig9`).  
+> **Flagship Two-Question Synthesis:** **[`docs/WHY_JEPA_AND_WHAT_JEPA.md`](WHY_JEPA_AND_WHAT_JEPA.md)** · **Community Roadmap:** **[`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md)** · **Deep-Dive Appendices:** [`JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](deep_dives/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) (`fig16`–`fig18`) · [`CONTROL_VS_RL_VS_JEPA.md`](deep_dives/CONTROL_VS_RL_VS_JEPA.md) (`fig13`–`fig15`) · [`COMMUNITY_PROBES_AND_DATAMIX.md`](deep_dives/COMMUNITY_PROBES_AND_DATAMIX.md) (`fig10`–`fig12`) · [`LATENT_SPACE_SCIENCE_REPORT.md`](deep_dives/LATENT_SPACE_SCIENCE_REPORT.md) (`fig5`–`fig9`).  
 > **Code Agents Start Here:** Read [`AGENTS.md`](../AGENTS.md) and [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) before claiming any `QUEUED` track.  
 > **Interactive Human Board (localStorage preview):** [`demo/collaborator_board.html`](../demo/collaborator_board.html) · **Real-Time Team Source of Truth:** GitHub Issues / PRs + this file.  
 > **Hardware Snapshot (`2026-12-19`):** `4× NVIDIA H200 (143 GB each)` — **currently ALL 4 GPUs idle (Waves 1–G complete!)**.  
@@ -71,7 +71,7 @@ Status definitions: **`DONE`** (verified raw JSON in `benchmarks/` — do not ov
 
 | ID | Scope | Owner / Agent | Started | Status Note |
 | :---: | :--- | :---: | :---: | :--- |
-| *— none currently running —* | **All 4× H200 GPUs are free.** Waves 1–G (`v0.1`–`v0.7.0`, 14 closed-loop worlds + open-source JEPA/`Open-Jev` showdown) completed cleanly; see [`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md). | — | — | Waves 1–G merged |
+| *— none currently running —* | **All 4× H200 GPUs are free.** Waves 1–G (`v0.1`–`v0.7.0`, 14 closed-loop worlds + open-source JEPA/`Open-Jev` showdown) completed cleanly; see [`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](deep_dives/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md). | — | — | Waves 1–G merged |
 
 ### 1.3 `QUEUED` — Community Scaling & Ecosystem Tracks（单机 4× H200 无法独立 Scale 的下一阶段 — 欢迎社区与 Code Agent 认领）
 

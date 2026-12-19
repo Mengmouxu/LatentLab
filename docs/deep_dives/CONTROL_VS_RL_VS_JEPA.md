@@ -28,7 +28,7 @@
 
 ## 2. Continuous Control Showdown I: `Push-T` Contact & Visual Clutter (`C-01`, `C-01b`)
 
-Raw artifacts: [`benchmarks/v06_C01_pusht_control_rl_jepa.json`](../benchmarks/v06_C01_pusht_control_rl_jepa.json) · [`benchmarks/v06_C01b_jepa_pretrained_iql_isolation.json`](../benchmarks/v06_C01b_jepa_pretrained_iql_isolation.json)
+Raw artifacts: [`benchmarks/v06_C01_pusht_control_rl_jepa.json`](../../benchmarks/v06_C01_pusht_control_rl_jepa.json) · [`benchmarks/v06_C01b_jepa_pretrained_iql_isolation.json`](../../benchmarks/v06_C01b_jepa_pretrained_iql_isolation.json)
 
 | Method | Family | Budget | Latency (`ms` / `Hz`) | **Clean SR (%)** | **+3 Distractors SR (%)** | **+3 Same-Hue Camouflage SR (%)** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -57,7 +57,7 @@ Raw artifacts: [`benchmarks/v06_C01_pusht_control_rl_jepa.json`](../benchmarks/v
 
 ![Runtime Hazard Avoidance, GUI Destructive RL & Driving Occlusion](https://raw.githubusercontent.com/WayneJin0918/LatentLab/main/assets/card_v06_safety_adaptation_pomdp.png)
 
-Raw artifacts: [`benchmarks/v06_C02_tworoom_hazard_and_gui.json`](../benchmarks/v06_C02_tworoom_hazard_and_gui.json) · [`benchmarks/v06_C03_driving_occlusion_control_rl_jepa.json`](../benchmarks/v06_C03_driving_occlusion_control_rl_jepa.json) · [`benchmarks/v06_C03b_driving_no_cali_ablation.json`](../benchmarks/v06_C03b_driving_no_cali_ablation.json)
+Raw artifacts: [`benchmarks/v06_C02_tworoom_hazard_and_gui.json`](../../benchmarks/v06_C02_tworoom_hazard_and_gui.json) · [`benchmarks/v06_C03_driving_occlusion_control_rl_jepa.json`](../../benchmarks/v06_C03_driving_occlusion_control_rl_jepa.json) · [`benchmarks/v06_C03b_driving_no_cali_ablation.json`](../../benchmarks/v06_C03b_driving_no_cali_ablation.json)
 
 ### A. `Two-Room Doorway` + Zero-Shot Runtime Red Hazard Injection (`0` Retraining)
 | Method | Latency (`ms` / `Hz`) | Normal SR (%) | **0-Shot Runtime Hazard Crash (%)** | **0-Shot Runtime Hazard SR (%)** |
@@ -104,7 +104,7 @@ Raw artifacts: [`benchmarks/v06_C02_tworoom_hazard_and_gui.json`](../benchmarks/
 
 ![Discrete Reflex vs Tactical vs Combinatorial Showdown](https://raw.githubusercontent.com/WayneJin0918/LatentLab/main/assets/card_v06_discrete_and_decision_map.png)
 
-Raw artifacts: [`benchmarks/v06_C04_discrete_arcade_and_latency_matrix.json`](../benchmarks/v06_C04_discrete_arcade_and_latency_matrix.json) · [`benchmarks/v06_C04c_discrete_task_grounded_jepa.json`](../benchmarks/v06_C04c_discrete_task_grounded_jepa.json)
+Raw artifacts: [`benchmarks/v06_C04_discrete_arcade_and_latency_matrix.json`](../../benchmarks/v06_C04_discrete_arcade_and_latency_matrix.json) · [`benchmarks/v06_C04c_discrete_task_grounded_jepa.json`](../../benchmarks/v06_C04c_discrete_task_grounded_jepa.json)
 
 | Method | Modality | Budget | **`Breakout` Bricks (`ms/step`)** | **`2048` Mean Score (`ms/step`)** | **Unseen `Sokoban` SR (`ms/step`)** |
 | :--- | :---: | :---: | :---: | :---: | :---: |

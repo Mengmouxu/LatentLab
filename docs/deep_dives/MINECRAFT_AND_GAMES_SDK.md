@@ -9,7 +9,7 @@ LatentLab `v0.3` turns our anti-collapse JEPA world model into a plug-and-play *
 
 ## 1. Minecraft (`MC`) Action Space Mapping (`UnifiedActionAdapter`)
 
-`MinecraftActionCodec` ([`latentlab/adapters/minecraft.py`](../latentlab/adapters/minecraft.py)) maps the exact **20 Hz OpenAI VPT / MineRL / MineDojo** action space losslessly into LatentLab's `Domain.GAMING` slot (`action_cont: (9,)`, `action_disc1: 18 macro skills`) — zero architecture changes required to fine-tune the `321M` macro `V-JEPA 2` world model on Minecraft!
+`MinecraftActionCodec` ([`latentlab/adapters/minecraft.py`](../../latentlab/adapters/minecraft.py)) maps the exact **20 Hz OpenAI VPT / MineRL / MineDojo** action space losslessly into LatentLab's `Domain.GAMING` slot (`action_cont: (9,)`, `action_disc1: 18 macro skills`) — zero architecture changes required to fine-tune the `321M` macro `V-JEPA 2` world model on Minecraft!
 
 | `action_cont` Index | Field | Range | Notes |
 | :---: | :--- | :---: | :--- |

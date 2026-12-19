@@ -11,23 +11,23 @@ Synthesizing `DINO-WM`, `V-JEPA 2-AC`, `LeWM / LeJEPA`, `PLDM`, `CALI`, `C-JEPA`
 
 | Rank | Community Probe Family | Canonical Literature | What `v0.4` Missed | New `LatentLab v0.5` Probe (`latentlab/envs/`) |
 | :---: | :--- | :--- | :--- | :--- |
-| **#1** | **Continuous Contact Manipulation (`Push-T`)** | `DINO-WM`, `V-JEPA 2-AC`, `LeWM`, `Diffusion Policy` | All `v0.4` closed-loop probes were discrete-button games | **[`PushTContactEnv`](../latentlab/envs/pusht.py)** (`(dx,dy)` rigid T-block torque + friction + `CEM-L2`) |
+| **#1** | **Continuous Contact Manipulation (`Push-T`)** | `DINO-WM`, `V-JEPA 2-AC`, `LeWM`, `Diffusion Policy` | All `v0.4` closed-loop probes were discrete-button games | **[`PushTContactEnv`](../../latentlab/envs/pusht.py)** (`(dx,dy)` rigid T-block torque + friction + `CEM-L2`) |
 | **#2** | **Exogenous Moving Distractors (`CALI` Hijack)** | `CALI` (2026), `C-JEPA`, `Distracting Control` | `v0.4` only tested white Gaussian noise (`σ=0.35`) | **`PushTContactEnv(n_distractors=3)`** + **`StatefulGUICUAEnv(ad_distractor=True)`** |
-| **#3** | **`Linear Probe R²` vs. `Plan-Ranking τ` & Wall Traps** | `PLDM`, `DINO-WM Wall/Door`, OpenReview 2026 critiques | Only checked linear `R²`, not cost-landscape ranking `Kendall τ` | **[`TwoRoomWallEnv`](../latentlab/envs/tworoom.py)** + `Push-T` 8-trajectory **`Kendall τ`** |
-| **#4** | **Occlusion Permanence & `IntPhys 2` Surprise (`VoE`)** | `V-JEPA 2`, `IntPhys 2`, `LeWM` VoE tests | `MiniCraft3D` had no deterministic physical surprise pair | **[`DrivingOccluderEnv`](../latentlab/envs/driving.py)** (concrete highway bridge + **`generate_voe_pair()`**) |
-| **#5** | **Closed-Loop GUI CUA (`Identity Shortcut` & Safety Traps)** | `CUWM`, `WebWorld`, `WildAWM` | `Mind2Web+AC` was offline held-out IDM/Pol only | **[`StatefulGUICUAEnv`](../latentlab/envs/gui_cua.py)** (`96%` static + `3×3` cursor + `[Delete]` trap) |
+| **#3** | **`Linear Probe R²` vs. `Plan-Ranking τ` & Wall Traps** | `PLDM`, `DINO-WM Wall/Door`, OpenReview 2026 critiques | Only checked linear `R²`, not cost-landscape ranking `Kendall τ` | **[`TwoRoomWallEnv`](../../latentlab/envs/tworoom.py)** + `Push-T` 8-trajectory **`Kendall τ`** |
+| **#4** | **Occlusion Permanence & `IntPhys 2` Surprise (`VoE`)** | `V-JEPA 2`, `IntPhys 2`, `LeWM` VoE tests | `MiniCraft3D` had no deterministic physical surprise pair | **[`DrivingOccluderEnv`](../../latentlab/envs/driving.py)** (concrete highway bridge + **`generate_voe_pair()`**) |
+| **#5** | **Closed-Loop GUI CUA (`Identity Shortcut` & Safety Traps)** | `CUWM`, `WebWorld`, `WildAWM` | `Mind2Web+AC` was offline held-out IDM/Pol only | **[`StatefulGUICUAEnv`](../../latentlab/envs/gui_cua.py)** (`96%` static + `3×3` cursor + `[Delete]` trap) |
 
 ---
 
 ## 2. Empirical Findings on the 4 Real-Scenario Probes (`P-01`, `P-02`)
 
 <div align="center">
-<img src="../assets/card_v05_community_probes.png" alt="Real-Scenario JEPA Probes: Push-T CALI, GUI Identity Shortcut, and Driving Bridge Occlusion VoE" width="96%"/>
+<img src="../../assets/card_v05_community_probes.png" alt="Real-Scenario JEPA Probes: Push-T CALI, GUI Identity Shortcut, and Driving Bridge Occlusion VoE" width="96%"/>
 </div>
 
-### 2.1 `Push-T` + Moving Distractors & Zero-Privilege `CALI` (`P-01`, [`v05_P01_pusht_tworoom_cali.json`](../benchmarks/v05_P01_pusht_tworoom_cali.json))
+### 2.1 `Push-T` + Moving Distractors & Zero-Privilege `CALI` (`P-01`, [`v05_P01_pusht_tworoom_cali.json`](../../benchmarks/v05_P01_pusht_tworoom_cali.json))
 - **Reproducing the 2026 Distractor Hijack:** Adding `3` uncontrollable bouncing sprites *artificially bloats* standard `SIGReg+EMA`'s `eRank` from `23.0 → 49.4` while **crushing `block_xy R²` (`0.629 → 0.226`)**, **halving `Plan-Ranking Kendall τ` (`0.451 → 0.284`)**, and dropping `BC` (`35.0% → 10.0%`) and `Policy-CEM` (`45.0% → 25.0%`).
-- **Zero-Privilege `CALI` Control-Subspace Regularizer ([`continuous_jepa.py`](../latentlab/models/continuous_jepa.py)):** Without *any* privileged clean-view pairs, adding an auxiliary low-dimensional inverse-dynamics bottleneck `P_ctrl(z)`:
+- **Zero-Privilege `CALI` Control-Subspace Regularizer ([`continuous_jepa.py`](../../latentlab/models/continuous_jepa.py)):** Without *any* privileged clean-view pairs, adding an auxiliary low-dimensional inverse-dynamics bottleneck `P_ctrl(z)`:
   - Lifts `pusher_xy R²` to **`0.962`** (`0.930` clean) and **doubles `block_xy R²` under distractors (`0.226 → 0.464`)**;
   - **Doubles `Plan-Ranking Kendall τ` under distractors (`0.284 → 0.549`, matching clean `0.542`!)**;
   - **Triples `BC` (`10.0% → 30.0%`; clean `35.0% → 57.5%`)** and boosts `Policy-CEM` (`25.0% → 35.0%`, coverage `0.519 → 0.608`).
@@ -35,7 +35,7 @@ Synthesizing `DINO-WM`, `V-JEPA 2-AC`, `LeWM / LeJEPA`, `PLDM`, `CALI`, `C-JEPA`
   1. *Don't plan exclusively inside `P_ctrl(z)` (`0.0%` SR, `cali_block_xy R² = 0.113`):* 1-step `IDM` only needs the directly actuated pusher `(px, py)` to predict `(dx, dy)` and discards the indirectly pushed T-block! Use `CALI` to shape full `z`, not to throw away passive object tokens (motivating object-centric `C-JEPA`).
   2. *Coarse `8×8 → 4×4` spatial pooling is rotationally blind (`block_sincos R² < 0`):* fine `<20°` T-block orientation requires higher spatial token resolution (`16×16`) or SE(2)-equivariant patch heads.
 
-### 2.2 Closed-Loop `Stateful GUI CUA` & `Two-Room` Cost Misalignment (`P-01`, `P-02`, [`v05_P02_gui_cua_and_driving_voe.json`](../benchmarks/v05_P02_gui_cua_and_driving_voe.json))
+### 2.2 Closed-Loop `Stateful GUI CUA` & `Two-Room` Cost Misalignment (`P-01`, `P-02`, [`v05_P02_gui_cua_and_driving_voe.json`](../../benchmarks/v05_P02_gui_cua_and_driving_voe.json))
 - **The GUI "Identity Shortcut" Smoking Gun:** On a `96%`-static desktop window where a `3×3` cursor occupies `0.2%` of pixels, **pure self-supervised `Detached JEPA` is 100% blind to the cursor (`cursor_xy R² = -14.82` clean / `-5.59` w/ ad; `0.0%` SR; `10%–12%` irreversible `[Delete]` trap rate; `18–19` stagnant action-loop clicks!)**.
 - **`Task-Grounded + CALI` Rescues Cursor & Widget State:** `cursor_xy R²` jumps to **`0.944` (clean) / `0.902` (even with a high-energy animated ad banner!)**, `ui_toggle R²` holds at **`0.901 → 0.896`** (vs detached's drop `0.843 → 0.574`), and clean closed-loop SR jumps **`0.0% → 82.0% ± 10.4%` (`0.0%` Delete-trap!)**.
 - **Where Terminal-Image `CEM-L2` Fails (`0%–4%` on GUI & `0.0%` on `Two-Room`):**
@@ -53,10 +53,10 @@ Synthesizing `DINO-WM`, `V-JEPA 2-AC`, `LeWM / LeJEPA`, `PLDM`, `CALI`, `C-JEPA`
 
 ## 3. Data-Mix Science: Three Laws for Downstream JEPA Without Web-Scale Pretraining
 
-### 3.1 Law I — Behavioral Quality Mix (`Expert : Random Play` Ratio, `DM-01`, [`v05_DM01_behavioral_and_passive_mix.json`](../benchmarks/v05_DM01_behavioral_and_passive_mix.json))
+### 3.1 Law I — Behavioral Quality Mix (`Expert : Random Play` Ratio, `DM-01`, [`v05_DM01_behavioral_and_passive_mix.json`](../../benchmarks/v05_DM01_behavioral_and_passive_mix.json))
 
 <div align="center">
-<img src="../assets/card_v05_behavioral_datamix.png" alt="Expert:Play Ratio Curve, Narrow-Expert Off-Manifold Hallucination Cliff, and Action-Free Passive Video Mixing" width="96%"/>
+<img src="../../assets/card_v05_behavioral_datamix.png" alt="Expert:Play Ratio Curve, Narrow-Expert Off-Manifold Hallucination Cliff, and Action-Free Passive Video Mixing" width="96%"/>
 </div>
 
 | `Expert : Random Play` (`20,000` total) | Unseen Exploratory 2-Step Dynamics Gain | `ood_norm_l1` | `Pure BC` SR | Zero-Shot `CEM-L2` SR | **`Policy-Anchored CEM` SR** |
@@ -70,7 +70,7 @@ Synthesizing `DINO-WM`, `V-JEPA 2-AC`, `LeWM / LeJEPA`, `PLDM`, `CALI`, `C-JEPA`
 **Takeaway:** Never train a JEPA world model on `100%` narrow demonstrations — dynamics collapses `-98.2%` off-manifold and even `BC` drops `-14.2 pts` from covariate shift. Conversely, `100%` random play builds the most accurate global physics manifold (`+36.7%`) and unlocks non-trivial zero-shot `CEM-L2` (`17.1%`), **while mixing `30%–70%` Play with `30%–70%` Expert captures the best of both worlds**.
 
 ### 3.2 Law II — Action-Free Passive Video Mix (`10% Labeled + 90% Action-Free Video`, `DM-01` & `DM-01b`)
-From [`v05_DM01_behavioral_and_passive_mix.json`](../benchmarks/v05_DM01_behavioral_and_passive_mix.json) & [`v05_DM01b_staged_passive_video_fix.json`](../benchmarks/v05_DM01b_staged_passive_video_fix.json) (`2,000` action-labeled transitions + `18,000` action-free passive video transitions on `Push-T`):
+From [`v05_DM01_behavioral_and_passive_mix.json`](../../benchmarks/v05_DM01_behavioral_and_passive_mix.json) & [`v05_DM01b_staged_passive_video_fix.json`](../../benchmarks/v05_DM01b_staged_passive_video_fix.json) (`2,000` action-labeled transitions + `18,000` action-free passive video transitions on `Push-T`):
 
 | Semi-Supervised Regime | Unseen IDM Action MAE ↓ | Zero-Shot `CEM-L2` SR (`cov`) | `Policy-Anchored CEM` SR (`cov`) | Mechanism |
 | :--- | :---: | :---: | :---: | :--- |
@@ -84,10 +84,10 @@ From [`v05_DM01_behavioral_and_passive_mix.json`](../benchmarks/v05_DM01_behavio
 ### 3.3 Law III — Multi-Domain Generalist Data Mix & Visual-Scale Dominance (`DM-02`, `DM-02b`)
 
 <div align="center">
-<img src="../assets/card_v05_multidomain_datamix.png" alt="Multi-Domain Generalist Data Mix, Action-Grounding vs Scale Dominance, and v0.5 Probe Gallery" width="96%"/>
+<img src="../../assets/card_v05_multidomain_datamix.png" alt="Multi-Domain Generalist Data Mix, Action-Grounding vs Scale Dominance, and v0.5 Probe Gallery" width="96%"/>
 </div>
 
-From [`v05_DM02_multidomain_generalist_mix.json`](../benchmarks/v05_DM02_multidomain_generalist_mix.json) and [`v05_DM02b_perdomain_action_heads.json`](../benchmarks/v05_DM02b_perdomain_action_heads.json) (`Push-T+Dist` + `Stateful GUI` + `Driving` in ONE shared encoder/predictor):
+From [`v05_DM02_multidomain_generalist_mix.json`](../../benchmarks/v05_DM02_multidomain_generalist_mix.json) and [`v05_DM02b_perdomain_action_heads.json`](../../benchmarks/v05_DM02b_perdomain_action_heads.json) (`Push-T+Dist` + `Stateful GUI` + `Driving` in ONE shared encoder/predictor):
 1. **Skewed Uncurated Mixes Cause `-47%` Negative Transfer:** `15% Push-T : 15% GUI : 70% Driving` with global `SIGReg` drops 3-domain average SR from `28.6%` (3 specialists) → **`15.2%`** (`Push-T 11.4%→5.7%`, `GUI 14.3%→0.0%`, `Driving 60.0%→40.0%`).
 2. **Equalizing Domain Sampling (`Uniform 33:33:33`) Unlocks Genuine Positive Transfer on Continuous Physics:** Average SR rises to **`31.4%` (`> 28.6%` specialists!)** — **`Push-T` more than doubles (`11.4% → 25.7%`, `cov 0.304 → 0.486`)** and **`Driving` improves (`60.0% → 62.9%`)**! Under raw `15:15:70` skew, adding **`DomainNorm + DomainToken + Per-Domain SIGReg + τ=0.5` temperature sampling** recovers `15.2% → 23.8%` (`Driving 62.9%`) and lifts shared-encoder `Push-T` readability to **`R² = 0.975`**!
 3. **Critical Discovery (`DM-02` vs `DM-02b`): `IDM + CALI` Prevents Visual-Scale Dominance in Multi-Domain Encoders!**
@@ -104,6 +104,6 @@ From [`v05_DM02_multidomain_generalist_mix.json`](../benchmarks/v05_DM02_multido
 ---
 
 ## Raw Reproducibility Artifacts (`v0.5`)
-- Environments & Core Model: [`pusht.py`](../latentlab/envs/pusht.py) · [`gui_cua.py`](../latentlab/envs/gui_cua.py) · [`driving.py`](../latentlab/envs/driving.py) · [`tworoom.py`](../latentlab/envs/tworoom.py) · [`continuous_jepa.py`](../latentlab/models/continuous_jepa.py)
-- Verified JSONs: [`v05_P01_pusht_tworoom_cali.json`](../benchmarks/v05_P01_pusht_tworoom_cali.json) · [`v05_P02_gui_cua_and_driving_voe.json`](../benchmarks/v05_P02_gui_cua_and_driving_voe.json) · [`v05_DM01_behavioral_and_passive_mix.json`](../benchmarks/v05_DM01_behavioral_and_passive_mix.json) · [`v05_DM01b_staged_passive_video_fix.json`](../benchmarks/v05_DM01b_staged_passive_video_fix.json) · [`v05_DM02_multidomain_generalist_mix.json`](../benchmarks/v05_DM02_multidomain_generalist_mix.json) · [`v05_DM02b_perdomain_action_heads.json`](../benchmarks/v05_DM02b_perdomain_action_heads.json)
-- Print PDFs: [`fig10`](../assets/figures/fig10_v05_community_probes.pdf) · [`fig11`](../assets/figures/fig11_v05_behavioral_and_passive_datamix.pdf) · [`fig12`](../assets/figures/fig12_v05_multidomain_datamix.pdf)
+- Environments & Core Model: [`pusht.py`](../../latentlab/envs/pusht.py) · [`gui_cua.py`](../../latentlab/envs/gui_cua.py) · [`driving.py`](../../latentlab/envs/driving.py) · [`tworoom.py`](../../latentlab/envs/tworoom.py) · [`continuous_jepa.py`](../../latentlab/models/continuous_jepa.py)
+- Verified JSONs: [`v05_P01_pusht_tworoom_cali.json`](../../benchmarks/v05_P01_pusht_tworoom_cali.json) · [`v05_P02_gui_cua_and_driving_voe.json`](../../benchmarks/v05_P02_gui_cua_and_driving_voe.json) · [`v05_DM01_behavioral_and_passive_mix.json`](../../benchmarks/v05_DM01_behavioral_and_passive_mix.json) · [`v05_DM01b_staged_passive_video_fix.json`](../../benchmarks/v05_DM01b_staged_passive_video_fix.json) · [`v05_DM02_multidomain_generalist_mix.json`](../../benchmarks/v05_DM02_multidomain_generalist_mix.json) · [`v05_DM02b_perdomain_action_heads.json`](../../benchmarks/v05_DM02b_perdomain_action_heads.json)
+- Print PDFs: [`fig10`](../../assets/figures/fig10_v05_community_probes.pdf) · [`fig11`](../../assets/figures/fig11_v05_behavioral_and_passive_datamix.pdf) · [`fig12`](../../assets/figures/fig12_v05_multidomain_datamix.pdf)

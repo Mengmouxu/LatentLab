@@ -1,9 +1,9 @@
 # AGENTS.md — Coding Agent Onboarding for Latent Journey (`v0.8.0`)
 
 > Read this file first, then read:
-> 1. [`docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md`](docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md) (14-probe panoramic synthesis + open-source `LeWM`, `EB-JEPA`, `DINO-WM`, `Open-Jev / LeJudge`, `H-JEPA`, RL & Classical Control)
+> 1. [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) (Flagship two-question synthesis merging all 7 baseline families across 14 probes + 9 preliminary theses)
 > 2. [`docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md`](docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md) (`4× H200` scaling boundary, `NEXT-01`–`NEXT-05` single-GPU algorithmic TODOs, `SCALE-01`–`SCALE-06` & `PLUGIN-01`–`PLUGIN-04` community tracks, and the 4-Lock Fair Comparison Protocol)
-> 3. [`docs/CONTROL_VS_RL_VS_JEPA.md`](docs/CONTROL_VS_RL_VS_JEPA.md) (speed & accuracy showdown) and [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) (live Experiment State Ledger).
+> 3. [`docs/COLLABORATOR_SYNC.md`](docs/COLLABORATOR_SYNC.md) (65-experiment reproducibility ledger & `docs/deep_dives/` appendices).
 
 ## 1. Repository Identity (Locked)
 - **Project Name:** **Latent Journey** (`v0.8.0`, Apache-2.0; Python packages `latent_journey` and backward-compatible `latentlab`).

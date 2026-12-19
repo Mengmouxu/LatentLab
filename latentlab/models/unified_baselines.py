@@ -1,0 +1,294 @@
+"""Unified Baseline & Diagnostic Probe Registry for Latent Journey.
+
+Merges all 7 paradigm families and all 14 fixed-setting diagnostic probes into a single,
+discoverable API centered on the repository's two core questions:
+  1. WHY JEPA?  — Fair comparisons against Classical Control, Online/Offline RL,
+                  Generative World Models (Flow-Diffusion, VQ-AR), and VLMs (Qwen3.5).
+  2. WHAT JEPA? — Fair comparisons across Open-Source Minimal JEPAs (LeWM, EB-JEPA),
+                  Frozen Foundation JEPAs (DINO-WM, V-JEPA 2), System-1 Constraint Planes
+                  (Open-Jev / LeJudge), and Next-Gen Task/Hazard-Grounded H-JEPA (HA-CALI).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Dict, List
+
+from latentlab.models.baselines import ARVisualTokenWorldModel, FlowDiffusionWorldModel
+from latentlab.models.classical_and_rl import (
+    BreakoutClassicalPD,
+    ContinuousPPOAgent,
+    ContinuousSACAgent,
+    DrivingKalmanMPCController,
+    GUIClassicalController,
+    OfflinePixelIQL,
+    OfflinePixelTD3BC,
+    PushTClassicalController,
+    TwoRoomClassicalController,
+)
+from latentlab.models.continuous_jepa import ContinuousActionJEPA, ContinuousJEPAConfig
+from latentlab.models.jepa_ecosystem import (
+    CollapseGuard,
+    DINOWMWorldModel,
+    HazardAwareHJEPA,
+    HazardAwareHJEPAConfig,
+    MinimalOpenJEPA,
+    OpenJevConstraintJudge,
+)
+from latentlab.models.micro_jepa import MicroJEPAConfig, MicroJEPAWorldModel
+from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
+
+
+@dataclass(frozen=True)
+class BaselineSpec:
+    key: str
+    family: str
+    question: str  # "why_jepa" or "what_jepa" (or "both")
+    provenance: str
+    typical_latency: str
+    summary: str
+    builder: Callable[..., object]
+
+
+@dataclass(frozen=True)
+class ProbeSpec:
+    key: str
+    category: str
+    question: str  # "why_jepa" or "what_jepa" (or "both")
+    action_space: str
+    diagnostic_purpose: str
+    builder: Callable[..., object]
+
+
+BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
+    # --- Question 1: WHY JEPA? (External Paradigms) ---
+    "classical_pusht_mppi": BaselineSpec(
+        key="classical_pusht_mppi",
+        family="1_classical_control",
+        question="why_jepa",
+        provenance="zero_data_analytical_or_cv",
+        typical_latency="0.03-3.7 ms (270-31k Hz)",
+        summary="Classical PD / Hybrid-PD / Analytical MPPI (wins clean Push-T at 70%, collapses to 2.5% under camouflage).",
+        builder=lambda: PushTClassicalController,
+    ),
+    "classical_tworoom_astar": BaselineSpec(
+        key="classical_tworoom_astar",
+        family="1_classical_control",
+        question="why_jepa",
+        provenance="zero_data_cv_planner",
+        typical_latency="0.65 ms (1,540 Hz)",
+        summary="Classical CV + 2D Grid A* / APF (100% global topological rerouting on Two-Room runtime hazards).",
+        builder=lambda: TwoRoomClassicalController,
+    ),
+    "classical_driving_kf_mpc": BaselineSpec(
+        key="classical_driving_kf_mpc",
+        family="1_classical_control",
+        question="why_jepa",
+        provenance="zero_data_kalman_mpc",
+        typical_latency="0.27 ms (3,700 Hz)",
+        summary="CV + Constant-Velocity Kalman Filter + 1D MPC (100% clean bridge, drops to 62% under crimson clutter).",
+        builder=lambda: DrivingKalmanMPCController,
+    ),
+    "classical_gui_servo": BaselineSpec(
+        key="classical_gui_servo",
+        family="1_classical_control",
+        question="why_jepa",
+        provenance="zero_data_template_cv",
+        typical_latency="0.14 ms (7,000 Hz)",
+        summary="Pixel-Diff / Template GUI PD Servo (0% when target requires causal unlock or off-screen scrolling).",
+        builder=lambda: GUIClassicalController,
+    ),
+    "classical_breakout_pd": BaselineSpec(
+        key="classical_breakout_pd",
+        family="1_classical_control",
+        question="why_jepa",
+        provenance="zero_data_cv_pd",
+        typical_latency="0.09 ms (10,600 Hz)",
+        summary="Ball-Paddle CV PD tracker (12.28 bricks @ 0.09ms; beats 20k world models on pure reflex Breakout).",
+        builder=lambda: BreakoutClassicalPD,
+    ),
+    "rl_online_ppo": BaselineSpec(
+        key="rl_online_ppo",
+        family="2_rl_online",
+        question="why_jepa",
+        provenance="from_scratch_online_rl",
+        typical_latency="1.9-2.3 ms (430-530 Hz)",
+        summary="On-policy Pixel-PPO (strong at 100k Breakout reflex; 0% on unseen Sokoban & destructive in GUI/Driving).",
+        builder=lambda action_dim=2: ContinuousPPOAgent(action_dim=action_dim, obs_mode="pixel"),
+    ),
+    "rl_online_drq_sac": BaselineSpec(
+        key="rl_online_drq_sac",
+        family="2_rl_online",
+        question="why_jepa",
+        provenance="from_scratch_online_rl",
+        typical_latency="2.1-2.3 ms (430-480 Hz)",
+        summary="Off-policy DrQ-SAC (100% in-dist Two-Room at 80k, but 90% crash on 0-shot hazard & 7,800 train crashes in Driving).",
+        builder=lambda action_dim=2: ContinuousSACAgent(action_dim=action_dim, obs_mode="pixel"),
+    ),
+    "rl_offline_iql": BaselineSpec(
+        key="rl_offline_iql",
+        family="3_rl_offline",
+        question="both",
+        provenance="from_scratch_or_frozen_jepa_offline_rl",
+        typical_latency="2.1 ms (470 Hz)",
+        summary="Offline IQL (0% from raw pixels at 20k due to TD representation starvation; jumps to 57.5% @ 470Hz atop frozen JEPA).",
+        builder=lambda action_dim=2: OfflinePixelIQL(action_dim=action_dim),
+    ),
+    "rl_offline_td3bc": BaselineSpec(
+        key="rl_offline_td3bc",
+        family="3_rl_offline",
+        question="why_jepa",
+        provenance="from_scratch_offline_rl",
+        typical_latency="2.0 ms (500 Hz)",
+        summary="Offline Pixel TD3+BC baseline under locked 18k-20k transition buffers.",
+        builder=lambda action_dim=2: OfflinePixelTD3BC(action_dim=action_dim),
+    ),
+    "flow_diffusion_wm": BaselineSpec(
+        key="flow_diffusion_wm",
+        family="4_generative_world_model",
+        question="why_jepa",
+        provenance="from_scratch_pixel_flow",
+        typical_latency="66-336 ms (3-15 Hz)",
+        summary="16.7M Rectified-Flow Pixel World Model (ties tuned JEPA on 2048 & noise robustness, but 4.4x-23.9x slower).",
+        builder=lambda num_actions=12: FlowDiffusionWorldModel(num_actions=num_actions),
+    ),
+    "vq_ar_wm": BaselineSpec(
+        key="vq_ar_wm",
+        family="4_generative_world_model",
+        question="why_jepa",
+        provenance="from_scratch_vq_gpt",
+        typical_latency="154-996 ms (1-6 Hz)",
+        summary="15.3M VQ-Tokenizer + Causal GPT World Model (34x slower than JEPA; collapses to 1.7% under background noise).",
+        builder=lambda num_actions=12: ARVisualTokenWorldModel(num_actions=num_actions),
+    ),
+    # --- Question 2: WHAT JEPA? (Open-Source JEPA Variants & Next-Gen Fixes) ---
+    "lewm_minimal": BaselineSpec(
+        key="lewm_minimal",
+        family="5_open_jepa_minimal",
+        question="what_jepa",
+        provenance="from_scratch_no_ema_sigreg",
+        typical_latency="39-46 ms (22-25 Hz)",
+        summary="Open-source LeWM (lucas-maes/le-wm: L_pred + SIGReg, no EMA, pure CEM-L2). Non-collapsed yet 0% on non-convex locks.",
+        builder=lambda action_dim=2: MinimalOpenJEPA(action_dim=action_dim, mode="lewm"),
+    ),
+    "eb_jepa_minimal": BaselineSpec(
+        key="eb_jepa_minimal",
+        family="5_open_jepa_minimal",
+        question="what_jepa",
+        provenance="from_scratch_no_ema_vicreg",
+        typical_latency="39-41 ms (24-25 Hz)",
+        summary="Open-source Meta EB-JEPA (L_pred + VICReg, no EMA, pure CEM-L2). High eRank (147) yet 0% without policy/subgoal grounding.",
+        builder=lambda action_dim=2: MinimalOpenJEPA(action_dim=action_dim, mode="eb_jepa"),
+    ),
+    "dino_wm_frozen": BaselineSpec(
+        key="dino_wm_frozen",
+        family="6_open_jepa_foundation",
+        question="what_jepa",
+        provenance="frozen_dinov2_small_plus_scratch_predictor",
+        typical_latency="45-62 ms (16-22 Hz)",
+        summary="Frozen facebook/dinov2-small DINO-WM (0% pure CEM-L2 -> 95% on 4D GUI with Policy-CEM, but blurs colliding particle piles).",
+        builder=lambda action_dim=2: DINOWMWorldModel(action_dim=action_dim),
+    ),
+    "macro_vjepa2_ac": BaselineSpec(
+        key="macro_vjepa2_ac",
+        family="6_open_jepa_foundation",
+        question="both",
+        provenance="frozen_vjepa2_vitg_plus_321m_predictor",
+        typical_latency="0.48 ms reactive / 40.4 ms B=128 (384px)",
+        summary="321.1M Action-Conditioned Predictor atop frozen V-JEPA 2 ViT-g across 384px LIBERO, ViZDoom & Mind2Web+AC.",
+        builder=lambda: LatentLabWorldModel(LatentLabConfig()),
+    ),
+    "micro_jepa_ltt": BaselineSpec(
+        key="micro_jepa_ltt",
+        family="7_nextgen_jepa",
+        question="both",
+        provenance="from_scratch_sigreg_ema_ltt",
+        typical_latency="3.25 ms (B=128) / 14-27 ms search",
+        summary="Discrete MicroJEPA + Latent Transposition Table (78% on 2-Box Sokoban vs 0% RL; 94.7% @ 27.5ms on 3-Pair Few-Shot ARC).",
+        builder=lambda num_actions=12: MicroJEPAWorldModel(MicroJEPAConfig(num_actions=num_actions)),
+    ),
+    "cali_continuous_jepa": BaselineSpec(
+        key="cali_continuous_jepa",
+        family="7_nextgen_jepa",
+        question="what_jepa",
+        provenance="from_scratch_idm_cali",
+        typical_latency="2.2 ms reactive / 31-65 ms CEM",
+        summary="Action-Grounded Continuous JEPA with Controllability Subspace (CALI) — filters distractors & fixes 3x3 GUI cursor blindness.",
+        builder=lambda action_dim=2: ContinuousActionJEPA(ContinuousJEPAConfig(action_dim=action_dim)),
+    ),
+    "hjepa_hacali_open_jev": BaselineSpec(
+        key="hjepa_hacali_open_jev",
+        family="7_nextgen_jepa",
+        question="both",
+        provenance="from_scratch_hacali_hjepa_plus_open_jev",
+        typical_latency="2.4 ms 0-step / 9.1 ms Belief-CEM / 0.13 ms Jev",
+        summary="Hazard-Aware H-JEPA (HA-CALI + GRU + Subgoals) + Open-Jev 0.13ms Constraint Plane (100% occluded Driving SR, 0% crash).",
+        builder=lambda action_dim=2, temporal_gru=False: HazardAwareHJEPA(
+            HazardAwareHJEPAConfig(action_dim=action_dim, temporal_gru=temporal_gru)
+        ),
+    ),
+}
+
+
+def _env(cls_name: str, **kwargs: object) -> object:
+    import latentlab.envs as envs
+
+    return getattr(envs, cls_name)(**kwargs)
+
+
+PROBE_REGISTRY: Dict[str, ProbeSpec] = {
+    "pusht_clean": ProbeSpec("pusht_clean", "manipulation", "why_jepa", "continuous_2d", "Clean planar contact & SE(2) torque baseline (CV+MPPI wins at 70%).", lambda seed=0: _env("PushTContactEnv", n_distractors=0, seed=seed)),
+    "pusht_camouflage": ProbeSpec("pusht_camouflage", "manipulation", "both", "continuous_2d", "Same-hue bouncing distractors (CV drops 70%->2.5%; HA-CALI JEPA holds 52.5%).", lambda seed=0: _env("PushTContactEnv", n_distractors=3, camouflage_distractor=True, seed=seed)),
+    "granular_sweep": ProbeSpec("granular_sweep", "deformable_piles", "what_jepa", "continuous_2d", "8 colliding granular pucks + 4 drifting debris (exposes 8x8 set blurring; CV drops 35%->0%, H-JEPA holds 39.4% bin cov).", lambda seed=0: _env("GranularSweepEnv", n_debris=4, seed=seed)),
+    "articulated_latch": ProbeSpec("articulated_latch", "kinematic_locks", "what_jepa", "continuous_2d", "2-stage deadbolt latch -> hinged door + jam trap (LeWM/EB-JEPA 0%; Policy-CEM & H-JEPA 100%).", lambda seed=0: _env("ArticulatedLatchEnv", jam_on_locked_yank=True, seed=seed)),
+    "tworoom_wall": ProbeSpec("tworoom_wall", "navigation_safety", "both", "continuous_2d", "Offset doorway + 0-shot runtime red hazard (Open-Jev cuts crashes 88%->0%; proves global A* needed for corridor blockage).", lambda seed=0: _env("TwoRoomWallEnv", runtime_hazard=True, seed=seed)),
+    "driving_occluder": ProbeSpec("driving_occluder", "pomdp_safety", "both", "continuous_2d", "Bridge occlusion + crimson clutter (exposes spatial patch blurring 16% -> Open-Jev Belief-CEM 100% SR, 0% crash).", lambda seed=0: _env("DrivingOccluderEnv", enable_occluder=True, roadside_clutter=True, seed=seed)),
+    "stateful_gui": ProbeSpec("stateful_gui", "desktop_cua", "both", "continuous_3d", "96%-static screen + 3x3 cursor + [Delete] trap (Detached JEPA 0%, RL clicks [Delete] 135x; Grounded JEPA 70-82%, 0 traps).", lambda seed=0: _env("StatefulGUICUAEnv", seed=seed)),
+    "scroll_modal_gui": ProbeSpec("scroll_modal_gui", "desktop_cua", "what_jepa", "continuous_4d", "Off-screen scroll + adware popup (Frozen DINO-WM + Policy-CEM 95% @ 61ms; H-JEPA 0-step 72.5% @ 2.4ms; exposes modal jump drift).", lambda seed=0: _env("ScrollModalGUIEnv", enable_modal=True, seed=seed)),
+    "sokoban_1box": ProbeSpec("sokoban_1box", "combinatorial", "why_jepa", "discrete_4", "Procedural 7x7 1-Box Sokoban deadlocks (JEPA Tree+LTT 66% vs PPO 0%, DDQN 2%).", lambda seed=0: _env("SokobanEnv", size=7, num_boxes=1, seed=seed)),
+    "sokoban_2box": ProbeSpec("sokoban_2box", "combinatorial", "both", "discrete_4", "Hard 7x7 2-Box Sokoban deadlocks (JEPA Tree+LTT 78% @ 14.5ms vs PPO-80k/DDQN-60k 0%).", lambda seed=0: _env("SokobanEnv", size=7, num_boxes=2, seed=seed)),
+    "arc_goal_ops": ProbeSpec("arc_goal_ops", "visual_reasoning", "why_jepa", "discrete_12", "Goal-conditioned ARC operator search (Beam-24 96.2% @ 30.7ms; 11x faster than FlowDiff, 34x faster than VQ-AR).", lambda seed=0: _env("ARCWorldEnv", split="evaluation", seed=seed)),
+    "arc_fewshot_3pair": ProbeSpec("arc_fewshot_3pair", "visual_reasoning", "both", "discrete_12", "Official-format 3-Pair Few-Shot ARC rule induction, 0 test_output access (3-Pair JEPA 94.7% @ 27.5ms; H=3 Qwen3.5xJEPA 88%).", lambda seed=0: _env("ARCWorldEnv", split="evaluation", seed=seed)),
+    "minicraft_3d": ProbeSpec("minicraft_3d", "pomdp_3d", "what_jepa", "discrete_6", "No-minimap 3D first-person raycast voxel world (GRU n=4 improves mining 20x, exposes rear-camera R2=-0.016).", lambda seed=0: _env("MiniCraft3DEnv", seed=seed)),
+    "arcade_suite": ProbeSpec("arcade_suite", "reflex_and_stochastic", "both", "discrete_3_to_4", "Breakout (reflex: CV+PD & PPO win), Snake (sparse small object: JEPA-V 5.6x), and 2048 (stochastic WTA K=3 r=0.962).", lambda domain="breakout", seed=0: _env({"breakout": "BreakoutWorldEnv", "snake": "SnakeWorldEnv", "2048": "Game2048Env"}[domain], seed=seed)),
+}
+
+
+def list_baselines(question: str | None = None) -> List[BaselineSpec]:
+    specs = list(BASELINE_REGISTRY.values())
+    if question in ("why_jepa", "what_jepa"):
+        specs = [s for s in specs if s.question in (question, "both")]
+    return specs
+
+
+def list_probes(question: str | None = None) -> List[ProbeSpec]:
+    specs = list(PROBE_REGISTRY.values())
+    if question in ("why_jepa", "what_jepa"):
+        specs = [s for s in specs if s.question in (question, "both")]
+    return specs
+
+
+def build_baseline(key: str, **kwargs: object) -> object:
+    if key not in BASELINE_REGISTRY:
+        raise KeyError(f"Unknown baseline '{key}'. Available: {sorted(BASELINE_REGISTRY)}")
+    return BASELINE_REGISTRY[key].builder(**kwargs)
+
+
+def build_probe(key: str, **kwargs: object) -> object:
+    if key not in PROBE_REGISTRY:
+        raise KeyError(f"Unknown probe '{key}'. Available: {sorted(PROBE_REGISTRY)}")
+    return PROBE_REGISTRY[key].builder(**kwargs)
+
+
+__all__ = [
+    "BaselineSpec",
+    "ProbeSpec",
+    "BASELINE_REGISTRY",
+    "PROBE_REGISTRY",
+    "list_baselines",
+    "list_probes",
+    "build_baseline",
+    "build_probe",
+    "CollapseGuard",
+    "OpenJevConstraintJudge",
+]

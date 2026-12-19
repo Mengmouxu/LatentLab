@@ -14,12 +14,12 @@ import sys
 from pathlib import Path
 from typing import Dict, List
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-from scripts.render_latent_space_figures import C, _save_pair, apply_style
+from scripts.figures.render_latent_space_figures import C, _save_pair, apply_style
 
 
 def _load(name: str) -> Dict:

@@ -345,9 +345,9 @@
     </p>
     <div class="meta">
       <span><strong>Author:</strong> Weiyang Jin</span>
-      <span><a href="../docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md">14-Task Panorama &amp; Open-JEPA Report</a></span>
+      <span><a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md">14-Task Panorama &amp; Open-JEPA Report</a></span>
       <span><a href="../docs/DEVELOPER_GUIDE_AND_COMMUNITY_ROADMAP.md">Next TODOs &amp; Community Involvement</a></span>
-      <span><a href="../docs/CONTROL_VS_RL_VS_JEPA.md">Control vs. RL vs. JEPA</a></span>
+      <span><a href="../docs/deep_dives/CONTROL_VS_RL_VS_JEPA.md">Control vs. RL vs. JEPA</a></span>
       <span><a href="../assets/figures/fig16_v07_open_jepa_ecosystem_showdown.pdf">Vector PDFs</a></span>
     </div>
 
@@ -486,7 +486,7 @@
     <section id="v03">
       <h2>v0.3 Innovations &amp; Universal Game / Minecraft SDK</h2>
       <p>
-        Attacking our <code>v0.2</code> failure taxonomy head-on, <strong><code>LatentAStar-LTT</code></strong> collapses redundant cycles and symmetries via a GPU Latent Transposition Table (lifting <code>ARC-AGI H=5</code> from <strong><code>62.5% → 75.0%</code></strong> with zero retraining at <code>80.5 ms</code>), while <strong>Task-Grounded <code>JEPA-V</code></strong> solves small-object blindness across <strong>Breakout</strong> (<code>0.59 → 13.69</code>, 23× jump), <strong>Snake</strong> (<code>2.77 → 11.30</code> apples, 75× random), and <strong>3D MiniCraft</strong> (mapped to OpenAI VPT / MineRL / MineDojo via <a href="../docs/MINECRAFT_AND_GAMES_SDK.md"><code>MinecraftActionCodec</code></a>).
+        Attacking our <code>v0.2</code> failure taxonomy head-on, <strong><code>LatentAStar-LTT</code></strong> collapses redundant cycles and symmetries via a GPU Latent Transposition Table (lifting <code>ARC-AGI H=5</code> from <strong><code>62.5% → 75.0%</code></strong> with zero retraining at <code>80.5 ms</code>), while <strong>Task-Grounded <code>JEPA-V</code></strong> solves small-object blindness across <strong>Breakout</strong> (<code>0.59 → 13.69</code>, 23× jump), <strong>Snake</strong> (<code>2.77 → 11.30</code> apples, 75× random), and <strong>3D MiniCraft</strong> (mapped to OpenAI VPT / MineRL / MineDojo via <a href="../docs/deep_dives/MINECRAFT_AND_GAMES_SDK.md"><code>MinecraftActionCodec</code></a>).
       </p>
 
       <figure class="poster">
@@ -529,7 +529,7 @@
     <section id="v04">
       <h2>v0.4 Science of Latent Space &amp; Fair Paradigm Check</h2>
       <p>
-        Across <strong>15+ controlled micro- and macro-experiments</strong> (<a href="../docs/LATENT_SPACE_SCIENCE_REPORT.md">full report</a> · <a href="collaborator_board.html">interactive board</a>), we isolated why untuned defaults hid true ceilings on both <code>MicroJEPA</code> (<strong><code>2048 d=3: 5,242.9</code>, <code>66.7% ≥512</code>, <code>Breakout: 18.51</code>, <code>Sokoban Pol-1: 60.0%</code></strong>) and <code>Macro 321M</code> (<strong><code>LIBERO gain3 +38.7%</code>, <code>Mind2Web IDM 82.28%</code></strong>), while fairly tuning <code>FlowDiff-WM</code> too (<code>5,532.4 @ 66.2 ms</code> vs JEPA <code>5,242.9 @ 15.1 ms</code>, <strong>4.4× faster</strong>).
+        Across <strong>15+ controlled micro- and macro-experiments</strong> (<a href="../docs/deep_dives/LATENT_SPACE_SCIENCE_REPORT.md">full report</a> · <a href="collaborator_board.html">interactive board</a>), we isolated why untuned defaults hid true ceilings on both <code>MicroJEPA</code> (<strong><code>2048 d=3: 5,242.9</code>, <code>66.7% ≥512</code>, <code>Breakout: 18.51</code>, <code>Sokoban Pol-1: 60.0%</code></strong>) and <code>Macro 321M</code> (<strong><code>LIBERO gain3 +38.7%</code>, <code>Mind2Web IDM 82.28%</code></strong>), while fairly tuning <code>FlowDiff-WM</code> too (<code>5,532.4 @ 66.2 ms</code> vs JEPA <code>5,242.9 @ 15.1 ms</code>, <strong>4.4× faster</strong>).
       </p>
 
       <figure class="poster">
@@ -571,7 +571,7 @@
     <section id="v05">
       <h2>v0.5 Real-Scenario Community Probes &amp; Data-Mix Science</h2>
       <p>
-        Moving beyond discrete arcade grids without needing 10,000-GPU web pretraining, <code>v0.5</code> (<a href="../docs/COMMUNITY_PROBES_AND_DATAMIX.md">full report</a>) adds <strong>4 continuous/hybrid application micro-worlds</strong> (<code>PushTContactEnv</code>, <code>StatefulGUICUAEnv</code>, <code>DrivingOccluderEnv</code>, <code>TwoRoomWallEnv</code>) and establishes <strong>three Data-Mix laws</strong> for downstream JEPA training.
+        Moving beyond discrete arcade grids without needing 10,000-GPU web pretraining, <code>v0.5</code> (<a href="../docs/deep_dives/COMMUNITY_PROBES_AND_DATAMIX.md">full report</a>) adds <strong>4 continuous/hybrid application micro-worlds</strong> (<code>PushTContactEnv</code>, <code>StatefulGUICUAEnv</code>, <code>DrivingOccluderEnv</code>, <code>TwoRoomWallEnv</code>) and establishes <strong>three Data-Mix laws</strong> for downstream JEPA training.
       </p>
 
       <figure class="poster">
@@ -599,7 +599,7 @@
     <section id="v06">
       <h2>v0.6 Traditional Automatic Control vs. Reinforcement Learning vs. JEPA</h2>
       <p>
-        <code>v0.6</code> (<a href="../docs/CONTROL_VS_RL_VS_JEPA.md">full report</a>) benchmarks privileged &amp; pixels-only <strong>Traditional Control</strong> (<code>PD</code>, <code>Hybrid-PD</code>, <code>Analytical MPPI</code>, <code>APF</code>, <code>Grid A*</code>, <code>Kalman Filter + MPC</code>, <code>Template FSM</code>) and <strong>Online/Offline RL</strong> (<code>Pixel-PPO</code>, <code>GRU-PPO</code>, <code>DrQ-SAC</code>, <code>State-SAC</code>, <code>Offline IQL</code>, <code>TD3+BC</code>, <code>Dueling-DDQN</code>) against <code>JEPA</code> across all 7 continuous &amp; discrete probes on both latency (<code>0.001 ms → 242 ms</code>) and closed-loop accuracy.
+        <code>v0.6</code> (<a href="../docs/deep_dives/CONTROL_VS_RL_VS_JEPA.md">full report</a>) benchmarks privileged &amp; pixels-only <strong>Traditional Control</strong> (<code>PD</code>, <code>Hybrid-PD</code>, <code>Analytical MPPI</code>, <code>APF</code>, <code>Grid A*</code>, <code>Kalman Filter + MPC</code>, <code>Template FSM</code>) and <strong>Online/Offline RL</strong> (<code>Pixel-PPO</code>, <code>GRU-PPO</code>, <code>DrQ-SAC</code>, <code>State-SAC</code>, <code>Offline IQL</code>, <code>TD3+BC</code>, <code>Dueling-DDQN</code>) against <code>JEPA</code> across all 7 continuous &amp; discrete probes on both latency (<code>0.001 ms → 242 ms</code>) and closed-loop accuracy.
       </p>
 
       <figure class="poster">
@@ -627,7 +627,7 @@
     <section id="v07">
       <h2>v0.7 Open-Source JEPA &amp; Open-Jev Ecosystem, New Downstream Worlds &amp; 3-Pair Few-Shot ARC</h2>
       <p>
-        <code>v0.7</code> (<a href="../docs/JEPA_CAPABILITIES_LIMITS_AND_ECOSYSTEM.md">full report</a>) expands <code>LatentLab</code> to <strong>14 closed-loop worlds</strong> with 3 new downstream tasks (<code>GranularSweep</code>, <code>ArticulatedLatch</code>, <code>4D ScrollModalGUI</code>) and compares open-source <code>LeWM</code>, <code>EB-JEPA</code>, Frozen <code>DINO-WM</code> (<code>facebook/dinov2-small</code>), and <code>Open-Jev / LeJudge</code> (<code>0.126 ms / 576 states</code>) head-to-head against Classical Control, RL, and <code>LatentLab v0.7 H-JEPA + HA-CALI</code>.
+        <code>v0.7</code> (<a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md">full report</a>) expands <code>LatentLab</code> to <strong>14 closed-loop worlds</strong> with 3 new downstream tasks (<code>GranularSweep</code>, <code>ArticulatedLatch</code>, <code>4D ScrollModalGUI</code>) and compares open-source <code>LeWM</code>, <code>EB-JEPA</code>, Frozen <code>DINO-WM</code> (<code>facebook/dinov2-small</code>), and <code>Open-Jev / LeJudge</code> (<code>0.126 ms / 576 states</code>) head-to-head against Classical Control, RL, and <code>LatentLab v0.7 H-JEPA + HA-CALI</code>.
       </p>
 
       <figure class="poster">
@@ -677,7 +677,7 @@ python scripts/run_bestpaper_ablations.py --group A
 python scripts/run_bestpaper_ablations.py --group B
 python scripts/run_entropy_and_horizon.py --mode entropy
 python scripts/run_entropy_and_horizon.py --mode horizon
-python scripts/render_bestpaper_figures.py</pre>
+python scripts/figures/render_bestpaper_figures.py</pre>
     </section>
 
     <footer>

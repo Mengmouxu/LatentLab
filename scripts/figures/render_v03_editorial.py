@@ -25,7 +25,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
-from scripts.demo_gfx import (
+from scripts.figures.demo_gfx import (
     BLUE,
     BLUE_INK,
     BLUE_TINT,

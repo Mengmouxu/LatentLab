@@ -6,23 +6,23 @@
 
 ## 1. Experimental Protocol & Reproducibility Map
 
-Every reported metric in this report is measured directly on local NVIDIA H200 GPUs (BF16) and persisted as raw JSON in [`benchmarks/`](../benchmarks/). No external numbers are blended into tables without explicit scope notation. All binary task accuracies report **95% nonparametric bootstrap confidence intervals** (`2,000` resamples).
+Every reported metric in this report is measured directly on local NVIDIA H200 GPUs (BF16) and persisted as raw JSON in [`benchmarks/`](../../benchmarks/). No external numbers are blended into tables without explicit scope notation. All binary task accuracies report **95% nonparametric bootstrap confidence intervals** (`2,000` resamples).
 
 | Claim / Study | Primary Figure | Raw Artifact (`benchmarks/`) | Repro Script (`scripts/`) |
 | :--- | :--- | :--- | :--- |
-| **4-World × 4-Paradigm Showdown** (`ARC`, `2048`, `Sokoban`, `384px CUA`) | [Fig. 1(c,d)](../assets/figures/fig1_bestpaper_regimes.pdf) / [Master Card](../assets/card_multitask_master_comparison.png) | `showdown_*.json` | `run_paradigm_showdown.py`, `run_multitask_showdown.py`, `run_qwen35_multidomain.py` |
-| **6-Variant Anti-Collapse Ablation** (Accuracy + Geometry) | [Fig. 2(a,b)](../assets/figures/fig2_anticollapse_ablation.pdf) / [Dark Card](../assets/card_bestpaper_ablations.png) | `ablations_group_A.json`, `ablations_group_B.json` | `run_bestpaper_ablations.py --group A/B` |
-| **Multi-Horizon Rollout Crossover (`H=1..5`) & Failure Taxonomy** | [Fig. 1(b)](../assets/figures/fig1_bestpaper_regimes.pdf) & [Fig. 2(c)](../assets/figures/fig2_anticollapse_ablation.pdf) | `stress_horizon_and_taxonomy.json` | `run_entropy_and_horizon.py --mode horizon` |
-| **Stochastic Background Entropy Stress Test (`σ=0.00..0.60`)** | [Fig. 1(a)](../assets/figures/fig1_bestpaper_regimes.pdf) / [Act 3 Card](../assets/card_reply4_entropy_stress.png) | `stress_visual_entropy.json` | `run_entropy_and_horizon.py --mode entropy` |
-| **Balanced 6-Axis Fair Regime Scorecard** | [Fig. 3](../assets/figures/fig3_fair_regime_scorecard.pdf) / [Dark Card](../assets/card_fair_regime_scorecard.png) | All JSONs above | `render_bestpaper_figures.py` |
+| **4-World × 4-Paradigm Showdown** (`ARC`, `2048`, `Sokoban`, `384px CUA`) | [Fig. 1(c,d)](../../assets/figures/fig1_bestpaper_regimes.pdf) / [Master Card](../../assets/card_multitask_master_comparison.png) | `showdown_*.json` | `run_paradigm_showdown.py`, `run_multitask_showdown.py`, `run_qwen35_multidomain.py` |
+| **6-Variant Anti-Collapse Ablation** (Accuracy + Geometry) | [Fig. 2(a,b)](../../assets/figures/fig2_anticollapse_ablation.pdf) / [Dark Card](../../assets/card_bestpaper_ablations.png) | `ablations_group_A.json`, `ablations_group_B.json` | `run_bestpaper_ablations.py --group A/B` |
+| **Multi-Horizon Rollout Crossover (`H=1..5`) & Failure Taxonomy** | [Fig. 1(b)](../../assets/figures/fig1_bestpaper_regimes.pdf) & [Fig. 2(c)](../../assets/figures/fig2_anticollapse_ablation.pdf) | `stress_horizon_and_taxonomy.json` | `run_entropy_and_horizon.py --mode horizon` |
+| **Stochastic Background Entropy Stress Test (`σ=0.00..0.60`)** | [Fig. 1(a)](../../assets/figures/fig1_bestpaper_regimes.pdf) / [Act 3 Card](../../assets/card_reply4_entropy_stress.png) | `stress_visual_entropy.json` | `run_entropy_and_horizon.py --mode entropy` |
+| **Balanced 6-Axis Fair Regime Scorecard** | [Fig. 3](../../assets/figures/fig3_fair_regime_scorecard.pdf) / [Dark Card](../../assets/card_fair_regime_scorecard.png) | All JSONs above | `render_bestpaper_figures.py` |
 
 ---
 
 ## 2. Diagnostic Regimes: Where JEPA Separates From Pixel & Token Models
 
-![Best-Paper Regimes: Visual Entropy, Multi-Horizon Crossover, Test-Time Search Scaling, and 384px Scale Wall](../assets/card_bestpaper_regimes.png)
+![Best-Paper Regimes: Visual Entropy, Multi-Horizon Crossover, Test-Time Search Scaling, and 384px Scale Wall](../../assets/card_bestpaper_regimes.png)
 
-*Figure 1 (Print PDF: [fig1_bestpaper_regimes.pdf](../assets/figures/fig1_bestpaper_regimes.pdf)). Four diagnostic regimes across matched-budget world models on NVIDIA H200 with 95% bootstrap confidence bands. (a) Under i.i.d. stochastic background static, discrete `VQ-AR GPT` collapses (`1.7%–8.3%`), while continuous `FlowDiff-WM` unexpectedly matches `JEPA` via conditional-mean denoising at `11×` higher cost. (b) On deeper composite horizons (`H=3, 4`), `JEPA` overtakes both pixel diffusion (`+12.5` pts at `H=4`) and `VQ-AR` (`+32.5` pts) at `7.5×–19.6×` lower wall-clock latency. (c) Scaling JEPA's test-time beam width `1 → 24` boosts exact solve `45.0% → 96.2%` at nearly constant latency (`~29 ms`). (d) At real-world `384×384` resolution (`B=128`), our `321M` `V-JEPA 2` predictor (`40.4 ms`) runs `3.8×–23.9×` faster than 8-step and 50-step latent diffusion.*
+*Figure 1 (Print PDF: [fig1_bestpaper_regimes.pdf](../../assets/figures/fig1_bestpaper_regimes.pdf)). Four diagnostic regimes across matched-budget world models on NVIDIA H200 with 95% bootstrap confidence bands. (a) Under i.i.d. stochastic background static, discrete `VQ-AR GPT` collapses (`1.7%–8.3%`), while continuous `FlowDiff-WM` unexpectedly matches `JEPA` via conditional-mean denoising at `11×` higher cost. (b) On deeper composite horizons (`H=3, 4`), `JEPA` overtakes both pixel diffusion (`+12.5` pts at `H=4`) and `VQ-AR` (`+32.5` pts) at `7.5×–19.6×` lower wall-clock latency. (c) Scaling JEPA's test-time beam width `1 → 24` boosts exact solve `45.0% → 96.2%` at nearly constant latency (`~29 ms`). (d) At real-world `384×384` resolution (`B=128`), our `321M` `V-JEPA 2` predictor (`40.4 ms`) runs `3.8×–23.9×` faster than 8-step and 50-step latent diffusion.*
 
 ### 2.1 Multi-Horizon Rollout Crossover (`H = 1..5`, 200 Unseen ARC-AGI Puzzles)
 
@@ -59,9 +59,9 @@ A common informal claim in the JEPA literature is that pixel-generative models i
 
 ## 3. Controlled Anti-Collapse Ablation & Failure Taxonomy
 
-![Controlled Anti-Collapse Ablation and Failure Taxonomy](../assets/card_bestpaper_ablations.png)
+![Controlled Anti-Collapse Ablation and Failure Taxonomy](../../assets/card_bestpaper_ablations.png)
 
-*Figure 2 (Print PDF: [fig2_anticollapse_ablation.pdf](../assets/figures/fig2_anticollapse_ablation.pdf)). (a) Leave-one-out ablation across 6 variants (identical 22k official `ARC-AGI` transitions, 2,400 steps, seed 42, 80 unseen evaluation puzzles, 95% CI). (b) Latent geometry health (`eRank` vs Counterfactual Sensitivity) cleanly separates healthy representations from low-rank collapse (`w/o EMA`, `eRank=4.1`) and scale shrinkage (`w/o VICReg+SIGReg`, `CF-Sens=2.18`). (c) Quantitative error taxonomy over 160 unseen `H=2..5` puzzles: `80%` (`20/25`) of JEPA failures are beam-pruning misses rather than world-model rollout drift.*
+*Figure 2 (Print PDF: [fig2_anticollapse_ablation.pdf](../../assets/figures/fig2_anticollapse_ablation.pdf)). (a) Leave-one-out ablation across 6 variants (identical 22k official `ARC-AGI` transitions, 2,400 steps, seed 42, 80 unseen evaluation puzzles, 95% CI). (b) Latent geometry health (`eRank` vs Counterfactual Sensitivity) cleanly separates healthy representations from low-rank collapse (`w/o EMA`, `eRank=4.1`) and scale shrinkage (`w/o VICReg+SIGReg`, `CF-Sens=2.18`). (c) Quantitative error taxonomy over 160 unseen `H=2..5` puzzles: `80%` (`20/25`) of JEPA failures are beam-pruning misses rather than world-model rollout drift.*
 
 ### 3.1 Leave-One-Out Anti-Collapse Ablation: Four Distinct Pathologies
 
@@ -93,9 +93,9 @@ To determine *why* JEPA fails on the remaining `15.6%` (`25 / 160`) of multi-hor
 
 ## 4. Brutally Fair Evaluation: JEPA's True Strengths vs. Concrete Weaknesses
 
-![Fair Paradigm Scorecard: Exact Strengths and Weaknesses Across All 6 Axes](../assets/card_fair_regime_scorecard.png)
+![Fair Paradigm Scorecard: Exact Strengths and Weaknesses Across All 6 Axes](../../assets/card_fair_regime_scorecard.png)
 
-*Figure 3 (Print PDF: [fig3_fair_regime_scorecard.pdf](../assets/figures/fig3_fair_regime_scorecard.pdf)). Normalized 6-axis scorecard with raw measured values printed in every cell. Standalone JEPA dominates parallel search throughput and deep-horizon planning efficiency, while Continuous Pixel Diffusion genuinely outperforms standalone JEPA on clean `64×64` symbolic digit precision (`2048 d=2`) and pixel PSNR, and `Qwen3.5-2B` dominates open-world English GUI semantics (`Mind2Web`). The `Qwen3.5 × JEPA` hybrid combines System-2 semantic breadth with System-1.5 physical verification.*
+*Figure 3 (Print PDF: [fig3_fair_regime_scorecard.pdf](../../assets/figures/fig3_fair_regime_scorecard.pdf)). Normalized 6-axis scorecard with raw measured values printed in every cell. Standalone JEPA dominates parallel search throughput and deep-horizon planning efficiency, while Continuous Pixel Diffusion genuinely outperforms standalone JEPA on clean `64×64` symbolic digit precision (`2048 d=2`) and pixel PSNR, and `Qwen3.5-2B` dominates open-world English GUI semantics (`Mind2Web`). The `Qwen3.5 × JEPA` hybrid combines System-2 semantic breadth with System-1.5 physical verification.*
 
 ### Where JEPA Genuinely Wins Today
 1. **Order-of-Magnitude Parallel Latent Search Throughput:** `3.25 ms` for `128` parallel `64px` rollouts (`39,385` rollouts/s — `19×–38×` faster than 4/8-step FlowDiff and `34×` faster than VQ-AR), and `40.4 ms` for `128` parallel `384×384` rollouts on a `321M` `V-JEPA 2` predictor (`3.8×–23.9×` faster than 8/50-step `384px` latent diffusion).
@@ -127,9 +127,9 @@ Rather than framing world models as a zero-sum battle (*JEPA vs. LLMs* or *JEPA 
 
 Guided directly by the failure taxonomy in Section 3.2 and the small-object regimes observed across interactive games, we evaluate two targeted algorithmic innovations plus three new closed-loop pixel games (`MiniCraft3D`, `Snake`, `Breakout`) built on our Universal Game & Minecraft SDK ([`MINECRAFT_AND_GAMES_SDK.md`](MINECRAFT_AND_GAMES_SDK.md)).
 
-![LatentLab v0.3 Innovations: LatentAStar-LTT, Regime Duality and 3D MiniCraft/Games](../assets/card_v03_innovations.png)
+![LatentLab v0.3 Innovations: LatentAStar-LTT, Regime Duality and 3D MiniCraft/Games](../../assets/card_v03_innovations.png)
 
-*Figure 4 (Print PDF: [fig4_v03_innovations.pdf](../assets/figures/fig4_v03_innovations.pdf)). (a) Zero-retraining `LatentAStar-LTT` lifts `ARC-AGI H=5` from `62.5% → 75.0%` (`+12.5` pts) at `80.5 ms` by collapsing `14.6%` redundant cycles/symmetries in latent space. (b) On dense-state `2048`, pure detached JEPA (`3,772`) outperforms task-grounded `JEPA-V` (`1,846`), and depth-4 expansion (`3,461`, peak `7,592`) maps the aleatoric stochastic branching horizon. (c) On sparse small-object games (`MiniCraft3D`, `Snake`, `Breakout`), `JEPA-V` resolves small-object blindness, yielding `4.1×`–`23×` closed-loop gains over detached `v0.2` JEPA.*
+*Figure 4 (Print PDF: [fig4_v03_innovations.pdf](../../assets/figures/fig4_v03_innovations.pdf)). (a) Zero-retraining `LatentAStar-LTT` lifts `ARC-AGI H=5` from `62.5% → 75.0%` (`+12.5` pts) at `80.5 ms` by collapsing `14.6%` redundant cycles/symmetries in latent space. (b) On dense-state `2048`, pure detached JEPA (`3,772`) outperforms task-grounded `JEPA-V` (`1,846`), and depth-4 expansion (`3,461`, peak `7,592`) maps the aleatoric stochastic branching horizon. (c) On sparse small-object games (`MiniCraft3D`, `Snake`, `Breakout`), `JEPA-V` resolves small-object blindness, yielding `4.1×`–`23×` closed-loop gains over detached `v0.2` JEPA.*
 
 | Benchmark (`4× H200`, Unseen Episodes) | Random | `v0.2` Detached JEPA | **`v0.3` Innovation (`LTT-A*` / `JEPA-V`)** | Speed |
 | :--- | :---: | :---: | :---: | :---: |
