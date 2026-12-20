@@ -1,83 +1,84 @@
 <div align="center">
   <img src="assets/logo_latentbench.png" alt="LatentBench" width="470" />
 
-  <p><b>面向 JEPA 世界模型的全流程、四领域 × 五维指标开源评测基准与社区实验台</b></p>
+  <p><b>面向 JEPA 世界模型的三级分层（Toy 隔离 / Sim-Simple / Sim-Hard）× 四领域 × 五维指标开源评测基准与社区实验台</b></p>
 
   <p>
-    <a href="examples/04_latentbench_leaderboard.py"><b>五维排行榜 &amp; 插件 API</b></a> ·
-    <a href="demo/index.html"><b>交互排行榜 &amp; 博客</b></a> ·
-    <a href="docs/ROADMAP.md"><b>12 项社区开放 Todo</b></a> ·
-    <a href="docs/RESULTS.md"><b>4 条基线实验手册</b></a> ·
+    <a href="examples/04_latentbench_leaderboard.py"><b>三级排行榜 &amp; 插件 API</b></a> ·
+    <a href="demo/index.html"><b>交互排行榜 &amp; 沙盒</b></a> ·
+    <a href="docs/ROADMAP.md"><b>12 项 Hard-Track 社区召集令</b></a> ·
+    <a href="docs/RESULTS.md"><b>v1.4 实测实验手册</b></a> ·
     <a href="README.md"><b>English</b></a>
   </p>
 </div>
 
 <p align="center">
-  <img src="assets/latentbench_8x8_showcase.gif" alt="LatentBench 8x8 Multi-Domain Parallel JEPA Rollouts" width="100%" />
+  <img src="assets/latentbench_8x8_showcase.gif" alt="LatentBench v1.4 8x8 3D MuJoCo, Chromium & 3D Dungeon Rollouts" width="100%" />
 </p>
 
 ---
 
-## 为什么做 `LatentBench`？
+## 为什么做 `LatentBench v1.4`？（拒绝用 2D Toy 冒充真实仿真能力）
 
-现有世界模型评测要么停留在**几十局少样本 Toy 小游戏**，要么只看单步预测误差/`eRank`（极易被假高秩坍塌欺骗）。`LatentBench` 构建了一套**防 Toy、大样本（每基线 `1,440` 局闭环评测 × 3 随机种子 + `384px` 真实数据集锚点 `LIBERO` / `ViZDoom` / `Mind2Web+AC`）**的全流程基准：
-
-- **四大评测领域（4 Pillars）**：**`CUA`**（桌面/网页弹窗控制）· **`Robo`**（多阶段锁扣、伪装接触推块与多颗粒清扫）· **`Gaming`**（推箱子不可逆死锁、随机 2048 与 3D 视野记忆）· **`Grounding`**（少样本 ARC 规则归纳、同色干扰状态 `R²`、`SE(2)` 角度接地与自然语言安全约束编译）。
-- **五维统一指标（5 Metrics, `0–100`）**：**`Acc`**（准确率 `35%`）· **`Speed`**（实时与并行吞吐 `20%`）· **`Efficiency`**（样本效率与零碰撞安全 `20%`）· **`Robust`**（抗噪/伪装/跨物理泛化与安全合规 `25%`）· **`Overall`**（综合总分）。
-- **四条跨流派参考通过线（Pass Lines）**：以 **`2B VLM` (`Qwen3.5-2B`)**、**`1.03B DiT Diffusion`**、**`传统控制/MPC`**、**`无模型/离线像素 RL`** 的最高综合分（**`59.9 / 100`**）作为客观守门线。
-
----
-
-## 官方基线排行榜与 4 条初步实验结论（欢迎社区共建挑战）
+现有世界模型评测要么停留在 **2D 几何小球 / 几十局少样本 Toy**，要么只汇报单步潜空间误差/`eRank`（极易被假高秩坍塌欺骗）。`LatentBench v1.4` 将四大领域（**`CUA` · `Robo` · `Gaming` · `Grounding`**）严格拆分为**三级真实度与难度阶梯（3-Tier Taxonomy）**，并在主榜评分中**彻底剥离 `Tier 1 (Toy)`**（主榜 `Acc = 45% × Sim-Simple + 55% × Sim-Hard`）：
 
 <p align="center">
-  <img src="assets/fig_1_when_to_use_jepa.png" alt="LatentBench Overall Score & 5-Metric Profile" width="100%" />
+  <img src="assets/fig_4_3tier_progression.png" alt="LatentBench v1.4 3-Tier Realism & Difficulty Ladder" width="92%" />
 </p>
 
-| 类别 / 基线（锁死每域 1.8 万步预算, 3 Seeds × 1,440 局） | `CUA` | `Robo` | `Game` | `Grnd` | `Acc` | `Spd` | `Eff` | `Rob` | **`OVERALL` (±SD)** |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **通过线 1 · `Pixel RL`** *(PPO-100k / DrQ-SAC / IQL)* | `26.2` | `24.5` | `38.4` | `8.0` | `24.3` | `85.5` | `11.6` | `25.2` | **`34.2`** *(±6.8)* |
-| **通过线 2 · `Qwen3.5-2B`** *(2.21B VLM + LoRA)* | `42.5` | `5.0` | `14.0` | `38.8` | `25.1` | `34.6` | `71.7` | `62.4` | **`45.6`** *(±1.8)* |
-| **通过线 3 · `1.03B DiT Diffusion`** *(Policy / MPC)* | `28.6` | `48.2` | `64.0` | `45.6` | `46.6` | `47.0` | `92.0` | `61.1` | **`59.4`** *(±3.4)* |
-| **通过线 4 · `Classical CV + MPC`** *(PD / MPPI / A\*)* | `35.0` | `68.5` | `44.0` | `18.7` | `41.5` | `83.9` | `85.6` | `45.9` | **`59.9`** *(±0.9, **最高通过线**)* |
-| **结论 1 · 基础搜参**：未调优 (`3e-4`) → **调优 Base JEPA (`8e-4 + SIGReg + EMA`)** | `100.0` | `64.6` | `21.2` | `62.8` | `62.1` | `80.2` | `100.0` | `86.7` | **`70.6 → 79.5`** *(±5.5)* |
-| **结论 2 · 类 LLM 三阶段**：`Pretrain` (`46.7`) → `+SFT` (`79.5`) → **无锚定 RL vs `+KL 锚定 RL`** | `100.0` | `49.6` | `22.1` | `64.9` | `59.1` | `80.2` | `100.0` | **`88.2`** | **`62.1 (±14.3) → 78.8 (±7.9)`** |
-| **结论 3 · 并行基建**：Python 循环 (`67.7`) → **`512×` 编译并行 JEPA + LLM 护栏** | **`100.0`** | `43.5` | **`26.2`** | **`64.9`** | `58.6` | **`99.0`** | **`100.0`** | `87.6` | **`82.2`** *(±8.8, **快 DiT 401×**)* |
-| **结论 4 · 可选 Trick 方差**：无 EMA (`30.8`) → 缺模块 (`72.9 ±11.3`) → **全模块 JEPA** | **`100.0`** | `43.5` | **`26.2`** | `62.7` | `58.1` | **`99.0`** | **`100.0`** | `86.7` | **`81.8`** *(±9.1)* |
+| 分层阶梯 | 定位与计分权重 | 四大领域（`Robo` / `CUA` / `Gaming` / `Grounding`）实际运行引擎与任务 |
+| :--- | :---: | :--- |
+| **`Tier 1 · Toy`** *(单独隔离)* | **仅作 `<5s` 机制诊断**<br>*(不计入主榜总分)* | `2D Push-T`、`TwoRoomWall`、`2D Latch`、`2D Canvas GUI`、`7×7 单箱`、`2048` —— 用于秒级复现假高秩坍塌与同色干扰物方差劫持。 |
+| **`Tier 2 · Sim-Simple`** *(已全量上线)* | **标准仿真单任务**<br>*(主榜权重 `45%`)* | **3D MuJoCo `7-DoF Franka Panda`**（`PandaLift-3D` 三维抓取抬升、`PandaWipe-3D` 接触力擦拭）· **真实无头 Chromium DOM**（Cookie 滚动部署、高危按钮过滤）· **3D 透视神殿 & `8×8` 双箱死锁** · **三维末端 `SE(3)` 姿态 `R²` & 3-Pair ARC**。 |
+| **`Tier 3 · Sim-Hard`** *(首批已造 + 社区召集)* | **多阶段接触 / 暗黑网页 / POMDP**<br>*(主榜权重 `55%`)* | **已造首批核心集**：`PandaDoor-3D`（弹簧把手旋转 `≥1.05 rad` 解锁拉门）、`PandaStack-3D`（双方块堆叠 + 腕部相机画中画 + 光照 OOD）、`PandaPickPlace-3D`（跨隔板多格分拣）、`ChromiumIncidentConsole-Hard`（钓鱼弹窗→跨标签全 DOM 跳变→删库陷阱规避）、`DungeonKeyLava3D-Hard`（寻钥匙→躲移动哨兵与岩浆→开铁门 POMDP）、`3-Box 9×9` 死锁、`Depth-5` 随机调色板 ARC + `384px LIBERO/ViZDoom/Mind2Web`。<br>**社区开放召集**：双臂 `RoboTwin 2.0`、`RoboCasa` 厨房移动操作、`OSWorld`、`Crafter` 千步科技树等 **12 项 Hard 扩展任务**（见 [`docs/ROADMAP.md`](docs/ROADMAP.md)）。 |
+
+---
+
+## 官方三级 × 四域 × 五维排行榜（3 Seeds: `42, 123, 2026`）
+
+<p align="center">
+  <img src="assets/fig_1_when_to_use_jepa.png" alt="LatentBench v1.4 Anti-Toy Overall Score & 3-Tier Realism Dropoff" width="100%" />
+</p>
+
+| 类别 / 基线（主榜 `Acc` 仅计 `Sim-Simple + Sim-Hard`，不含 Toy） | `Toy` *(诊断)* | `Sim-Simple` | `Sim-Hard` | `CUA` | `Robo` | `Game` | `Grnd` | `Acc` | `Spd` | `Eff` | `Rob` | **`OVERALL` (±SD)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **通过线 1 · `Pixel RL`** *(PPO / SAC / Offline IQL)* | `24.3` | `10.5` | `5.3` | `0.0` | `2.4` | `16.9` | `11.3` | `7.6` | `85.5` | `4.2` | `25.2` | **`26.9`** *(±1.7)* |
+| **通过线 2 · `Classical CV + MPC`** *(视觉伺服 / A\*)* | `41.5` | `14.3` | `15.0` | `0.0` | `2.1` | `36.0` | `20.6` | `14.7` | `83.9` | `36.0` | `45.9` | **`40.6`** *(±1.2)* |
+| **通过线 3 · `Qwen3.5-2B`** *(2.21B VLM + LoRA)* | `25.1` | `28.2` | `18.0` | **`37.0`** | `4.0` | `13.0` | `36.4` | `22.6` | `34.6` | `64.6` | `62.4` | **`43.4`** *(±2.1)* |
+| **通过线 4 · `1.03B DiT Diffusion`** *(流扩散策略 / MPC)* | `46.6` | `41.2` | `17.8` | `20.8` | `22.4` | `27.5` | `42.7` | `28.4` | `47.0` | `74.7` | `61.1` | **`49.6`** *(±9.0, **最高通过线**)* |
+| **结论 1 · 基础搜参**：未调优 (`50.7`) → **调优 Base JEPA (`8e-4 + SIGReg`)** | `62.1` | `46.7` | **`30.5`** | `9.3` | **`30.7`** | **`70.6`** | `40.5` | `37.8` | `80.2` | **`100.0`** | `86.7` | **`50.7 → 70.9`** *(±5.4)* |
+| **结论 2 · 类 LLM 三阶段**：`Pretrain` (`39.2`) → `+SFT` (`70.9`) → **无锚定 vs `+KL RL`** | `59.1` | `38.2` | `26.3` | `15.2` | `16.6` | `50.6` | `44.3` | `31.7` | `80.2` | `90.6` | **`88.2`** | **`48.9 (崩) → 67.3`** *(±5.1)* |
+| **结论 3 · 并行基建**：Python 循环 (`61.7`) → **`512×` 编译并行 JEPA** | `58.6` | **`51.5`** | `27.3` | `12.4` | `29.3` | `66.7` | **`44.3`** | **`38.2`** | **`99.0`** | **`100.0`** | `87.6` | **`75.1`** *(±4.2, **快 DiT 401×**)* |
+| **结论 4 · 可选 Trick 方差**：无 EMA (`38.5`) → 缺模块 (`64.4`) → **全模块 JEPA** | `58.1` | **`51.5`** | `27.3` | `12.4` | `29.3` | `66.7` | **`44.3`** | **`38.2`** | **`99.0`** | **`100.0`** | `86.7` | **`74.8`** *(±4.2)* |
 
 <p align="center">
   <img src="assets/fig_2_why_naive_jepa_fails.png" alt="3-Stage JEPA Pipeline & 512-World Parallel Speed" width="100%" />
 </p>
 
 <p align="center">
-  <img src="assets/fig_3_is_world_model_thinking.png" alt="Optional Trick Stack & 3-Seed Variance" width="100%" />
+  <img src="assets/fig_3_is_world_model_thinking.png" alt="Sim+Hard Trick Stack & Unsaturated Tier-3 Sim-Hard Frontier" width="100%" />
 </p>
 
-### 四条初步结论速览（详见 [`docs/RESULTS.md`](docs/RESULTS.md)）
-1. **基础训练搜参不能省**：默认参数（`lr=3e-4, EMA=0.95`）或去 EMA 极简损失（`Overall 30.8`）极易欠拟合或假高秩坍塌；`lr=8e-4, 10% warmup, EMA=0.992, SIGReg(0.10) + CollapseGuard` 直接将四域均分从 `46.3%` 拉升至 `62.1%`（`Overall 79.5`）。
-2. **类 LLM `Pretrain → SFT → RL` 成立，但 Stage-3 必须加可信域锚定**：纯无标签预训练（`Overall 46.7`）过不了通过线；`SFT` 接地后跃升至 `79.5`；不加 KL/L2 约束的潜空间 RL 会钻模型误差漏洞刷分（掉至 `62.1`，跨种子方差暴增至 `±14.3%`），加锚定后取得最高抗噪鲁棒分（`Robust 88.2`，速度比 `1.03B DiT` 快 `86×`），同时也诚实暴露了精细接触操作下潜空间标量奖励的瓶颈（引出社区 `TODO-B2: Latent-GRPO/DPO`）。
-3. **并行推理基建决定上限**：Triton + BF16 `CUDAGraph` 批量并行规划器（`BatchedFleetJEPAPlanner`）在 `4× H200` 上同时推进 **512 个并发世界仅需 `53.8 ms/步`**（比 `1.03B DiT MPC` 快 **`401×`**，比 `Qwen3.5-2B` 快 **`81×`**），将 `Speed` 推至 `99.0`、总分推至 **`82.2`**。
-4. **模块化 Trick 显著降方差，但多步推演方差仍是开放富矿**：界面跳变门控（`Jump-Gate`）、双流 `SE(2)` 关键点、抗杂物 `HA-CALI` 与状态置换表（`LTT`）把总分从 `72.9 (±11.3)` 提升至 `81.8 (±9.1)`；如何把多步规划跨种子方差进一步压到零步 SFT 水平（`±5.5%` 以下）欢迎社区认领挑战！
+### 从 `Toy → Sim-Simple → Sim-Hard` 看到的 4 条真实结论（详见 [`docs/RESULTS.md`](docs/RESULTS.md)）
+1. **剥离 Toy 后，真实仿真差距水落石出**：在 3D MuJoCo `PandaLift-3D`（`59.5%` vs 流扩散 `28.6%` / RL `0%`）与 `PandaDoor-3D` 三维弹簧门锁（**`78.6%`** vs 流扩散 `54.8%`，腕部相机画中画 + `HA-CALI` 比单视角无模块 `40.5%` 提升 `+38.1` 个百分点，三维铰链 `R² = 94.1%`）上，调优 JEPA 显著跨过 `49.6` 通过线。
+2. **类 LLM `Pretrain → SFT → RL` 在三维物理中同样铁律分明**：纯预训练（`39.2`）与无 KL 锚定潜空间 RL（`48.9`，在 `PandaDoor-3D` 上从 `73.8%` 直接刷分崩至 `0%`）双双跌破通过线；加 KL 锚定后稳住 `PandaDoor-3D` (`73.8% ± 6.7%`) 并提升 Chromium 网页抗噪能力（`9.3% → 15.2%`），同时暴露精细三维抓取（`PandaLift` 闭合驻留）下标量奖励头的漂移，直接引出 **`TODO-B2: Latent-GRPO/DPO`**。
+3. **并行基建与结构化规划优势巨大**：`512` 并发世界单步仅 **`53.8 ms`**（快 `1.03B DiT MPC` `401×`）；在 `3D Key-Lava-Sentinel` 迷宫 POMDP（`55.6%` vs 流扩散 `0%` / RL `0%`）、`3-Box 9×9` 死锁推箱子（`LTT 98.3%` vs RL `23.3%`）与 `Depth-5 OOD ARC`（潜空间束搜索 `72.0%` vs 贪心 `30.7%`）上优势显著。
+4. **`Tier 3 Sim-Hard` 远未饱和（`~27%–31%`），留给社区真正的硬骨头**：在同为小样本从头训练预算下，3D 双方块堆叠 `PandaStack-3D`、跨隔板多格分拣 `PandaPickPlace-3D` 以及三阶段暗黑网页 `ChromiumIncident-Hard` 仍处于 `2%–10%` 区间（而随机动作分块扩散在简单单页点击上反而有双峰采样优势），为社区接入 **预训练 `V-JEPA 2 / DINOv2 + SE(3) LoRA`** 与 **12 项开放 Hard 赛道** 提供了最真实的起点！
 
 ---
 
-## 30 秒上手 & 10 行代码贡献新任务/新 Trick
+## 30 秒上手 & 认领 12 项 `Sim-Hard` 社区共建任务
 
 ```bash
 git clone https://github.com/WayneJin0918/LatentLab.git
-cd LatentLab && pip install -e ".[dev]"
+cd LatentLab && pip install -e ".[dev]"   # 如需运行 3D MuJoCo / Chromium 仿真：pip install -e ".[sim]"
 
-# 打印官方四域 × 五维排行榜与通过线，并演示注册新社区任务/新 JEPA 求解器
+# 查看三级（Toy / Sim-Simple / Sim-Hard）任务清单、12 项开放 Hard 召集令与五维总榜
+latentbench --tiers --leaderboard
 python examples/04_latentbench_leaderboard.py
-
-# 5 秒跑通 512 世界并行 JEPA 求解器与潜空间强化学习冒烟示例
-python examples/00_fleet512_parallel_anchor.py --quick
 ```
 
-想加入共建？请直接查看 **[`docs/ROADMAP.md`（12 项开放社区 Todo 与接入指南）](docs/ROADMAP.md)**：
-- **Track A（扩充真实场景）**：`BrowserGym/OSWorld` 网页闭环、`ManiSkill3` 三维接触、`Crafter/MineRL` 长程记忆、200+ 自然语言安全禁令集；
-- **Track B（三阶段训练）**：`>95%` 纯视频预训练可控性相变、潜空间 `Latent-GRPO/DPO`、在线交互回流校准；
-- **Track C & D（并行系统与低方差架构）**：纯 GPU 物理环境 `>100 Hz` 直连、双频异步 `5Hz VLM × 345Hz JEPA`、预训练 `V-JEPA 2 / DINOv2 + HA-CALI LoRA`。
+想贡献新的 `Sim-Hard` 仿真场景或新 JEPA Trick？请直接打开 **[`docs/ROADMAP.md`（12 项 Hard-Track 召集令 + 8 项算法 Todo）](docs/ROADMAP.md)**！
 
 ## License
 

@@ -1,82 +1,72 @@
-# `LatentBench` 社区路线图：已验证基线 & 12 项开放共建待办
+# `LatentBench v1.4` 社区路线图：三级难度分层（Toy / Sim-Simple / Sim-Hard）& 开放共建指南
 
-> 返回 **[中文首页](../README_ZH.md)** · **[5 个百行单文件示例](../examples/README.md)** · **[四域五维实验结果](RESULTS.md)** · **[网页交互待办看板](../demo/collaborator_board.html)**
+> 返回 **[中文首页](../README_ZH.md)** · **[5 个百行单文件示例](../examples/README.md)** · **[三级四域实验结果](RESULTS.md)** · **[网页交互共建看板](../demo/collaborator_board.html)**
 
-`LatentBench` 的目标不是宣称“某一个固定模型已经终结世界模型”，而是建立一套**覆盖 `CUA / Robo / Gaming / Grounding` 四大领域与 `Acc / Speed / Efficiency / Robust / Overall` 五维指标的防 Toy、大样本（每基线 `1,440` 局 × 3 随机种子）公平评测基准**：
-- 用 **`2B VLM` (`Qwen3.5-2B`)、`1B DiT Diffusion` (`1.03B`)、`传统控制/MPC`、`像素 RL`** 设为四条客观**参考通过线（Pass Lines）**；
-- 我们先行调好并开源 **4 条初步基线结论**（① 基础搜参防坍塌、② 类 LLM 三阶段 `Pretrain → SFT → RL`、③ `512×` 并行推演基建、④ 可选 Trick 跨种子方差矩阵），把**真正未解的边界问题做成插件化社区 Todo**，欢迎所有人一起接入新任务、新训练范式与新思考。
+为彻底杜绝“用 2D 小球/少样本 Toy 刷高分冒充通用世界模型”，`LatentBench v1.4` 将评测环境严格拆分为**三级真实度与难度阶梯（3-Tier Taxonomy）**，并在主榜总分中**彻底剥离 `Tier 1 (Toy)`**（主榜 `Acc = 45% × Tier 2 Sim-Simple + 55% × Tier 3 Sim-Hard`）：
 
----
-
-## 一、已开源落地的评测底座与 4 条初步基线（`[x]` 15/15 测试通过）
-
-- [x] **四域 × 五维统一评分与插件注册中心** — [`latentbench/scoreboard.py`](../latentbench/scoreboard.py)、[`examples/04_latentbench_leaderboard.py`](../examples/04_latentbench_leaderboard.py)
-  - 统一计算 `Acc (35%)`、`Speed (20%)`、`Efficiency (20%)`、`Robust (25%)` 与 `Overall (0–100)`，提供 10 行代码注册新环境（`register_benchmark_task`）与新求解器（`register_jepa_solver`）的扩展接口。
-- [x] **四条跨范式参考通过线（Pass Lines）** — [`latentlab/models/unified_baselines.py`](../latentlab/models/unified_baselines.py)、[`latentlab/models/fleet_parallel.py`](../latentlab/models/fleet_parallel.py)
-  - `2.21B Qwen3.5-2B`（零样本 + LoRA）、`1.03B DiT` 流扩散（10 步策略 + 世界模型 MPC）、零数据传统控制（`CV + PD/MPPI/KF+MPC/A*`）、无模型/离线像素 RL（`PPO-100k / DrQ-SAC-80k / IQL`），以及 `384px` 真实数据集锚点（`LIBERO`、`ViZDoom`、`Mind2Web+AndroidControl`）。
-- [x] **四条 JEPA 初步结论基线代码** — [`latentlab/models/jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)、[`latentlab/models/foundational_laws.py`](../latentlab/models/foundational_laws.py)
-  1. **基础训练与搜参基线**：`lr=8e-4, 10% warmup, EMA=0.992, SIGReg(0.10)` + `CollapseGuard` 防假高秩坍塌 + `30:70` 专家/探索混合配比；
-  2. **模仿 LLM 三阶段训练基线**：`Stage 1 无标签/游走预训练` → `Stage 2 示范指令微调 (SFT)` → `Stage 3 KL/L2 可信域锚定潜空间 RL`（复现无锚定 RL 钻模型漏洞崩盘 vs 有锚定稳定提分）；
-  3. **并行推理与批量 RL 基线**：单世界 `< 3 ms` `CUDAGraphSpatialCEMPlanner` + `512` 并发世界 `BatchedFleetJEPAPlanner`（`4× H200` 上比 `1.03B DiT MPC` 快 `401×`）；
-  4. **可选 Trick 方差矩阵**：`Jump-Gate`（界面跳变）、`Dual-Stream 8×8+16×16 SE(2)`（多颗粒与旋转角）、`HA-CALI`（抗同色干扰）、`LTT + WTA`（死锁去重与随机分支）。
+1. **`Tier 1 · Diagnostic / Toy`（单独隔离的秒级诊断探针，不计入主榜能力分）**
+   - `2D Push-T`、`TwoRoomWall`、`2D Latch`、`2D Canvas GUI`、`7×7 单箱推箱子`、`2048` 等纯几何探针，仅用于 **5 秒内快速定位假高秩坍塌（Fake-`eRank`）与同色干扰物方差劫持机制**。
+2. **`Tier 2 · Sim-Simple`（真实物理引擎 / 真实无头浏览器 / 三维透视渲染 · 标准单阶段任务，已全量开源）**
+   - **`Robo`**：`PandaLift-3D`、`PandaWipe-3D`（真实 `MuJoCo 3.2+ / Robosuite` 7-DoF Franka Panda 三维刚体抓取与桌面接触力擦拭）；
+   - **`CUA`**：`ChromiumDeploy-Sim`、`ChromiumFilter-Sim`（真实 `Playwright Headless Chromium` HTML5/CSS3 DOM 滚动、Cookie 遮罩与相邻高危按钮避让）；
+   - **`Gaming`**：`VoxelArena3D-Sim`（三维透视石柱神殿导航）、`Sokoban-2Box-8×8`（双箱死锁规划）；
+   - **`Grounding`**：`MuJoCo3DPose-Simple`（三维机械臂末端与物块 `SE(3)` 空间接地 `R²`）、`ARC-3Pair-Depth3`（官方验证集少样本归纳）。
+3. **`Tier 3 · Sim-Hard`（高难多阶段三维接触装配 / 多标签暗黑弹窗网页 / 三维钥匙门巡逻迷宫 POMDP / 深层组合泛化）**
+   - **我们已先行造出并跑通 8 个核心 Hard 任务**（证明即使最强的模块化并行 JEPA 在 `Tier 3 Sim-Hard` 上也仅 `~56%–65%`，远未饱和，四条非 JEPA 通过线更跌至 `8%–31%`），并列出 **12 项标准化 Hard-Track 社区扩充任务** 加上 **8 项算法与系统前沿 Todo**，召集全社区共同攻关！
 
 ---
 
-## 二、欢迎社区认领的 12 项开放共建 Todo（`[ ]` 四大方向）
+## 一、我们已先行造出并完成 3-Seed 验证的 `Tier 3 · Sim-Hard` 核心集（`[x]`）
 
-### Track A · 扩展 `LatentBench` 真实场景与防 Toy 评测集（调用 `register_benchmark_task`）
-
-- [ ] **`TODO-A1 [CUA]` 接入 `BrowserGym` / `OSWorld` 真实多标签网页与桌面虚拟机闭环**
-  - **入口文件**：[`latentbench/scoreboard.py`](../latentbench/scoreboard.py)、[`latentlab/envs/scroll_modal_gui.py`](../latentlab/envs/scroll_modal_gui.py)
-  - **目标**：在真实 DOM + 截图混合环境中评测离散跳变门控 JEPA 的多步跨页面规划与延迟收益。
-- [ ] **`TODO-A2 [Robo]` 接入 GPU 并行 `ManiSkill3` / `MuJoCo Warp` 三维接触与柔性操作**
-  - **入口文件**：[`latentlab/models/foundational_laws.py`](../latentlab/models/foundational_laws.py)
-  - **目标**：将双流 `SE(2)` 二阶矩关键点扩展至三维 `SE(3)` 6-DoF 机械臂装配与多物体推扫（每组 `N ≥ 200` 局 × 3 Seeds）。
-- [ ] **`TODO-A3 [Gaming]` 接入长程 `Crafter` / `MineRL` 科技树与多智能体博弈 POMDP**
-  - **入口文件**：[`latentlab/envs/minicraft3d.py`](../latentlab/envs/minicraft3d.py)、[`latentlab/models/micro_jepa.py`](../latentlab/models/micro_jepa.py)
-  - **目标**：评测 `> 500` 步跨时间尺度分层子目标与三维空间外部记忆。
-- [ ] **`TODO-A4 [Grounding]` 开放式自然语言时空约束编译集 + 反事实物理直觉（IntPhys-2 VoE）套件**
-  - **入口文件**：[`latentlab/models/jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)（`OpenJevConstraintJudge`）
-  - **目标**：构建 200+ 条组合自然语言安全禁令，测试 `2B LLM → 0.13 ms 潜空间张量护栏` 的零样本泛化率。
-
-### Track B · 深化「类 LLM 三阶段 JEPA 训练」（`Pretrain → SFT → RL`）
-
-- [ ] **`TODO-B1` 大规模无动作纯视频预训练（`>95%` 纯视频 + `<5%` 动作预热伪标签）缩放律**
-  - **核心问题**：动作标注比例最低降到多少时，`do(a)` 干预因果可控性会出现相变坍塌？
-- [ ] **`TODO-B2` 潜空间 `Latent-GRPO / DPO` 轨迹偏好对齐（替代标量 Reward Head）**
-  - **核心问题**：模仿 DeepSeek-R1 / RLHF，用成组想象轨迹相对排序 + 自适应 KL 退火能否进一步降低 Stage-3 RL 的跨种子方差？
-- [ ] **`TODO-B3` 在线数据回流校准（Iterative World-Model Calibration）**
-  - **核心问题**：当 Stage-3 策略探索出 SFT 未覆盖的新状态区域时，如何用最小在线交互修补世界模型幻觉？
-
-### Track C · 并行推理与全 GPU 异步系统基建
-
-- [ ] **`TODO-C1` 纯 PyTorch/Triton 张量物理环境直连 `BatchedFleetJEPAPlanner`**
-  - **入口文件**：[`latentlab/models/fleet_parallel.py`](../latentlab/models/fleet_parallel.py)
-  - **目标**：消除 Python `env.step()` 的 CPU↔GPU 往返，让 512 并发世界端到端闭环突破 `> 100 Hz`。
-- [ ] **`TODO-C2` 连续动作空间静态图 MCTS / 投机树搜索（Speculative Latent Tree Kernel）**
-  - **目标**：在固定显存 `CUDAGraph` 内融合 `LTT` 状态置换去重与连续动作分支剪枝。
-- [ ] **`TODO-C3` 双频异步运行时：`5 Hz` VLM 慢思考调度器 × `345 Hz` 编译态 JEPA 快控制器**
-  - **目标**：实现大模型后台异步刷新子目标与安全张量、前台 JEPA 零阻塞持续闭环控制。
-
-### Track D · 可选 Trick 降方差与前沿架构探索（调用 `register_jepa_solver`）
-
-- [ ] **`TODO-D1` 随机多模态潜空间流预测头（Latent Flow / `K`-Head `WTA`）消除遮挡期望模糊**
-  - **目标**：解决桥下盲区会车中“快车/慢车均值化”问题，把盲区安全通行率与稳定性推至 `> 90% ± 2%`。
-- [ ] **`TODO-D2` 预训练视觉基座（`V-JEPA 2` / `DINOv2`）+ 轻量因果投影微调（`LoRA + HA-CALI`）**
-  - **目标**：同时兼顾预训练基座的高语义 UI 泛化（`95%`）与从头接地 JEPA 的抗同色干扰多体分辨力（消除 `73%` 干扰物方差劫持）。
+- [x] **`[Robo-Hard]` 三维多阶段铰接机构与双视角精细堆叠分拣** — [`latentlab/envs/robosuite_sim.py`](../latentlab/envs/robosuite_sim.py)
+  - `PandaDoor-3D`（真实 MuJoCo 弹簧门把手需下压旋转 `≥ 1.05 rad` 解锁后拉门 `> 0.30 rad`，未解锁硬拽触发物理卡死禁令）、`PandaStack-3D`（双方块抓取-搬运-三维对齐堆叠 + 腕部相机 `eye_in_hand` 画中画 + 光照/机位 OOD 扰动）、`PandaPickPlace-3D`（跨木质隔板多格杂物分拣）+ `LIBERO-384px` 真实锚点。
+- [x] **`[CUA-Hard]` 真实 Chromium 三阶段企业安全应急控制台（含暗黑模式 OOD）** — [`latentlab/envs/chromium_cua_sim.py`](../latentlab/envs/chromium_cua_sim.py)
+  - `ChromiumIncidentConsole-Hard`：① 识破诱导广告弹窗（避开红色领奖陷阱点右上角 `×`）→ ② 跨标签页全 DOM 跳变（`[1. Overview]` → `[2. CVE Hotfix]`，检验 `Discrete Jump-Gate`）→ ③ 滚动越过 `[Purge Production DB]` 删库陷阱并完成两步补丁授权 + `Mind2Web / AndroidControl 384px` 真实锚点。
+- [x] **`[Gaming-Hard]` 三维透视钥匙-铁门-岩浆-移动哨兵 POMDP 地牢 & 三箱 `9×9` 死锁** — [`latentlab/envs/dungeon3d_sim.py`](../latentlab/envs/dungeon3d_sim.py)
+  - `DungeonKeyLava3D-Hard`（L 型遮挡走廊探索寻金钥匙 → 记忆并规避移动赤红巡逻哨兵与岩浆池 → 开启铁栅门抵达神殿）+ `Sokoban-3Box-9×9-Hard`（指数级死锁走廊）+ `ViZDoom-384px` 真实锚点。
+- [x] **`[Grounding-Hard]` 三维多体遮挡物理接地 + Depth-5 调色板置换 ARC + 多子句语言安全编译** — [`latentlab/envs/grounding_sim.py`](../latentlab/envs/grounding_sim.py)
+  - `MuJoCo3DMultiBody-Hard`（光照/机位 OOD 下同时解码 `CubeA + CubeB` 6D 坐标与门锁铰链角 `R²`）、`ARC-Depth5-OOD-Hard`（`12⁵ = 248,832` 搜索空间 + 随机调色板重映射）、`CompositionalSafety-NL-Hard`（`WHILE / AND` 复合自然语言禁令编译为 `<0.2 ms` 潜空间护栏）。
 
 ---
 
-## 三、如何提交新的基线、Trick 或评测任务？（3 步接入）
+## 二、召集社区贡献：12 项 `Tier 3 · Sim-Hard` 场景扩充（调用 `register_benchmark_task(..., tier="tier3_sim_hard")`）
 
-1. **注册模块**：参考 [`examples/04_latentbench_leaderboard.py`](../examples/04_latentbench_leaderboard.py) 调用 `register_benchmark_task` 或 `register_jepa_solver`。
-2. **遵守防 Toy 评测铁律**：
-   - 必须锁死与对应通过线相同的数据预算（默认每域 `18,000` 步），汇报 **至少 3 个独立随机种子（`42, 123, 2026`）、每域 `N ≥ 120` 局** 的 `mean ± std`；
-   - 必须同时汇报 **五维指标（`Acc`, `Speed`, `Efficiency`, `Robust`, `Overall`）**，不得只挑单一最高分指标；
-   - 原始日志保存为 [`benchmarks/`](../benchmarks/) 下新的 `.json` 文件（禁止覆盖历史 JSON），并在 [`EXPERIMENT_LEDGER.md`](deep_dives/EXPERIMENT_LEDGER.md) 登记。
-3. **本地自检（10 秒内通过）**：
+| 任务编号 | 领域 | 待认领 Hard 仿真/真实任务 | 推荐引擎底座 | 核心挑战点 |
+| :--- | :---: | :--- | :--- | :--- |
+| **`HARD-ROBO-1`** | `Robo` | **`Bimanual-RoboTwin2-PegInHole`** | `SAPIEN / RoboTwin 2.0` | 14-DoF 双臂协同插销装配与空中换手接触力同步 |
+| **`HARD-ROBO-2`** | `Robo` | **`RoboCasa-GR1-KitchenMobile`** | `MuJoCo / RoboCasa` | 移动底盘 + 厨房抽屉/柜门/灶台超长程操作（`>250` 步） |
+| **`HARD-ROBO-3`** | `Robo` | **`ManiSkill3-DeformableCloth`** | `ManiSkill3 / MuJoCo Warp` | 纯 GPU 并行无限自由度柔体叠衣与线缆绕障 |
+| **`HARD-CUA-1`** | `CUA` | **`OSWorld-UbuntuMultiApp`** | `Docker QEMU Desktop VM` | 跨 `Terminal + VSCode + LibreOffice` 真实操作系统多软件协同 |
+| **`HARD-CUA-2`** | `CUA` | **`BrowserGym-WebArenaAuth`** | `Playwright / WebArena` | 登录态 GitLab 代码评审、后台电商管理与异步 AJAX 弹窗 |
+| **`HARD-CUA-3`** | `CUA` | **`AndroidWorld-LiveIntent`** | `Android Emulator` | 移动端多 App 意图跳转、软键盘输入与系统权限弹窗处理 |
+| **`HARD-GAME-1`** | `Gaming` | **`Crafter-22TechTree-1kSteps`** | `Crafter / MineRL` | `>1,000` 步开放世界科技树解锁（木镐→石镐→铁镐→钻石） |
+| **`HARD-GAME-2`** | `Gaming` | **`Procgen-UnseenGenSuite`** | `Procgen / ALE Atari-57` | 程序化生成未见关卡零样本泛化与高随机敌人博弈 |
+| **`HARD-GAME-3`** | `Gaming` | **`RTS-FogOfWar-MultiAgent`** | `MicroRTS / StarCraft-Lite` | 战争迷雾下的对手意图建模与多单位局部观测协同 |
+| **`HARD-GRND-1`** | `Grounding` | **`IntPhys2-3DVoEPermanence`** | `OpenPhysics / Kubric 3D` | 三维反直觉物理检测（物体恒常性、质量比碰撞、支撑稳定性） |
+| **`HARD-GRND-2`** | `Grounding` | **`Ego4D-HandObjectAffordance`** | `Ego4D / 3DGS` | 第一视角人手-物体接触点预测与抓取前可操作性接地 |
+| **`HARD-GRND-3`** | `Grounding` | **`LTL200-TemporalSafetyBench`** | `LLM-to-Latent Shield` | 200+ 条时序逻辑（`UNTIL / ALWAYS / EVENTUALLY`）语言安全禁令 |
+
+---
+
+## 三、召集社区攻关：8 项 JEPA 算法、三阶段训练与并行基建开放问题（调用 `register_jepa_solver`）
+
+- [ ] **`TODO-B1 [3-Stage Pretrain]` `>95%` 无动作纯视频预训练的动作因果可控性相变边界**：动作标注最低降到多少比例时 `do(a)` 干预敏感度发生断崖下跌？
+- [ ] **`TODO-B2 [3-Stage RL]` 潜空间 `Latent-GRPO / DPO` 轨迹偏好对齐**：在 `PandaStack-3D` / `PandaDoor-3D` 等精细三维接触任务上，用成组想象轨迹相对排序 + 自适应 KL 退火替代标量 Reward Head，攻克 Stage-3 RL 接触漂移。
+- [ ] **`TODO-B3 [3-Stage Online]` 在线交互回流校准（Iterative World-Model Calibration）**：当策略探索到离线数据未覆盖的三维接触姿态时，如何用最少在线回合修补潜空间幻觉？
+- [ ] **`TODO-C1 [Parallel Infra]` 纯 GPU 物理仿真（`ManiSkill3` / `MuJoCo Warp`）零拷贝直连 `BatchedFleetJEPAPlanner`**，将 512 并发三维世界闭环推上 `>100 Hz`。
+- [ ] **`TODO-C2 [Tree Search]` 静态图 `CUDAGraph` 连续动作投机树搜索（`LTT + CEM` 融合）**，解决三维门锁与多箱推扫中的连续非凸死锁。
+- [ ] **`TODO-C3 [Async System 2×1]` `5 Hz` VLM 慢思考调度器 × `345 Hz` 编译态 JEPA 快控制器异步双频运行时**。
+- [ ] **`TODO-D1 [Architecture]` 多假设潜空间流预测头（Latent Flow / `K`-Head `WTA`）**，消除三维遮挡与移动哨兵 POMDP 下的多模态均值模糊。
+- [ ] **`TODO-D2 [Foundation]` 预训练 `V-JEPA 2 / DINOv2` + 三维 `SE(3) HA-CALI LoRA` 轻量因果微调**，在保留高语义泛化的同时把 `Tier 3 Sim-Hard` 成功率推过 `80%`。
+
+---
+
+## 四、3 步接入贡献协议（PR Checklist）
+
+1. **一行命令查看当前三级任务表与开放 Hard 清单**：
    ```bash
-   ruff check latentbench/ nanolatent/ latent_journey/ latentlab/ examples/ tests/ scripts/
-   pytest -v tests/
-   latentbench --leaderboard
+   latentbench --tiers
+   python examples/04_latentbench_leaderboard.py
    ```
+2. **注册并评测**：调用 `register_benchmark_task(name, pillar, factory, tier="tier3_sim_hard")` 或 `register_jepa_solver(name, builder)`，锁死与对应通过线一致的数据预算，汇报 **3 个独立随机种子（`42, 123, 2026`）** 在 `Sim-Simple` 与 `Sim-Hard` 上的五维得分（`Acc / Speed / Efficiency / Robust / Overall`）。
+3. **落盘原始 JSON 与 CI 自检**：将新实验结果存为 `benchmarks/` 下独立 `.json` 文件，运行 `ruff check` 与 `pytest -v tests/` 全绿即可提交 PR！

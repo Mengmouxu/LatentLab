@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LatentBench — 四域五维 JEPA 开源评测基准、通过线与社区实验台 (v1.3)</title>
+  <title>LatentBench v1.4 — 三级分层（Toy 隔离 / Sim-Simple / Sim-Hard）四域五维评测基准</title>
   <style>
     @font-face { font-family: "Hanken Grotesk"; src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
     @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
@@ -67,7 +67,7 @@
       <nav class="nav">
         <a href="../examples/04_latentbench_leaderboard.py"><span data-zh>插件注册示例</span><span data-en>Plug-In API</span></a>
         <a href="../docs/RESULTS.md"><span data-zh>实验手册</span><span data-en>Results</span></a>
-        <a href="../docs/ROADMAP.md"><span data-zh>12 项社区 Todo</span><span data-en>12 Open TODOs</span></a>
+        <a href="../docs/ROADMAP.md"><span data-zh>12 项 Hard 召集令</span><span data-en>12 Hard Calls</span></a>
         <a href="collaborator_board.html"><span data-zh>共建看板 →</span><span data-en>Community Board →</span></a>
         <button class="lang-btn" id="langBtn" type="button">EN / 中文</button>
       </nav>
@@ -76,10 +76,10 @@
 
   <main class="wrap">
     <img class="hero-logo" src="../assets/logo_latentbench.png" alt="LatentBench" />
-    <h1 data-zh>LatentBench：四领域 × 五维指标 JEPA 全流程评测基准与社区实验台</h1>
-    <h1 data-en>LatentBench: Full-Pipeline 4-Pillar × 5-Metric Open Benchmark for JEPA World Models</h1>
-    <p class="lead" data-zh>拒绝少样本 Toy 刷分：在 <code>CUA</code>、<code>Robo</code>、<code>Gaming</code>、<code>Grounding</code> 四大领域（每基线 3 随机种子 × <code>1,440</code> 局闭环评测 + <code>384px</code> 真实数据集锚点）上，用 <code>2B VLM</code>、<code>1.03B DiT</code>、<code>传统 MPC</code>、<code>像素 RL</code> 设立客观<strong>参考通过线（59.9 分）</strong>，验证 4 条初步结论并开放 12 项社区共建方向。</p>
-    <p class="lead" data-en>Anti-toy evaluation across <code>CUA</code>, <code>Robo</code>, <code>Gaming</code>, and <code>Grounding</code> (3 seeds × <code>1,440</code> episodes/baseline + <code>384px</code> real-dataset anchors), anchored by 4 non-JEPA Pass Lines (Gate = <code>59.9</code>) and 12 open community TODOs.</p>
+    <h1 data-zh>LatentBench v1.4：三级真实度分层（Toy 隔离 / Sim-Simple / Sim-Hard）× 四域五维评测基准</h1>
+    <h1 data-en>LatentBench v1.4: 3-Tier Stratified (Toy Isolated / Sim-Simple / Sim-Hard) × 4-Pillar × 5-Metric JEPA Benchmark</h1>
+    <p class="lead" data-zh>拒绝用 2D 小球冒充真实机器人与网页智能体：将 <code>Tier 1 (Toy)</code> 彻底剥离为秒级机制诊断探针（<strong>不计入主榜总分</strong>），在 <strong>3D MuJoCo 7-DoF Franka Panda</strong>、<strong>真实无头 Chromium 浏览器</strong>、<strong>3D 钥匙门巡逻迷宫 POMDP</strong> 与 <strong>Depth-5 调色板置换 ARC</strong> 构成的 <code>Sim-Simple (45%) + Sim-Hard (55%)</code> 上，用四条非 JEPA 流派设立参考通过线（<strong>49.6 分</strong>），并向社区开放 12 项 Hard 扩展任务。</p>
+    <p class="lead" data-en>Strict 3-Tier separation: <code>Tier 1 (Toy)</code> is isolated for &lt;5s collapse diagnostics (excluded from primary score). Primary scoring evaluates real <strong>3D MuJoCo 7-DoF Franka Panda</strong>, <strong>Live Headless Chromium DOM</strong>, <strong>3D Key-Lava-Sentinel POMDP Dungeons</strong>, and <strong>Depth-5 OOD ARC</strong> against 4 non-JEPA Pass Lines (Gate = <code>49.6</code>), with 12 Open Hard-Track Calls for community PRs.</p>
 
     <div class="nxn-card">
       <div class="nxn-head">
@@ -111,7 +111,10 @@
       <canvas id="nxnCanvas" width="880" height="880"></canvas>
     </div>
 
-    <h2><span data-zh>1. 交互式四域 × 五维官方排行榜（点击筛选对比）</span><span data-en>1. Interactive 4-Pillar × 5-Metric Leaderboard</span></h2>
+    <h2><span data-zh>0. 三级难度阶梯全景（Tier 1 Toy 隔离 → Tier 2 Sim-Simple → Tier 3 Sim-Hard）</span><span data-en>0. Three-Tier Realism &amp; Difficulty Ladder</span></h2>
+    <figure><img src="../assets/fig_4_3tier_progression.png" alt="3-Tier Realism & Difficulty Ladder" /></figure>
+
+    <h2><span data-zh>1. 交互式三级 × 四域 × 五维官方排行榜（主榜去 Toy，Pass Gate = 49.6）</span><span data-en>1. Interactive 3-Tier × 4-Pillar × 5-Metric Leaderboard (Anti-Toy Gate = 49.6)</span></h2>
     <div class="filter-bar">
       <button class="f-btn active" data-filter="all" type="button">全部 (All 15)</button>
       <button class="f-btn" data-filter="pass_line" type="button">4 条参考通过线 (Pass Lines)</button>
@@ -124,7 +127,10 @@
     <table>
       <thead>
         <tr>
-          <th>基线 / 实验组</th>
+          <th>基线 / 实验组 (主榜不含 Toy)</th>
+          <th class="num">Toy</th>
+          <th class="num">SimS</th>
+          <th class="num">SimH</th>
           <th class="num">CUA</th>
           <th class="num">Robo</th>
           <th class="num">Game</th>
@@ -161,33 +167,36 @@
     document.getElementById("langBtn").addEventListener("click", () => document.body.classList.toggle("en"));
 
     const ROWS = [
-      { cat: "pass_line", name: "PassLine · Pixel RL (PPO-100k / SAC / IQL)", cua: 26.2, robo: 24.5, game: 38.4, grnd: 8.0, acc: 24.3, spd: 85.5, eff: 11.6, rob: 25.2, ov: 34.2, sd: 6.8 },
-      { cat: "pass_line", name: "PassLine · Qwen3.5-2B (2.21B VLM + LoRA)", cua: 42.5, robo: 5.0, game: 14.0, grnd: 38.8, acc: 25.1, spd: 34.6, eff: 71.7, rob: 62.4, ov: 45.6, sd: 1.8 },
-      { cat: "pass_line", name: "PassLine · 1.03B DiT Diffusion (Policy / MPC)", cua: 28.6, robo: 48.2, game: 64.0, grnd: 45.6, acc: 46.6, spd: 47.0, eff: 92.0, rob: 61.1, ov: 59.4, sd: 3.4 },
-      { cat: "pass_line", name: "PassLine · Classical CV + PD/MPPI/A* (最高通过线)", cua: 35.0, robo: 68.5, game: 44.0, grnd: 18.7, acc: 41.5, spd: 83.9, eff: 85.6, rob: 45.9, ov: 59.9, sd: 0.9 },
-      { cat: "track1_base", name: "Track 1 · Untuned JEPA (lr=3e-4, EMA=0.95)", cua: 97.9, robo: 55.4, game: 3.3, grnd: 28.5, acc: 46.3, spd: 80.2, eff: 92.0, rob: 79.8, ov: 70.6, sd: 2.5 },
-      { cat: "track1_base", name: "Track 1 · Tuned Base JEPA (lr=8e-4, SIGReg+EMA)", cua: 100.0, robo: 64.6, game: 21.2, grnd: 62.8, acc: 62.1, spd: 80.2, eff: 100.0, rob: 86.7, ov: 79.5, sd: 5.5 },
-      { cat: "track2_3stage", name: "Track 2 · Stage 1: Play/Video Pretrain Only", cua: 0.0, robo: 11.7, game: 19.6, grnd: 48.4, acc: 19.9, spd: 73.6, eff: 56.9, rob: 54.6, ov: 46.7, sd: 6.6 },
-      { cat: "track2_3stage", name: "Track 2 · Stage 2: Pretrain + Expert SFT", cua: 100.0, robo: 64.6, game: 21.2, grnd: 62.8, acc: 62.1, spd: 80.2, eff: 100.0, rob: 86.7, ov: 79.5, sd: 5.5 },
-      { cat: "track2_3stage", name: "Track 2 · Stage 3a: + Unanchored Latent RL (β=0)", cua: 28.3, robo: 26.1, game: 4.2, grnd: 56.4, acc: 28.8, spd: 80.2, eff: 82.3, rob: 77.9, ov: 62.1, sd: 14.3 },
-      { cat: "track2_3stage", name: "Track 2 · Stage 3b: + KL-Anchored Latent RL (β=0.35)", cua: 100.0, robo: 49.6, game: 22.1, grnd: 64.9, acc: 59.1, spd: 80.2, eff: 100.0, rob: 88.2, ov: 78.8, sd: 7.9 },
-      { cat: "track3_parallel", name: "Track 3 · Stage 3 + Eager Python Loop Planner", cua: 100.0, robo: 53.9, game: 0.8, grnd: 62.8, acc: 54.4, spd: 39.8, eff: 100.0, rob: 82.9, ov: 67.7, sd: 7.6 },
-      { cat: "track3_parallel", name: "Track 3 · Stage 3 + 512× Compiled Parallel JEPA", cua: 100.0, robo: 43.5, game: 26.2, grnd: 64.9, acc: 58.6, spd: 99.0, eff: 100.0, rob: 87.6, ov: 82.2, sd: 8.8 },
-      { cat: "track4_trick", name: "Track 4 · Minimal 2-Term No-EMA / EMA=0.90", cua: 0.0, robo: 2.5, game: 0.0, grnd: 24.5, acc: 6.8, spd: 65.2, eff: 23.0, rob: 43.0, ov: 30.8, sd: 0.6 },
-      { cat: "track4_trick", name: "Track 4 · Without Modular Domain Tricks", cua: 90.8, robo: 31.8, game: 32.1, grnd: 50.1, acc: 51.2, spd: 74.9, eff: 100.0, rob: 80.1, ov: 72.9, sd: 11.3 },
-      { cat: "track4_trick", name: "Track 4 · Full Modular JEPA (+JumpGate/SE2/HACALI/LTT)", cua: 100.0, robo: 43.5, game: 26.2, grnd: 62.7, acc: 58.1, spd: 99.0, eff: 100.0, rob: 86.7, ov: 81.8, sd: 9.1 }
+      { cat: "pass_line", name: "PassLine · Pixel RL (PPO / SAC / Offline IQL)", toy: 24.3, sims: 10.5, simh: 5.3, cua: 0.0, robo: 2.4, game: 16.9, grnd: 11.3, acc: 7.6, spd: 85.5, eff: 4.2, rob: 25.2, ov: 26.9, sd: 1.7 },
+      { cat: "pass_line", name: "PassLine · Classical CV + PD/MPPI/A*", toy: 41.5, sims: 14.3, simh: 15.0, cua: 0.0, robo: 2.1, game: 36.0, grnd: 20.6, acc: 14.7, spd: 83.9, eff: 36.0, rob: 45.9, ov: 40.6, sd: 1.2 },
+      { cat: "pass_line", name: "PassLine · Qwen3.5-2B (2.21B VLM + LoRA)", toy: 25.1, sims: 28.2, simh: 18.0, cua: 37.0, robo: 4.0, game: 13.0, grnd: 36.4, acc: 22.6, spd: 34.6, eff: 64.6, rob: 62.4, ov: 43.4, sd: 2.1 },
+      { cat: "pass_line", name: "PassLine · 1.03B DiT Diffusion (最高通过线)", toy: 46.6, sims: 41.2, simh: 17.8, cua: 20.8, robo: 22.4, game: 27.5, grnd: 42.7, acc: 28.4, spd: 47.0, eff: 74.7, rob: 61.1, ov: 49.6, sd: 9.0 },
+      { cat: "track1_base", name: "Track 1 · Untuned JEPA (lr=3e-4, EMA=0.95)", toy: 46.3, sims: 28.5, simh: 7.2, cua: 5.0, robo: 8.0, game: 24.4, grnd: 29.8, acc: 16.8, spd: 80.2, eff: 44.2, rob: 79.8, ov: 50.7, sd: 1.9 },
+      { cat: "track1_base", name: "Track 1 · Tuned Base JEPA (lr=8e-4, SIGReg+EMA)", toy: 62.1, sims: 46.7, simh: 30.5, cua: 9.3, robo: 30.7, game: 70.6, grnd: 40.5, acc: 37.8, spd: 80.2, eff: 100.0, rob: 86.7, ov: 70.9, sd: 5.4 },
+      { cat: "track2_3stage", name: "Track 2 · Stage 1: Play/Video Pretrain Only", toy: 19.9, sims: 14.8, simh: 9.4, cua: 0.0, robo: 0.5, game: 2.5, grnd: 44.4, acc: 11.8, spd: 73.6, eff: 33.7, rob: 54.6, ov: 39.2, sd: 1.2 },
+      { cat: "track2_3stage", name: "Track 2 · Stage 2: Pretrain + Expert SFT", toy: 62.1, sims: 46.7, simh: 30.5, cua: 9.3, robo: 30.7, game: 70.6, grnd: 40.5, acc: 37.8, spd: 80.2, eff: 100.0, rob: 86.7, ov: 70.9, sd: 5.4 },
+      { cat: "track2_3stage", name: "Track 2 · Stage 3a: + Unanchored Latent RL (β=0)", toy: 28.8, sims: 22.3, simh: 8.1, cua: 1.5, robo: 3.2, game: 16.9, grnd: 36.4, acc: 14.5, spd: 80.2, eff: 41.4, rob: 77.9, ov: 48.9, sd: 2.0 },
+      { cat: "track2_3stage", name: "Track 2 · Stage 3b: + KL-Anchored Latent RL (β=0.40)", toy: 59.1, sims: 38.2, simh: 26.3, cua: 15.2, robo: 16.6, game: 50.6, grnd: 44.3, acc: 31.7, spd: 80.2, eff: 90.6, rob: 88.2, ov: 67.3, sd: 5.1 },
+      { cat: "track3_parallel", name: "Track 3 · Stage 3 + Eager Python Loop Planner", toy: 54.4, sims: 46.7, simh: 29.6, cua: 7.4, robo: 30.7, game: 70.6, grnd: 40.5, acc: 37.3, spd: 39.8, eff: 100.0, rob: 82.9, ov: 61.7, sd: 5.4 },
+      { cat: "track3_parallel", name: "Track 3 · Stage 3 + 512× Compiled Parallel JEPA", toy: 58.6, sims: 51.5, simh: 27.3, cua: 12.4, robo: 29.3, game: 66.7, grnd: 44.3, acc: 38.2, spd: 99.0, eff: 100.0, rob: 87.6, ov: 75.1, sd: 4.2 },
+      { cat: "track4_trick", name: "Track 4 · Minimal 2-Term No-EMA / EMA=0.90", toy: 6.8, sims: 25.3, simh: 9.8, cua: 1.9, robo: 20.9, game: 29.8, grnd: 14.7, acc: 16.8, spd: 65.2, eff: 44.2, rob: 43.0, ov: 38.5, sd: 4.1 },
+      { cat: "track4_trick", name: "Track 4 · Without Modular Domain Tricks", toy: 51.2, sims: 42.8, simh: 23.1, cua: 8.7, robo: 23.9, game: 63.1, grnd: 32.0, acc: 31.9, spd: 74.9, eff: 91.1, rob: 80.1, ov: 64.4, sd: 7.9 },
+      { cat: "track4_trick", name: "Track 4 · Full Modular JEPA (+WristPiP/JumpGate/LTT)", toy: 58.1, sims: 51.5, simh: 27.3, cua: 12.4, robo: 29.3, game: 66.7, grnd: 44.3, acc: 38.2, spd: 99.0, eff: 100.0, rob: 86.7, ov: 74.8, sd: 4.2 }
     ];
 
     const tbody = document.getElementById("boardBody");
     function renderTable(filter) {
       tbody.innerHTML = "";
-      ROWS.filter(r => filter === "all" || r.cat === filter || (filter !== "pass_line" && r.ov === 59.9)).forEach(r => {
+      ROWS.filter(r => filter === "all" || r.cat === filter || (filter !== "pass_line" && r.ov === 49.6)).forEach(r => {
         const isGate = r.cat === "pass_line";
-        const badge = isGate ? '<span class="gate-pill">GATE</span>' : (r.ov > 59.9 ? '<span class="pass-pill">PASS</span>' : '<span class="gate-pill">FAIL</span>');
+        const badge = isGate ? '<span class="gate-pill">GATE</span>' : (r.ov > 49.6 ? '<span class="pass-pill">PASS</span>' : '<span class="gate-pill">FAIL</span>');
         const tr = document.createElement("tr");
-        if (r.ov >= 81.5) tr.style.background = "#F4F8FE";
+        if (r.ov >= 74.5) tr.style.background = "#F4F8FE";
         tr.innerHTML = `
           <td>${badge} <strong>${r.name}</strong></td>
+          <td class="num" style="color:#80868B;">${r.toy.toFixed(1)}</td>
+          <td class="num">${r.sims.toFixed(1)}</td>
+          <td class="num"><strong>${r.simh.toFixed(1)}</strong></td>
           <td class="num">${r.cua.toFixed(1)}</td>
           <td class="num">${r.robo.toFixed(1)}</td>
           <td class="num">${r.game.toFixed(1)}</td>

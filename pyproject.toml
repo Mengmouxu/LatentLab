@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "latentbench"
-version = "1.3.0"
+version = "1.4.0"
 description = "LatentBench: Full-pipeline multi-domain (CUA, Robo, Gaming, Grounding) and multi-metric (Acc, Speed, Efficiency, Robustness, Overall) open benchmark for JEPA world models."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "matplotlib>=3.8.0"]
+sim = ["mujoco>=3.2.0", "robosuite>=1.4.0", "playwright>=1.40.0"]
 foundation = ["transformers>=4.48.0", "peft>=0.13.0"]
 figures = ["matplotlib>=3.8.0"]
 

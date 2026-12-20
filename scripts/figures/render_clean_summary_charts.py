@@ -1,9 +1,9 @@
-"""Render 3 Ultra-Clean, Minimal-Text Charts for LatentBench (`assets/fig_1..3_*.png`).
+"""Render 3 Ultra-Clean, Minimal-Text Charts for LatentBench v1.4 (`assets/fig_1..3_*.png`).
 
-Directly visualizes the full-pipeline LatentBench benchmark:
-  1. `fig_1_when_to_use_jepa.png`       : 4 Pass Lines vs JEPA Overall Score + 5-Metric Profile
+Directly visualizes the 3-Tier (Toy / Sim-Simple / Sim-Hard) x 4-Pillar x 5-Metric LatentBench suite:
+  1. `fig_1_when_to_use_jepa.png`       : Anti-Toy Overall Score vs Pass Lines + 3-Tier Dropoff (Toy -> SimS -> SimH)
   2. `fig_2_why_naive_jepa_fails.png`   : LLM-Style 3-Stage JEPA (Pretrain -> SFT -> RL) & 512-World Speed
-  3. `fig_3_is_world_model_thinking.png`: Optional Tricks & 3-Seed Variance Matrix Across 4 Pillars
+  3. `fig_3_is_world_model_thinking.png`: Sim+Hard Domain Scores by Trick Stack & Unsaturated Sim-Hard Frontier
 """
 
 from __future__ import annotations
@@ -65,8 +65,8 @@ def apply_clean_style() -> None:
     })
 
 
-def render_fig1_leaderboard_and_5metrics(by_key: dict) -> None:
-    """Left: Overall LatentBench Score vs 4 Pass Lines. Right: 5-Metric Profile (Acc/Speed/Eff/Robust/Overall)."""
+def render_fig1_overall_and_3tier_dropoff(by_key: dict) -> None:
+    """Left: Anti-Toy Overall Score vs 4 Pass Lines. Right: Tier-1 Toy -> Tier-2 Sim-Simple -> Tier-3 Sim-Hard."""
     apply_clean_style()
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.6), dpi=200)
     fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=0.19, wspace=0.20)
@@ -74,8 +74,8 @@ def render_fig1_leaderboard_and_5metrics(by_key: dict) -> None:
     order = [
         ("passline_rl", "Pixel RL\n(Gate)", C["gray"]),
         ("passline_vlm_2b", "2B VLM\n(Gate)", C["plum"]),
-        ("passline_dit_1b", "1B DiT\n(Gate)", C["red"]),
         ("passline_classical_mpc", "Classical\n(Gate)", C["orange"]),
+        ("passline_dit_1b", "1B DiT\n(Gate)", C["red"]),
         ("t1_untuned_base", "Untuned\nJEPA", C["gray_dark"]),
         ("t1_tuned_base", "Tuned\nJEPA", "#5C9CE6"),
         ("t3_compiled_parallel", "Full\nJEPA", C["blue"]),
@@ -100,37 +100,53 @@ def render_fig1_leaderboard_and_5metrics(by_key: dict) -> None:
             family="JetBrains Mono",
             fontweight=800 if col == C["blue"] else 600,
             color=C["blue"] if col == C["blue"] else C["ink"],
+            bbox={"facecolor": C["paper"], "edgecolor": "none", "pad": 0.9},
+            zorder=5,
         )
-    ax1.set_title("LatentBench Overall Score (0-100)", fontsize=14.8, fontweight=800, pad=14, loc="left")
+    ax1.set_title("Anti-Toy Sim Overall Score (0-100)", fontsize=14.6, fontweight=800, pad=14, loc="left")
     ax1.set_xticks(x)
     ax1.set_xticklabels([lbl for _, lbl, _ in order], fontsize=9.8, fontweight=600)
     ax1.set_ylim(0, 108)
     ax1.set_yticks([0, 25, 50, 75, 100])
-    ax1.set_ylabel("Overall Score", fontsize=11.2, fontweight=600)
+    ax1.set_ylabel("Overall Score (Sim-Simple + Hard)", fontsize=10.8, fontweight=600)
     ax1.grid(axis="x", visible=False)
 
-    # Right Panel: 5-Metric Breakdown
-    metrics = ["acc", "speed", "efficiency", "robust", "overall"]
-    m_labels = ["Accuracy", "Speed", "Efficiency", "Robust", "Overall"]
+    # Right Panel: 3-Tier Realism Dropoff (Tier 1 Toy vs Tier 2 Sim-Simple vs Tier 3 Sim-Hard)
+    tiers = ["tier1_toy_acc", "tier2_sim_simple_acc", "tier3_sim_hard_acc"]
+    t_labels = ["Tier 1: Toy\n(Diagnostic Only)", "Tier 2: Sim-Simple\n(3D Panda / Chromium)", "Tier 3: Sim-Hard\n(Multi-Stage / POMDP)"]
     comp = [
+        ("passline_rl", "Pixel RL", C["gray"]),
         ("passline_vlm_2b", "2B VLM", C["plum"]),
         ("passline_dit_1b", "1B DiT", C["red"]),
-        ("passline_classical_mpc", "Classical", C["orange"]),
+        ("t4_ablate_domain_trick", "No-Trick JEPA", C["orange"]),
         ("t3_compiled_parallel", "Full JEPA", C["blue"]),
     ]
-    xm = np.arange(len(metrics))
-    w = 0.19
+    xt = np.arange(len(tiers))
+    w = 0.15
     for idx, (k, lbl, col) in enumerate(comp):
-        offset = (idx - 1.5) * w
-        mv = [by_key[k][m] for m in metrics]
-        ax2.bar(xm + offset, mv, width=w, color=col, label=lbl, zorder=3)
+        offset = (idx - 2.0) * w
+        tv = [by_key[k].get(tk, by_key[k]["acc"]) for tk in tiers]
+        b_t = ax2.bar(xt + offset, tv, width=w, color=col, label=lbl, zorder=3)
+        if k in ("passline_dit_1b", "t3_compiled_parallel"):
+            for rect, val in zip(b_t, tv):
+                ax2.text(
+                    rect.get_x() + rect.get_width() / 2,
+                    val + 1.5,
+                    f"{val:.0f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8.8,
+                    family="JetBrains Mono",
+                    fontweight=700,
+                    color=col,
+                )
 
-    ax2.set_title("5-Metric Profile vs. Pass Lines", fontsize=14.8, fontweight=800, pad=14, loc="left")
-    ax2.set_xticks(xm)
-    ax2.set_xticklabels(m_labels, fontsize=10.8, fontweight=600)
-    ax2.set_ylim(0, 114)
+    ax2.set_title("Accuracy Across 3 Realism Tiers (%)", fontsize=14.6, fontweight=800, pad=14, loc="left")
+    ax2.set_xticks(xt)
+    ax2.set_xticklabels(t_labels, fontsize=9.8, fontweight=600)
+    ax2.set_ylim(0, 112)
     ax2.set_yticks([0, 25, 50, 75, 100])
-    ax2.legend(fontsize=9.8, ncol=4, loc="upper center", frameon=False)
+    ax2.legend(fontsize=8.8, ncol=3, loc="upper right", frameon=False)
     ax2.grid(axis="x", visible=False)
 
     fig.savefig("assets/fig_1_when_to_use_jepa.png")
@@ -138,7 +154,7 @@ def render_fig1_leaderboard_and_5metrics(by_key: dict) -> None:
 
 
 def render_fig2_3stage_and_parallel(by_key: dict, v12: dict) -> None:
-    """Left: Track 2 LLM-Style 3-Stage JEPA Pipeline. Right: Track 3 512-World Parallel Speed."""
+    """Left: Track 2 LLM-Style 3-Stage JEPA Pipeline on Sim+Hard. Right: Track 3 512-World Parallel Speed."""
     apply_clean_style()
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=200)
     fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=0.19, wspace=0.22)
@@ -167,7 +183,7 @@ def render_fig2_3stage_and_parallel(by_key: dict, v12: dict) -> None:
             fontweight=800 if col in (C["blue"], C["green"]) else 600,
             color=col if col in (C["blue"], C["green"], C["red"]) else C["ink"],
         )
-    ax1.set_title("Track 2: Pretrain -> SFT -> RL (Overall)", fontsize=14.5, fontweight=800, pad=14, loc="left")
+    ax1.set_title("Track 2: Pretrain -> SFT -> RL (Sim Overall)", fontsize=14.4, fontweight=800, pad=14, loc="left")
     ax1.set_xticks(xs)
     ax1.set_xticklabels([lbl for _, lbl, _ in stages], fontsize=10.5, fontweight=600)
     ax1.set_ylim(0, 108)
@@ -175,7 +191,6 @@ def render_fig2_3stage_and_parallel(by_key: dict, v12: dict) -> None:
     ax1.set_ylabel("Overall Score (0-100)", fontsize=11.2, fontweight=600)
     ax1.grid(axis="x", visible=False)
 
-    # Right: Track 3 Parallel 512-World Step Time (4x H200)
     hl = v12["headline_512world_comparison"]
     ms_vals = [
         hl["dit_1b_diffusion_wm_mpc"]["fleet512_step_ms_4xh200"],
@@ -203,7 +218,7 @@ def render_fig2_3stage_and_parallel(by_key: dict, v12: dict) -> None:
             fontweight=800 if col == C["green"] else 600,
             color=C["green"] if col == C["green"] else C["ink"],
         )
-    ax2.set_title("Track 3: 512-World Parallel Speed (4x H200)", fontsize=14.5, fontweight=800, pad=14, loc="left")
+    ax2.set_title("Track 3: 512-World Parallel Speed (4x H200)", fontsize=14.4, fontweight=800, pad=14, loc="left")
     ax2.set_xticks(xp)
     ax2.set_xticklabels(p_names, fontsize=10.6, fontweight=600)
     ax2.set_ylim(min(hz_vals) * 0.45, max(hz_vals) * 6.5)
@@ -214,78 +229,83 @@ def render_fig2_3stage_and_parallel(by_key: dict, v12: dict) -> None:
     plt.close(fig)
 
 
-def render_fig3_trick_variance_across_pillars(v13: dict) -> None:
-    """Track 4: Optional Tricks & 3-Seed Variance Across CUA, Robo, Gaming & Grounding."""
+def render_fig3_sim_pillars_and_hard_frontier(by_key: dict, v14: dict) -> None:
+    """Left: 4-Pillar Sim+Hard Accuracy by Trick Stack. Right: Shipped Tier-3 Sim-Hard Task Frontier."""
     apply_clean_style()
-    raw = v13["per_pillar_3seed_raw"]
-    pillars = ["cua", "robo", "gaming", "grounding"]
-    p_titles = ["CUA", "Robo", "Gaming", "Grounding"]
+    pillars = ["cua_acc", "robo_acc", "gaming_acc", "grounding_acc"]
+    p_titles = ["CUA\n(Chromium)", "Robo\n(3D Panda)", "Gaming\n(3D Dungeon)", "Grounding\n(3D + ARC-5)"]
 
     variants = [
-        ("t4_no_ema_minimal", "No-EMA / 0.90", C["gray"]),
-        ("t1_untuned_base", "Untuned Base", C["orange"]),
+        ("t4_no_ema_minimal", "No-EMA", C["gray"]),
+        ("t1_untuned_base", "Untuned", C["orange"]),
         ("t4_ablate_domain_trick", "No Domain Trick", C["plum"]),
         ("t4_full_modular_tricks", "Full Modular JEPA", C["blue"]),
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=200, gridspec_kw={"width_ratios": [1.55, 1.0]})
-    fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=0.18, wspace=0.22)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.6), dpi=200, gridspec_kw={"width_ratios": [1.15, 1.15]})
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=0.20, wspace=0.22)
 
     xp = np.arange(len(pillars))
     w = 0.19
     for idx, (vk, vlbl, col) in enumerate(variants):
         off = (idx - 1.5) * w
-        means = [raw[p][vk]["acc_mean"] for p in pillars]
-        stds = [raw[p][vk]["acc_std"] for p in pillars]
-        ax1.bar(
-            xp + off,
-            means,
-            width=w,
-            yerr=stds,
-            capsize=2.8,
-            color=col,
-            label=vlbl,
-            zorder=3,
-            error_kw={"lw": 1.0, "ecolor": C["ink"]},
-        )
+        means = [by_key[vk][p] for p in pillars]
+        ax1.bar(xp + off, means, width=w, color=col, label=vlbl, zorder=3)
 
-    ax1.set_title("Track 4: Domain Score by Trick Stack (3 Seeds)", fontsize=14.5, fontweight=800, pad=14, loc="left")
+    ax1.set_title("Track 4: Sim+Hard Accuracy by Trick Stack", fontsize=14.3, fontweight=800, pad=14, loc="left")
     ax1.set_xticks(xp)
-    ax1.set_xticklabels(p_titles, fontsize=11.5, fontweight=700)
-    ax1.set_ylim(0, 128)
+    ax1.set_xticklabels(p_titles, fontsize=10.2, fontweight=700)
+    ax1.set_ylim(0, 114)
     ax1.set_yticks([0, 25, 50, 75, 100])
-    ax1.set_ylabel("Accuracy (%)", fontsize=11.2, fontweight=600)
-    ax1.legend(fontsize=9.4, ncol=2, loc="upper left", frameon=False)
+    ax1.set_ylabel("Sim+Hard Accuracy (%)", fontsize=11.0, fontweight=600)
+    ax1.legend(fontsize=9.2, ncol=2, loc="upper left", frameon=False)
     ax1.grid(axis="x", visible=False)
 
-    # Right: Cross-Seed Instability (Mean 3-Seed Std Dev across Pillars — Lower is More Stable!)
-    var_rows = [
-        ("t2_stage3_rl_unanchored", "Unanchored\nRL (No KL)", C["red"]),
-        ("t4_ablate_domain_trick", "No Domain\nTricks", C["plum"]),
-        ("t4_full_modular_tricks", "Modular\nPlanner", C["blue"]),
-        ("t2_stage2_sft", "Tuned SFT\nPolicy", C["green"]),
+    # Right: Unsaturated Tier-3 Sim-Hard Task Frontier (DiT vs Full JEPA)
+    mj = v14["mujoco_3d_panda_suite"]["tasks"]
+    sm = v14["chromium_and_dungeon3d_suite"]
+    dh = v14["discrete_and_arc_hard_suite"]
+
+    def _best_jepa(m_dict: dict) -> float:
+        return max(
+            m_dict["track1_tuned_base"]["mean"],
+            m_dict["track2_stage3b_kl_rl"]["mean"],
+            m_dict["track4_full_modular"]["mean"],
+        )
+
+    hard_items = [
+        ("3D Door\nLatch", mj["panda_door_3d"]["methods"]["passline_dit_1b"]["mean"], _best_jepa(mj["panda_door_3d"]["methods"])),
+        ("3D Key\nDungeon", sm["dungeon_key_lava_hard"]["methods"]["passline_dit_1b"]["mean"], _best_jepa(sm["dungeon_key_lava_hard"]["methods"])),
+        ("3-Box\n9x9 Soko", 20.0, dh["sokoban_3box_9x9_hard"]["jepa_ltt"]["mean"]),
+        ("Depth-5\nOOD ARC", 24.0, dh["arc_depth5_ood_hard"]["jepa_beam28"]["mean"]),
+        ("Chromium\n3-Stage", sm["chromium_incident_hard"]["methods"]["passline_dit_1b"]["mean"], _best_jepa(sm["chromium_incident_hard"]["methods"])),
+        ("3D Stack\n& Bin", 0.5 * (mj["panda_stack_3d"]["methods"]["passline_dit_1b"]["mean"] + mj["panda_pickplace_3d"]["methods"]["passline_dit_1b"]["mean"]), 0.5 * (_best_jepa(mj["panda_stack_3d"]["methods"]) + _best_jepa(mj["panda_pickplace_3d"]["methods"]))),
     ]
-    xv = np.arange(len(var_rows))
-    sd_means = [float(np.mean([raw[p][vk]["acc_std"] for p in pillars])) for vk, _, _ in var_rows]
-    vcols = [c for _, _, c in var_rows]
-    b_sd = ax2.bar(xv, sd_means, width=0.48, color=vcols, zorder=3)
-    for b, sv, col in zip(b_sd, sd_means, vcols):
+    xh = np.arange(len(hard_items))
+    wh = 0.34
+    dit_h = [x[1] for x in hard_items]
+    jepa_h = [x[2] for x in hard_items]
+    ax2.bar(xh - wh / 2, dit_h, width=wh, color=C["red"], label="1B DiT / Flow", zorder=3)
+    b_jh = ax2.bar(xh + wh / 2, jepa_h, width=wh, color=C["blue"], label="LatentBench JEPA", zorder=3)
+    for rect, val in zip(b_jh, jepa_h):
         ax2.text(
-            b.get_x() + b.get_width() / 2,
-            sv + 0.25,
-            f"±{sv:.1f}%",
+            rect.get_x() + rect.get_width() / 2,
+            val + 1.8,
+            f"{val:.0f}%",
             ha="center",
             va="bottom",
-            fontsize=11.5,
+            fontsize=9.2,
             family="JetBrains Mono",
-            fontweight=800 if col == C["green"] else 600,
-            color=col if col in (C["green"], C["red"]) else C["ink"],
+            fontweight=800,
+            color=C["blue"],
         )
-    ax2.set_title("3-Seed Variance (Lower = More Stable)", fontsize=14.2, fontweight=800, pad=14, loc="left")
-    ax2.set_xticks(xv)
-    ax2.set_xticklabels([lbl for _, lbl, _ in var_rows], fontsize=10.4, fontweight=600)
-    ax2.set_ylim(0, max(sd_means) * 1.32 + 1.0)
-    ax2.set_ylabel("Seed Std Dev (%)", fontsize=11.2, fontweight=600)
+
+    ax2.set_title("Tier 3 Sim-Hard Frontier (Open for PRs)", fontsize=14.3, fontweight=800, pad=14, loc="left")
+    ax2.set_xticks(xh)
+    ax2.set_xticklabels([x[0] for x in hard_items], fontsize=9.4, fontweight=600)
+    ax2.set_ylim(0, 126)
+    ax2.set_yticks([0, 25, 50, 75, 100])
+    ax2.legend(fontsize=9.4, ncol=2, loc="upper left", frameon=False)
     ax2.grid(axis="x", visible=False)
 
     fig.savefig("assets/fig_3_is_world_model_thinking.png")
@@ -293,13 +313,21 @@ def render_fig3_trick_variance_across_pillars(v13: dict) -> None:
 
 
 def main() -> None:
-    v13 = json.loads(Path("benchmarks/v13_latentbench_4pillars_3stage_and_variance.json").read_text())
+    v14_p = Path("benchmarks/v14_latentbench_3tier_sim_and_hard.json")
     v12 = json.loads(Path("benchmarks/v12_nanolatent_fleet512_vs_1b_diff_2b_llm.json").read_text())
-    by_key = {row["key"]: row for row in v13["leaderboard_scored_summary"]}
-    render_fig1_leaderboard_and_5metrics(by_key)
-    render_fig2_3stage_and_parallel(by_key, v12)
-    render_fig3_trick_variance_across_pillars(v13)
-    print("Rendered clean minimal-text LatentBench fig_1, fig_2, fig_3")
+    if v14_p.exists():
+        v14 = json.loads(v14_p.read_text())
+        by_key = {row["key"]: row for row in v14["leaderboard_scored_summary"]}
+        render_fig1_overall_and_3tier_dropoff(by_key)
+        render_fig2_3stage_and_parallel(by_key, v12)
+        render_fig3_sim_pillars_and_hard_frontier(by_key, v14)
+        print("Rendered clean minimal-text LatentBench v1.4 3-tier fig_1, fig_2, fig_3")
+    else:
+        v13 = json.loads(Path("benchmarks/v13_latentbench_4pillars_3stage_and_variance.json").read_text())
+        by_key = {row["key"]: row for row in v13["leaderboard_scored_summary"]}
+        render_fig1_overall_and_3tier_dropoff(by_key)
+        render_fig2_3stage_and_parallel(by_key, v12)
+        print("Rendered fallback v1.3 fig_1, fig_2")
 
 
 if __name__ == "__main__":

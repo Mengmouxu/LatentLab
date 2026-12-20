@@ -336,7 +336,7 @@ def test_latent_journey_package_alias() -> None:
     import latent_journey
 
     assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "1.3.0"
+    assert latent_journey.__version__ == "1.4.0"
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
@@ -512,9 +512,21 @@ def test_v12_nanolatent_fleet_and_dit_diffusion() -> None:
 
 def test_v13_latentbench_scoreboard_and_registry() -> None:
     import latentbench
+    from latentlab.envs import (
+        ARCCompositionalHardEnv,
+        ChromiumDeploySimpleEnv,
+        ChromiumIncidentHardEnv,
+        DungeonKeyLavaHard3DEnv,
+        VoxelArenaSimple3DEnv,
+    )
 
     assert latentbench.__project_name__ == "LatentBench"
-    assert latentbench.__version__ == "1.3.0"
+    assert latentbench.__version__ == "1.4.0"
+    assert latentbench.TIER_NAMES == ("tier1_toy", "tier2_sim_simple", "tier3_sim_hard")
+    assert len(latentbench.COMMUNITY_HARD_CALL_TASKS) == 12
+    for t_name in latentbench.TIER_NAMES:
+        assert set(latentbench.TIER_TASK_CATALOG[t_name].keys()) == {"cua", "robo", "gaming", "grounding"}
+
     board = latentbench.load_official_leaderboard()
     assert len(board) >= 4
     pass_lines = [e for e in board if e.category == "pass_line"]
@@ -527,4 +539,33 @@ def test_v13_latentbench_scoreboard_and_registry() -> None:
     latentbench.register_benchmark_task("unit_test_task", "cua", lambda seed=0: seed)
     latentbench.register_jepa_solver("unit_test_solver", lambda: None)
     assert "cua/unit_test_task" in latentbench.CUSTOM_TASK_REGISTRY
+    assert latentbench.CUSTOM_TASK_TIERS["cua/unit_test_task"] == "tier3_sim_hard"
     assert "unit_test_solver" in latentbench.CUSTOM_SOLVER_REGISTRY
+
+    # Smoke-test Tier-2 Sim-Simple & Tier-3 Sim-Hard environments
+    c_sim = ChromiumDeploySimpleEnv(obs_size=64, seed=7)
+    ob_cs = c_sim.reset(seed=7)
+    assert ob_cs.shape == (64, 64, 3)
+    rs_cs = c_sim.step(c_sim.heuristic_expert_action())
+    assert rs_cs.obs_rgb.shape == (64, 64, 3)
+    c_sim.close()
+
+    c_hard = ChromiumIncidentHardEnv(obs_size=64, ood_theme_shift=True, seed=9)
+    c_hard.reset(seed=9)
+    for _ in range(15):
+        rs_ch = c_hard.step(c_hard.heuristic_expert_action())
+        if rs_ch.done:
+            break
+    assert rs_ch.info["success"] is True and rs_ch.info["trapped"] is False
+    c_hard.close()
+
+    v_sim = VoxelArenaSimple3DEnv(obs_size=64, seed=11)
+    assert v_sim.reset(seed=11).shape == (64, 64, 3)
+    d_hard = DungeonKeyLavaHard3DEnv(obs_size=64, seed=13)
+    assert d_hard.reset(seed=13).shape == (64, 64, 3)
+    rs_dh = d_hard.step(d_hard.heuristic_expert_action())
+    assert rs_dh.obs_rgb.shape == (64, 64, 3)
+
+    arc_h = ARCCompositionalHardEnv(depth=5, ood_palette=True, seed=17)
+    pairs, t_in, t_goal = arc_h.reset(task_offset=0, seed=17)
+    assert len(pairs) == 3 and t_in.shape == (10, 10) and t_goal.shape == (10, 10)
