@@ -1,6 +1,6 @@
-# `LatentBench v1.4` 社区路线图：三级难度分层（Toy / Sim-Simple / Sim-Hard）& 开放共建指南
+# `LatentLab` 社区路线图：1B 三阶段规模化扩展 & 三级难度（Toy / Sim-Simple / Sim-Hard）共建指南
 
-> 返回 **[中文首页](../README_ZH.md)** · **[5 个百行单文件示例](../examples/README.md)** · **[三级四域实验结果](RESULTS.md)** · **[网页交互共建看板](../demo/collaborator_board.html)**
+> 返回 **[中文首页](../README_ZH.md)** · **[1B 三阶段参考骨架 (`05_scale_1b_jepa_3stage_todo.py`)](../examples/05_scale_1b_jepa_3stage_todo.py)** · **[6 个单文件示例](../examples/README.md)** · **[实测实验结果](RESULTS.md)** · **[Project Page & 博客](../demo/index.html)**
 
 为彻底杜绝“用 2D 小球/少样本 Toy 刷高分冒充通用世界模型”，`LatentBench v1.4` 将评测环境严格拆分为**三级真实度与难度阶梯（3-Tier Taxonomy）**，并在主榜总分中**彻底剥离 `Tier 1 (Toy)`**（主榜 `Acc = 45% × Tier 2 Sim-Simple + 55% × Tier 3 Sim-Hard`）：
 
@@ -48,8 +48,9 @@
 
 ---
 
-## 三、召集社区攻关：8 项 JEPA 算法、三阶段训练与并行基建开放问题（调用 `register_jepa_solver`）
+## 三、召集社区攻关：1B 规模三阶段训练与 8 项算法/并行基建开放问题（参考骨架：[`examples/05_scale_1b_jepa_3stage_todo.py`](../examples/05_scale_1b_jepa_3stage_todo.py)）
 
+- [ ] **`TODO-1B [Flagship Scaling]` `1.08B` Action-JEPA（`ViT-g` `1408d×40L` + `12L` Predictor）三阶段分布式训练**：基于 [`examples/05_scale_1b_jepa_3stage_todo.py`](../examples/05_scale_1b_jepa_3stage_todo.py) 参考骨架，接入 FSDP2 + 大规模无标注视频与操作轨迹，验证 1B 规模下 `Sim-Hard` 长程堆叠与多步网页任务的涌现能力。
 - [ ] **`TODO-B1 [3-Stage Pretrain]` `>95%` 无动作纯视频预训练的动作因果可控性相变边界**：动作标注最低降到多少比例时 `do(a)` 干预敏感度发生断崖下跌？
 - [ ] **`TODO-B2 [3-Stage RL]` 潜空间 `Latent-GRPO / DPO` 轨迹偏好对齐**：在 `PandaStack-3D` / `PandaDoor-3D` 等精细三维接触任务上，用成组想象轨迹相对排序 + 自适应 KL 退火替代标量 Reward Head，攻克 Stage-3 RL 接触漂移。
 - [ ] **`TODO-B3 [3-Stage Online]` 在线交互回流校准（Iterative World-Model Calibration）**：当策略探索到离线数据未覆盖的三维接触姿态时，如何用最少在线回合修补潜空间幻觉？

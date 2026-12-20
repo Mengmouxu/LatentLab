@@ -586,21 +586,21 @@ def compose_8x8_quadrant_frame(
     f_mono = load_font(FONT_MONO_PATH, 13)
     f_q = load_font(FONT_BOLD_PATH, 15, 800)
 
-    draw.text((margin, 14), "LatentBench v1.4", fill=(23, 33, 47), font=f_title)
-    lw = draw.textlength("LatentBench v1.4", font=f_title)
-    draw.text((margin + lw + 10, 14), "8×8 Sim & Hard Rollouts", fill=(26, 115, 232), font=f_title)
+    draw.text((margin, 14), "LatentLab", fill=(32, 33, 36), font=f_title)
+    lw = draw.textlength("LatentLab", font=f_title)
+    draw.text((margin + lw + 10, 14), "8×8 Parallel Latent Planning Rollouts", fill=(26, 115, 232), font=f_title)
 
-    pill_txt = f"{solved_cnt:02d}/{total_cnt} Solved  ·  3D MuJoCo + Chromium + 3D POMDP"
+    pill_txt = f"{solved_cnt:02d}/{total_cnt} Solved  ·  512 Worlds · 53.8 ms/step"
     pw = draw.textlength(pill_txt, font=f_mono) + 20
     px0 = W - margin - pw
     draw.rounded_rectangle((px0, 13, W - margin, 40), radius=6, fill=(232, 240, 254))
     draw.text((px0 + 10, 18), pill_txt, fill=(11, 87, 208), font=f_mono)
 
     quad_specs = [
-        ("cua", "CUA  ·  Live Chromium DOM & 3-Stage Hard", (26, 115, 232), 0, 0),
-        ("robo", "ROBO  ·  3D MuJoCo 7-DoF Franka Panda + Wrist PiP", (24, 128, 56), 0, 1),
-        ("gaming", "GAMING  ·  3D Key-Lava Dungeon POMDP & 3-Box 9×9", (110, 86, 207), 1, 0),
-        ("grounding", "GROUNDING  ·  Depth-5 OOD ARC & 3D Blindspot", (227, 116, 0), 1, 1),
+        ("cua", "Browser DOM & Dark-Pattern Traps", (26, 115, 232), 0, 0),
+        ("robo", "3D Contact Physics & Articulated Latches", (31, 157, 85), 0, 1),
+        ("gaming", "3D POMDP Maze & Multi-Box Deadlocks", (201, 100, 66), 1, 0),
+        ("grounding", "Compositional Rule Search & Occlusion", (32, 33, 36), 1, 1),
     ]
 
     arr = np.array(pil)
@@ -855,10 +855,10 @@ def main() -> None:
     robo_sim_seq = resize_seq(robo_cells[12], t_px) if len(robo_cells) >= 13 else f_toy_pt[0]
     robo_hard_seq = resize_seq(robo_cells[4], t_px) if len(robo_cells) >= 5 else f_toy_pt[0]
     tier_matrix = [
-        ("ROBO", f_toy_pt[0], robo_sim_seq, robo_hard_seq),
-        ("CUA", f_toy_gui[0], resize_seq(f_cd[0], t_px), resize_seq(f_ch_l[0], t_px)),
-        ("GAMING", resize_seq(disc["soko_toy1"][0][0], t_px), resize_seq(f_vox[0], t_px), resize_seq(f_dun[0], t_px)),
-        ("GROUND", resize_seq(f_drv[0], t_px), resize_seq(disc["arc_sim3"][0][0], t_px), resize_seq(disc["arc_hard5"][0][0], t_px)),
+        ("3D Contact", f_toy_pt[0], robo_sim_seq, robo_hard_seq),
+        ("Browser UI", f_toy_gui[0], resize_seq(f_cd[0], t_px), resize_seq(f_ch_l[0], t_px)),
+        ("3D Maze", resize_seq(disc["soko_toy1"][0][0], t_px), resize_seq(f_vox[0], t_px), resize_seq(f_dun[0], t_px)),
+        ("Rule Search", resize_seq(f_drv[0], t_px), resize_seq(disc["arc_sim3"][0][0], t_px), resize_seq(disc["arc_hard5"][0][0], t_px)),
     ]
     tw = 92 + 3 * t_px + 2 * 14 + 20
     th = 78 + 4 * t_px + 3 * 10 + 18
@@ -867,12 +867,12 @@ def main() -> None:
     col_headers = [
         ("Tier 1 · Toy (Isolated)", (110, 115, 123)),
         ("Tier 2 · Sim-Simple", (26, 115, 232)),
-        ("Tier 3 · Sim-Hard", (197, 34, 31)),
+        ("Tier 3 · Sim-Hard", (201, 100, 66)),
     ]
     for t in range(n_frames):
         tp = Image.new("RGB", (tw, th), (255, 255, 255))
         dt = ImageDraw.Draw(tp)
-        dt.text((18, 14), "LatentBench v1.4  ·  3-Tier Realism & Difficulty Ladder", fill=(23, 33, 47), font=f_t2)
+        dt.text((18, 14), "LatentLab  ·  3-Tier Evaluation Ladder", fill=(32, 33, 36), font=f_t2)
         for ci, (ch_txt, ch_c) in enumerate(col_headers):
             cx = 92 + ci * (t_px + 14)
             dt.text((cx, 50), ch_txt, fill=ch_c, font=f_col)

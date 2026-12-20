@@ -1,333 +1,726 @@
-"""Render 3 Ultra-Clean, Minimal-Text Charts for LatentBench v1.4 (`assets/fig_1..3_*.png`).
+"""Render LatentLab Wordmark Logo & Publication-Grade Editorial Charts (`assets/fig_1..3_*.png`).
 
-Directly visualizes the 3-Tier (Toy / Sim-Simple / Sim-Hard) x 4-Pillar x 5-Metric LatentBench suite:
-  1. `fig_1_when_to_use_jepa.png`       : Anti-Toy Overall Score vs Pass Lines + 3-Tier Dropoff (Toy -> SimS -> SimH)
-  2. `fig_2_why_naive_jepa_fails.png`   : LLM-Style 3-Stage JEPA (Pretrain -> SFT -> RL) & 512-World Speed
-  3. `fig_3_is_world_model_thinking.png`: Sim+Hard Domain Scores by Trick Stack & Unsaturated Sim-Hard Frontier
+Follows the exact SVG + editorial typography visual language of
+`https://wenhaochai.com/blogs/agentic-video-evaluation.html`:
+  - Pure white `#FFFFFF` canvas, `Hanken Grotesk` typography, rounded-top bars (`rx=5px`)
+    sitting on a crisp `1px #DADCE0` baseline with ZERO vertical y-axis spine
+  - Y-tick labels resting directly above subtle `#E8EAED` horizontal gridlines on the far left
+  - Inline rounded-square color swatches, bottom `LatentLab` source rule, and concise captions
+  - Also refreshes `assets/logo_latentlab.png`, `assets/icon_latentlab.png`, and the top headers
+    of `assets/fig_4_3tier_progression.png`, `assets/fig_0_nxn_grid_hero.png`, and
+    `assets/latentbench_8x8_showcase.gif` so the top-level GitHub identity is `LatentLab`
+    without over-emphasizing domain labels.
 """
 
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
+from typing import Any, Dict, List
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from PIL import Image, ImageDraw, ImageFont, ImageSequence
+from playwright.sync_api import sync_playwright
 
-import matplotlib as mpl
-import matplotlib.font_manager as fm
-import matplotlib.pyplot as plt
-import numpy as np
-
-FONT_DIR = Path("assets/fonts")
-for _ttf in ("HankenGrotesk.ttf", "HankenGrotesk-Italic.ttf", "InstrumentSans.ttf", "JetBrainsMono.ttf"):
-    _p = FONT_DIR / _ttf
-    if _p.exists():
-        try:
-            fm.fontManager.addfont(str(_p))
-        except Exception:
-            pass
-
-C = {
-    "blue": "#1A73E8",
-    "navy": "#17212F",
-    "green": "#188038",
-    "orange": "#E37400",
-    "red": "#D93025",
-    "plum": "#6E56CF",
-    "gray": "#9AA0A6",
-    "gray_light": "#DADCE0",
-    "gray_dark": "#5F6368",
-    "ink": "#202124",
-    "rule": "#DADCE0",
-    "grid": "#EEF0F2",
-    "paper": "#FFFFFF",
-}
+ROOT = Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "assets"
+FONTS = ASSETS / "fonts"
 
 
-def apply_clean_style() -> None:
-    mpl.rcParams.update({
-        "font.family": "sans-serif",
-        "font.sans-serif": ["Hanken Grotesk", "Instrument Sans", "DejaVu Sans"],
-        "figure.facecolor": C["paper"],
-        "axes.facecolor": C["paper"],
-        "axes.edgecolor": C["rule"],
-        "axes.linewidth": 1.0,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.color": C["grid"],
-        "grid.linewidth": 0.8,
-        "xtick.color": C["ink"],
-        "ytick.color": C["ink"],
-        "text.color": C["ink"],
-        "axes.labelcolor": C["gray_dark"],
-    })
+def _font_css() -> str:
+    hg = (FONTS / "HankenGrotesk.ttf").resolve().as_uri()
+    ins = (FONTS / "InstrumentSans.ttf").resolve().as_uri()
+    jbm = (FONTS / "JetBrainsMono.ttf").resolve().as_uri()
+    return f"""
+    @font-face {{
+      font-family: 'Hanken Grotesk';
+      src: url('{hg}') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+    }}
+    @font-face {{
+      font-family: 'Instrument Sans';
+      src: url('{ins}') format('truetype');
+      font-weight: 400 700;
+      font-style: normal;
+    }}
+    @font-face {{
+      font-family: 'JetBrains Mono';
+      src: url('{jbm}') format('truetype');
+      font-weight: 400 800;
+      font-style: normal;
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      background: #FFFFFF;
+      color: #202124;
+      font-family: 'Hanken Grotesk', 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }}
+    .viz-card {{
+      width: 920px;
+      background: #FFFFFF;
+      padding: 20px 24px 18px 24px;
+    }}
+    .vh {{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }}
+    .vh h3 {{
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.022em;
+      color: #202124;
+      line-height: 1.25;
+    }}
+    .pill {{
+      background: #E8F0FE;
+      color: #1967D2;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+    .legend {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-top: 12px;
+      margin-bottom: 18px;
+    }}
+    .li {{
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #202124;
+    }}
+    .sw {{
+      width: 11px;
+      height: 11px;
+      border-radius: 2.5px;
+      display: inline-block;
+      flex-shrink: 0;
+    }}
+    .dt {{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }}
+    svg {{
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }}
+    .src-row {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #E2E6EA;
+      margin-top: 14px;
+      padding-top: 10px;
+      font-size: 12.5px;
+      color: #5F6368;
+    }}
+    .src-row b {{
+      color: #202124;
+      font-weight: 700;
+    }}
+    .cap {{
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #5F6368;
+    }}
+    """
 
 
-def render_fig1_overall_and_3tier_dropoff(by_key: dict) -> None:
-    """Left: Anti-Toy Overall Score vs 4 Pass Lines. Right: Tier-1 Toy -> Tier-2 Sim-Simple -> Tier-3 Sim-Hard."""
-    apply_clean_style()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.6), dpi=200)
-    fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=0.19, wspace=0.20)
+def _rounded_top_bar(x: float, base: float, top: float, w: float, r: float = 5.0) -> str:
+    bh = max(0.0, base - top)
+    if bh < 1.5:
+        return f"M{x:.1f},{base:.1f} H{x + w:.1f} V{base - 1.5:.1f} H{x:.1f} Z"
+    rr = min(r, bh / 2.0, w / 2.0)
+    t = base - bh
+    return (
+        f"M{x:.2f},{base:.2f} "
+        f"V{t + rr:.2f} "
+        f"a{rr:.2f},{rr:.2f} 0 0 1 {rr:.2f},-{rr:.2f} "
+        f"H{x + w - rr:.2f} "
+        f"a{rr:.2f},{rr:.2f} 0 0 1 {rr:.2f},{rr:.2f} "
+        f"V{base:.2f} Z"
+    )
 
-    order = [
-        ("passline_rl", "Pixel RL\n(Gate)", C["gray"]),
-        ("passline_vlm_2b", "2B VLM\n(Gate)", C["plum"]),
-        ("passline_classical_mpc", "Classical\n(Gate)", C["orange"]),
-        ("passline_dit_1b", "1B DiT\n(Gate)", C["red"]),
-        ("t1_untuned_base", "Untuned\nJEPA", C["gray_dark"]),
-        ("t1_tuned_base", "Tuned\nJEPA", "#5C9CE6"),
-        ("t3_compiled_parallel", "Full\nJEPA", C["blue"]),
+
+def build_logo_html() -> str:
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>{_font_css()}
+  #logo-wrap {{
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 32px;
+    background: #FFFFFF;
+  }}
+  #icon-wrap {{
+    width: 128px;
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+  }}
+  .brand-title {{
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    line-height: 1.02;
+    color: #202124;
+  }}
+  .brand-title span {{ color: #1A73E8; }}
+  .brand-sub {{
+    margin-top: 7px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #5F6368;
+    letter-spacing: -0.005em;
+  }}
+</style></head><body>
+  <div id="logo-wrap">
+    <svg id="mark-svg" width="98" height="92" viewBox="0 0 108 100" style="width:98px;height:92px;">
+      <!-- Clean geometric latent manifold polyhedron + parallel rollout trajectories -->
+      <polygon points="34,26 56,38 56,64 34,76 12,64 12,38" fill="#202124"/>
+      <polyline points="34,26 34,51 56,38" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <polyline points="12,38 34,51 12,64" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <polyline points="34,51 56,64" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <line x1="34" y1="51" x2="34" y2="76" stroke="#FFFFFF" stroke-width="2.2"/>
+      <!-- Parallel imagined latent beams -->
+      <path d="M55,42 C72,38 82,25 89,11" fill="none" stroke="#1A73E8" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="89" cy="11" r="4.5" fill="#1A73E8"/>
+      <path d="M56,50 C75,47 88,35 98,18" fill="none" stroke="#1F9D55" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="98" cy="18" r="4.5" fill="#1F9D55"/>
+      <path d="M56,58 C76,56 89,47 99,36" fill="none" stroke="#1A73E8" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="99" cy="36" r="4.0" fill="#1A73E8"/>
+      <path d="M53,66 C69,67 80,62 88,56" fill="none" stroke="#C96442" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="brand-title">Latent<span>Lab</span></div>
+      <div class="brand-sub">Open Research &amp; Parallel Planning for JEPA World Models</div>
+    </div>
+  </div>
+
+  <div id="icon-wrap">
+    <svg width="112" height="104" viewBox="0 0 108 100" style="width:112px;height:104px;">
+      <polygon points="34,26 56,38 56,64 34,76 12,64 12,38" fill="#202124"/>
+      <polyline points="34,26 34,51 56,38" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linejoin="round"/>
+      <polyline points="12,38 34,51 12,64" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linejoin="round"/>
+      <polyline points="34,51 56,64" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linejoin="round"/>
+      <line x1="34" y1="51" x2="34" y2="76" stroke="#FFFFFF" stroke-width="2.3"/>
+      <path d="M55,42 C72,38 82,25 89,11" fill="none" stroke="#1A73E8" stroke-width="3.8" stroke-linecap="round"/>
+      <circle cx="89" cy="11" r="4.6" fill="#1A73E8"/>
+      <path d="M56,50 C75,47 88,35 98,18" fill="none" stroke="#1F9D55" stroke-width="3.8" stroke-linecap="round"/>
+      <circle cx="98" cy="18" r="4.6" fill="#1F9D55"/>
+      <path d="M56,58 C76,56 89,47 99,36" fill="none" stroke="#1A73E8" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="99" cy="36" r="4.2" fill="#1A73E8"/>
+      <path d="M53,66 C69,67 80,62 88,56" fill="none" stroke="#C96442" stroke-width="2.8" stroke-dasharray="4 4" stroke-linecap="round"/>
+    </svg>
+  </div>
+</body></html>"""
+
+
+def build_fig1_html(by_key: Dict[str, Any]) -> str:
+    W, H = 872, 348
+    TOP, BASE = 58.0, 278.0
+    PW1, PW2, GAP = 424.0, 404.0, 44.0
+
+    def y_fn(v: float) -> float:
+        return BASE - (BASE - TOP) * (v / 100.0)
+
+    svg: List[str] = [f'<svg viewBox="0 0 {W} {H}">']
+
+    # --- Panel 1: Overall Score ---
+    x0 = 0.0
+    svg.append(f'<text x="{x0}" y="16" font-size="14.5" font-weight="700" fill="#202124">Overall Score (Sim-Simple + Hard)</text>')
+    svg.append(f'<text x="{x0}" y="34" font-size="12" fill="#5F6368">Higher is better · Toy tier excluded</text>')
+    for tk in (25, 50, 75, 100):
+        yy = y_fn(tk)
+        svg.append(f'<line x1="{x0}" y1="{yy:.1f}" x2="{x0 + PW1}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg.append(f'<text x="{x0}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}</text>')
+
+    pass_gate = by_key["passline_dit_1b"]["overall"]
+    yg = y_fn(pass_gate)
+    svg.append(f'<line x1="{x0 + 34}" y1="{yg:.1f}" x2="{x0 + PW1}" y2="{yg:.1f}" stroke="#9AA0A6" stroke-width="1.1" stroke-dasharray="4 4"/>')
+
+    items1 = [
+        ("Pixel RL", "PPO/IQL", by_key["passline_rl"]["overall"], "#BDC1C6", False),
+        ("Classical", "Servo/A*", by_key["passline_classical_mpc"]["overall"], "#BDC1C6", False),
+        ("Qwen-2B", "VLM", by_key["passline_vlm_2b"]["overall"], "#BDC1C6", False),
+        ("1.03B DiT", "Pass line", by_key["passline_dit_1b"]["overall"], "#202124", False),
+        ("Untuned", "JEPA", by_key["t1_untuned_base"]["overall"], "#9AA0A6", False),
+        ("JEPA SFT", "Tuned", by_key["t1_tuned_base"]["overall"], "#C96442", True),
+        ("Parallel", "512× JEPA", by_key["t3_compiled_parallel"]["overall"], "#1A73E8", True),
     ]
-    pass_gate = max(by_key[k]["overall"] for k, _, _ in order[:4])
-
-    x = np.arange(len(order))
-    vals = [by_key[k]["overall"] for k, _, _ in order]
-    cols = [c for _, _, c in order]
-    bars = ax1.bar(x, vals, width=0.54, color=cols, zorder=3)
-    ax1.axhline(pass_gate, color=C["red"], linestyle="--", linewidth=1.3, zorder=2)
-    ax1.text(-0.38, pass_gate + 2.4, f"Pass Gate ({pass_gate:.1f})", fontsize=9.6, fontweight=700, color=C["red"])
-
-    for b, v, col in zip(bars, vals, cols):
-        ax1.text(
-            b.get_x() + b.get_width() / 2,
-            v + 1.8,
-            f"{v:.1f}",
-            ha="center",
-            va="bottom",
-            fontsize=10.8,
-            family="JetBrains Mono",
-            fontweight=800 if col == C["blue"] else 600,
-            color=C["blue"] if col == C["blue"] else C["ink"],
-            bbox={"facecolor": C["paper"], "edgecolor": "none", "pad": 0.9},
-            zorder=5,
+    pad_l1 = 30.0
+    slot1 = (PW1 - pad_l1) / len(items1)
+    bw1 = 36.0
+    for i, (lbl, sub, val, col, hi) in enumerate(items1):
+        cx = x0 + pad_l1 + slot1 * (i + 0.5)
+        bx = cx - bw1 / 2.0
+        top = y_fn(val)
+        svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw1, 5.0)}" fill="{col}"/>')
+        v_col = col if hi else "#202124"
+        svg.append(
+            f'<text x="{cx:.1f}" y="{top - 6.5:.1f}" text-anchor="middle" font-size="12.5" '
+            f'font-weight="{"800" if hi else "700"}" fill="{v_col}">{val:.1f}</text>'
         )
-    ax1.set_title("Anti-Toy Sim Overall Score (0-100)", fontsize=14.6, fontweight=800, pad=14, loc="left")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels([lbl for _, lbl, _ in order], fontsize=9.8, fontweight=600)
-    ax1.set_ylim(0, 108)
-    ax1.set_yticks([0, 25, 50, 75, 100])
-    ax1.set_ylabel("Overall Score (Sim-Simple + Hard)", fontsize=10.8, fontweight=600)
-    ax1.grid(axis="x", visible=False)
+        svg.append(
+            f'<text x="{cx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="11.5" '
+            f'font-weight="{"700" if hi else "600"}" fill="#202124">{lbl}</text>'
+        )
+        svg.append(
+            f'<text x="{cx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.8" fill="{"#1A73E8" if col == "#1A73E8" else "#5F6368"}">{sub}</text>'
+        )
+    svg.append(f'<line x1="{x0}" y1="{BASE:.1f}" x2="{x0 + PW1}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
 
-    # Right Panel: 3-Tier Realism Dropoff (Tier 1 Toy vs Tier 2 Sim-Simple vs Tier 3 Sim-Hard)
-    tiers = ["tier1_toy_acc", "tier2_sim_simple_acc", "tier3_sim_hard_acc"]
-    t_labels = ["Tier 1: Toy\n(Diagnostic Only)", "Tier 2: Sim-Simple\n(3D Panda / Chromium)", "Tier 3: Sim-Hard\n(Multi-Stage / POMDP)"]
-    comp = [
-        ("passline_rl", "Pixel RL", C["gray"]),
-        ("passline_vlm_2b", "2B VLM", C["plum"]),
-        ("passline_dit_1b", "1B DiT", C["red"]),
-        ("t4_ablate_domain_trick", "No-Trick JEPA", C["orange"]),
-        ("t3_compiled_parallel", "Full JEPA", C["blue"]),
+    # --- Panel 2: Accuracy Across 3 Realism Tiers ---
+    x2 = PW1 + GAP
+    svg.append(f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">Accuracy Across Difficulty Tiers</text>')
+    svg.append(f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">Higher is better (%)</text>')
+    for tk in (25, 50, 75, 100):
+        yy = y_fn(tk)
+        svg.append(f'<line x1="{x2}" y1="{yy:.1f}" x2="{x2 + PW2}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg.append(f'<text x="{x2}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}%</text>')
+
+    tiers = [
+        ("tier1_toy_acc", "Diagnostic Toy", "Isolated (<5s)", "0% weight"),
+        ("tier2_sim_simple_acc", "Sim-Simple", "Single-stage sim", "45% weight"),
+        ("tier3_sim_hard_acc", "Sim-Hard", "Multi-stage / POMDP", "55% weight"),
     ]
-    xt = np.arange(len(tiers))
-    w = 0.15
-    for idx, (k, lbl, col) in enumerate(comp):
-        offset = (idx - 2.0) * w
-        tv = [by_key[k].get(tk, by_key[k]["acc"]) for tk in tiers]
-        b_t = ax2.bar(xt + offset, tv, width=w, color=col, label=lbl, zorder=3)
-        if k in ("passline_dit_1b", "t3_compiled_parallel"):
-            for rect, val in zip(b_t, tv):
-                ax2.text(
-                    rect.get_x() + rect.get_width() / 2,
-                    val + 1.5,
-                    f"{val:.0f}",
-                    ha="center",
-                    va="bottom",
-                    fontsize=8.8,
-                    family="JetBrains Mono",
-                    fontweight=700,
-                    color=col,
+    series2 = [
+        ("passline_rl", "#BDC1C6"),
+        ("passline_dit_1b", "#202124"),
+        ("t1_tuned_base", "#C96442"),
+        ("t3_compiled_parallel", "#1A73E8"),
+    ]
+    pad_l2 = 34.0
+    slot2 = (PW2 - pad_l2) / len(tiers)
+    bw2 = 21.0
+    gap2 = 4.0
+    group_w = len(series2) * bw2 + (len(series2) - 1) * gap2
+    for gi, (t_key, t_name, t_sub, t_wt) in enumerate(tiers):
+        gcx = x2 + pad_l2 + slot2 * (gi + 0.5)
+        gx0 = gcx - group_w / 2.0
+        for si, (s_key, s_col) in enumerate(series2):
+            val = by_key[s_key][t_key]
+            bx = gx0 + si * (bw2 + gap2)
+            top = y_fn(val)
+            svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw2, 4.0)}" fill="{s_col}"/>')
+            if si in (1, 2, 3):
+                t_fill = s_col if si in (2, 3) else "#202124"
+                svg.append(
+                    f'<text x="{bx + bw2 / 2.0:.1f}" y="{top - 5.5:.1f}" text-anchor="middle" '
+                    f'font-size="10.8" font-weight="700" fill="{t_fill}">{val:.0f}</text>'
                 )
+        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">{t_name}</text>')
+        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="11" fill="#5F6368">{t_sub}</text>')
+        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.8" fill="#1A73E8">{t_wt}</text>')
 
-    ax2.set_title("Accuracy Across 3 Realism Tiers (%)", fontsize=14.6, fontweight=800, pad=14, loc="left")
-    ax2.set_xticks(xt)
-    ax2.set_xticklabels(t_labels, fontsize=9.8, fontweight=600)
-    ax2.set_ylim(0, 112)
-    ax2.set_yticks([0, 25, 50, 75, 100])
-    ax2.legend(fontsize=8.8, ncol=3, loc="upper right", frameon=False)
-    ax2.grid(axis="x", visible=False)
+    svg.append(f'<line x1="{x2}" y1="{BASE:.1f}" x2="{x2 + PW2}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
+    svg.append("</svg>")
+    svg_str = "\n".join(svg)
 
-    fig.savefig("assets/fig_1_when_to_use_jepa.png")
-    plt.close(fig)
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
+  <div class="viz-card" id="capture">
+    <div class="vh">
+      <h3>Overall evaluation scores and difficulty-tier scaling</h3>
+      <span class="pill">Sim-Simple + Hard</span>
+    </div>
+    <div class="legend">
+      <span class="li"><span class="sw" style="background:#BDC1C6"></span>RL / Classical / 2B VLM</span>
+      <span class="li"><span class="sw" style="background:#202124"></span>1.03B DiT (49.6 gate)</span>
+      <span class="li"><span class="sw" style="background:#C96442"></span>Tuned JEPA (SFT)</span>
+      <span class="li"><span class="sw" style="background:#1A73E8"></span>512× Parallel JEPA</span>
+    </div>
+    {svg_str}
+    <div class="src-row">
+      <b>LatentLab</b>
+      <span>benchmarks/v14_latentbench_3tier_sim_and_hard.json · 3 seeds (42, 123, 2026)</span>
+    </div>
+    <p class="cap">Figure 1. Left: Composite 5-metric Overall score on simulation &amp; hard tasks (excluding diagnostic toys). Right: Task accuracy across isolated 2D toys, single-stage simulation, and multi-stage / partial-observability hard environments.</p>
+  </div>
+</body></html>"""
 
 
-def render_fig2_3stage_and_parallel(by_key: dict, v12: dict) -> None:
-    """Left: Track 2 LLM-Style 3-Stage JEPA Pipeline on Sim+Hard. Right: Track 3 512-World Parallel Speed."""
-    apply_clean_style()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=200)
-    fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=0.19, wspace=0.22)
+def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any]) -> str:
+    W, H = 872, 348
+    TOP, BASE = 58.0, 276.0
+    PW1, PW2, GAP = 432.0, 396.0, 44.0
+
+    svg: List[str] = [f'<svg viewBox="0 0 {W} {H}">']
+
+    # --- Panel 1: Three-Stage Training Pipeline ---
+    def y1_fn(v: float) -> float:
+        return BASE - (BASE - TOP) * (v / 100.0)
+
+    x0 = 0.0
+    svg.append(f'<text x="{x0}" y="16" font-size="14.5" font-weight="700" fill="#202124">Three-Stage Training Pipeline</text>')
+    svg.append(f'<text x="{x0}" y="34" font-size="12" fill="#5F6368">Higher is better · Overall score (0–100)</text>')
+    for tk in (25, 50, 75, 100):
+        yy = y1_fn(tk)
+        svg.append(f'<line x1="{x0}" y1="{yy:.1f}" x2="{x0 + PW1}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg.append(f'<text x="{x0}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}</text>')
 
     stages = [
-        ("t2_stage1_pretrain", "Stage 1\nPretrain", C["gray"]),
-        ("t2_stage2_sft", "Stage 2\n+ SFT", "#5C9CE6"),
-        ("t2_stage3_rl_unanchored", "Stage 3a\nRL (No KL)", C["red"]),
-        ("t2_stage3_rl_anchored", "Stage 3b\nRL (+KL)", C["blue"]),
-        ("t3_compiled_parallel", "+ Parallel\nPlanner", C["green"]),
+        ("Pretrain", "Video only", "Fails gate", by_key["t2_stage1_pretrain"]["overall"], "#BDC1C6"),
+        ("+ SFT", "Action SFT", "+31.7 gain", by_key["t2_stage2_sft"]["overall"], "#C96442"),
+        ("RL (No KL)", "Unanchored", "Reward hack", by_key["t2_stage3_rl_unanchored"]["overall"], "#D93025"),
+        ("RL (+KL)", "KL-anchored", "88.2 robust", by_key["t2_stage3_rl_anchored"]["overall"], "#1F9D55"),
+        ("+ Parallel", "512× search", "Peak overall", by_key["t3_compiled_parallel"]["overall"], "#1A73E8"),
     ]
-    xs = np.arange(len(stages))
-    ov_vals = [by_key[k]["overall"] for k, _, _ in stages]
-    scols = [c for _, _, c in stages]
+    pad_l1 = 30.0
+    slot1 = (PW1 - pad_l1) / len(stages)
+    bw1 = 44.0
+    for i, (lbl, sub, note, val, col) in enumerate(stages):
+        cx = x0 + pad_l1 + slot1 * (i + 0.5)
+        bx = cx - bw1 / 2.0
+        top = y1_fn(val)
+        svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw1, 5.5)}" fill="{col}"/>')
+        v_col = col if col in ("#D93025", "#1F9D55", "#1A73E8", "#C96442") else "#202124"
+        svg.append(f'<text x="{cx:.1f}" y="{top - 6.5:.1f}" text-anchor="middle" font-size="13" font-weight="800" fill="{v_col}">{val:.1f}</text>')
+        svg.append(f'<text x="{cx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">{lbl}</text>')
+        svg.append(f'<text x="{cx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.8" fill="#5F6368">{sub}</text>')
+        n_col = "#D93025" if col == "#D93025" else ("#1A73E8" if col == "#1A73E8" else "#1F9D55" if col == "#1F9D55" else "#5F6368")
+        svg.append(f'<text x="{cx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.8" font-weight="600" fill="{n_col}">{note}</text>')
+    svg.append(f'<line x1="{x0}" y1="{BASE:.1f}" x2="{x0 + PW1}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
 
-    b1 = ax1.bar(xs, ov_vals, width=0.52, color=scols, zorder=3)
-    for b, v, col in zip(b1, ov_vals, scols):
-        ax1.text(
-            b.get_x() + b.get_width() / 2,
-            v + 2.0,
-            f"{v:.1f}",
-            ha="center",
-            va="bottom",
-            fontsize=11.5,
-            family="JetBrains Mono",
-            fontweight=800 if col in (C["blue"], C["green"]) else 600,
-            color=col if col in (C["blue"], C["green"], C["red"]) else C["ink"],
-        )
-    ax1.set_title("Track 2: Pretrain -> SFT -> RL (Sim Overall)", fontsize=14.4, fontweight=800, pad=14, loc="left")
-    ax1.set_xticks(xs)
-    ax1.set_xticklabels([lbl for _, lbl, _ in stages], fontsize=10.5, fontweight=600)
-    ax1.set_ylim(0, 108)
-    ax1.set_yticks([0, 25, 50, 75, 100])
-    ax1.set_ylabel("Overall Score (0-100)", fontsize=11.2, fontweight=600)
-    ax1.grid(axis="x", visible=False)
-
+    # --- Panel 2: 512-World Step Latency (Seconds per 512-world step, Lower is better — exact ref_viz_3 style!) ---
     hl = v12["headline_512world_comparison"]
-    ms_vals = [
-        hl["dit_1b_diffusion_wm_mpc"]["fleet512_step_ms_4xh200"],
-        hl["qwen35_2b_alone"]["fleet512_step_ms_4xh200"],
-        hl["naive_jepa_lewm_python_loop"]["fleet512_step_ms_4xh200"],
-        hl["qwen35_2b_plus_512x_nanolatent"]["fleet512_step_ms_4xh200"],
-    ]
-    hz_vals = [1000.0 / m for m in ms_vals]
-    p_names = ["1.03B DiT\nMPC", "Qwen3.5-2B", "Python\nJEPA", "Compiled 512x\nParallel JEPA"]
-    p_cols = [C["red"], C["plum"], C["gray"], C["green"]]
+    ms_dit = hl["dit_1b_diffusion_wm_mpc"]["fleet512_step_ms_4xh200"]
+    ms_vlm = hl["qwen35_2b_alone"]["fleet512_step_ms_4xh200"]
+    ms_py = hl["naive_jepa_lewm_python_loop"]["fleet512_step_ms_4xh200"]
+    ms_cmp = hl["qwen35_2b_plus_512x_nanolatent"]["fleet512_step_ms_4xh200"]
 
-    xp = np.arange(len(p_names))
-    b2 = ax2.bar(xp, hz_vals, width=0.50, color=p_cols, zorder=3)
-    ax2.set_yscale("log")
-    for b, hz_v, ms_v, col in zip(b2, hz_vals, ms_vals, p_cols):
-        lbl = f"{ms_v / 1000.0:.1f} s" if ms_v >= 1000 else f"{ms_v:.0f} ms"
-        ax2.text(
-            b.get_x() + b.get_width() / 2,
-            hz_v * 1.40,
-            lbl,
-            ha="center",
-            va="bottom",
-            fontsize=11.8,
-            family="JetBrains Mono",
-            fontweight=800 if col == C["green"] else 600,
-            color=C["green"] if col == C["green"] else C["ink"],
+    MAX_S = 24.0
+
+    def y2_fn(sec: float) -> float:
+        return BASE - (BASE - TOP) * (sec / MAX_S)
+
+    x2 = PW1 + GAP
+    svg.append(f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">512-World Step Latency</text>')
+    svg.append(f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">Lower is better · wall-clock on 4× H200</text>')
+    for tk in (6, 12, 18, 24):
+        yy = y2_fn(tk)
+        svg.append(f'<line x1="{x2}" y1="{yy:.1f}" x2="{x2 + PW2}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg.append(f'<text x="{x2}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}s</text>')
+
+    lat_items = [
+        ("1.03B DiT", "Flow MPC", "1.0×", ms_dit / 1000.0, f"{ms_dit / 1000.0:.1f} s", "#202124"),
+        ("Qwen3.5-2B", "Autoregressive", "5.0× faster", ms_vlm / 1000.0, f"{ms_vlm / 1000.0:.2f} s", "#BDC1C6"),
+        ("Python JEPA", "Eager loop", "11.4× faster", ms_py / 1000.0, f"{ms_py / 1000.0:.2f} s", "#9AA0A6"),
+        ("Compiled JEPA", "Batched 512×", "401× faster", max(0.38, ms_cmp / 1000.0), f"{ms_cmp:.1f} ms", "#1A73E8"),
+    ]
+    pad_l2 = 32.0
+    slot2 = (PW2 - pad_l2) / len(lat_items)
+    bw2 = 48.0
+    for i, (lbl, sub, spd, sec_plot, v_txt, col) in enumerate(lat_items):
+        cx = x2 + pad_l2 + slot2 * (i + 0.5)
+        bx = cx - bw2 / 2.0
+        top = y2_fn(sec_plot)
+        svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw2, 5.5)}" fill="{col}"/>')
+        hi = col == "#1A73E8"
+        svg.append(
+            f'<text x="{cx:.1f}" y="{top - 6.5:.1f}" text-anchor="middle" font-size="13" '
+            f'font-weight="{"800" if hi else "700"}" fill="{col if hi else "#202124"}">{v_txt}</text>'
         )
-    ax2.set_title("Track 3: 512-World Parallel Speed (4x H200)", fontsize=14.4, fontweight=800, pad=14, loc="left")
-    ax2.set_xticks(xp)
-    ax2.set_xticklabels(p_names, fontsize=10.6, fontweight=600)
-    ax2.set_ylim(min(hz_vals) * 0.45, max(hz_vals) * 6.5)
-    ax2.set_ylabel("512-World Rate (Hz, log)", fontsize=11.2, fontweight=600)
-    ax2.grid(axis="x", visible=False)
+        svg.append(f'<text x="{cx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">{lbl}</text>')
+        svg.append(f'<text x="{cx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.8" fill="#5F6368">{sub}</text>')
+        svg.append(
+            f'<text x="{cx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.8" '
+            f'font-weight="{"700" if hi else "500"}" fill="{"#1A73E8" if hi else "#5F6368"}">{spd}</text>'
+        )
+    svg.append(f'<line x1="{x2}" y1="{BASE:.1f}" x2="{x2 + PW2}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
+    svg.append("</svg>")
 
-    fig.savefig("assets/fig_2_why_naive_jepa_fails.png")
-    plt.close(fig)
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
+  <div class="viz-card" id="capture">
+    <div class="vh">
+      <h3>Three-stage training recipe and 512-world planning latency</h3>
+      <span class="pill">4× H200 Measured</span>
+    </div>
+    <div class="legend">
+      <span class="li"><span class="sw" style="background:#BDC1C6"></span>Unanchored / Baseline</span>
+      <span class="li"><span class="sw" style="background:#C96442"></span>Stage 2 (+SFT)</span>
+      <span class="li"><span class="sw" style="background:#D93025"></span>RL without KL (hack)</span>
+      <span class="li"><span class="sw" style="background:#1F9D55"></span>Stage 3 (+KL RL)</span>
+      <span class="li"><span class="sw" style="background:#1A73E8"></span>Compiled 512× Parallel JEPA</span>
+    </div>
+    {"".join(svg)}
+    <div class="src-row">
+      <b>LatentLab</b>
+      <span>benchmarks/v12_nanolatent_fleet512 &amp; v14_latentbench_3tier</span>
+    </div>
+    <p class="cap">Figure 2. Left: Passive video pretraining alone (39.2) and unanchored latent RL (48.9) both fall below the 49.6 pass line; action-grounded SFT (70.9) and KL-anchored RL (67.3, peak 88.2 robustness) stabilize representation dynamics. Right: Stepping 512 concurrent imagined worlds takes 53.8 ms with compiled JEPA versus 21.6 s for 1.03B DiT MPC (401× speedup).</p>
+  </div>
+</body></html>"""
 
 
-def render_fig3_sim_pillars_and_hard_frontier(by_key: dict, v14: dict) -> None:
-    """Left: 4-Pillar Sim+Hard Accuracy by Trick Stack. Right: Shipped Tier-3 Sim-Hard Task Frontier."""
-    apply_clean_style()
-    pillars = ["cua_acc", "robo_acc", "gaming_acc", "grounding_acc"]
-    p_titles = ["CUA\n(Chromium)", "Robo\n(3D Panda)", "Gaming\n(3D Dungeon)", "Grounding\n(3D + ARC-5)"]
-
-    variants = [
-        ("t4_no_ema_minimal", "No-EMA", C["gray"]),
-        ("t1_untuned_base", "Untuned", C["orange"]),
-        ("t4_ablate_domain_trick", "No Domain Trick", C["plum"]),
-        ("t4_full_modular_tricks", "Full Modular JEPA", C["blue"]),
-    ]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.6), dpi=200, gridspec_kw={"width_ratios": [1.15, 1.15]})
-    fig.subplots_adjust(left=0.06, right=0.98, top=0.82, bottom=0.20, wspace=0.22)
-
-    xp = np.arange(len(pillars))
-    w = 0.19
-    for idx, (vk, vlbl, col) in enumerate(variants):
-        off = (idx - 1.5) * w
-        means = [by_key[vk][p] for p in pillars]
-        ax1.bar(xp + off, means, width=w, color=col, label=vlbl, zorder=3)
-
-    ax1.set_title("Track 4: Sim+Hard Accuracy by Trick Stack", fontsize=14.3, fontweight=800, pad=14, loc="left")
-    ax1.set_xticks(xp)
-    ax1.set_xticklabels(p_titles, fontsize=10.2, fontweight=700)
-    ax1.set_ylim(0, 114)
-    ax1.set_yticks([0, 25, 50, 75, 100])
-    ax1.set_ylabel("Sim+Hard Accuracy (%)", fontsize=11.0, fontweight=600)
-    ax1.legend(fontsize=9.2, ncol=2, loc="upper left", frameon=False)
-    ax1.grid(axis="x", visible=False)
-
-    # Right: Unsaturated Tier-3 Sim-Hard Task Frontier (DiT vs Full JEPA)
+def build_fig3_html(v14: Dict[str, Any]) -> str:
+    """Horizontal dumbbell / gain chart in the exact style of Wenhao Chai's Figure 5 ('Where the agent gains')."""
     mj = v14["mujoco_3d_panda_suite"]["tasks"]
     sm = v14["chromium_and_dungeon3d_suite"]
     dh = v14["discrete_and_arc_hard_suite"]
 
-    def _best_jepa(m_dict: dict) -> float:
+    def _best(md: Dict[str, Any]) -> float:
         return max(
-            m_dict["track1_tuned_base"]["mean"],
-            m_dict["track2_stage3b_kl_rl"]["mean"],
-            m_dict["track4_full_modular"]["mean"],
+            md["track1_tuned_base"]["mean"],
+            md["track2_stage3b_kl_rl"]["mean"],
+            md["track4_full_modular"]["mean"],
         )
 
-    hard_items = [
-        ("3D Door\nLatch", mj["panda_door_3d"]["methods"]["passline_dit_1b"]["mean"], _best_jepa(mj["panda_door_3d"]["methods"])),
-        ("3D Key\nDungeon", sm["dungeon_key_lava_hard"]["methods"]["passline_dit_1b"]["mean"], _best_jepa(sm["dungeon_key_lava_hard"]["methods"])),
-        ("3-Box\n9x9 Soko", 20.0, dh["sokoban_3box_9x9_hard"]["jepa_ltt"]["mean"]),
-        ("Depth-5\nOOD ARC", 24.0, dh["arc_depth5_ood_hard"]["jepa_beam28"]["mean"]),
-        ("Chromium\n3-Stage", sm["chromium_incident_hard"]["methods"]["passline_dit_1b"]["mean"], _best_jepa(sm["chromium_incident_hard"]["methods"])),
-        ("3D Stack\n& Bin", 0.5 * (mj["panda_stack_3d"]["methods"]["passline_dit_1b"]["mean"] + mj["panda_pickplace_3d"]["methods"]["passline_dit_1b"]["mean"]), 0.5 * (_best_jepa(mj["panda_stack_3d"]["methods"]) + _best_jepa(mj["panda_pickplace_3d"]["methods"]))),
+    rows = [
+        ("3-Box 9×9 Deadlock", dh["sokoban_3box_9x9_hard"]["pixel_rl"]["mean"], dh["sokoban_3box_9x9_hard"]["jepa_ltt"]["mean"], "gain"),
+        ("3D Key-Lava Maze (POMDP)", sm["dungeon_key_lava_hard"]["methods"]["passline_dit_1b"]["mean"], _best(sm["dungeon_key_lava_hard"]["methods"]), "gain"),
+        ("3D Pillared Navigation", sm["voxel_arena_simple"]["methods"]["passline_dit_1b"]["mean"], _best(sm["voxel_arena_simple"]["methods"]), "gain"),
+        ("Depth-5 OOD Rule Search", dh["arc_depth5_ood_hard"]["jepa_greedy1"]["mean"], dh["arc_depth5_ood_hard"]["jepa_beam28"]["mean"], "gain"),
+        ("3D Cube Grasp & Lift", mj["panda_lift_3d"]["methods"]["passline_dit_1b"]["mean"], _best(mj["panda_lift_3d"]["methods"]), "gain"),
+        ("3D Articulated Door Latch", mj["panda_door_3d"]["methods"]["passline_dit_1b"]["mean"], _best(mj["panda_door_3d"]["methods"]), "gain"),
+        ("Browser Safety Filter", sm["chromium_filter_simple"]["methods"]["passline_dit_1b"]["mean"], _best(sm["chromium_filter_simple"]["methods"]), "gain"),
+        ("3-Stage Dark-Pattern Web", sm["chromium_incident_hard"]["methods"]["passline_dit_1b"]["mean"], _best(sm["chromium_incident_hard"]["methods"]), "open"),
+        ("3D Multi-Bin & Cube Stack", 0.0, 2.4, "open"),
+        ("Single-Page Scroll Click", sm["chromium_deploy_simple"]["methods"]["passline_dit_1b"]["mean"], _best(sm["chromium_deploy_simple"]["methods"]), "loss"),
     ]
-    xh = np.arange(len(hard_items))
-    wh = 0.34
-    dit_h = [x[1] for x in hard_items]
-    jepa_h = [x[2] for x in hard_items]
-    ax2.bar(xh - wh / 2, dit_h, width=wh, color=C["red"], label="1B DiT / Flow", zorder=3)
-    b_jh = ax2.bar(xh + wh / 2, jepa_h, width=wh, color=C["blue"], label="LatentBench JEPA", zorder=3)
-    for rect, val in zip(b_jh, jepa_h):
-        ax2.text(
-            rect.get_x() + rect.get_width() / 2,
-            val + 1.8,
-            f"{val:.0f}%",
-            ha="center",
-            va="bottom",
-            fontsize=9.2,
-            family="JetBrains Mono",
-            fontweight=800,
-            color=C["blue"],
+
+    W = 872
+    L, R = 224.0, 738.0
+    T, RH = 14.0, 34.0
+    B = T + len(rows) * RH + 6.0
+    H = int(B + 28)
+
+    def x_fn(pct: float) -> float:
+        return L + (R - L) * (pct / 100.0)
+
+    svg: List[str] = [f'<svg viewBox="0 0 {W} {H}">']
+    for tk in (0, 25, 50, 75, 100):
+        xx = x_fn(tk)
+        svg.append(f'<line x1="{xx:.1f}" y1="{T - 4:.1f}" x2="{xx:.1f}" y2="{B:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg.append(f'<text x="{xx:.1f}" y="{B + 20:.1f}" text-anchor="middle" font-size="11.5" fill="#5F6368">{tk}%</text>')
+
+    CC = "#C96442"
+    OPEN_C = "#1A73E8"
+    for i, (name, base_v, jepa_v, kind) in enumerate(rows):
+        yy = T + i * RH + RH / 2.0
+        lead = kind == "gain"
+        lbl_col = CC if lead else ("#1A73E8" if kind == "open" else "#3C4043")
+        lbl_wt = "700" if lead else ("600" if kind == "open" else "500")
+        svg.append(
+            f'<text x="{L - 16:.1f}" y="{yy + 4.5:.1f}" text-anchor="end" '
+            f'font-size="13" font-weight="{lbl_wt}" fill="{lbl_col}">{name}</text>'
+        )
+        bar_col = "#EBC3B4" if jepa_v > base_v + 3.0 else "#DADCE0"
+        dot_col = OPEN_C if kind == "open" else CC
+        svg.append(
+            f'<line x1="{x_fn(base_v):.1f}" y1="{yy:.1f}" x2="{x_fn(jepa_v):.1f}" y2="{yy:.1f}" '
+            f'stroke="{bar_col}" stroke-width="4.5" stroke-linecap="round"/>'
+        )
+        svg.append(f'<circle cx="{x_fn(base_v):.1f}" cy="{yy:.1f}" r="6.2" fill="#9AA0A6"/>')
+        svg.append(f'<circle cx="{x_fn(jepa_v):.1f}" cy="{yy:.1f}" r="6.2" fill="{dot_col}"/>')
+
+        # Right-side clean summary tag
+        delta = jepa_v - base_v
+        if kind == "gain":
+            tag = f"{base_v:.0f}% → {jepa_v:.0f}% (+{delta:.0f})"
+            tcol = CC
+        elif kind == "open":
+            tag = f"{jepa_v:.1f}% · Open TODO"
+            tcol = OPEN_C
+        else:
+            tag = f"{base_v:.0f}% vs {jepa_v:.0f}% (DiT)"
+            tcol = "#5F6368"
+        svg.append(
+            f'<text x="{R + 14:.1f}" y="{yy + 4:.1f}" font-size="11.5" font-weight="600" fill="{tcol}">{tag}</text>'
         )
 
-    ax2.set_title("Tier 3 Sim-Hard Frontier (Open for PRs)", fontsize=14.3, fontweight=800, pad=14, loc="left")
-    ax2.set_xticks(xh)
-    ax2.set_xticklabels([x[0] for x in hard_items], fontsize=9.4, fontweight=600)
-    ax2.set_ylim(0, 126)
-    ax2.set_yticks([0, 25, 50, 75, 100])
-    ax2.legend(fontsize=9.4, ncol=2, loc="upper left", frameon=False)
-    ax2.grid(axis="x", visible=False)
+    svg.append("</svg>")
 
-    fig.savefig("assets/fig_3_is_world_model_thinking.png")
-    plt.close(fig)
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
+  <div class="viz-card" id="capture">
+    <div class="vh">
+      <h3>Where latent planning gains — and where hard tasks remain open</h3>
+      <span class="pill">Task Breakdown</span>
+    </div>
+    <div class="legend">
+      <span class="li"><span class="dt" style="background:#9AA0A6"></span>1.03B DiT / Greedy Baseline</span>
+      <span class="li"><span class="dt" style="background:#C96442"></span>LatentLab JEPA</span>
+      <span class="li"><span class="dt" style="background:#1A73E8"></span>Unsaturated Hard Frontier (Community TODO)</span>
+    </div>
+    {"".join(svg)}
+    <div class="src-row">
+      <b>LatentLab</b>
+      <span>benchmarks/v14_latentbench_3tier_sim_and_hard.json · sorted by JEPA gain</span>
+    </div>
+    <p class="cap">Figure 3. Multi-step latent planning excels on combinatorial deadlocks, 3D partial-observability mazes, compositional rule search, and 3D articulated contact, while stochastic diffusion still leads on bimodal single-click scrolling and long-horizon 3D stacking / 3-stage browser workflows remain open for 1B-scale community pretraining.</p>
+  </div>
+</body></html>"""
+
+
+def _load_pil_font(path: Path, size: int) -> ImageFont.FreeTypeFont:
+    f = ImageFont.truetype(str(path), size=size)
+    try:
+        f.set_variation_by_axes([800])
+    except Exception:
+        pass
+    return f
+
+
+def reheader_existing_rollout_visuals() -> None:
+    """Cleanly update top & quadrant headers on fig_4, fig_0, and 8x8 showcase GIF to `LatentLab`."""
+    f_bold_lg = _load_pil_font(FONTS / "HankenGrotesk.ttf", 22)
+    f_bold_md = _load_pil_font(FONTS / "HankenGrotesk.ttf", 19)
+    f_bold_q = _load_pil_font(FONTS / "HankenGrotesk.ttf", 14)
+    f_bold_row = _load_pil_font(FONTS / "HankenGrotesk.ttf", 13)
+    f_mono = ImageFont.truetype(str(FONTS / "JetBrainsMono.ttf"), size=12)
+
+    # 1. Re-header assets/fig_4_3tier_progression.png
+    p4 = ASSETS / "fig_4_3tier_progression.png"
+    if p4.exists():
+        im4 = Image.open(p4).convert("RGB")
+        d4 = ImageDraw.Draw(im4)
+        W4, H4 = im4.size
+        d4.rectangle((0, 0, W4, 74), fill=(255, 255, 255))
+        d4.rectangle((0, 74, 88, H4), fill=(255, 255, 255))
+        d4.text((18, 14), "LatentLab  ·  3-Tier Evaluation Ladder", fill=(32, 33, 36), font=f_bold_md)
+        col_headers = [
+            ("Tier 1 · Toy (Isolated)", (112, 117, 122)),
+            ("Tier 2 · Sim-Simple", (26, 115, 232)),
+            ("Tier 3 · Sim-Hard", (201, 100, 66)),
+        ]
+        t_px = 136
+        for ci, (txt, col) in enumerate(col_headers):
+            d4.text((92 + ci * (t_px + 14), 50), txt, fill=col, font=f_bold_q)
+        row_labels = ["3D Contact", "Browser UI", "3D Maze", "Rule Search"]
+        for ri, rlbl in enumerate(row_labels):
+            ry = 78 + ri * (t_px + 10) + t_px // 2 - 8
+            d4.text((12, ry), rlbl, fill=(32, 33, 36), font=f_bold_row)
+        im4.save(p4, optimize=True)
+
+    # Helper to re-header a single 8x8 frame (used for fig_0 and every frame of latentbench_8x8_showcase.gif)
+    cell_px, gap, q_gap, q_head, top_bar, margin = 104, 4, 18, 28, 54, 16
+    quad_w = 4 * cell_px + 3 * gap
+    quad_h = q_head + 4 * cell_px + 3 * gap
+    quad_specs = [
+        ("Browser DOM & Dark-Pattern Traps", (26, 115, 232), 0, 0),
+        ("3D Contact Physics & Articulated Latches", (31, 157, 85), 0, 1),
+        ("3D POMDP Maze & Multi-Box Deadlocks", (201, 100, 66), 1, 0),
+        ("Compositional Rule Search & Occlusion", (32, 33, 36), 1, 1),
+    ]
+
+    def _build_906_header_canvas() -> Image.Image:
+        canvas = Image.new("RGB", (906, 1000), (255, 255, 255))
+        dr = ImageDraw.Draw(canvas)
+        W = 906
+        dr.text((margin, 14), "LatentLab", fill=(32, 33, 36), font=f_bold_lg)
+        lw = dr.textlength("LatentLab", font=f_bold_lg)
+        dr.text((margin + lw + 10, 14), "8×8 Parallel Latent Rollouts", fill=(26, 115, 232), font=f_bold_lg)
+
+        pill_txt = "512 Worlds · 53.8 ms/step · Sim & Hard"
+        pw = dr.textlength(pill_txt, font=f_mono) + 22
+        px0 = W - margin - pw
+        dr.rounded_rectangle((px0, 14, W - margin, 40), radius=13, fill=(232, 240, 254))
+        dr.text((px0 + 11, 19), pill_txt, fill=(25, 103, 210), font=f_mono)
+
+        for q_lbl, q_col, qr, qc in quad_specs:
+            ox = margin + qc * (quad_w + q_gap)
+            oy = top_bar + qr * (quad_h + q_gap)
+            dr.ellipse((ox + 2, oy + 6, ox + 11, oy + 15), fill=q_col)
+            dr.text((ox + 17, oy + 2), q_lbl, fill=q_col, font=f_bold_q)
+        return canvas
+
+    hdr_906 = _build_906_header_canvas()
+
+    def _patch_8x8_frame(im: Image.Image) -> Image.Image:
+        rgb = im.convert("RGB")
+        W, H = rgb.size
+        sx, sy = W / 906.0, H / 1000.0
+        hdr = hdr_906 if (W == 906 and H == 1000) else hdr_906.resize((W, H), Image.Resampling.LANCZOS)
+        # Paste top title strip
+        top_h = int(round((top_bar - 3) * sy))
+        rgb.paste(hdr.crop((0, 0, W, top_h)), (0, 0))
+        # Paste each quadrant's title strip at exact scaled coordinates
+        for _, _, qr, qc in quad_specs:
+            ox = margin + qc * (quad_w + q_gap)
+            oy = top_bar + qr * (quad_h + q_gap)
+            x0 = max(0, int(round((ox - 2) * sx)))
+            x1 = min(W, int(round((ox + quad_w + 2) * sx)))
+            y0 = max(0, int(round((oy - 1) * sy)))
+            y1 = min(H, int(round((oy + q_head - 2) * sy)))
+            rgb.paste(hdr.crop((x0, y0, x1, y1)), (x0, y0))
+        return rgb
+
+    p0 = ASSETS / "fig_0_nxn_grid_hero.png"
+    if p0.exists():
+        _patch_8x8_frame(Image.open(p0)).save(p0, optimize=True)
+
+    pgif = ASSETS / "latentbench_8x8_showcase.gif"
+    if pgif.exists():
+        src_gif = Image.open(pgif)
+        dur = int(src_gif.info.get("duration", 90) or 90)
+        rgb_frames = [_patch_8x8_frame(frame.copy()) for frame in ImageSequence.Iterator(src_gif)]
+        if rgb_frames:
+            pal_master = rgb_frames[len(rgb_frames) // 2].quantize(colors=160, method=Image.Quantize.MEDIANCUT)
+            patched_frames: List[Image.Image] = []
+            for rf in rgb_frames:
+                qf = rf.quantize(palette=pal_master, dither=Image.Dither.NONE)
+                qf.info.clear()
+                patched_frames.append(qf)
+            tmp_gif = ASSETS / "_tmp_8x8.gif"
+            patched_frames[0].save(
+                tmp_gif,
+                save_all=True,
+                append_images=patched_frames[1:],
+                duration=dur,
+                loop=0,
+                optimize=True,
+            )
+            tmp_gif.replace(pgif)
 
 
 def main() -> None:
-    v14_p = Path("benchmarks/v14_latentbench_3tier_sim_and_hard.json")
-    v12 = json.loads(Path("benchmarks/v12_nanolatent_fleet512_vs_1b_diff_2b_llm.json").read_text())
-    if v14_p.exists():
-        v14 = json.loads(v14_p.read_text())
-        by_key = {row["key"]: row for row in v14["leaderboard_scored_summary"]}
-        render_fig1_overall_and_3tier_dropoff(by_key)
-        render_fig2_3stage_and_parallel(by_key, v12)
-        render_fig3_sim_pillars_and_hard_frontier(by_key, v14)
-        print("Rendered clean minimal-text LatentBench v1.4 3-tier fig_1, fig_2, fig_3")
-    else:
-        v13 = json.loads(Path("benchmarks/v13_latentbench_4pillars_3stage_and_variance.json").read_text())
-        by_key = {row["key"]: row for row in v13["leaderboard_scored_summary"]}
-        render_fig1_overall_and_3tier_dropoff(by_key)
-        render_fig2_3stage_and_parallel(by_key, v12)
-        print("Rendered fallback v1.3 fig_1, fig_2")
+    v14 = json.loads((ROOT / "benchmarks/v14_latentbench_3tier_sim_and_hard.json").read_text())
+    v12 = json.loads((ROOT / "benchmarks/v12_nanolatent_fleet512_vs_1b_diff_2b_llm.json").read_text())
+    by_key = {row["key"]: row for row in v14["leaderboard_scored_summary"]}
+
+    jobs = [
+        (build_logo_html(), "#logo-wrap", ASSETS / "logo_latentlab.png"),
+        (build_logo_html(), "#icon-wrap", ASSETS / "icon_latentlab.png"),
+        (build_fig1_html(by_key), "#capture", ASSETS / "fig_1_when_to_use_jepa.png"),
+        (build_fig2_html(by_key, v12), "#capture", ASSETS / "fig_2_why_naive_jepa_fails.png"),
+        (build_fig3_html(v14), "#capture", ASSETS / "fig_3_is_world_model_thinking.png"),
+    ]
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=2)
+        for html_doc, selector, out_path in jobs:
+            page.set_content(html_doc, wait_until="load")
+            page.evaluate("document.fonts.ready")
+            page.locator(selector).screenshot(path=str(out_path))
+            print(f"Rendered {out_path.relative_to(ROOT)} ({out_path.stat().st_size / 1024:.1f} KB)")
+        browser.close()
+
+    reheader_existing_rollout_visuals()
+    print(
+        f"Refreshed headers on fig_4, fig_0, and latentbench_8x8_showcase.gif "
+        f"({(ASSETS / 'latentbench_8x8_showcase.gif').stat().st_size / 1024:.1f} KB)"
+    )
 
 
 if __name__ == "__main__":
