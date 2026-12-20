@@ -1,398 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — Next-Gen JEPA Roadmap &amp; Community Board (v0.9)</title>
+  <title>Latent Journey — 干了什么 &amp; 下一步待办看板</title>
   <style>
-    @font-face {
-      font-family: "Hanken Grotesk";
-      src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "JetBrains Mono";
-      src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");
-      font-weight: 100 800;
-      font-style: normal;
-      font-display: swap;
-    }
+    @font-face { font-family: "Hanken Grotesk"; src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
     :root {
-      --paper: #FFFFFF;
-      --paper-2: #F8F9FA;
-      --ink: #202124;
-      --ink-2: #3C4043;
-      --ink-3: #5F6368;
-      --rule: #DADCE0;
-      --rule-2: #E8EAED;
-      --accent: #1A73E8;
-      --tint: #E8F0FE;
-      --tint-ink: #0B57D0;
-      --sage: #E6F4EA;
-      --sage-ink: #137333;
-      --amber: #FEF7E0;
-      --amber-ink: #B06000;
-      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --paper: #FFFFFF; --paper-2: #F8F9FA; --ink: #202124; --ink-2: #3C4043; --ink-3: #5F6368;
+      --rule: #DADCE0; --rule-2: #E8EAED; --accent: #1A73E8; --tint: #E8F0FE; --tint-ink: #0B57D0;
+      --sage: #E6F4EA; --sage-ink: #137333; --amber: #FEF7E0; --amber-ink: #B06000;
+      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-      --max: 980px;
+      --max: 880px;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--font-sans);
-      background: var(--paper);
-      color: var(--ink);
-      font-size: 15.5px;
-      line-height: 1.58;
-      -webkit-font-smoothing: antialiased;
-    }
+    body { margin: 0; font-family: var(--font-sans); background: var(--paper); color: var(--ink); font-size: 15.5px; line-height: 1.62; }
     a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.87em;
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--rule-2);
-    }
-    .topbar-inner {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--paper-2); border: 1px solid var(--rule-2); padding: 1px 5px; border-radius: 4px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule-2); }
+    .topbar-inner { max-width: var(--max); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     .brand { font-weight: 700; font-size: 16px; color: var(--ink); }
-    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; flex-wrap: wrap; }
-    .nav a { color: var(--ink-2); font-weight: 500; }
-    .lang-btn {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--rule);
-      background: var(--paper-2);
-      cursor: pointer;
-      font-weight: 600;
-    }
+    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; }
     .wrap { max-width: var(--max); margin: 0 auto; padding: 34px 24px 72px; }
-    h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 8px; }
-    .lead { color: var(--ink-2); margin: 0 0 20px; max-width: 850px; }
-    .status-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin: 18px 0 26px;
-    }
-    .stat-box {
-      border: 1px solid var(--rule-2);
-      background: var(--paper-2);
-      border-radius: 8px;
-      padding: 12px 15px;
-    }
-    .stat-box strong { font-family: var(--font-mono); font-size: 19px; display: block; }
-    .stat-box span { font-size: 13px; color: var(--ink-3); }
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
-    .pill {
-      font-size: 13px;
-      font-weight: 500;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--rule);
-      background: var(--paper);
-      color: var(--ink-2);
-      cursor: pointer;
-    }
-    .pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 14px; }
-    @media (max-width: 540px) { .track-grid { grid-template-columns: 1fr; } }
-    .track {
-      border: 1px solid var(--rule-2);
-      border-radius: 9px;
-      padding: 16px 18px;
-      background: var(--paper);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .track-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .tid { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--tint); color: var(--tint-ink); }
-    .tier { font-family: var(--font-mono); font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: var(--sage); color: var(--sage-ink); font-weight: 600; }
-    .tier.multi { background: var(--amber); color: var(--amber-ink); }
-    .track h3 { margin: 4px 0; font-size: 16.5px; }
-    .track p { margin: 0; font-size: 14px; color: var(--ink-2); }
-    .gate {
-      font-size: 13px;
-      background: var(--paper-2);
-      border-left: 3px solid var(--accent);
-      padding: 8px 10px;
-      border-radius: 0 6px 6px 0;
-      color: var(--ink-2);
-    }
-    .track-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 13px; }
-    .claim-btn {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 5px;
-      border: 1px solid var(--rule);
-      background: var(--paper);
-      cursor: pointer;
-    }
-    .claim-btn.claimed { background: var(--sage); color: var(--sage-ink); border-color: var(--sage-ink); font-weight: 600; }
-    h2 { font-size: 21px; margin: 38px 0 10px; padding-top: 20px; border-top: 1px solid var(--rule-2); }
-    .locks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
-    .lock { border: 1px solid var(--rule-2); border-radius: 8px; padding: 13px 15px; background: var(--paper-2); font-size: 13.8px; }
-    [data-zh] { display: none; }
-    body.zh [data-en] { display: none; }
-    body.zh [data-zh] { display: revert; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 20px; margin: 32px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule-2); }
+    .item { border: 1px solid var(--rule-2); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: var(--paper); }
+    .item.done { background: var(--paper-2); }
+    .badge { font-family: var(--font-mono); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+    .b-done { background: var(--sage); color: var(--sage-ink); }
+    .b-todo { background: var(--tint); color: var(--tint-ink); }
+    .b-scale { background: var(--amber); color: var(--amber-ink); }
+    .meta { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="index.html">← Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">Roadmap &amp; Challenge Board</span></a>
+      <a class="brand" href="index.html">← Latent Journey 维护看板</a>
       <nav class="nav">
-        <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md"><span data-en>Conclusions &amp; Roadmap</span><span data-zh>核心结论与路线图</span></a>
-        <a href="../docs/DEVELOPER_GUIDE.md"><span data-en>Developer Guide</span><span data-zh>开发者指南</span></a>
-        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md"><span data-en>69-JSON Ledger</span><span data-zh>69 份 JSON 账本</span></a>
-        <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
+        <a href="../docs/ROADMAP.md">ROADMAP.md</a>
+        <a href="../docs/RESULTS.md">RESULTS.md</a>
+        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md">69 份 JSON 账本</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <h1 data-en>Next-Gen JEPA Roadmap &amp; Open Community Tracks</h1>
-    <h1 data-zh>下一代 JEPA 攻关路线图与社区共建看板</h1>
-    <p class="lead" data-en>
-      Waves A–H (<strong>69 verified JSON benchmarks</strong> across 14 closed-loop probes, 20 merged baselines &amp; 4 placebo-controlled 3-seed laws) are <strong>100% complete</strong> on our <code>4× H200</code> node. Below are the <strong>10 open next-gen architecture &amp; scaling tracks</strong> isolated directly by our negative results — ready for 1-GPU researchers and multi-GPU labs under the 4-Lock Fair Comparison Protocol.
-    </p>
-    <p class="lead" data-zh>
-      Waves A–H（覆盖 14 个闭环探针、20 个合并基线与 4 组 3-Seed 安慰剂证伪实验的 <strong>69 份原始评测 JSON</strong>）已在本地 <code>4× H200</code> <strong>100% 跑通归档</strong>。以下 10 项开放课题直接对应实验剥离出的架构硬伤与跨集群扩容需求，单张消费级显卡即可参与核心攻关。
-    </p>
+    <h1>干了什么 &amp; 接下来具体干什么</h1>
+    <p style="color:var(--ink-2);">对标高 Star 开源项目工程清单：去掉晦涩实验代号，每一条直接对应代码文件与验收标准。</p>
 
-    <div class="status-strip">
-      <div class="stat-box">
-        <strong>69 / 69 DONE</strong>
-        <span data-en>Baseline &amp; 3-seed law waves A–H archived in <code>benchmarks/*.json</code></span>
-        <span data-zh>Waves A–H 全部 69 份 JSON 已锁定归档</span>
-      </div>
-      <div class="stat-box">
-        <strong>6 Single-GPU Tracks</strong>
-        <span data-en><code>NEXT-01..05</code> &amp; <code>PLUGIN-01</code> (&lt;15 min on 1 GPU)</span>
-        <span data-zh><code>NEXT-01..05</code> 与 <code>PLUGIN-01</code> 单卡 15 分钟可跑</span>
-      </div>
-      <div class="stat-box">
-        <strong>4 Co-Scaling Relays</strong>
-        <span data-en><code>SCALE-01..04</code> (Foundation LoRA, ManiSkill3, BrowserGym, Waymax)</span>
-        <span data-zh><code>SCALE-01..04</code> 社区多卡扩容接力</span>
-      </div>
-      <div class="stat-box">
-        <strong>40-LOC Probe PRs</strong>
-        <span data-en>CPU-only "JEPA-Breaker" tasks welcome anytime</span>
-        <span data-zh>零显卡门槛：40 行代码提交「破壁诊断小任务」</span>
-      </div>
+    <h2>一、已经写好落地的代码模块（全部测试通过）</h2>
+    <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>14 个闭环诊断环境</strong> — <code>latentlab/envs/</code> · 验证：<code>latent-journey --smoke-all</code></div>
+    <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>传统控制 + 在线/离线 RL + 开源 JEPA/DINO-WM/VLM 共 20 个对比基线</strong> — <code>latentlab/models/</code> · 验证：<code>latent-journey --list</code></div>
+    <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>抗干扰动作投影 + 分层子目标 + 0.13 ms 安全护栏 + 坍塌检测器</strong> — <code>latentlab/models/jepa_ecosystem.py</code></div>
+    <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>3-Seed 安慰剂世界模型证伪、干扰物方差劫持与二阶空间矩关键点实验</strong> — <code>latentlab/models/foundational_laws.py</code></div>
+
+    <h2>二、接下来具体要干什么（单卡 15 分钟可跑的核心待办）</h2>
+
+    <div class="item">
+      <div><span class="badge b-todo">[ ] Todo 1</span><strong>合并「稠密空间网格」与「二阶矩关键点」双流编码器</strong></div>
+      <div class="meta"><strong>解决痛点：</strong>网格推块强（68%）但看不清旋转角（R²=-0.37），8 颗粒全清仅 9%；纯关键点看清旋转角（R²=+0.32）但丢边缘接触。<br/><strong>修改文件：</strong><code>latentlab/models/foundational_laws.py</code> · <strong>验收目标：</strong>推块干扰 &gt;70% 且 8 颗粒全清 &gt;40% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+1:+Dual-Stream+Spatial+Grid+and+Keypoint+Moment+Encoder" target="_blank">认领 Issue →</a></div>
     </div>
 
-    <div class="pills" id="boardFilters">
-      <button class="pill active" data-f="all" type="button">All Open Tracks (10)</button>
-      <button class="pill" data-f="1gpu" type="button">1-GPU Core Research (6)</button>
-      <button class="pill" data-f="scale" type="button">Multi-GPU Scaling Relays (4)</button>
-      <button class="pill" data-f="what" type="button">What JEPA (Architecture)</button>
-      <button class="pill" data-f="why" type="button">Why JEPA (Systems &amp; Benchmarks)</button>
+    <div class="item">
+      <div><span class="badge b-todo">[ ] Todo 2</span><strong>用 torch.compile / CUDA Graph 把多步采样规划从 40–60 ms 压到 &lt;3 ms</strong></div>
+      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code> (<code>plan_cem</code>) · <strong>验收目标：</strong>96 采样×6 步 + 安全护栏单步 &lt;3.0 ms (&gt;330 Hz) · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+2:+Compile+plan_cem+below+3ms" target="_blank">认领 Issue →</a></div>
     </div>
 
-    <div class="track-grid" id="trackContainer"></div>
-
-    <h2>
-      <span data-en>The 4-Lock Fixed-Setting Fair Comparison Protocol</span>
-      <span data-zh>所有 PR 统一遵循的「四锁固定 Setting 公平协议」</span>
-    </h2>
-    <div class="locks">
-      <div class="lock">
-        <strong data-en>1. Data &amp; Budget Parity</strong><strong data-zh>1. 锁死样本与交互预算</strong><br/>
-        <span data-en>Offline runs lock identical <code>18k–20k</code> transition buffers; online RL discloses exact live steps (<code>20k/50k/100k</code>).</span>
-        <span data-zh>离线方法共用同一份 <code>1.8 万–2 万</code>步混合轨迹；在线 RL 明确标注真实交互步数。</span>
-      </div>
-      <div class="lock">
-        <strong data-en>2. Explicit Provenance Tag</strong><strong data-zh>2. 明确标注主干来源</strong><br/>
-        <span data-en>Distinguish <code>From-Scratch</code>, <code>Frozen Pretrained Backbone</code> (<code>DINOv2</code>/<code>V-JEPA 2</code>), <code>VLM</code>, and <code>Classical</code>.</span>
-        <span data-zh>严格区分从头训练、冻结预训练视觉主干、VLM（零样本/LoRA）与传统自控。</span>
-      </div>
-      <div class="lock">
-        <strong data-en>3. Latency + Crash + Collapse</strong><strong data-zh>3. 延迟 + 安全 + 坍塌全账单</strong><br/>
-        <span data-en>Report <code>SR ± CI</code>, <code>ms/step &amp; Hz</code>, <code>train/eval crashes</code>, and <code>CollapseGuard</code> (<code>Fake-eRank</code> check).</span>
-        <span data-zh>同时汇报成功率、单步延迟、训练/测试期碰撞误触次数，以及 <code>CollapseGuard</code> 指标。</span>
-      </div>
-      <div class="lock">
-        <strong data-en>4. First-Class Negative Results</strong><strong data-zh>4. 负结果享受一等公民待遇</strong><br/>
-        <span data-en>Clean negative JSONs under locked budgets are merged into the main tables and credited directly.</span>
-        <span data-zh>在锁死预算下证伪热门方案或暴露新失效模式的 JSON 同样合入主表并署名致谢。</span>
-      </div>
+    <div class="item">
+      <div><span class="badge b-todo">[ ] Todo 3</span><strong>界面离散跳变门控：解决点击关闭弹窗瞬间的多步想象漂移</strong></div>
+      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code>, <code>scroll_modal_gui.py</code> · <strong>验收目标：</strong>弹窗滚屏 GUI 4 步规划成功率 &gt;80% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+3:+Discrete+Modal+Jump+Gate+for+GUI+World+Model" target="_blank">认领 Issue →</a></div>
     </div>
+
+    <div class="item">
+      <div><span class="badge b-todo">[ ] Todo 4</span><strong>遮挡路口随机多模态预测 + 3D 身后空间记忆 + 堵路全局绕行</strong></div>
+      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code>, <code>tworoom.py</code>, <code>minicraft3d.py</code> · <strong>验收目标：</strong>遮挡纯空间规划 &gt;75%，身后矿石 R² &gt;+0.35，堵路绕行 &gt;80% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+4:+Stochastic+Occlusion+and+3D+Spatial+Memory" target="_blank">认领 Issue →</a></div>
+    </div>
+
+    <div class="item">
+      <div><span class="badge b-todo">[ ] Todo 5</span><strong>自然语言安全禁令 → 0.13 ms 张量护栏实时编译器</strong></div>
+      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code> (<code>OpenJevConstraintJudge</code>) · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+5:+Natural+Language+to+0.13ms+Safety+Judge+Compiler" target="_blank">认领 Issue →</a></div>
+    </div>
+
+    <h2>三、社区多卡扩容接力（2–16 张卡）</h2>
+    <div class="item"><span class="badge b-scale">[ ] 扩容 1</span><strong>预训练 DINOv2 / V-JEPA 2 顶层 LoRA + 抗干扰动作投影微调</strong>（兼顾 UI 95% 准度与多颗粒物理分辨力）</div>
+    <div class="item"><span class="badge b-scale">[ ] 扩容 2</span><strong>接入 ManiSkill3 / LIBERO 三维机械臂与 BrowserGym 真实网页闭环测试</strong></div>
   </main>
-
-  <script>
-    const TRACKS = [
-      {
-        id: "NEXT-01", tier: "1× GPU", tags: ["1gpu", "what"],
-        enTitle: "Dual-Stream Dense-Spatial + 2nd-Moment Keypoint / DINO-Slot JEPA",
-        zhTitle: "稠密空间网格 + 二阶空间矩关键点 / 预训练槽双流融合 JEPA",
-        enDesc: "Wave H (Law IV) proved 8×8 grids win dense contact (67.8%) while 16×16 2nd-moment keypoints cure SE(2) angle blindness (R² -0.37 → +0.32) — fuse both!",
-        zhDesc: "Wave H (规律 IV) 证明 8×8 网格赢密集接触 (67.8%) 而二阶矩关键点治好旋转角失明 (R² -0.37 → +0.32)，需双流融合兼得两者。",
-        gate: "Locked 18k transitions: Push-T Camouflage SR > 70% WITH θ R² > +0.45, AND GranularSweep (+4 Debris) full-pile SR > 40%.",
-        files: "latentlab/models/foundational_laws.py, granular_sweep.py"
-      },
-      {
-        id: "NEXT-02", tier: "1× GPU", tags: ["1gpu", "what"],
-        enTitle: "Discrete / Mixture Stochastic Residual Predictor",
-        zhTitle: "离散 / 混合分布随机残差预测器（消除遮挡均值模糊）",
-        enDesc: "Deterministic spatial rollouts blur occluded cross-traffic into asphalt behind the DrivingOccluder bridge (Spatial CEM = 16%).",
-        zhDesc: "消除确定性空间 token 推演把桥后遮挡来车均值模糊成柏油路的问题（纯空间 CEM 仅 16%）。",
-        gate: "DrivingOccluder Spatial-CEM 16.0% → >75% without explicit kinematic belief formulas, plus 2048 d=4 gain.",
-        files: "latentlab/models/jepa_ecosystem.py"
-      },
-      {
-        id: "NEXT-03", tier: "1× GPU", tags: ["1gpu", "what"],
-        enTitle: "Hybrid Discrete-Continuous Mode-Switch Rollout (Jump-JEPA)",
-        zhTitle: "离散模态跳变 + 连续控制混合展开（Jump-JEPA）",
-        enDesc: "Continuous Gaussian CEM drifts across instantaneous binary UI modal-close transitions on 4D ScrollModalGUI (G-02c).",
-        zhDesc: "解决连续高斯 CEM 在点击关闭弹窗导致全屏画面突变时的多步想象漂移（G-02c）。",
-        gate: "4D ScrollModalGUI 4-step CEM 0% → >80%, matching or beating 0-step reactive H-JEPA (72.5%).",
-        files: "latentlab/models/jepa_ecosystem.py, scroll_modal_gui.py"
-      },
-      {
-        id: "NEXT-04", tier: "1× GPU", tags: ["1gpu", "what"],
-        enTitle: "Explicit 3D Spatial Memory (SLAM-JEPA) + Waypoint Coupling",
-        zhTitle: "显式 3D 空间记忆（SLAM-JEPA）与拓扑航点耦合",
-        enDesc: "Fixes rear-camera ore forgetting in MiniCraft3D (R² = -0.016) and couples Open-Jev (0% crash) with global detour routing.",
-        zhDesc: "补齐 MiniCraft3D 身后盲区记忆（R² = -0.016）并将 Open-Jev 零碰撞防线与拓扑绕路航点结合。",
-        gate: "MiniCraft3D behind-camera ore R² > +0.35; Two-Room 0-Shot Runtime Hazard detour SR 4.0% → >80% (0% crash).",
-        files: "latentlab/models/, latentlab/envs/{minicraft3d,tworoom}.py"
-      },
-      {
-        id: "NEXT-05", tier: "1× GPU", tags: ["1gpu", "why"],
-        enTitle: "<3 ms (>330 Hz) CUDA-Graph / Triton Spatial-CEM Kernel",
-        zhTitle: "<3 ms (>330 Hz) CUDA-Graph / Triton 编译级空间 CEM 内核",
-        enDesc: "Eager Python/PyTorch spatial CEM takes 40–65 ms/step vs <1 ms Classical Control and 2 ms reactive heads.",
-        zhDesc: "将当前 Eager PyTorch 下 40–65 ms/步的空间 CEM 规划压缩至毫秒级高频闭环。",
-        gate: "N=96, H=6 HazardAwareHJEPA.plan_cem + OpenJev < 3.0 ms/step on 1 GPU with bit-verified SR parity.",
-        files: "latentlab/planner/, latentlab/models/jepa_ecosystem.py"
-      },
-      {
-        id: "PLUGIN-01", tier: "1× GPU", tags: ["1gpu", "why"],
-        enTitle: "Natural-Language → Open-Jev (<0.3 ms) Constraint Compiler",
-        zhTitle: "自然语言安全规则 → Open-Jev (<0.3 ms) 实时张量约束编译器",
-        enDesc: "Compile English safety instructions once per episode into batched Open-Jev tensor predicates inside CEM.",
-        zhDesc: "把自然语言禁令一次性编译为 CEM 内部 <0.3 ms 的批量潜空间约束谓词。",
-        gate: "Zero-shot safety compilation on Two-Room & ScrollModalGUI (<0.3 ms/576 imagined states, 0% violations).",
-        files: "latentlab/models/jepa_ecosystem.py"
-      },
-      {
-        id: "SCALE-01", tier: "4–16 GPUs", multi: true, tags: ["scale", "what"],
-        enTitle: "Foundation LoRA + HA-CALI (DINOv2/v3 & V-JEPA 2.1)",
-        zhTitle: "预训练视觉基座顶层 LoRA + HA-CALI 动作接地微调",
-        enDesc: "Test whether top-2-block LoRA + HA-CALI resolves Frozen DINO-WM's multi-particle blur while keeping 95% 4D UI SR.",
-        zhDesc: "验证仅微调预训练基座顶层 2 个 Block + HA-CALI 能否兼得 95% UI 准确率与多颗粒物理分辨力。",
-        gate: "ScrollModalGUI ≥ 92% SR AND GranularSweep (+4 Debris) bin coverage > 40% under locked 18k demos.",
-        files: "latentlab/encoders/, latentlab/models/jepa_ecosystem.py"
-      },
-      {
-        id: "SCALE-02", tier: "4–8 GPUs", multi: true, tags: ["scale", "why"],
-        enTitle: "Closed-Loop ManiSkill3 / LIBERO 3D Robotics Harness",
-        zhTitle: "闭环 ManiSkill3 / LIBERO 三维机械臂公平对比套件",
-        enDesc: "Extend our fixed-budget 7-family comparison from 2D contact probes to GPU-vectorized 3D manipulation.",
-        zhDesc: "把固定预算 7 大门派公平对比扩展至 GPU 并行 3D 机械臂闭环操作。",
-        gate: "Same-demo comparison across Diffusion Policy, DrQ-SAC, DINO-WM, and H-JEPA + Open-Jev.",
-        files: "latentlab/envs/, scripts/"
-      },
-      {
-        id: "SCALE-03", tier: "2–8 GPUs", multi: true, tags: ["scale", "why"],
-        enTitle: "1080p BrowserGym / OSWorld-Lite Foveated Desktop CUA",
-        zhTitle: "1080p BrowserGym / OSWorld-Lite 双尺度注视点桌面智能体",
-        enDesc: "Combine coarse screen tokens + high-res cursor crop + Qwen3.5 subgoals + Open-Jev destructive-click shield.",
-        zhDesc: "全局粗粒度 token + 光标局部高清裁剪 + Qwen3.5 子目标 + Open-Jev 恶意弹窗护盾。",
-        gate: "0% destructive adware/delete clicks + >3× speedup over pure VLM screenshot loops.",
-        files: "latentlab/runtime/cua_runtime.py, scroll_modal_gui.py"
-      },
-      {
-        id: "SCALE-04", tier: "2–8 GPUs", multi: true, tags: ["scale", "why"],
-        enTitle: "Waymax 32-Agent Traffic & Open-Vocab ARC-AGI-2 Routines",
-        zhTitle: "Waymax 多车博弈交通与开放原语 ARC-AGI-2 规则归纳",
-        enDesc: "Stress-test NEXT-02 stochastic belief rollouts in reactive traffic and Qwen3.5 × 3-Pair JEPA beyond the 12-op DSL.",
-        zhDesc: "在 32 车交互交通与超越 12 算子 DSL 的完整 ARC-AGI-2 上检验潜空间并行验证的上限。",
-        gate: " Raw benchmarks/scale04_*.json under 4-Lock protocol with full latency & collision metrics.",
-        files: "latentlab/models/, latentlab/envs/arc_agi.py"
-      }
-    ];
-
-    const KEY = "lj_v08_claimed_tracks";
-    const claimed = JSON.parse(localStorage.getItem(KEY) || "{}");
-    const box = document.getElementById("trackContainer");
-
-    function renderTracks(filter = "all") {
-      box.innerHTML = "";
-      TRACKS.filter(t => filter === "all" || t.tags.includes(filter)).forEach(t => {
-        const isClaimed = !!claimed[t.id];
-        const issueUrl = `https://github.com/WayneJin0918/LatentLab/issues/new?title=${encodeURIComponent("[" + t.id + "] " + t.enTitle)}&body=${encodeURIComponent("## Track: " + t.id + "\n- Compute Tier: " + t.tier + "\n- Target Files: `" + t.files + "`\n- Locked Acceptance Gate: " + t.gate + "\n\n## Proposed Plan under 4-Lock Fair Protocol\n")}`;
-        const el = document.createElement("div");
-        el.className = "track";
-        el.innerHTML = `
-          <div>
-            <div class="track-top">
-              <span class="tid">${t.id}</span>
-              <span class="tier ${t.multi ? "multi" : ""}">${t.tier}</span>
-            </div>
-            <h3 data-en>${t.enTitle}</h3>
-            <h3 data-zh>${t.zhTitle}</h3>
-            <p data-en>${t.enDesc}</p>
-            <p data-zh>${t.zhDesc}</p>
-          </div>
-          <div class="gate"><strong>Gate:</strong> ${t.gate}<br/><code>${t.files}</code></div>
-          <div class="track-actions">
-            <button class="claim-btn ${isClaimed ? "claimed" : ""}" data-id="${t.id}" type="button">
-              ${isClaimed ? "✓ Marked Interested (Local)" : "+ Mark Interested"}
-            </button>
-            <a href="${issueUrl}" target="_blank" rel="noopener">Open GitHub Issue / Claim →</a>
-          </div>
-        `;
-        box.appendChild(el);
-      });
-      box.querySelectorAll(".claim-btn").forEach(b => {
-        b.addEventListener("click", () => {
-          const id = b.dataset.id;
-          claimed[id] = !claimed[id];
-          localStorage.setItem(KEY, JSON.stringify(claimed));
-          const active = document.querySelector("#boardFilters .pill.active").dataset.f;
-          renderTracks(active);
-        });
-      });
-    }
-
-    renderTracks("all");
-    document.getElementById("langToggle").addEventListener("click", () => document.body.classList.toggle("zh"));
-    document.querySelectorAll("#boardFilters .pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#boardFilters .pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderTracks(btn.dataset.f);
-      });
-    });
-  </script>
 </body>
 </html>

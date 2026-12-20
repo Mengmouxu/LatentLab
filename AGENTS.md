@@ -1,9 +1,9 @@
 # AGENTS.md — Coding Agent Onboarding for Latent Journey (`v0.9.0`)
 
 > Read this file first, then read:
-> 1. [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) (Merged 7-family baselines across 14 probes, 9 preliminary conclusions, and the `NEXT-01`–`NEXT-05` / `SCALE-01`–`SCALE-04` roadmap)
-> 2. [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) (Unified CLI, wave-to-script repro map, 4-Lock Fair Comparison Protocol, and 3 extension recipes)
-> 3. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (69-experiment reproducibility ledger & 4 wave deep-dives).
+> 1. [`docs/ROADMAP.md`](docs/ROADMAP.md) (`[x]` built modules -> `.py` files, `[ ]` concrete next tasks, and the 4 fair comparison rules)
+> 2. [`docs/RESULTS.md`](docs/RESULTS.md) (3 single-question summary charts, 5-row comparison table, and collapsible `<details>` ablations)
+> 3. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (69-experiment raw JSON reproducibility ledger).
 
 ## 1. Repository Identity (Locked)
 - **Project Name:** **Latent Journey** (`v0.9.0`, Apache-2.0; Python packages `latent_journey` and backward-compatible `latentlab`).
@@ -42,5 +42,5 @@ python scripts/run_waveG_ecosystem_hjepa_and_fewshot.py --mode g04_fewshot_arc_i
 ```
 
 ## 4. Multi-Agent Workflow Contract
-1. Check [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) §4 (`NEXT-01`–`NEXT-05`, `SCALE-01`–`SCALE-04`, `PLUGIN-01`) and [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) before launching GPU jobs.
-2. Save raw JSON results to `benchmarks/`, follow the 4-Lock Fair Protocol in [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md), and run `ruff` + `pytest` before committing.
+1. Check [`docs/ROADMAP.md`](docs/ROADMAP.md) §2 (`[ ]` open tasks) and [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) before launching GPU jobs.
+2. Save raw JSON results to `benchmarks/`, follow the 4 fair comparison rules in [`docs/ROADMAP.md`](docs/ROADMAP.md), and run `ruff` + `pytest` before committing.

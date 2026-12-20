@@ -2,7 +2,7 @@
 
 Welcome to **Latent Journey** — *Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes Across Meaningful Control and Reasoning Tasks*.
 
-> **Read First:** [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](docs/WHY_JEPA_AND_WHAT_JEPA.md) (§4 Roadmap: `NEXT-01`–`NEXT-05` & `SCALE-01`–`SCALE-04`) and [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) (**4-Lock Fair Comparison Protocol** & 3 copy-paste extension recipes). Check [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) before starting long runs so contributors never duplicate GPU work.
+> **Read First:** [`docs/ROADMAP.md`](docs/ROADMAP.md) lists `[x]` completed modules, `[ ]` concrete next TODOs (with target files & acceptance metrics), and our 4 plain-language fair comparison rules. Full experimental charts and collapsible ablations live in [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## What Makes a Great PR Here ("Not Chasing SOTA")
 

@@ -1,6 +1,6 @@
 # Latent Journey — 69-Experiment Reproducibility & JSON Ledger (`v0.9.0`)
 
-> **Main Synthesis & Roadmap:** **[`docs/WHY_JEPA_AND_WHAT_JEPA.md`](../WHY_JEPA_AND_WHAT_JEPA.md)** · **Developer & Fair Protocol Guide:** **[`docs/DEVELOPER_GUIDE.md`](../DEVELOPER_GUIDE.md)** · **Interactive Board:** **[`demo/collaborator_board.html`](../../demo/collaborator_board.html)**
+> **Maintenance Roadmap:** **[`docs/ROADMAP.md`](../ROADMAP.md)** · **Results & Collapsible Ablations:** **[`docs/RESULTS.md`](../RESULTS.md)** · **Interactive Board:** **[`demo/collaborator_board.html`](../../demo/collaborator_board.html)**
 >
 > All 69 raw JSON files in [`benchmarks/`](../../benchmarks/) are immutable verification logs produced on a `4× NVIDIA H200` node under explicit provenance tags (`From-Scratch`, `Frozen Pretrained Backbone`, `Pretrained Zero-Shot / LoRA VLM`, and `Classical Control`).
 

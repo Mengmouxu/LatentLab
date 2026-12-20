@@ -18,5 +18,5 @@ assignees: ""
 <!-- What locked transition budget, baseline comparison, or ablation grid would cleanly test or falsify this claim? -->
 
 ## 4. Checklist
-- [ ] Checked [`docs/WHY_JEPA_AND_WHAT_JEPA.md`](../../docs/WHY_JEPA_AND_WHAT_JEPA.md) & [`docs/deep_dives/EXPERIMENT_LEDGER.md`](../../docs/deep_dives/EXPERIMENT_LEDGER.md)
+- [ ] Checked [`docs/RESULTS.md`](../../docs/RESULTS.md) & [`docs/ROADMAP.md`](../../docs/ROADMAP.md)
 - [ ] Interested in running / co-authoring a PR for this experiment (optional)

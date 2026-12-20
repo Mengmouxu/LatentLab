@@ -1,513 +1,140 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — Why JEPA, and What JEPA? (v0.9)</title>
+  <title>Latent Journey — 潜空间世界模型公平评测与路线图</title>
   <style>
-    @font-face {
-      font-family: "Hanken Grotesk";
-      src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Hanken Grotesk";
-      src: url("../assets/fonts/HankenGrotesk-Italic.ttf") format("truetype");
-      font-weight: 100 900;
-      font-style: italic;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "JetBrains Mono";
-      src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");
-      font-weight: 100 800;
-      font-style: normal;
-      font-display: swap;
-    }
+    @font-face { font-family: "Hanken Grotesk"; src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
     :root {
-      --paper: #FFFFFF;
-      --paper-2: #F8F9FA;
-      --ink: #202124;
-      --ink-2: #3C4043;
-      --ink-3: #5F6368;
-      --rule: #DADCE0;
-      --rule-2: #E8EAED;
-      --accent: #1A73E8;
-      --tint: #E8F0FE;
-      --tint-ink: #0B57D0;
-      --sage: #E6F4EA;
-      --sage-ink: #137333;
-      --amber: #FEF7E0;
-      --amber-ink: #B06000;
-      --rose: #FCE8E6;
-      --rose-ink: #C5221F;
-      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --paper: #FFFFFF; --paper-2: #F8F9FA; --ink: #202124; --ink-2: #3C4043; --ink-3: #5F6368;
+      --rule: #DADCE0; --rule-2: #E8EAED; --accent: #1A73E8; --tint: #E8F0FE; --tint-ink: #0B57D0;
+      --sage: #E6F4EA; --sage-ink: #137333; --rose: #FCE8E6; --rose-ink: #C5221F;
+      --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-      --max: 980px;
+      --max: 880px;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--font-sans);
-      background: var(--paper);
-      color: var(--ink);
-      font-size: 16px;
-      line-height: 1.62;
-      -webkit-font-smoothing: antialiased;
-    }
+    body { margin: 0; font-family: var(--font-sans); background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.65; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.88em;
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--rule-2);
-    }
-    .topbar-inner {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand { font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -0.015em; }
+    code { font-family: var(--font-mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--rule-2); padding: 1px 5px; border-radius: 4px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule-2); }
+    .topbar-inner { max-width: var(--max); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .brand { font-weight: 700; font-size: 16px; color: var(--ink); }
     .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; flex-wrap: wrap; }
     .nav a { color: var(--ink-2); font-weight: 500; }
-    .nav a:hover { color: var(--accent); text-decoration: none; }
-    .lang-btn {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--rule);
-      background: var(--paper-2);
-      color: var(--ink);
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .wrap { max-width: var(--max); margin: 0 auto; padding: 38px 24px 72px; }
-    .eyebrow {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--tint-ink);
-      background: var(--tint);
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    h1 { font-size: 34px; line-height: 1.18; letter-spacing: -0.025em; margin: 0 0 12px; }
-    .lead { font-size: 17.5px; color: var(--ink-2); margin: 0 0 24px; max-width: 860px; }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-      gap: 12px;
-      margin: 22px 0 28px;
-    }
-    .kpi {
-      border: 1px solid var(--rule-2);
-      background: var(--paper-2);
-      border-radius: 8px;
-      padding: 14px 16px;
-    }
-    .kpi-num { font-family: var(--font-mono); font-size: 21px; font-weight: 700; color: var(--ink); }
-    .kpi-lbl { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
-    figure {
-      margin: 24px 0;
-      border: 1px solid var(--rule-2);
-      border-radius: 10px;
-      padding: 14px;
-      background: var(--paper);
-    }
-    figure img { width: 100%; height: auto; display: block; border-radius: 4px; }
-    figcaption { font-size: 13px; color: var(--ink-3); margin-top: 10px; line-height: 1.5; }
-    h2 {
-      font-size: 23px;
-      letter-spacing: -0.018em;
-      margin: 44px 0 12px;
-      padding-top: 22px;
-      border-top: 1px solid var(--rule-2);
-    }
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-    .pill {
-      font-size: 13px;
-      font-weight: 500;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--rule);
-      background: var(--paper);
-      color: var(--ink-2);
-      cursor: pointer;
-    }
-    .pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--rule-2); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .lang-btn { font-family: var(--font-mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper-2); cursor: pointer; font-weight: 600; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 36px 24px 72px; }
+    h1 { font-size: 31px; line-height: 1.22; margin: 0 0 10px; }
+    .lead { font-size: 17px; color: var(--ink-2); margin: 0 0 22px; }
+    h2 { font-size: 21px; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--rule-2); }
+    figure { margin: 18px 0 22px; border: 1px solid var(--rule-2); border-radius: 10px; padding: 14px; background: var(--paper); }
+    figure img { width: 100%; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; border: 1px solid var(--rule-2); border-radius: 8px; overflow: hidden; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--rule-2); text-align: left; vertical-align: top; }
-    th { background: var(--paper-2); font-weight: 600; color: var(--ink-2); font-size: 12.5px; }
-    tr:last-child td { border-bottom: none; }
+    th { background: var(--paper-2); font-weight: 600; color: var(--ink-2); }
     .win { font-family: var(--font-mono); font-weight: 700; color: var(--sage-ink); background: var(--sage); padding: 1px 6px; border-radius: 4px; }
-    .warn { font-family: var(--font-mono); font-weight: 600; color: var(--rose-ink); background: var(--rose); padding: 1px 6px; border-radius: 4px; }
-    .cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 16px 0; }
-    .card { border: 1px solid var(--rule-2); border-radius: 8px; padding: 16px 18px; background: var(--paper); }
-    .card h3 { margin: 0 0 6px; font-size: 16px; }
-    .card p { margin: 0; font-size: 14.2px; color: var(--ink-2); }
-    pre {
-      background: var(--paper-2);
-      border: 1px solid var(--rule-2);
-      border-radius: 8px;
-      padding: 14px 16px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.55;
-    }
-    .cta-bar {
-      margin-top: 28px;
-      padding: 18px 20px;
-      border-radius: 10px;
-      background: var(--tint);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 8px 16px;
-      border-radius: 6px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .btn:hover { text-decoration: none; opacity: 0.92; }
-    [data-zh] { display: none; }
-    body.zh [data-en] { display: none; }
-    body.zh [data-zh] { display: revert; }
+    details { border: 1px solid var(--rule-2); border-radius: 8px; padding: 12px 16px; margin: 10px 0; background: var(--paper-2); }
+    summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+    details img { width: 100%; margin-top: 12px; border-radius: 6px; border: 1px solid var(--rule-2); background: #fff; }
+    pre { background: var(--paper-2); border: 1px solid var(--rule-2); border-radius: 8px; padding: 13px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; }
+    .cta { margin-top: 28px; padding: 16px 20px; border-radius: 10px; background: var(--tint); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-block; padding: 8px 16px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; }
+    [data-en] { display: none; }
+    body.en [data-zh] { display: none; }
+    body.en [data-en] { display: revert; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v0.9.0</span></a>
+      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v0.9</span></a>
       <nav class="nav">
-        <a href="#scorecard"><span data-en>7-Family Scorecard</span><span data-zh>7 大门派总表</span></a>
-        <a href="#why-jepa">Why JEPA?</a>
-        <a href="#what-jepa">What JEPA?</a>
-        <a href="#laws"><span data-en>4 Foundational Laws</span><span data-zh>4 大基础规律</span></a>
-        <a href="collaborator_board.html"><span data-en>Roadmap Board →</span><span data-zh>下一代路线图看板 →</span></a>
-        <a href="../docs/WHY_JEPA_AND_WHAT_JEPA.md"><span data-en>Full Report</span><span data-zh>完整报告</span></a>
-        <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
+        <a href="../docs/ROADMAP.md"><span data-zh>干了什么 &amp; 待办清单</span><span data-en>Roadmap &amp; TODOs</span></a>
+        <a href="../docs/RESULTS.md"><span data-zh>实验手册</span><span data-en>Results Doc</span></a>
+        <a href="collaborator_board.html"><span data-zh>待办认领看板 →</span><span data-en>TODO Board →</span></a>
+        <button class="lang-btn" id="langBtn" type="button">EN / 中文</button>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <span class="eyebrow" data-en>NOT A SOTA LEADERBOARD · FIXED-BUDGET FAIR MULTI-PARADIGM PROBES</span>
-    <span class="eyebrow" data-zh>不刷 SOTA 榜单 · 锁死数据预算与延迟安全账单的公平跨门派对决</span>
+    <h1 data-zh>Latent Journey：不刷榜单，锁死预算测清 JEPA 真实边界</h1>
+    <h1 data-en>Latent Journey: Fixed-Budget Fair Benchmarks for Action-Conditioned JEPA</h1>
+    <p class="lead" data-zh>在 14 个控制与推理环境中锁死同样的数据预算与评测种子，把潜空间世界模型（JEPA）、传统控制、强化学习与视觉大模型放在同一张桌子上对比，看清哪里该用、为什么常拿 0%、以及下一步该补什么代码。</p>
+    <p class="lead" data-en>Across 14 control and reasoning environments under locked transition budgets and seeds, we compare JEPA world models against Classical Control, RL, and VLMs — separating where JEPA wins, why naive setups fail, and what to build next.</p>
 
-    <h1 data-en>Latent Journey: Why JEPA, and What JEPA?</h1>
-    <h1 data-zh>Latent Journey：为什么做 JEPA，以及下一代 JEPA 该怎么做？</h1>
+    <h2><span data-zh>1. 什么时候该用 JEPA，什么时候别用？</span><span data-en>1. When Should You Use JEPA?</span></h2>
+    <figure><img src="../assets/fig_1_when_to_use_jepa.png" alt="When Should You Use JEPA" /></figure>
 
-    <p class="lead" data-en>
-      Across <strong>14 closed-loop diagnostic tasks</strong> and <strong>69 immutable JSON logs</strong> on a single <code>4× H200</code> node, we merge <strong>20 baselines across 7 paradigm families</strong> (plus 3-seed placebo-controlled mechanistic laws) under identical transition budgets to separate hype from mechanism.
-    </p>
-    <p class="lead" data-zh>
-      在单机 <code>4× H200</code> 锁死离线样本预算（<code>1.8 万–2 万</code>步）、随机种子与延迟/碰撞全账单的前提下，我们在 <strong>14 个闭环诊断环境</strong>与 <strong>69 份原始评测 JSON</strong> 上合并对决了 <strong>7 大范式共 20 个基线算法</strong>（含 4 组 3-Seed 安慰剂对照证伪实验），用同预算胜负与负结果共同给下一代潜空间世界模型探路。
-    </p>
+    <table>
+      <thead>
+        <tr>
+          <th><span data-zh>场景类型</span><span data-en>Regime</span></th>
+          <th><span data-zh>胜出方案</span><span data-en>Winner</span></th>
+          <th><span data-zh>一句话大白话结论</span><span data-en>Plain Takeaway</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Clean Push-T / Breakout</strong></td>
+          <td><span class="win">Classical (&lt;4 ms) / PPO</span></td>
+          <td><span data-zh>画面干净的快反射别硬上世界模型，传统几何控制更快更准。</span><span data-en>Skip world models on clean reflex loops; classical control is faster and sharper.</span></td>
+        </tr>
+        <tr>
+          <td><strong>Camouflaged Clutter</strong></td>
+          <td><span class="win">Grounded JEPA (68%)</span></td>
+          <td><span data-zh>传统视觉跌至 2.5%，在线 RL 撞车数千次；离线 JEPA 零碰撞抗干扰。</span><span data-en>Color CV drops to 2.5% and online RL crashes; 18k offline JEPA stays safe.</span></td>
+        </tr>
+        <tr>
+          <td><strong>2-Box Sokoban / 3-Pair ARC</strong></td>
+          <td><span class="win">JEPA Search (78% / 95%)</span></td>
+          <td><span data-zh>3.3 ms 并行推演 128 条分支，解开 RL 全 0% 的死锁，比 2B VLM 快 111 倍。</span><span data-en>3.3 ms batched rollouts solve deadlocks (RL = 0%), 111× faster than a 2B VLM.</span></td>
+        </tr>
+      </tbody>
+    </table>
 
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-num">7 Families / 20</div>
-        <div class="kpi-lbl" data-en>Classical, RL, Diff/AR, VLM, LeWM/EB-JEPA, DINO-WM, H-JEPA</div>
-        <div class="kpi-lbl" data-zh>传统自控、RL、生成式、VLM、开源 JEPA、DINO-WM、H-JEPA</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-num">~75% vs. ~25%</div>
-        <div class="kpi-lbl" data-en>6/8 probe failures fixed by trust-anchoring vs. 2/8 hard arch gaps</div>
-        <div class="kpi-lbl" data-zh>~75% 属于未绑可信域的打开方式错误，~25% 才是架构硬伤</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-num">94.7% @ 27.5ms</div>
-        <div class="kpi-lbl" data-en>3-Pair Few-Shot ARC-AGI (12-op DSL, 0 target access, 111× faster)</div>
-        <div class="kpi-lbl" data-zh>零接触答案的 3-Pair ARC-AGI 规则归纳（12-op DSL，快 111 倍）</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-num">0.13 ms / 576</div>
-        <div class="kpi-lbl" data-en>Open-Jev constraint plane: 0% runtime crashes & 100% occluded driving</div>
-        <div class="kpi-lbl" data-zh>Open-Jev 极速安全约束面：零样本禁区 0% 碰撞、遮挡驾驶 100%</div>
-      </div>
-    </div>
+    <h2><span data-zh>2. 为什么开源极简 JEPA 常拿 0%？</span><span data-en>2. Why Do Minimal Open-Source JEPAs Score 0%?</span></h2>
+    <figure><img src="../assets/fig_2_why_naive_jepa_fails.png" alt="Why Naive JEPA Fails" /></figure>
+    <p data-zh>极简两项损失的开源 JEPA（如 <code>LeWM</code>、<code>EB-JEPA</code>）并没有表征坍塌，但直接用欧氏直线距离硬搜会在“先拨插销再拉门、先关弹窗再滚屏”的任务上全部卡死（<code>0%</code>）。<strong>在同一个模型权重上加上策略可信域约束与 0.13 ms 安全护栏，成功率立刻从 <code>0%</code> 跳到 <code>95%–100%</code>。</strong></p>
+    <p data-en>Minimal 2-term JEPAs (<code>LeWM</code>, <code>EB-JEPA</code>) don't collapse, yet pure Euclidean goal distance gets trapped (<code>0%</code>) whenever an action must unlock a bolt or close a popup first. Adding policy trust-anchoring and a 0.13 ms safety shield lifts the exact same encoder to <code>95%–100%</code>.</p>
 
-    <figure>
-      <img src="../assets/card_hero_why_and_what_jepa.png" alt="Latent Journey Unified Synthesis: Why JEPA and What JEPA" />
-      <figcaption data-en><strong>Figure 0 — Unified Synthesis.</strong> Left: Where Classical Control/RL win clean reflex vs. JEPA's three irreplaceable moats (camouflage clutter, deadlock/rule search, curing 20k Offline RL starvation). Right: Fixing unanchored planning unlocks 75% of tasks on the exact same encoder, isolating the 25% particle-slot architectural gap (<code>NEXT-01</code>).</figcaption>
-      <figcaption data-zh><strong>图 0 — 两大核心命题合成总览。</strong>左图（Why JEPA）：干净快反射由传统自控胜出，而同色伪装杂波、死锁/规则搜索、治愈小样本离线 RL 表征饥饿是 JEPA 三大护城河。右图（What JEPA）：加上策略先验可信域锚定即可在同一编码器上救活 75% 的失效场景，精准剥离出 25% 的多体对象槽硬伤（<code>NEXT-01</code>）。</figcaption>
-    </figure>
+    <h2><span data-zh>3. 世界模型真的在往前推理吗？还剩什么硬伤？</span><span data-en>3. Is the World Model Really Thinking? &amp; Our #1 Open Gap</span></h2>
+    <figure><img src="../assets/fig_3_is_world_model_thinking.png" alt="Placebo Test and Remaining Gap" /></figure>
 
-    <h2 id="scorecard">
-      <span data-en>1. Interactive 7-Family Fixed-Budget Scorecard</span>
-      <span data-zh>1. 7 大门派固定预算合并对决表（可按诊断维度筛选）</span>
-    </h2>
+    <h2><span data-zh>4. 按需展开：细分消融实验</span><span data-en>4. Optional Deep-Dive Ablations (Click to Expand)</span></h2>
+    <details>
+      <summary><span data-zh>防坍塌与学习率调优（假高秩陷阱、EMA=0.90 死亡谷）</span><span data-en>Anti-Collapse &amp; LR Tuning (Fake-eRank Trap &amp; EMA=0.90 Death Valley)</span></summary>
+      <img src="../assets/card_latent_sigreg_phase.png" alt="Anti-collapse phase map" />
+    </details>
+    <details>
+      <summary><span data-zh>数据配比规律（为什么 100% 纯专家数据反而崩盘？）</span><span data-en>Data-Mix Laws (Why 100% Narrow Expert Demos Hallucinate)</span></summary>
+      <img src="../assets/card_v05_behavioral_datamix.png" alt="Data-mix scaling" />
+    </details>
+    <details>
+      <summary><span data-zh>3-Seed 安慰剂对照、干扰物方差劫持与三种表征拓扑详情</span><span data-en>3-Seed Placebo Curves, Variance Hijacking &amp; Spatial vs. Keypoint Triad</span></summary>
+      <img src="../assets/card_v09_placebo_and_metric_hijacking.png" alt="Placebo and variance hijacking" />
+      <img src="../assets/card_v09_causal_ladder_and_object_slots.png" alt="Causal ladder and representation triad" />
+    </details>
 
-    <div class="pills" id="filterPills">
-      <button class="pill active" data-cat="all" type="button">All (10)</button>
-      <button class="pill" data-cat="reflex" type="button">Clean Reflex (Classical/RL Wins)</button>
-      <button class="pill" data-cat="clutter" type="button">Camouflage &amp; Multi-Body Clutter</button>
-      <button class="pill" data-cat="nonconvex" type="button">Non-Convex Locks, UI &amp; Safety</button>
-      <button class="pill" data-cat="search" type="button">Deadlocks &amp; Few-Shot Rules</button>
-    </div>
-
-    <div class="table-wrap">
-      <table id="scoreTable">
-        <thead>
-          <tr>
-            <th>Diagnostic Probe</th>
-            <th>1. Classical (0 Data)</th>
-            <th>2–3. Model-Free RL</th>
-            <th>4. Gen-WM / VLM</th>
-            <th>5. LeWM / EB-JEPA</th>
-            <th>6. Frozen DINO-WM</th>
-            <th>7. Grounded JEPA + Open-Jev</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-cat="reflex">
-            <td><strong>Clean Breakout &amp; Clean Push-T</strong><br/><span style="color:var(--ink-3);font-size:12px;">High-speed reflex &amp; clean geometry</span></td>
-            <td><span class="win">12.28 @ 0.09ms</span><br/><span class="win">70.0% @ 3.7ms</span></td>
-            <td><span class="win">12.43 @ 1.9ms</span> (PPO-100k)<br/>7.5% (SAC-80k)</td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-            <td>8.47 (20k JEPA-TG)<br/>45.0–57.5% (2.2–65ms)</td>
-          </tr>
-          <tr data-cat="clutter">
-            <td><strong>Push-T Same-Hue Camouflage</strong><br/><span style="color:var(--ink-3);font-size:12px;">3 moving same-color distractors</span></td>
-            <td><span class="warn">2.5% (-67.5 pts)</span></td>
-            <td>0.0% (SAC-80k, IQL-20k)<br/>2.5% (PPO-100k)</td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-            <td><span class="win">52.5% @ 64ms</span> (HA-CALI, 21× CV)</td>
-          </tr>
-          <tr data-cat="clutter">
-            <td><strong>GranularSweep + 4 Debris</strong><br/><span style="color:var(--ink-3);font-size:12px;">8 deformable pucks + clutter</span></td>
-            <td><span class="warn">0.0% SR</span> (5.3% bin)</td>
-            <td>0.0% SR (3.1% bin, SAC-50k)</td>
-            <td>—</td>
-            <td><span class="warn">0.0% SR</span> (eRank 19–63)</td>
-            <td>0.0% SR (4.1→17.2% bin)</td>
-            <td><span class="win">39.4% bin / 7.5% SR</span> (2.3× DINO; →<code>NEXT-01</code>)</td>
-          </tr>
-          <tr data-cat="nonconvex">
-            <td><strong>ArticulatedLatch</strong><br/><span style="color:var(--ink-3);font-size:12px;">2-stage deadbolt → door + jam trap</span></td>
-            <td>0.0% (27.5% jam)</td>
-            <td>0.0% (18 train jams)</td>
-            <td>—</td>
-            <td><span class="warn">0.0%</span> (CEM-L2 trap)</td>
-            <td>27.5% → <span class="win">100.0% (Pol-CEM)</span></td>
-            <td><span class="win">100.0% (0% jam)</span> (H-JEPA + Open-Jev)</td>
-          </tr>
-          <tr data-cat="nonconvex">
-            <td><strong>4D ScrollModalGUI</strong><br/><span style="color:var(--ink-3);font-size:12px;">Modal popup + off-screen scroll</span></td>
-            <td>0.0% @ 0.14ms</td>
-            <td><span class="warn">0.0% (23–90 adware clicks)</span></td>
-            <td>—</td>
-            <td><span class="warn">0.0%</span> (5% adware trap)</td>
-            <td>0.0% → <span class="win">95.0% @ 60.8ms</span></td>
-            <td><span class="win">72.5% @ 2.36ms (423 Hz)</span> (25.7× faster, 0 traps)</td>
-          </tr>
-          <tr data-cat="nonconvex">
-            <td><strong>Driving Bridge Occluder + Clutter</strong><br/><span style="color:var(--ink-3);font-size:12px;">Occluded POMDP + lethal cross-traffic</span></td>
-            <td>62.0% @ 0.27ms (-38 pts)</td>
-            <td><span class="warn">6.0% (7,800 train crashes!)</span></td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-            <td>16% (Spatial) → <span class="win">100.0% @ 9.1ms (0% crash)</span></td>
-          </tr>
-          <tr data-cat="nonconvex">
-            <td><strong>Two-Room 0-Shot Runtime Hazard</strong><br/><span style="color:var(--ink-3);font-size:12px;">Unseen obstacle blocks sole doorway</span></td>
-            <td><span class="win">100.0% @ 0.65ms (Grid A*)</span></td>
-            <td>0.0% (<span class="warn">90% crash</span>)<br/><em>Clean JEPA+IQL: 57.5%</em></td>
-            <td>—</td>
-            <td>0.0% (0% crash w/ Jev)</td>
-            <td>0.0% (72% crash w/o Jev)</td>
-            <td><span class="win">0.0% crash (0.13ms Jev)</span>, 4% SR (→<code>NEXT-04</code>)</td>
-          </tr>
-          <tr data-cat="search">
-            <td><strong>Hard 2-Box 7×7 Sokoban</strong><br/><span style="color:var(--ink-3);font-size:12px;">50 unseen deadlock boards</span></td>
-            <td>100% <em>(privileged sim BFS)</em></td>
-            <td><span class="warn">0.0%</span> (PPO-80k &amp; DDQN-60k)</td>
-            <td>37.5% (1-box Diff) / 0% (AR, Qwen)</td>
-            <td>—</td>
-            <td>—</td>
-            <td><span class="win">78.0% @ 14.5ms</span> (Tree+LTT) / 72.0% (H-JEPA)</td>
-          </tr>
-          <tr data-cat="search">
-            <td><strong>3-Pair Few-Shot ARC-AGI</strong><br/><span style="color:var(--ink-3);font-size:12px;">0 access to test_output (12-op DSL)</span></td>
-            <td>18.7% @ 0.51ms (Pixel-L1)</td>
-            <td>—</td>
-            <td><span class="warn">0.0% @ 3,058ms</span> (Qwen3.5-2B)</td>
-            <td>—</td>
-            <td>—</td>
-            <td><span class="win">94.7% @ 27.5ms</span> (111× faster; H=3 Hybrid <span class="win">88.0%</span>)</td>
-          </tr>
-          <tr data-cat="search">
-            <td><strong>2048 Stochastic Lookahead</strong><br/><span style="color:var(--ink-3);font-size:12px;">Fair tuned LR &amp; WTA K=3 ensemble</span></td>
-            <td><em>(Sim 2-ply: 8,846)</em></td>
-            <td>2,509 (DDQN-80k) / 931 (PPO)</td>
-            <td><span class="win">5,532 @ 66.2ms</span> (FlowDiff) · 724 (Qwen LoRA)</td>
-            <td>—</td>
-            <td>—</td>
-            <td><span class="win">5,243 @ 15.1ms</span> (4.4× faster, CI-tied; peak 10,856)</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2 id="why-jepa">
-      <span data-en>2. Part I — Why JEPA? (Four Preliminary Conclusions)</span>
-      <span data-zh>2. 第一部分 — Why JEPA？（四条初步定位结论）</span>
-    </h2>
-
-    <div class="cards-2">
-      <div class="card">
-        <h3 data-en>1. Don't Replace &lt;1 ms Clean Reflex Loops</h3>
-        <h3 data-zh>1. 别在画面干净的 &lt;1 ms 快反射上硬套世界模型</h3>
-        <p data-en>On Clean Push-T (<code>70.0% @ 3.7 ms</code>), Clean Driving (<code>100% @ 0.27 ms</code>), and Breakout (<code>0.09–1.9 ms</code>), Classical Control and 100k-step PPO beat 64px world models cleanly.</p>
-        <p data-zh>在画面特征干净的高频反射任务上，传统自控（<code>0.09–3.7 ms</code>）与廉价仿真 PPO（<code>1.9 ms</code>）又快又准，强上空间 CEM 是负工程。</p>
-      </div>
-      <div class="card">
-        <h3 data-en>2. Moat A: Zero-Crash Learning Under Camouflage</h3>
-        <h3 data-zh>2. 护城河 A：视觉伪装杂波下的零碰撞离线学习</h3>
-        <p data-en>Online RL suffers <code>7,800</code> traffic crashes and <code>90–135</code> GUI trap clicks; CV drops <code>70% → 2.5%</code> under same-hue clutter. Offline <code>HA-CALI JEPA</code> holds <code>52.5%</code> (<code>21×</code> CV) with zero training crashes.</p>
-        <p data-zh>在线 RL 训练撞车 <code>7,800</code> 次、误点广告/删除键上百次；传统视觉遇同色伪装跌至 <code>2.5%</code>。离线 <code>HA-CALI</code> 零训练事故稳住 <code>52.5%</code>（<code>21×</code>）。</p>
-      </div>
-      <div class="card">
-        <h3 data-en>3. Moat B: Millisecond Parallel Search</h3>
-        <h3 data-zh>3. 护城河 B：毫秒级并行死锁与 Few-Shot 规则搜索</h3>
-        <p data-en><code>B=128</code> rollouts in <code>3.25 ms</code> (<code>4.4×–34×</code> faster than pixel Diffusion/AR) solve 2-Box Sokoban at <code>78.0%</code> (RL = <code>0%</code>) and 3-Pair Few-Shot ARC-AGI (<code>12-op DSL</code>) at <code>94.7% @ 27.5 ms</code>.</p>
-        <p data-zh>单次推演 128 条未来仅 <code>3.25 ms</code>，在 RL 全军覆没（<code>0%</code>）的未见双箱推箱子上达 <code>78.0%</code>，零接触答案的 3-Pair ARC 归纳（<code>12-op DSL</code>）达 <code>94.7% @ 27.5 ms</code>。</p>
-      </div>
-      <div class="card">
-        <h3 data-en>4. Moat C: Curing RL Starvation &amp; Verifying VLMs</h3>
-        <h3 data-zh>4. 护城河 C：治愈离线 RL 表征饥饿 + VLM 物理验算</h3>
-        <p data-en>20k pixel Offline IQL scores <code>0.0%</code> on Two-Room. Freezing a 20k JEPA encoder lifts Latent-IQL to <code>57.5% @ 2.13 ms (470 Hz)</code> in <code>10.3 s</code>, and lifts <code>Qwen3.5</code> ARC <code>H=3</code> to <code>88.0%</code>.</p>
-        <p data-zh>2 万步纯像素离线 IQL 得 <code>0%</code>；冻结 JEPA 编码器训 <code>10.3 秒</code>即达 <code>57.5% @ 470 Hz</code>，并与 <code>Qwen3.5</code> 互补将 <code>H=3</code> 组合推理推至 <code>88.0%</code>。</p>
-      </div>
-    </div>
-
-    <figure>
-      <img src="../assets/card_v06_speed_accuracy_pareto.png" alt="Classical Control vs RL vs JEPA Speed-Accuracy Pareto" />
-      <figcaption data-en><strong>Figure 13 — Speed–Accuracy Pareto &amp; RL Representation Starvation.</strong> Left/Center: Exact regime boundary where Classical Control gives way to action-grounded JEPA under camouflage. Right: Frozen JEPA encoder cures 20k Offline IQL starvation (<code>0% → 57.5% @ 470 Hz</code>).</figcaption>
-      <figcaption data-zh><strong>图 13 — 速度-准确率帕累托与离线 RL 表征饥饿隔离验证。</strong>干净几何传统自控占优；同色伪装下动作接地 JEPA 反超 13–21 倍；冻结 JEPA 编码器瞬间救活 2 万步离线 IQL（<code>0% → 57.5% @ 470 Hz</code>）。</figcaption>
-    </figure>
-
-    <figure>
-      <img src="../assets/card_v07_fewshot_arc_and_2box.png" alt="3-Pair Few-Shot ARC-AGI Rule Induction and 2-Box Sokoban" />
-      <figcaption data-en><strong>Figure 18 — 3-Pair Few-Shot ARC-AGI Rule Induction &amp; Hard 2-Box Sokoban.</strong> Batched 3-pair latent cross-consistency eliminates 1-pair program aliasing (<code>+16 pts</code> at <code>H=3</code> for <code>+3.8 ms</code>) with zero access to <code>test_output</code>.</figcaption>
-      <figcaption data-zh><strong>图 18 — 官方格式 3-Pair Few-Shot ARC-AGI 规则归纳与未见双箱 Sokoban。</strong>3 对示例联合潜空间一致性搜索仅增加 <code>3.8 ms</code> 即消除单示例规则歧义（<code>H=3</code> 提升 <code>+16 pts</code>）。</figcaption>
-    </figure>
-
-    <h2 id="what-jepa">
-      <span data-en>3. Part II — What JEPA? (The 75% Usage Fix vs. 25% Next-Gen Architecture Frontier)</span>
-      <span data-zh>3. 第二部分 — What JEPA？（75% 打开方式修复 vs. 25% 下一代架构硬伤）</span>
-    </h2>
-
-    <figure>
-      <img src="../assets/card_v07_open_jepa_ecosystem.png" alt="Open-Source JEPA Ecosystem Showdown" />
-      <figcaption data-en><strong>Figure 16 — Open-Source JEPA Showdown.</strong> Minimalist 2-term JEPAs (<code>LeWM</code>, <code>EB-JEPA</code>) have healthy rank (<code>eRank 22–148</code>) yet score <code>0.0%</code> under pure Euclidean <code>CEM-L2</code>. Policy-anchoring flips Frozen <code>DINO-WM</code> to <code>95%–100%</code> on UI/locks, while scratch <code>H-JEPA + HA-CALI</code> doubles particle coverage under debris.</figcaption>
-      <figcaption data-zh><strong>图 16 — 开源极简 JEPA vs 冻结 DINO-WM vs 动作接地 H-JEPA。</strong>不坍塌 ≠ 能用欧氏距离规划；绑上策略先验锚定使同一冻结 <code>DINO-WM</code> 从 <code>0% → 95%</code>（4D UI），而动作接地 <code>HA-CALI</code> 在多颗粒碰撞上领先 <code>DINO-WM</code> <code>2.3×</code>。</figcaption>
-    </figure>
-
-    <figure>
-      <img src="../assets/card_latent_pretrain_rl.png" alt="Policy-Prior Trust Region vs Unanchored Dyna Reward Hacking" />
-      <figcaption data-en><strong>Figure 8 — The LLM RLHF Trust-Region Parallel.</strong> Without a policy-prior anchor, 3-step Dyna imagination hacks world-model errors (imagined return <code>0.942↑</code>, real score crashes <code>3.8×</code> to <code>4.11↓</code>). Adding a BC trust-region anchor makes the exact same checkpoint improve monotonically across <code>H=1→5</code> (<code>13.16 → 15.91</code>).</figcaption>
-      <figcaption data-zh><strong>图 8 — 与 LLM RLHF <code>KL</code> 锁同构的可信域定律。</strong>不加策略先验约束，3 步想象展开就会钻模型误差漏洞刷分（想象回报涨到 <code>0.942</code>，真实分暴跌 <code>3.8×</code> 到 <code>4.11</code>）；加上策略先验锚定后，同一个模型随 <code>H=1→5</code> 真实性能单调上升（<code>13.16 → 15.91</code>）。</figcaption>
-    </figure>
-
-    <figure>
-      <img src="../assets/card_v07_open_jev_and_hacali.png" alt="Open-Jev Constraint Plane and Belief-CEM" />
-      <figcaption data-en><strong>Figure 17 — 0.13 ms Open-Jev Constraint Plane &amp; Occluded Belief-CEM.</strong> Belief-space <code>Open-Jev</code> bypasses spatial patch mean-blurring on occluded traffic (<code>16% → 100%</code> SR, <code>0%</code> crash @ <code>9.1 ms</code>), while <code>Two-Room</code> corridor blockage proves hard constraints need global topological waypoints (<code>NEXT-04</code>).</figcaption>
-      <figcaption data-zh><strong>图 17 — 0.13 ms Open-Jev 极速约束面与遮挡信念规划。</strong>在信念态解码安全约束直接将遮挡路口成功率从 <code>16%</code> 拉满至 <code>100%</code>（<code>0%</code> 碰撞），同时揭示拓扑封路需结合全局航点规划（<code>NEXT-04</code>）。</figcaption>
-    </figure>
-
-    <h2 id="laws">
-      <span data-en>4. Four 3-Seed, Placebo-Controlled Foundational Laws (Wave H)</span>
-      <span data-zh>4. 四条经过 3-Seed 与安慰剂对照组严格证伪的潜空间基础规律（Wave H）</span>
-    </h2>
-
-    <figure>
-      <img src="../assets/card_v09_placebo_and_metric_hijacking.png" alt="Foundational Laws I and II: Placebo World Models and Variance Hijacking" />
-      <figcaption data-en><strong>Figure 19 — Law I (Placebo-Predictor Guillotine) &amp; Law II (Nonlinear Variance Hijacking).</strong> Replacing <code>f(z,a)</code> with Identity/Action-Deaf/Shuffled placebos drops zero-prior planning from <code>92.2% ± 5.7%</code> to <code>0.0%</code> (<code>+28.9 pts</code> over Pure BC) and spikes runtime obstacle crashes from <code>0.0%</code> to <code>48–52%</code>. Under <code>K=6</code> distractors, post-hoc linear Mahalanobis fails because passive/2-term encoders already entangle features nonlinearly — proving <code>HA-CALI</code> must backprop into the encoder (<code>80.5%</code> task energy).</figcaption>
-      <figcaption data-zh><strong>图 19 — 规律 I（安慰剂预测器断头台）与规律 II（非线性方差劫持定理）。</strong>换成冻结/失聪/乱序安慰剂后无先验规划从 <code>92.2% ± 5.7%</code> 跌至 <code>0%</code>（真实预测器比纯 BC 高 <code>+28.9 pts</code> 且突发障碍 <code>0%</code> 违规）；<code>K=6</code> 同色干扰下事后线性马氏投影救不回已混叠特征，证明因果接地必须反传回编码器（<code>80.5%</code> 任务能量）。</figcaption>
-    </figure>
-
-    <figure>
-      <img src="../assets/card_v09_causal_ladder_and_object_slots.png" alt="Foundational Laws III and IV: Pearl Causal Ladder and Representation Triad" />
-      <figcaption data-en><strong>Figure 20 — Law III (Causal Confounding &amp; Spatial-Residual Trap) &amp; Law IV (The Representation Triad).</strong> <code>Do-JEPA</code> preserves <code>2.59×</code> interventional <code>do(a)</code> sensitivity under <code>ρ=0.97</code> confounding; <code>H=5</code> receding-horizon CEM beats Pure BC <code>2.65×</code> under unseen crosswind while spatial-token residual reuse stamps phantom dipoles at old pixel cells. <code>16×16</code> 2nd-Moment Keypoints flip Push-T angle <code>R²</code> from <code>-0.37 → +0.32</code> while trading off dense boundary contact — motivating Dual-Stream Spatial + Moment JEPAs (<code>NEXT-01</code>).</figcaption>
-      <figcaption data-zh><strong>图 20 — 规律 III（因果混杂与空间残差陷阱）与规律 IV（表征三角定律）。</strong><code>Do-JEPA</code> 在 <code>ρ=0.97</code> 混杂下保住 <code>2.59×</code> 干预敏感度；横风下滚动时域 CEM 胜出纯 BC <code>2.65×</code>，并证伪了空间特征图直接加残差的坐标错位陷阱；<code>16×16</code> 二阶空间矩关键点将旋转角 <code>R²</code> 从 <code>-0.37</code> 扭正至 <code>+0.32</code>，揭示「稠密接触网格 vs 二阶矩姿态」双流融合方向（<code>NEXT-01</code>）。</figcaption>
-    </figure>
-
-    <h2>
-      <span data-en>5. Reproduce or Challenge Any Result in 60 Seconds</span>
-      <span data-zh>5. 60 秒本地复现与打擂入口</span>
-    </h2>
-
+    <h2><span data-zh>5. 30 秒本地运行</span><span data-en>5. 30-Second Quickstart</span></h2>
     <pre>git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab &amp;&amp; pip install -e ".[dev]"
+latent-journey --list --summary
+latent-journey --smoke-all</pre>
 
-# List all 20 merged baselines (7 families), 14 probes &amp; headline findings
-python scripts/run_latent_journey.py --list --summary
-python scripts/run_latent_journey.py --smoke-all
-pytest -v tests/</pre>
-
-    <div class="cta-bar">
+    <div class="cta">
       <div>
-        <strong data-en>Ready to tackle the remaining 25% next-gen JEPA bottlenecks?</strong>
-        <strong data-zh>想认领剩下 25% 的下一代 JEPA 架构攻关或提交「破壁探针」？</strong>
-        <div style="font-size:14px;color:var(--ink-2);" data-en>Explore <code>NEXT-01..05</code> (1-GPU core tracks) and <code>SCALE-01..04</code> under our 4-Lock Fair Comparison Protocol.</div>
-        <div style="font-size:14px;color:var(--ink-2);" data-zh>查看单卡可跑的 <code>NEXT-01..05</code> 核心架构课题、<code>SCALE-01..04</code> 多卡接力与「四锁公平对比协议」。</div>
+        <strong data-zh>想直接看「干完了哪些代码」和「下一步具体改哪个文件」？</strong>
+        <strong data-en>Want to see [x] built modules and [ ] concrete next tasks &amp; target files?</strong>
       </div>
-      <a class="btn" href="collaborator_board.html">
-        <span data-en>Open Interactive Roadmap Board →</span>
-        <span data-zh>打开交互式路线图看板 →</span>
-      </a>
+      <a class="btn" href="collaborator_board.html"><span data-zh>查看待办与维护看板 →</span><span data-en>Open Maintenance &amp; TODO Board →</span></a>
     </div>
   </main>
-
   <script>
-    document.getElementById("langToggle").addEventListener("click", () => {
-      document.body.classList.toggle("zh");
-    });
-    document.querySelectorAll("#filterPills .pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#filterPills .pill").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const cat = btn.dataset.cat;
-        document.querySelectorAll("#scoreTable tbody tr").forEach((row) => {
-          row.style.display = (cat === "all" || row.dataset.cat === cat) ? "" : "none";
-        });
-      });
-    });
+    document.getElementById("langBtn").addEventListener("click", () => document.body.classList.toggle("en"));
   </script>
 </body>
 </html>
