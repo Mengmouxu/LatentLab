@@ -12,6 +12,10 @@
   </p>
 </div>
 
+<p align="center">
+  <img src="assets/latentbench_8x8_showcase.gif" alt="LatentBench 8x8 Multi-Domain Parallel JEPA Rollouts" width="100%" />
+</p>
+
 ---
 
 ## 为什么做 `LatentBench`？
