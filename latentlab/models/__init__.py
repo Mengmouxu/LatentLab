@@ -19,6 +19,9 @@ from latentlab.models.continuous_jepa import (
 )
 from latentlab.models.foundational_laws import (
     CounterfactualResidualPlanner,
+    DualStreamEncoder,
+    DualStreamJEPAConfig,
+    DualStreamSpatialKeypointJEPA,
     ObjectSlotJEPA,
     ObjectSlotJEPAConfig,
     SelfSupervisedCausalMetric,
@@ -27,6 +30,7 @@ from latentlab.models.foundational_laws import (
     plan_cem_placebo_and_trust,
 )
 from latentlab.models.jepa_ecosystem import (
+    CUDAGraphSpatialCEMPlanner,
     CollapseGuard,
     CollapseGuardReport,
     DINOWMWorldModel,
@@ -52,6 +56,7 @@ __all__ = [
     "BASELINE_REGISTRY",
     "BaselineSpec",
     "BreakoutClassicalPD",
+    "CUDAGraphSpatialCEMPlanner",
     "CollapseGuard",
     "CollapseGuardReport",
     "ContinuousActionJEPA",
@@ -62,6 +67,9 @@ __all__ = [
     "DINOWMWorldModel",
     "DiscretePPOAgent",
     "DrivingKalmanMPCController",
+    "DualStreamEncoder",
+    "DualStreamJEPAConfig",
+    "DualStreamSpatialKeypointJEPA",
     "DuelingDoubleDQN",
     "GUIClassicalController",
     "HazardAwareHJEPA",

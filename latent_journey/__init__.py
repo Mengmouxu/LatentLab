@@ -10,6 +10,9 @@ from latentlab import (
 )
 from latentlab.models.foundational_laws import (
     CounterfactualResidualPlanner,
+    DualStreamEncoder,
+    DualStreamJEPAConfig,
+    DualStreamSpatialKeypointJEPA,
     ObjectSlotJEPA,
     ObjectSlotJEPAConfig,
     SelfSupervisedCausalMetric,
@@ -18,6 +21,7 @@ from latentlab.models.foundational_laws import (
     plan_cem_placebo_and_trust,
 )
 from latentlab.models.jepa_ecosystem import (
+    CUDAGraphSpatialCEMPlanner,
     CollapseGuard,
     CollapseGuardReport,
     DINOWMWorldModel,
@@ -47,6 +51,7 @@ __all__ = [
     "LatentLabConfig",
     "LatentLabWorldModel",
     "LatentMPPIPlanner",
+    "CUDAGraphSpatialCEMPlanner",
     "CollapseGuard",
     "CollapseGuardReport",
     "MinimalOpenJEPA",
@@ -54,6 +59,9 @@ __all__ = [
     "OpenJevConstraintJudge",
     "HazardAwareHJEPAConfig",
     "HazardAwareHJEPA",
+    "DualStreamEncoder",
+    "DualStreamJEPAConfig",
+    "DualStreamSpatialKeypointJEPA",
     "ObjectSlotJEPAConfig",
     "ObjectSlotJEPA",
     "SelfSupervisedCausalMetric",

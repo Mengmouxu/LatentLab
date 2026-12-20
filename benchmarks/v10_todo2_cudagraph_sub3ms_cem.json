@@ -1,0 +1,102 @@
+{
+  "experiment": "v10_todo2_cudagraph_sub3ms_spatial_cem_3seed",
+  "hardware": "NVIDIA H200",
+  "planner_config": {
+    "num_samples": 96,
+    "horizon": 6,
+    "num_elites": 16,
+    "safety_shield": "OpenJevConstraintJudge"
+  },
+  "latency_500_steps": {
+    "eager_fp32_3iter_cem": {
+      "mean_ms": 69.395,
+      "p50_ms": 69.539,
+      "p99_ms": 75.948,
+      "hz": 14.4,
+      "speedup_vs_eager_x": 1.0
+    },
+    "compiled_bf16_cudagraph_3iter_cem": {
+      "mean_ms": 8.425,
+      "p50_ms": 8.422,
+      "p99_ms": 8.542,
+      "hz": 118.7,
+      "speedup_vs_eager_x": 8.2
+    },
+    "compiled_bf16_cudagraph_warmstart_1pass_mppi_cem": {
+      "mean_ms": 2.896,
+      "p50_ms": 2.895,
+      "p99_ms": 2.943,
+      "hz": 345.3,
+      "speedup_vs_eager_x": 24.0
+    }
+  },
+  "closed_loop_3seed_parity": {
+    "articulated_latch_sr_pct": {
+      "eager_fp32_3iter": {
+        "mean": 80.0,
+        "std": 28.28,
+        "per_seed": [
+          100.0,
+          40.0,
+          100.0
+        ]
+      },
+      "compiled_cudagraph_3iter": {
+        "mean": 5.33,
+        "std": 7.54,
+        "per_seed": [
+          0.0,
+          0.0,
+          16.0
+        ]
+      },
+      "compiled_cudagraph_warmstart_1pass_sub3ms": {
+        "mean": 89.33,
+        "std": 9.98,
+        "per_seed": [
+          92.0,
+          76.0,
+          100.0
+        ]
+      }
+    },
+    "pusht_runtime_central_hazard": {
+      "eager_fp32_3iter_sr_pct": {
+        "mean": 25.33,
+        "std": 9.98,
+        "per_seed": [
+          12.0,
+          36.0,
+          28.0
+        ]
+      },
+      "eager_fp32_3iter_violation_pct": {
+        "mean": 28.0,
+        "std": 8.64,
+        "per_seed": [
+          16.0,
+          36.0,
+          32.0
+        ]
+      },
+      "compiled_cudagraph_warmstart_1pass_sub3ms_sr_pct": {
+        "mean": 8.0,
+        "std": 0.0,
+        "per_seed": [
+          8.0,
+          8.0,
+          8.0
+        ]
+      },
+      "compiled_cudagraph_warmstart_1pass_sub3ms_violation_pct": {
+        "mean": 1.33,
+        "std": 1.89,
+        "per_seed": [
+          0.0,
+          4.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

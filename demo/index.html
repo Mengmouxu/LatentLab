@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — 潜空间世界模型公平评测与路线图</title>
+  <title>Latent Journey — 潜空间世界模型公平评测与路线图 (v1.0)</title>
   <style>
     @font-face { font-family: "Hanken Grotesk"; src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
     @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
     :root {
       --paper: #FFFFFF; --paper-2: #F8F9FA; --ink: #202124; --ink-2: #3C4043; --ink-3: #5F6368;
       --rule: #DADCE0; --rule-2: #E8EAED; --accent: #1A73E8; --tint: #E8F0FE; --tint-ink: #0B57D0;
-      --sage: #E6F4EA; --sage-ink: #137333; --rose: #FCE8E6; --rose-ink: #C5221F;
+      --sage: #E6F4EA; --sage-ink: #137333;
       --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
       --max: 880px;
@@ -32,13 +32,13 @@
     h2 { font-size: 21px; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--rule-2); }
     figure { margin: 18px 0 22px; border: 1px solid var(--rule-2); border-radius: 10px; padding: 14px; background: var(--paper); }
     figure img { width: 100%; height: auto; display: block; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; border: 1px solid var(--rule-2); border-radius: 8px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; border: 1px solid var(--rule-2); border-radius: 8px; overflow: hidden; background: #fff; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--rule-2); text-align: left; vertical-align: top; }
     th { background: var(--paper-2); font-weight: 600; color: var(--ink-2); }
     .win { font-family: var(--font-mono); font-weight: 700; color: var(--sage-ink); background: var(--sage); padding: 1px 6px; border-radius: 4px; }
     details { border: 1px solid var(--rule-2); border-radius: 8px; padding: 12px 16px; margin: 10px 0; background: var(--paper-2); }
     summary { cursor: pointer; font-weight: 600; color: var(--ink); }
-    details img { width: 100%; margin-top: 12px; border-radius: 6px; border: 1px solid var(--rule-2); background: #fff; }
+    details table { margin-top: 12px; }
     pre { background: var(--paper-2); border: 1px solid var(--rule-2); border-radius: 8px; padding: 13px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; }
     .cta { margin-top: 28px; padding: 16px 20px; border-radius: 10px; background: var(--tint); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     .btn { display: inline-block; padding: 8px 16px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; }
@@ -50,8 +50,9 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v0.9</span></a>
+      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v1.0</span></a>
       <nav class="nav">
+        <a href="../examples/README.md"><span data-zh>3 个百行示例</span><span data-en>3 Examples</span></a>
         <a href="../docs/ROADMAP.md"><span data-zh>干了什么 &amp; 待办清单</span><span data-en>Roadmap &amp; TODOs</span></a>
         <a href="../docs/RESULTS.md"><span data-zh>实验手册</span><span data-en>Results Doc</span></a>
         <a href="collaborator_board.html"><span data-zh>待办认领看板 →</span><span data-en>TODO Board →</span></a>
@@ -63,8 +64,8 @@
   <main class="wrap">
     <h1 data-zh>Latent Journey：不刷榜单，锁死预算测清 JEPA 真实边界</h1>
     <h1 data-en>Latent Journey: Fixed-Budget Fair Benchmarks for Action-Conditioned JEPA</h1>
-    <p class="lead" data-zh>在 14 个控制与推理环境中锁死同样的数据预算与评测种子，把潜空间世界模型（JEPA）、传统控制、强化学习与视觉大模型放在同一张桌子上对比，看清哪里该用、为什么常拿 0%、以及下一步该补什么代码。</p>
-    <p class="lead" data-en>Across 14 control and reasoning environments under locked transition budgets and seeds, we compare JEPA world models against Classical Control, RL, and VLMs — separating where JEPA wins, why naive setups fail, and what to build next.</p>
+    <p class="lead" data-zh>在 14 个控制与推理环境中锁死同样的数据预算与评测种子，把潜空间世界模型（JEPA）、传统控制、强化学习与视觉大模型放在同一张桌子上对比，看清哪里该用、为什么常拿 0%、以及如何用双流编码器与 2.90 ms 静态图编译解决核心瓶颈。</p>
+    <p class="lead" data-en>Across 14 control and reasoning environments under locked transition budgets and 3 seeds, we benchmark JEPA world models against Classical Control, RL, and VLMs — separating where JEPA wins, why naive setups fail, and how dual-stream encoding + 2.90 ms CUDA-Graph compilation close key bottlenecks.</p>
 
     <h2><span data-zh>1. 什么时候该用 JEPA，什么时候别用？</span><span data-en>1. When Should You Use JEPA?</span></h2>
     <figure><img src="../assets/fig_1_when_to_use_jepa.png" alt="When Should You Use JEPA" /></figure>
@@ -101,34 +102,54 @@
     <p data-zh>极简两项损失的开源 JEPA（如 <code>LeWM</code>、<code>EB-JEPA</code>）并没有表征坍塌，但直接用欧氏直线距离硬搜会在“先拨插销再拉门、先关弹窗再滚屏”的任务上全部卡死（<code>0%</code>）。<strong>在同一个模型权重上加上策略可信域约束与 0.13 ms 安全护栏，成功率立刻从 <code>0%</code> 跳到 <code>95%–100%</code>。</strong></p>
     <p data-en>Minimal 2-term JEPAs (<code>LeWM</code>, <code>EB-JEPA</code>) don't collapse, yet pure Euclidean goal distance gets trapped (<code>0%</code>) whenever an action must unlock a bolt or close a popup first. Adding policy trust-anchoring and a 0.13 ms safety shield lifts the exact same encoder to <code>95%–100%</code>.</p>
 
-    <h2><span data-zh>3. 世界模型真的在往前推理吗？还剩什么硬伤？</span><span data-en>3. Is the World Model Really Thinking? &amp; Our #1 Open Gap</span></h2>
-    <figure><img src="../assets/fig_3_is_world_model_thinking.png" alt="Placebo Test and Remaining Gap" /></figure>
+    <h2><span data-zh>3. 3-Seed 安慰剂证伪、双流多颗粒突破与 2.90 ms 编译提速</span><span data-en>3. 3-Seed Placebo Proof, Dual-Stream Upgrade &amp; 2.90 ms CUDA-Graph CEM</span></h2>
+    <figure><img src="../assets/fig_3_is_world_model_thinking.png" alt="Placebo Test and Dual-Stream Upgrade" /></figure>
 
-    <h2><span data-zh>4. 按需展开：细分消融实验</span><span data-en>4. Optional Deep-Dive Ablations (Click to Expand)</span></h2>
+    <h2><span data-zh>4. 按需展开：细分消融数字小表</span><span data-en>4. Optional Deep-Dive Ablation Tables (Click to Expand)</span></h2>
     <details>
-      <summary><span data-zh>防坍塌与学习率调优（假高秩陷阱、EMA=0.90 死亡谷）</span><span data-en>Anti-Collapse &amp; LR Tuning (Fake-eRank Trap &amp; EMA=0.90 Death Valley)</span></summary>
-      <img src="../assets/card_latent_sigreg_phase.png" alt="Anti-collapse phase map" />
+      <summary><span data-zh>1. 防坍塌与学习率调优（假高秩陷阱、EMA=0.90 死亡谷、SIGReg vs 流扩散）</span><span data-en>1. Anti-Collapse &amp; LR Tuning (Fake-eRank Trap &amp; EMA=0.90 Death Valley)</span></summary>
+      <table>
+        <thead><tr><th>配置</th><th>mean_std</th><th>eRank</th><th>闭环表现</th></tr></thead>
+        <tbody>
+          <tr><td>无正则 / <code>EMA = 0.90</code></td><td>&lt; 0.001</td><td>1.0–4.2</td><td><code>0.0%</code>（动量过快死亡谷）</td></tr>
+          <tr><td>弱 <code>VICReg</code>（假高秩陷阱）</td><td>0.0002</td><td>57–69</td><td><code>0.0%</code>（浮点底噪刷假高秩，由 <code>CollapseGuard</code> 拦截）</td></tr>
+          <tr><td>调优 <code>SIGReg(0.10) + EMA(0.992)</code> (<code>lr=8e-4</code>)</td><td>0.99</td><td>48.5</td><td><code>2048: 5,243 @ 15.1ms</code>（追平流扩散 <code>5,532 @ 66.2ms</code> 且快 <code>4.4×</code>）</td></tr>
+        </tbody>
+      </table>
     </details>
     <details>
-      <summary><span data-zh>数据配比规律（为什么 100% 纯专家数据反而崩盘？）</span><span data-en>Data-Mix Laws (Why 100% Narrow Expert Demos Hallucinate)</span></summary>
-      <img src="../assets/card_v05_behavioral_datamix.png" alt="Data-mix scaling" />
+      <summary><span data-zh>2. 数据配比规律（为什么 100% 纯专家数据反而崩盘？90% 无动作视频怎么用？）</span><span data-en>2. Data-Mix Laws (Why 100% Narrow Expert Demos Hallucinate)</span></summary>
+      <table>
+        <thead><tr><th>离线数据配比</th><th>闭环变化 / 指标</th><th>核心原因</th></tr></thead>
+        <tbody>
+          <tr><td><code>100%</code> 纯窄专家轨迹 (<code>100:0</code>)</td><td><code>-98.2%</code> 崩盘</td><td>偏离完美轨迹半步即飞出流形产生幻觉</td></tr>
+          <tr><td><code>30%–70%</code> 专家 + 随机探索混合</td><td><code>52.5%–67.8%</code> 黄金区</td><td>探索噪声提供反事实纠偏边界</td></tr>
+          <tr><td><code>10%</code> 预热打伪标签 + <code>50:50</code> 分层采样吃 <code>90%</code> 纯视频</td><td><code>IDM MAE 0.517 → 0.183</code></td><td>恢复全标注 <code>80%</code> 零样本规划性能</td></tr>
+        </tbody>
+      </table>
     </details>
     <details>
-      <summary><span data-zh>3-Seed 安慰剂对照、干扰物方差劫持与三种表征拓扑详情</span><span data-en>3-Seed Placebo Curves, Variance Hijacking &amp; Spatial vs. Keypoint Triad</span></summary>
-      <img src="../assets/card_v09_placebo_and_metric_hijacking.png" alt="Placebo and variance hijacking" />
-      <img src="../assets/card_v09_causal_ladder_and_object_slots.png" alt="Causal ladder and representation triad" />
+      <summary><span data-zh>3. 双流编码器与 2.90 ms (345 Hz) 编译静态图规划 3-Seed 实测表</span><span data-en>3. Dual-Stream Encoder &amp; 2.90 ms (345 Hz) CUDA-Graph Planner (3 Seeds)</span></summary>
+      <table>
+        <thead><tr><th>方案（锁死 1.8 万步离线预算, 3-Seed）</th><th>旋转角探针 R²</th><th>8 颗粒全清率</th><th>单步规划耗时 (N=96, H=6)</th></tr></thead>
+        <tbody>
+          <tr><td>单流 <code>8×8</code> 空间网格（Python 循环）</td><td><code>-0.37 ± 0.11</code></td><td><code>25.6% ± 3.1%</code>（旧示范 <code>8.9%</code>）</td><td><code>69.40 ms</code> (14.4 Hz)</td></tr>
+          <tr><td><strong>双流 <code>8×8</code> 峰值接触 + <code>16×16</code> <code>SE(2)</code> 关键点</strong></td><td><strong><code>+0.21 / +0.27</code>（最高 +0.41）</strong></td><td><strong><code>44.4% ± 6.3%</code>（入仓率 56.7%）</strong></td><td><code>22.50 ms</code> (BF16)</td></tr>
+          <tr><td><strong>Triton 编译 + BF16 <code>CUDAGraph</code> 热启动规划</strong></td><td>—</td><td>门闩 <code>89.3%</code> · 突发障碍违规 <code>1.3%</code></td><td><strong><code>2.90 ms</code> (345.3 Hz, 提速 24×)</strong></td></tr>
+        </tbody>
+      </table>
     </details>
 
     <h2><span data-zh>5. 30 秒本地运行</span><span data-en>5. 30-Second Quickstart</span></h2>
     <pre>git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab &amp;&amp; pip install -e ".[dev]"
 latent-journey --list --summary
-latent-journey --smoke-all</pre>
+python examples/01_compare_when_to_use_jepa.py --quick</pre>
 
     <div class="cta">
       <div>
-        <strong data-zh>想直接看「干完了哪些代码」和「下一步具体改哪个文件」？</strong>
-        <strong data-en>Want to see [x] built modules and [ ] concrete next tasks &amp; target files?</strong>
+        <strong data-zh>想直接看「干完了哪些代码」和「剩余 3 项社区待办」？</strong>
+        <strong data-en>Want to see [x] built modules and [ ] open community tasks &amp; target files?</strong>
       </div>
       <a class="btn" href="collaborator_board.html"><span data-zh>查看待办与维护看板 →</span><span data-en>Open Maintenance &amp; TODO Board →</span></a>
     </div>

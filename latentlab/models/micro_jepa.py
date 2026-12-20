@@ -60,7 +60,7 @@ class ConvSpatialEncoder(nn.Module):
             batch_first=True,
             norm_first=True,
         )
-        self.vit = nn.TransformerEncoder(enc_layer, num_layers=2)
+        self.vit = nn.TransformerEncoder(enc_layer, num_layers=2, enable_nested_tensor=False)
         self.out_norm = nn.LayerNorm(latent_dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

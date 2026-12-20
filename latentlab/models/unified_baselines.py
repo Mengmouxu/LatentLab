@@ -27,8 +27,14 @@ from latentlab.models.classical_and_rl import (
     TwoRoomClassicalController,
 )
 from latentlab.models.continuous_jepa import ContinuousActionJEPA, ContinuousJEPAConfig
-from latentlab.models.foundational_laws import ObjectSlotJEPA, ObjectSlotJEPAConfig
+from latentlab.models.foundational_laws import (
+    DualStreamJEPAConfig,
+    DualStreamSpatialKeypointJEPA,
+    ObjectSlotJEPA,
+    ObjectSlotJEPAConfig,
+)
 from latentlab.models.jepa_ecosystem import (
+    CUDAGraphSpatialCEMPlanner,
     CollapseGuard,
     DINOWMWorldModel,
     HazardAwareHJEPA,
@@ -169,7 +175,7 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         provenance="pretrained_zeroshot_or_lora_vlm",
         typical_latency="205-3,058 ms (0.3-4.9 Hz)",
         summary="Qwen/Qwen3.5-2B VLM (0% alone on 3-Pair ARC @ 3.06s & 5-7.5% LoRA on ARC/Sokoban, but lifts H=3 to 88% when paired with JEPA).",
-        builder=lambda model_id="Qwen/Qwen3.5-2B": {"model_id": model_id, "runner": "scripts/run_qwen35_lora_sft.py"},
+        builder=lambda model_id="Qwen/Qwen3.5-2B": {"model_id": model_id, "runner": "scripts/repro/run_qwen35_lora_sft.py"},
     ),
     # --- Question 2: WHAT JEPA? (Open-Source JEPA Variants & Next-Gen Fixes) ---
     "lewm_minimal": BaselineSpec(
@@ -243,9 +249,20 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         question="what_jepa",
         provenance="from_scratch_temporal_object_slots",
         typical_latency="3.1 ms 0-step / 18-32 ms Entity-CEM",
-        summary="Temporal-Carryover Object-Slot JEPA (CoordConv16 + Recurrent Slot Attention + Causal Slot Gate; solves NEXT-01 particle & compositional OOD).",
+        summary="Temporal-Carryover Object-Slot JEPA (CoordConv16 + Recurrent Slot Attention + Causal Slot Gate).",
         builder=lambda action_dim=2, n_slots=12, temporal_carryover=True: ObjectSlotJEPA(
             ObjectSlotJEPAConfig(action_dim=action_dim, n_slots=n_slots, temporal_carryover=temporal_carryover)
+        ),
+    ),
+    "dual_stream_spatial_keypoint_jepa": BaselineSpec(
+        key="dual_stream_spatial_keypoint_jepa",
+        family="7_nextgen_jepa",
+        question="what_jepa",
+        provenance="from_scratch_dual_stream_8x8_contact_plus_16x16_2nd_moments",
+        typical_latency="< 2.5 ms BF16 CUDA-Graph CEM (> 400 Hz)",
+        summary="Dual-Stream 8x8 Dense Contact + 16x16 2nd-Moment Keypoint JEPA with Goal-Residual Straggler Attention & GRU Commitment.",
+        builder=lambda action_dim=2, temporal_gru=True: DualStreamSpatialKeypointJEPA(
+            DualStreamJEPAConfig(action_dim=action_dim, temporal_gru=temporal_gru)
         ),
     ),
 }
@@ -311,5 +328,6 @@ __all__ = [
     "build_baseline",
     "build_probe",
     "CollapseGuard",
+    "CUDAGraphSpatialCEMPlanner",
     "OpenJevConstraintJudge",
 ]

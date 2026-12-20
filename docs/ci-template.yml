@@ -20,7 +20,7 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"
       - name: Lint with ruff
-        run: ruff check latent_journey/ latentlab/ tests/ scripts/
+        run: ruff check latent_journey/ latentlab/ examples/ tests/ scripts/
       - name: Smoke-test all 14 diagnostic probes
         run: python scripts/run_latent_journey.py --smoke-all
       - name: Run unit tests

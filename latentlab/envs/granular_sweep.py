@@ -151,11 +151,14 @@ class GranularSweepEnv:
         return ContinuousStepResult(obs_rgb=self.render_rgb(self.obs_size), reward=float(reward), done=done, info=info)
 
     def heuristic_expert_action(self) -> np.ndarray:
-        """Committed flank-herding expert: locks onto a straggler particle until swept inside the bin!"""
+        """Markovian nearest-straggler flank-herding demonstrator (100% visually observable from RGB!)."""
         dists = np.hypot(self.p_pos[:, 0] - self.gx, self.p_pos[:, 1] - self.gy)
-        if dists[self.active_target_idx] <= self.BIN_R * 0.72:
-            outside = np.where(dists > self.BIN_R * 0.75)[0]
-            self.active_target_idx = int(outside[np.argmax(dists[outside])]) if len(outside) > 0 else int(np.argmax(dists))
+        outside = np.where(dists > self.BIN_R * 0.75)[0]
+        if len(outside) > 0:
+            ds = np.hypot(self.p_pos[outside, 0] - self.sx, self.p_pos[outside, 1] - self.sy)
+            self.active_target_idx = int(outside[np.argmin(ds)])
+        else:
+            self.active_target_idx = int(np.argmax(dists))
         idx = self.active_target_idx
         px_t, py_t = float(self.p_pos[idx, 0]), float(self.p_pos[idx, 1])
 
@@ -228,12 +231,15 @@ class GranularSweepEnv:
     def render_goal_rgb(self, size: int = 64) -> np.ndarray:
         saved_p = self.p_pos.copy()
         saved_s = (self.sx, self.sy)
+        saved_nd = self.n_debris
+        self.n_debris = 0
         angs = np.linspace(0.0, 2.0 * math.pi, self.n_particles, endpoint=False)
         self.p_pos[:, 0] = self.gx + 0.065 * np.cos(angs)
         self.p_pos[:, 1] = self.gy + 0.065 * np.sin(angs)
         self.sx = float(np.clip(self.gx, 0.12, 0.88))
         self.sy = float(np.clip(self.gy + self.BIN_R + 0.06, 0.12, 0.88))
         rgb = self.render_rgb(size)
+        self.n_debris = saved_nd
         self.p_pos = saved_p
         self.sx, self.sy = saved_s
         return rgb

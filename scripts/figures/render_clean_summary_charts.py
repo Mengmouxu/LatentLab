@@ -14,10 +14,56 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+import matplotlib as mpl
+import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 import numpy as np
 
-from scripts.figures.render_latent_space_figures import C, apply_style
+FONT_DIR = Path("assets/fonts")
+for _ttf in ("HankenGrotesk.ttf", "HankenGrotesk-Italic.ttf", "InstrumentSans.ttf", "JetBrainsMono.ttf"):
+    _p = FONT_DIR / _ttf
+    if _p.exists():
+        try:
+            fm.fontManager.addfont(str(_p))
+        except Exception:
+            pass
+
+C = {
+    "blue": "#1A73E8",
+    "green": "#188038",
+    "orange": "#E37400",
+    "red": "#C5221F",
+    "plum": "#6E56CF",
+    "gray": "#9AA0A6",
+    "gray_dark": "#5F6368",
+    "ink": "#202124",
+    "ink2": "#3C4043",
+    "rule": "#DADCE0",
+    "grid": "#E8EAED",
+    "paper": "#FFFFFF",
+}
+
+
+def apply_style(is_print: bool = False) -> None:
+    mpl.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Hanken Grotesk", "Instrument Sans", "DejaVu Sans"],
+        "mathtext.fontset": "dejavusans",
+        "figure.facecolor": C["paper"],
+        "axes.facecolor": C["paper"],
+        "axes.edgecolor": C["rule"],
+        "axes.linewidth": 0.75 if is_print else 0.9,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.grid": True,
+        "grid.color": C["grid"],
+        "grid.linewidth": 0.55 if is_print else 0.7,
+        "xtick.color": C["gray_dark"],
+        "ytick.color": C["gray_dark"],
+        "text.color": C["ink"],
+        "axes.labelcolor": C["ink2"],
+        "legend.frameon": False,
+    })
 
 
 def render_fig1_when_to_use_jepa() -> None:
@@ -128,52 +174,56 @@ def render_fig2_why_naive_jepa_fails() -> None:
 
 def render_fig3_is_world_model_thinking() -> None:
     apply_style(is_print=False)
-    fig, ax = plt.subplots(1, 1, figsize=(11.2, 4.9), dpi=190)
-    fig.subplots_adjust(left=0.31, right=0.965, top=0.77, bottom=0.14)
+    fig, ax = plt.subplots(1, 1, figsize=(11.4, 5.2), dpi=190)
+    fig.subplots_adjust(left=0.315, right=0.965, top=0.77, bottom=0.14)
 
-    fig.suptitle("3. Is the World Model Really Thinking? (3-Seed Placebo Test & Remaining Hard Gap)", fontsize=14.0, fontweight=700, x=0.04, y=0.955, ha="left")
+    fig.suptitle("3. Is the World Model Really Thinking? (3-Seed Placebo Test & Dual-Stream Upgrade)", fontsize=13.9, fontweight=700, x=0.04, y=0.955, ha="left")
     fig.text(
         0.04,
         0.890,
-        "Mean ± SD across 3 independent training seeds: replacing dynamics with a placebo kills planning, while multi-body piles remain our #1 open TODO",
-        fontsize=9.4,
+        "Mean ± SD across 3 independent seeds: placebo dynamics score 0%, Dual-Stream lifts 8-particle sweep 5x, and BF16 CUDA-Graph runs at 2.90 ms (345 Hz)",
+        fontsize=9.2,
         color=C["gray_dark"],
     )
 
     labels = [
-        "OPEN TODO #1: 8-Particle Full Sweep\n(Single-puck bin rate is 44%, full clear is 9%)",
+        "8-Particle Sweep (Old Single-Stream 8x8)\n(Non-Markov demos + stride-2 straggler blur)",
+        "8-Particle Sweep (Dual-Stream 8x8 + 16x16)\n(Peak-contact + SE(2) keypoints: 5x full clear!)",
         "Placebo World Model (Frozen z' = z)\n(0-prior planning without real dynamics)",
         "Pure Reactive Imitation (0-Step BC)\n(Trained on 25% noisy demos + 75% play)",
         "Real 5-Step JEPA Trajectory Planning\n(Same weights as above — +29 pts over BC!)",
-        "Runtime Unseen Obstacle Avoidance\n(5-step foresight: 100% safe vs 48% placebo)",
+        "2.90 ms (345 Hz) Compiled CUDA-Graph CEM\n(24x faster than Python loop; 98.7% hazard-safe)",
     ]
-    means = [8.9, 0.0, 63.3, 92.2, 100.0]
-    stds = [1.6, 0.0, 14.4, 5.7, 0.0]
-    colors = [C["red"], C["gray"], C["orange"], C["blue"], C["green"]]
+    means = [8.9, 44.4, 0.0, 63.3, 92.2, 89.3]
+    stds = [1.6, 6.3, 0.0, 14.4, 5.7, 10.0]
+    colors = [C["gray"], C["plum"], C["red"], C["orange"], C["blue"], C["green"]]
 
     y = np.arange(len(labels))
-    bars = ax.barh(y, means, height=0.54, xerr=stds, capsize=3.5, color=colors, zorder=3, error_kw={"lw": 1.0, "ecolor": C["ink2"]})
+    bars = ax.barh(y, means, height=0.55, xerr=stds, capsize=3.5, color=colors, zorder=3, error_kw={"lw": 1.0, "ecolor": C["ink2"]})
 
     for b, mv, sd, col in zip(bars, means, stds, colors):
         txt = f"{mv:.1f}% ± {sd:.1f}%" if sd > 0 else f"{mv:.0f}%"
-        if mv < 10 and mv > 0:
-            txt += "  ← Next Architecture Target (ROADMAP Todo #1)"
+        if abs(mv - 44.4) < 0.2:
+            txt += "  (vs 25.6% controlled 8x8 grid)"
+        elif abs(mv - 89.3) < 0.2:
+            txt += " (2.90 ms, 24x)"
         ax.text(
-            mv + sd + 1.8,
+            mv + sd + 1.6,
             b.get_y() + b.get_height() / 2,
             txt,
             va="center",
             ha="left",
-            fontsize=8.8,
+            fontsize=8.6,
             family="JetBrains Mono",
-            color=col if col in (C["red"], C["blue"], C["green"]) else C["ink2"],
-            fontweight=700 if col in (C["red"], C["blue"], C["green"]) else 500,
+            color=col if col in (C["plum"], C["red"], C["blue"], C["green"]) else C["ink2"],
+            fontweight=700 if col in (C["plum"], C["blue"], C["green"]) else 500,
         )
 
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=9.1)
-    ax.set_xlim(0, 118)
-    ax.set_xlabel("3-Seed Closed-Loop Success / Safe Avoidance Rate (%)", fontsize=10.0)
+    ax.set_yticklabels(labels, fontsize=8.9)
+    ax.set_xlim(0, 146)
+    ax.set_xticks([0, 20, 40, 60, 80, 100])
+    ax.set_xlabel("3-Seed Closed-Loop Success Rate (%)", fontsize=10.0)
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", visible=True)
 

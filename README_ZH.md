@@ -4,11 +4,12 @@
 
 **不刷 SOTA 榜单：锁死同样的数据预算与评测种子，在 14 个控制与推理环境里公平对比潜空间世界模型（JEPA）、传统控制、强化学习与视觉大模型。**
 
-[![Tests](https://img.shields.io/badge/Tests-ruff_0_%7C_pytest_12%2F12-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.9.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Tests-ruff_0_%7C_pytest_13%2F13-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v1.0.0-1A73E8.svg)](pyproject.toml)
+[![Assets](https://img.shields.io/badge/Assets-1.2_MB-188038.svg)](assets/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**[English](README.md) · [工程维护与待办清单 (ROADMAP)](docs/ROADMAP.md) · [实验结论与折叠消融 (RESULTS)](docs/RESULTS.md) · [网页看板](demo/index.html)**
+**[English](README.md) · [3 个百行单文件示例](examples/README.md) · [干了什么 & 待办清单 (ROADMAP)](docs/ROADMAP.md) · [实验结论与折叠消融 (RESULTS)](docs/RESULTS.md) · [网页看板](demo/index.html)**
 
 <br/>
 
@@ -24,24 +25,25 @@
 git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab && pip install -e ".[dev]"
 
-latent-journey --list --summary   # 查看全部 20 个对比算法、14 个环境与核心结论
-latent-journey --smoke-all        # 零数据集下载，2 秒在 CPU 上跑通全部 14 个环境
-pytest -v tests/                  # 运行单元测试（12/12 通过）
+latent-journey --list --summary                         # 查看全部 21 个对比算法、14 个环境与一句话结论
+latent-journey --smoke-all                              # 零数据集下载，2 秒在 CPU 上跑通全部 14 个环境
+python examples/01_compare_when_to_use_jepa.py --quick  # 5 秒跑通「传统控制 vs 动作接地 JEPA」单文件示例
+pytest -v tests/                                        # 运行单元测试（13/13 通过）
 ```
 
 ---
 
 ## 一张小表看懂核心结论
 
-详细对比图与按需展开的消融实验见 **[`docs/RESULTS.md`](docs/RESULTS.md)**：
+3 张单问题大图与按需展开的消融数字小表见 **[`docs/RESULTS.md`](docs/RESULTS.md)**：
 
-| 场景类型 | 谁赢了？ | 一句话大白话结论 |
+| 场景与核心问题 | 实测结论（锁死预算 & 3-Seed 验证） | 一句话大白话解释 |
 | :--- | :--- | :--- |
-| **画面干净的快反射** *(干净推块、打砖块)* | **传统控制 (`<4 ms`) / 在线 RL** | 颜色好分割、不怕试错的场景别硬上世界模型，传统 PID/MPPI 和 PPO 又快又准。 |
-| **同色杂物干扰 & 零碰撞要求** *(伪装推块、多颗粒)* | **动作接地 JEPA (`68%` vs 传统 `2.5%`)** | 在线 RL 训练期撞车上千次，传统视觉遇同色杂物直接崩盘；JEPA 靠 `1.8 万` 离线样本零碰撞稳住。 |
-| **死锁规划 & Few-Shot 规则** *(双箱推箱子、ARC)* | **JEPA 并行搜索 (`78%` / `95% @ 28ms`)** | 单次并行推演 128 条未来仅 `3.3 ms`，解开 RL 全 `0%` 的死锁，比 2B 视觉大模型快 `111 倍`。 |
-| **为什么开源极简 JEPA 常得 `0%`？** | **加上「策略可信域 + 安全护栏」即翻盘** | `~75%` 的失败不是表征塌了，而是直接拿直线距离硬搜；绑上策略先验后同一模型从 `0% → 95%+`。 |
-| **目前还没解决的真硬伤（下一步 Todo）** | *待攻克 → 见 [`docs/ROADMAP.md`](docs/ROADMAP.md)* | ① 8 颗圆盘挤在一起全清率仅 `9%`；② 粗池化看不清物体旋转角；③ Python 规划循环还需 `40–60 ms`。 |
+| **画面干净的快反射** *(干净推块、打砖块)* | **传统控制 (`70% @ <4 ms`) / PPO 胜出** | 颜色好分割、不怕试错的场景别硬套世界模型，传统几何控制更快更准。 |
+| **同色杂物干扰 & 死锁搜索** *(伪装推块、双箱推箱子、3-Pair ARC)* | **动作接地 JEPA 胜出 (`68%` / `78%` / `95% @ 28ms`)** | 传统视觉跌至 `2.5%`，在线 RL 训练撞车数千次；JEPA 零碰撞抗干扰，比 2B VLM 快 `111 倍`。 |
+| **为什么很多开源极简 JEPA 得 `0%`？** | **加上「策略可信域 + `0.13 ms` 护栏」即 `0% → 95%+`** | `~75%` 的失败不是表征塌了，而是直接拿直线距离硬搜卡在局部死胡同。 |
+| **双流编码器 + `< 3 ms` 编译规划 (`v1.0` 新增)** | **8 颗粒全清 `8.9% → 44.4%` · 规划 `69.4 ms → 2.90 ms`** | 合并 `8×8` 峰值接触网格与 `16×16` `SE(2)` 关键点，并用 Triton + BF16 `CUDAGraph` 提速 **`24×`（`345 Hz`）**。 |
+| **还剩哪些硬骨头欢迎社区接力？** | **3 项单卡待办 + 2 项多卡扩容 → [`docs/ROADMAP.md`](docs/ROADMAP.md)** | 弹窗瞬间消失的离散跳变门控、遮挡随机多模态 + 3D 身后记忆、自然语言安全禁令编译器。 |
 
 ---
 
@@ -49,15 +51,16 @@ pytest -v tests/                  # 运行单元测试（12/12 通过）
 
 ```text
 LatentLab/
+├── examples/               # 【首选入口】3 个 CleanRL 风格百行单文件可运行示例（对比 / 双流训练 / <3ms 编译规划）
 ├── docs/
-│   ├── ROADMAP.md          # 【维护主文档】[x] 已经写好的代码模块 + [ ] 下一步具体改哪个文件、怎么验收
-│   ├── RESULTS.md          # 【结果总览】3 张单问题大图 + 极简小表 + 可折叠 <details> 消融实验
-│   └── deep_dives/         # 完整 69 份原始 JSON 实验溯源账本与分专题技术存档
-├── latent_journey/         # 顶层极简 Python 接口与 `latent-journey` 命令行工具
-├── latentlab/              # 核心代码：envs/ (14 个环境), models/ (JEPA、传统控制、RL、开源基线)
-├── scripts/                # 实验复现脚本与 scripts/figures/ 图表生成脚本
-├── benchmarks/             # 69 份原始实验结果 JSON（所有图表数字均可直接查验）
-└── tests/test_latentlab.py # CPU 快速回归测试套件
+│   ├── ROADMAP.md          # 【维护主线】[x] 已经写好的代码模块 + [ ] 剩余社区待办与目标文件
+│   ├── RESULTS.md          # 【结果手册】3 张单问题大图 + 极简小表 + 4 个可折叠 <details> 消融数字表
+│   └── deep_dives/         # 全部 71 份原始实验 JSON 溯源账本 (EXPERIMENT_LEDGER.md)
+├── latent_journey/         # 顶层 Python 接口与 `latent-journey` 命令行工具
+├── latentlab/              # 核心库：envs/ (14 个环境), models/ (21 个算法基线、双流编码器与 CUDAGraph 规划器)
+├── scripts/                # figures/ (3 张主图渲染脚本) + repro/ (71 份历史实验复现归档)
+├── benchmarks/             # 71 份原始实验结果 JSON（所有图表数字均可直接查验）
+└── tests/test_latentlab.py # CPU 快速回归测试套件（13/13 通过）
 ```
 
 开源协议：[Apache License 2.0](LICENSE)。

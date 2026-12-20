@@ -336,11 +336,11 @@ def test_latent_journey_package_alias() -> None:
     import latent_journey
 
     assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "0.9.0"
+    assert latent_journey.__version__ == "1.0.0"
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
-    assert len(latent_journey.list_baselines()) == 20
+    assert len(latent_journey.list_baselines()) == 21
     assert len(latent_journey.list_baselines("why_jepa")) >= 11
     assert len(latent_journey.list_baselines("what_jepa")) >= 7
     assert len(latent_journey.list_probes()) == 14
@@ -417,3 +417,37 @@ def test_v09_foundational_laws_placebo_mahalanobis_cf_and_slots() -> None:
     s_cur, _ = slot_m.encode_slots(xg_i[:1], use_target=True)
     a_sl = slot_m.plan_cem(s_cur, s_cur, horizon=3, num_samples=10, num_elites=4, num_iters=1)
     assert a_sl.shape == (2,)
+
+
+def test_v10_dual_stream_jepa_and_cudagraph_planner() -> None:
+    from latentlab.models.foundational_laws import DualStreamJEPAConfig, DualStreamSpatialKeypointJEPA
+    from latentlab.models.jepa_ecosystem import CUDAGraphSpatialCEMPlanner, HazardAwareHJEPA, HazardAwareHJEPAConfig, OpenJevConstraintJudge
+
+    ds = DualStreamSpatialKeypointJEPA(
+        DualStreamJEPAConfig(action_dim=2, latent_dim=64, n_keypoints=6, ha_dim=16, n_layers=1, n_heads=4, temporal_gru=True)
+    )
+    xb = torch.rand(3, 3, 3, 64, 64)
+    hist_x = torch.rand(3, 4, 3, 64, 64)
+    hist_a = torch.randn(3, 3, 2).clamp(-1, 1)
+    ab = torch.randn(3, 2, 2).clamp(-1, 1)
+    rb = torch.randn(3, 2)
+    vb = torch.randn(3, 3)
+    xg = torch.rand(3, 3, 64, 64)
+    loss_d, met_d = ds.compute_loss(xb, ab, rb, vb, xg, x_subgoal=xb[:, 2], prev_x_hist=hist_x, prev_a_hist=hist_a)
+    assert torch.isfinite(loss_d) and "jepa" in met_d
+    loss_d.backward()
+    ds.update_ema()
+    ds.eval()
+    zc, hc = ds.encode_sequence_with_hidden(hist_x[:1], hist_a[:1], use_target=True)
+    zg = ds.encode_target(xg[:1])
+    assert zc.shape == (1, 65, 64) and hc is not None
+    a_ds = ds.plan_cem(zc, zg, h0_gru=hc, horizon=3, num_samples=10, num_elites=4, num_iters=2)
+    assert a_ds.shape == (2,) and bool((a_ds.abs() <= 1.001).all())
+
+    hj = HazardAwareHJEPA(HazardAwareHJEPAConfig(action_dim=2, latent_dim=64, ha_dim=16, n_layers=1, n_heads=4, temporal_gru=True)).eval()
+    judge = OpenJevConstraintJudge(latent_dim=64, desc_dim=5).eval()
+    cg_planner = CUDAGraphSpatialCEMPlanner(
+        hj, horizon=3, num_samples=12, num_elites=4, num_iters=2, jev_judge=judge, jev_rule={"type": "avoid_circle", "hx": 0.5, "hy": 0.4, "hr": 0.08}
+    )
+    a_cg = cg_planner.plan(torch.randn(1, 64, 64), torch.randn(1, 64, 64), h0_gru=torch.randn(1, 64))
+    assert a_cg.shape == (2,) and bool((a_cg.abs() <= 1.001).all())

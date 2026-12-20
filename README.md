@@ -4,11 +4,12 @@
 
 **Not a SOTA leaderboard: under locked data budgets and matched seeds across 14 control and reasoning tasks, we fairly benchmark action-conditioned JEPA against Classical Control, RL, and VLMs to map what works and what to build next.**
 
-[![Tests](https://img.shields.io/badge/Tests-ruff_0_%7C_pytest_12%2F12-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v0.9.0-1A73E8.svg)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Tests-ruff_0_%7C_pytest_13%2F13-137333.svg)](docs/ci-template.yml)
+[![Version](https://img.shields.io/badge/Version-v1.0.0-1A73E8.svg)](pyproject.toml)
+[![Assets](https://img.shields.io/badge/Assets-1.2_MB-188038.svg)](assets/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**[中文版](README_ZH.md) · [What's Done & Next TODOs (ROADMAP)](docs/ROADMAP.md) · [Results & Collapsible Ablations (RESULTS)](docs/RESULTS.md) · [Web Viewer](demo/index.html)**
+**[中文版](README_ZH.md) · [3 Single-File Examples](examples/README.md) · [What's Done & Next TODOs (ROADMAP)](docs/ROADMAP.md) · [Results & Collapsible Tables (RESULTS)](docs/RESULTS.md) · [Web Viewer](demo/index.html)**
 
 <br/>
 
@@ -24,24 +25,25 @@
 git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab && pip install -e ".[dev]"
 
-latent-journey --list --summary   # List all 20 baselines, 14 tasks & plain-English takeaways
-latent-journey --smoke-all        # Smoke-test all 14 environments on CPU in <2s (zero downloads)
-pytest -v tests/                  # Run CPU unit test suite (12/12 passing)
+latent-journey --list --summary                         # List all 21 baselines, 14 tasks & plain-English takeaways
+latent-journey --smoke-all                              # Smoke-test all 14 environments on CPU in <2s (zero downloads)
+python examples/01_compare_when_to_use_jepa.py --quick  # 5s single-file demo: Classical Control vs. Grounded JEPA
+pytest -v tests/                                        # Run CPU unit test suite (13/13 passing)
 ```
 
 ---
 
 ## Core Findings at a Glance
 
-See **[`docs/RESULTS.md`](docs/RESULTS.md)** for the 3 single-question charts and collapsible `<details>` ablations:
+See **[`docs/RESULTS.md`](docs/RESULTS.md)** for the 3 single-question charts and collapsible `<details>` ablation tables:
 
-| Regime | Winner | Plain-English Takeaway |
+| Regime / Question | Verified Finding (Locked Budgets & 3 Seeds) | Plain-English Takeaway |
 | :--- | :--- | :--- |
-| **Clean High-Speed Reflex** *(Clean Push-T, Breakout)* | **Classical Control (`<4 ms`) / PPO** | Don't force a world model onto clean geometry — classical PD/MPPI and cheap-sim RL are faster and sharper. |
-| **Camouflaged Clutter & Zero Crashes** *(Clutter Push-T)* | **Action-Grounded JEPA (`68%` vs `2.5%`)** | Online RL crashes thousands of times in training and color CV shatters under clutter; 18k offline JEPA stays safe. |
-| **Deadlocks & Few-Shot Rules** *(2-Box Sokoban, 3-Pair ARC)* | **JEPA Parallel Search (`78%` / `95% @ 28ms`)** | `B=128` latent rollouts take `3.3 ms`, solving puzzles where pixel RL gets `0%` (`111×` faster than a 2B VLM). |
-| **Why Do Minimal Open-Source JEPAs Score `0%`?** | **Add Policy Trust-Region + Safety Shield** | `~75%` of failures aren't encoder collapse — naive `||z - z_goal||` gets stuck; trust-anchoring lifts the same model `0% → 95%+`. |
-| **Unsolved Hard Gaps (Our Next TODOs)** | *Open → see [`docs/ROADMAP.md`](docs/ROADMAP.md)* | ① 8-particle full clear is only `9%`; ② spatial pooling blurs object rotation; ③ Python CEM takes `40–60 ms`. |
+| **Clean High-Speed Reflex** *(Clean Push-T, Breakout)* | **Classical Control (`70% @ <4 ms`) / PPO win** | Don't force a world model onto clean geometry — classical PD/MPPI and cheap-sim RL are faster and sharper. |
+| **Clutter, Deadlocks & Few-Shot Rules** *(Clutter Push-T, 2-Box Sokoban, 3-Pair ARC)* | **Grounded JEPA wins (`68%` / `78%` / `95% @ 28ms`)** | Color CV drops to `2.5%` and online RL crashes thousands of times; JEPA filters clutter and searches `111×` faster than a 2B VLM. |
+| **Why Do Minimal Open-Source JEPAs Score `0%`?** | **Policy Trust-Region + `0.13 ms` Shield (`0% → 95%+`)** | `~75%` of failures aren't encoder collapse — naive `||z - z_goal||` gets trapped on non-monotonic bottlenecks. |
+| **Dual-Stream + `< 3 ms` Compiled Planning (`v1.0`)** | **8-Particle Sweep `8.9% → 44.4%` · CEM `69.4 → 2.90 ms`** | Fusing `8×8` peak-contact tokens + `16×16` `SE(2)` keypoints lifts full-pile clear `5×`; BF16 `CUDAGraph` runs at **`345 Hz` (`24×` faster)**. |
+| **Open Community TODOs** | **3 Single-GPU + 2 Multi-GPU Tasks → [`docs/ROADMAP.md`](docs/ROADMAP.md)** | Discrete UI jump gating, stochastic occlusion + 3D rear spatial memory, and natural-language safety rule compilation. |
 
 ---
 
@@ -49,15 +51,16 @@ See **[`docs/RESULTS.md`](docs/RESULTS.md)** for the 3 single-question charts an
 
 ```text
 LatentLab/
+├── examples/               # [Start Here] 3 CleanRL-style ~100-line runnable scripts (compare / dual-stream / <3ms planner)
 ├── docs/
-│   ├── ROADMAP.md          # [Maintenance Doc] [x] What is already built + [ ] Concrete next tasks & target files
-│   ├── RESULTS.md          # [Visual Summary] 3 single-question charts + short tables + collapsible ablations
-│   └── deep_dives/         # Full 69-JSON experiment ledger & wave-by-wave archival reports
-├── latent_journey/         # Clean Python API (`import latent_journey`) & `latent-journey` CLI
-├── latentlab/              # Core library: envs/ (14 tasks), models/ (JEPA, classical, RL, open baselines)
-├── scripts/                # Reproducible benchmark runners & scripts/figures/ chart scripts
-├── benchmarks/             # 69 immutable raw JSON logs backing every number
-└── tests/test_latentlab.py # Fast CPU regression tests
+│   ├── ROADMAP.md          # [Maintenance Doc] [x] Built modules + [ ] Open community tasks & target files
+│   ├── RESULTS.md          # [Results Summary] 3 single-question charts + short tables + 4 collapsible ablation tables
+│   └── deep_dives/         # Full 71-JSON reproducibility ledger (EXPERIMENT_LEDGER.md)
+├── latent_journey/         # Top-level Python API (`import latent_journey`) & `latent-journey` CLI
+├── latentlab/              # Core library: envs/ (14 tasks), models/ (21 baselines, Dual-Stream JEPA & CUDAGraph planner)
+├── scripts/                # figures/ (3-chart renderer) + repro/ (historical wave benchmark archive)
+├── benchmarks/             # 71 immutable raw JSON logs backing every reported number
+└── tests/test_latentlab.py # Fast CPU regression tests (13/13 passing)
 ```
 
 Released under [Apache License 2.0](LICENSE).

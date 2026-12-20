@@ -750,3 +750,416 @@ class ObjectSlotJEPA(nn.Module):
             mean = el.mean(dim=0)
             std = el.std(dim=0, unbiased=False).clamp(min=0.05)
         return mean[0].detach().cpu()
+
+
+# ==============================================================================
+# TODO 1 SOLUTION: DUAL-STREAM DENSE SPATIAL + 16x16 COVARIANT KEYPOINT JEPA
+# ==============================================================================
+@dataclass
+class DualStreamJEPAConfig:
+    action_dim: int = 2
+    latent_dim: int = 256
+    n_keypoints: int = 24
+    ha_dim: int = 64
+    n_layers: int = 4
+    n_heads: int = 8
+    temporal_gru: bool = True
+    ema_decay: float = 0.992
+
+
+class DualStreamEncoder(nn.Module):
+    """Strict dual-stream superset of `ConvSpatialEncoder`:
+      1. Stream A (`8x8` Dense Spatial Tokens `(B, 64, D)`): identical `Conv2d(3->64->128->D) + 2-layer ViT`
+         backbone as `HazardAwareHJEPA` for fine boundary & flank contact dynamics;
+      2. Stream B (`16x16` Covariant Spatial-Softmax Keypoints -> Token `#64` `(B, 1, D)`): extracts `K`
+         `16x16` keypoints with 1st moments `(mu_x, mu_y)`, 2nd covariance moments `(s_xx, s_yy, s_xy)`,
+         and `SE(2)`-equivariant radial 3rd-moment dipoles `(t_x, t_y) = E[r^2 (dx, dy)]` (which rotate
+         by `1*theta` rather than `2*theta`, preserving T-block `(cos theta, sin theta)` linearly!).
+    """
+
+    def __init__(self, latent_dim: int = 256, n_keypoints: int = 24) -> None:
+        super().__init__()
+        self.latent_dim = latent_dim
+        self.n_kp = n_keypoints
+        self.raw_kp_dim = n_keypoints * 8
+        self.kp_keep_dim = min(self.raw_kp_dim, max(16, (latent_dim * 3) // 4))
+        self.kp_extra_dim = latent_dim - self.kp_keep_dim
+
+        gy, gx = torch.meshgrid(torch.linspace(-1.0, 1.0, 16), torch.linspace(-1.0, 1.0, 16), indexing="ij")
+        self.register_buffer("gx16", gx.reshape(1, 1, 256))
+        self.register_buffer("gy16", gy.reshape(1, 1, 256))
+
+        # Stream A & B shared 3-channel RGB conv stem up to 16x16 (4px sub-grid)
+        self.stem16 = nn.Sequential(
+            nn.Conv2d(3, 64, kernel_size=3, stride=2, padding=1),   # 32x32
+            nn.GroupNorm(8, 64),
+            nn.GELU(),
+            nn.Conv2d(64, 128, kernel_size=3, stride=2, padding=1),  # 16x16
+            nn.GroupNorm(8, 128),
+            nn.GELU(),
+        )
+
+        # Stream B: 16x16 Causal Foreground Gate + K Keypoint Heatmaps -> Linear SE(2) Moments
+        self.fg_gate16 = nn.Sequential(
+            nn.Conv2d(128, 32, kernel_size=3, padding=1),
+            nn.GELU(),
+            nn.Conv2d(32, 1, kernel_size=1),
+        )
+        self.kp_heat = nn.Sequential(
+            nn.Conv2d(128, 128, kernel_size=3, padding=1),
+            nn.GroupNorm(8, 128),
+            nn.GELU(),
+            nn.Conv2d(128, n_keypoints, kernel_size=1),
+        )
+        self.kp_linear = (
+            nn.Identity() if self.kp_keep_dim == self.raw_kp_dim else nn.Linear(self.raw_kp_dim, self.kp_keep_dim, bias=False)
+        )
+        self.kp_extra_mlp = nn.Sequential(
+            nn.LayerNorm(self.raw_kp_dim),
+            nn.Linear(self.raw_kp_dim, self.kp_extra_dim),
+            nn.GELU(),
+            nn.Linear(self.kp_extra_dim, self.kp_extra_dim),
+        )
+
+        # Stream A: 8x8 Dense Spatial Contact ViT (identical to ConvSpatialEncoder)
+        self.down8 = nn.Sequential(
+            nn.Conv2d(128, latent_dim, kernel_size=3, stride=2, padding=1),  # 8x8
+            nn.GroupNorm(min(16, max(1, latent_dim // 8)), latent_dim),
+            nn.GELU(),
+            nn.Conv2d(latent_dim, latent_dim, kernel_size=3, padding=1),
+        )
+        self.pos8 = nn.Parameter(torch.randn(1, 64, latent_dim) * 0.02)
+        n_vit_heads = 8 if latent_dim % 8 == 0 else 4
+        vit_layer = nn.TransformerEncoderLayer(
+            d_model=latent_dim,
+            nhead=n_vit_heads,
+            dim_feedforward=latent_dim * 3,
+            dropout=0.0,
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
+        )
+        self.vit8 = nn.TransformerEncoder(vit_layer, num_layers=2, enable_nested_tensor=False)
+        self.norm8 = nn.LayerNorm(latent_dim)
+
+    def extract_raw_keypoints(self, f16: torch.Tensor) -> torch.Tensor:
+        b = f16.shape[0]
+        fg_bias = 2.0 * F.logsigmoid(self.fg_gate16(f16)).reshape(b, 1, 256)
+        logits = self.kp_heat(f16).reshape(b, self.n_kp, 256) * 2.8 + fg_bias
+        prob = F.softmax(logits.float(), dim=-1)
+        gx, gy = self.gx16.float(), self.gy16.float()
+        mux = (prob * gx).sum(dim=-1)
+        muy = (prob * gy).sum(dim=-1)
+        dx = gx - mux.unsqueeze(-1)
+        dy = gy - muy.unsqueeze(-1)
+        r2 = dx * dx + dy * dy
+        sxx = (prob * dx * dx).sum(dim=-1) * 8.0
+        syy = (prob * dy * dy).sum(dim=-1) * 8.0
+        sxy = (prob * dx * dy).sum(dim=-1) * 8.0
+        # SE(2)-equivariant 3rd-moment dipole (rotates by 1*theta, distinguishing T-bar from T-stem!)
+        tx = (prob * r2 * dx).sum(dim=-1) * 24.0
+        ty = (prob * r2 * dy).sum(dim=-1) * 24.0
+        mass = torch.tanh(logits.float().mean(dim=-1) * 0.25)
+        return torch.stack([mux, muy, sxx, syy, sxy, tx, ty, mass], dim=-1).reshape(b, self.raw_kp_dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        f16 = self.stem16(x)
+        kp_raw = self.extract_raw_keypoints(f16).to(f16.dtype)
+        kp_lin = F.layer_norm(self.kp_linear(kp_raw), (self.kp_keep_dim,))
+        kp_ext = F.layer_norm(self.kp_extra_mlp(kp_raw), (self.kp_extra_dim,))
+        kp_tok = torch.cat([kp_lin, kp_ext], dim=-1).unsqueeze(1)  # (B, 1, D)
+
+        z8 = self.down8(f16).flatten(2).transpose(1, 2)  # (B, 64, D)
+        z8 = self.norm8(self.vit8(z8 + self.pos8))
+        return torch.cat([z8, kp_tok], dim=1)  # (B, 65, D)
+
+
+class DualStreamSpatialKeypointJEPA(nn.Module):
+    """Resolves `ROADMAP.md` Todo 1:
+    Fuses `8x8` Dense Spatial Contact Tokens + `16x16` Covariant `SE(2)` Keypoint Pose Token (`65` tokens)
+    with Peak-Preserving Straggler Spatial Pooling (`Conv4x4 || MaxPool4x4`, preventing isolated `2px`
+    straggler pucks from being blurred out) + `HA-CALI` Distractor Filtering + `W=4` Commitment `GRU`.
+    """
+
+    def __init__(self, cfg: Optional[DualStreamJEPAConfig] = None) -> None:
+        super().__init__()
+        self.cfg = cfg or DualStreamJEPAConfig()
+        d = self.cfg.latent_dim
+        from latentlab.models.micro_jepa import AdaLNSpatialBlock
+
+        self.encoder = DualStreamEncoder(latent_dim=d, n_keypoints=self.cfg.n_keypoints)
+        self.target_encoder = copy.deepcopy(self.encoder)
+        for p in self.target_encoder.parameters():
+            p.requires_grad_(False)
+
+        self.kp_keep_dim = self.encoder.kp_keep_dim
+
+        self.action_mlp = nn.Sequential(nn.Linear(self.cfg.action_dim, d), nn.SiLU(), nn.Linear(d, d))
+        self.pred_pos = nn.Parameter(torch.randn(1, 65, d) * 0.02)
+        self.blocks = nn.ModuleList([AdaLNSpatialBlock(d, self.cfg.n_heads) for _ in range(self.cfg.n_layers)])
+        self.pred_norm = nn.LayerNorm(d)
+        self.pred_out = nn.Linear(d, d)
+        nn.init.normal_(self.pred_out.weight, std=0.01)
+        nn.init.zeros_(self.pred_out.bias)
+
+        # Full-D peak-preserving 4x4 spatial projection + isometric orthogonal linear embedding of all 192 SE(2) moments!
+        self.sp_conv4 = nn.Sequential(
+            nn.Conv2d(d, 64, kernel_size=3, stride=2, padding=1),
+            nn.GroupNorm(8, 64),
+            nn.GELU(),
+        )
+        self.sp_peak_proj = nn.Conv2d(d, 32, kernel_size=1)
+        self.sp_merge = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear((64 + 32) * 16, d),
+            nn.LayerNorm(d),
+            nn.GELU(),
+        )
+        self.kp_to_pool = nn.Linear(self.kp_keep_dim, d, bias=False)
+        nn.init.orthogonal_(self.kp_to_pool.weight)
+
+        self.gru = nn.GRUCell(d + self.cfg.action_dim, d) if self.cfg.temporal_gru else None
+        self.gru_to_tokens = nn.Linear(d, d) if self.cfg.temporal_gru else None
+
+        # HA-CALI controllability + hazard value bottleneck (filters bouncing distractors & drifting debris!)
+        self.ha_proj = nn.Sequential(
+            nn.LayerNorm(d), nn.Linear(d, d // 2), nn.GELU(), nn.Linear(d // 2, self.cfg.ha_dim), nn.LayerNorm(self.cfg.ha_dim)
+        )
+        self.ha_idm = nn.Sequential(
+            nn.Linear(self.cfg.ha_dim * 3, d // 2), nn.GELU(), nn.Linear(d // 2, self.cfg.action_dim), nn.Tanh()
+        )
+        self.ha_rew = nn.Sequential(nn.Linear(self.cfg.ha_dim + self.cfg.action_dim, d // 2), nn.GELU(), nn.Linear(d // 2, 1))
+        self.ha_val = nn.Sequential(nn.Linear(self.cfg.ha_dim * 2, d // 2), nn.GELU(), nn.Linear(d // 2, 1))
+
+        # Unified pooled subgoal / policy / value / reward heads (100% manifold-consistent across multi-step CEM!)
+        self.subgoal_head = nn.Sequential(nn.LayerNorm(d * 3), nn.Linear(d * 3, d), nn.GELU(), nn.Linear(d, d), nn.LayerNorm(d))
+        self.policy_head = nn.Sequential(
+            nn.LayerNorm(d * 3), nn.Linear(d * 3, d), nn.GELU(), nn.Linear(d, self.cfg.action_dim), nn.Tanh()
+        )
+        self.value_head = nn.Sequential(nn.LayerNorm(d * 3), nn.Linear(d * 3, d), nn.GELU(), nn.Linear(d, 1))
+        self.reward_head = nn.Sequential(nn.LayerNorm(d * 2), nn.Linear(d * 2, d), nn.GELU(), nn.Linear(d, 1))
+
+    @torch.no_grad()
+    def update_ema(self) -> None:
+        tau = self.cfg.ema_decay
+        for po, pt in zip(self.encoder.parameters(), self.target_encoder.parameters()):
+            pt.data.mul_(tau).add_(po.data, alpha=1.0 - tau)
+
+    def encode(self, x: torch.Tensor) -> torch.Tensor:
+        return self.encoder(x)
+
+    @torch.no_grad()
+    def encode_target(self, x: torch.Tensor) -> torch.Tensor:
+        return self.target_encoder(x)
+
+    def pool(self, z: torch.Tensor) -> torch.Tensor:
+        """Full-D peak-preserving 4x4 contact features + rank-preserving orthogonal linear `SE(2)` keypoint moments!"""
+        b, _, d = z.shape
+        z_map = z[:, :64, :].transpose(1, 2).reshape(b, d, 8, 8)
+        c4 = self.sp_conv4(z_map)
+        p4 = F.gelu(F.max_pool2d(self.sp_peak_proj(z_map), kernel_size=2, stride=2))
+        sp_feat = self.sp_merge(torch.cat([c4, p4], dim=1))
+        kp_feat = self.kp_to_pool(z[:, 64, : self.kp_keep_dim])
+        return sp_feat + 0.30 * kp_feat
+
+    def predict_subgoal(self, pz: torch.Tensor, pg: torch.Tensor) -> torch.Tensor:
+        pg_b = pg.expand(pz.shape[0], -1) if pg.shape[0] == 1 and pz.shape[0] > 1 else pg
+        return self.subgoal_head(torch.cat([pz, pg_b, pg_b - pz], dim=-1))
+
+    def predict_policy_pooled(self, pz: torch.Tensor, p_target: torch.Tensor) -> torch.Tensor:
+        pt = p_target.expand(pz.shape[0], -1) if p_target.shape[0] == 1 and pz.shape[0] > 1 else p_target
+        return self.policy_head(torch.cat([pz, pt, pt - pz], dim=-1))
+
+    def predict_value_pooled(self, pz: torch.Tensor, p_target: torch.Tensor) -> torch.Tensor:
+        pt = p_target.expand(pz.shape[0], -1) if p_target.shape[0] == 1 and pz.shape[0] > 1 else p_target
+        return self.value_head(torch.cat([pz, pt, pt - pz], dim=-1)).squeeze(-1)
+
+    def predict_reward_pooled(self, pz: torch.Tensor, action: torch.Tensor) -> torch.Tensor:
+        return self.reward_head(torch.cat([pz, self.action_mlp(action.to(pz.dtype))], dim=-1)).squeeze(-1)
+
+    def encode_sequence_with_hidden(
+        self,
+        x_seq: torch.Tensor,
+        prev_actions: Optional[torch.Tensor] = None,
+        use_target: bool = False,
+    ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+        b, w, c, h, wid = x_seq.shape
+        enc_fn = self.encode_target if use_target else self.encode
+        if not self.cfg.temporal_gru or self.gru is None or self.gru_to_tokens is None:
+            return enc_fn(x_seq[:, -1]), None
+        z_all = enc_fn(x_seq.reshape(b * w, c, h, wid)).view(b, w, 65, self.cfg.latent_dim)
+        p_all = self.pool(z_all.reshape(b * w, 65, self.cfg.latent_dim)).view(b, w, self.cfg.latent_dim)
+        hid = torch.zeros(b, self.cfg.latent_dim, device=x_seq.device, dtype=p_all.dtype)
+        for t in range(w):
+            a_p = (
+                torch.zeros(b, self.cfg.action_dim, device=x_seq.device, dtype=p_all.dtype)
+                if (t == 0 or prev_actions is None)
+                else prev_actions[:, t - 1].to(p_all.dtype)
+            )
+            hid = self.gru(torch.cat([p_all[:, t], a_p], dim=-1), hid)
+        # Inject GRU commitment state into the 64 spatial tokens while keeping token #64's linear SE(2) moments pure!
+        z_sp_ctx = F.layer_norm(z_all[:, -1, :64] + 0.30 * self.gru_to_tokens(hid).unsqueeze(1), (self.cfg.latent_dim,))
+        return torch.cat([z_sp_ctx, z_all[:, -1, 64:65]], dim=1), hid
+
+    def predict_next(
+        self,
+        z: torch.Tensor,
+        action: torch.Tensor,
+        h_gru: Optional[torch.Tensor] = None,
+    ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+        cond = self.action_mlp(action.to(z.dtype))
+        h = z + self.pred_pos
+        for blk in self.blocks:
+            h = blk(h, cond)
+        delta = self.pred_out(self.pred_norm(h))
+        z_sp_raw = F.layer_norm(z[:, :64] + delta[:, :64], (z.shape[-1],))
+        kp_d = self.kp_keep_dim
+        z_kp_lin = F.layer_norm(z[:, 64:65, :kp_d] + delta[:, 64:65, :kp_d], (kp_d,))
+        z_kp_ext = F.layer_norm(z[:, 64:65, kp_d:] + delta[:, 64:65, kp_d:], (z.shape[-1] - kp_d,))
+        z_raw = torch.cat([z_sp_raw, torch.cat([z_kp_lin, z_kp_ext], dim=-1)], dim=1)
+        if not self.cfg.temporal_gru or h_gru is None or self.gru is None or self.gru_to_tokens is None:
+            return z_raw, None
+        p_next = self.pool(z_raw)
+        h_next = self.gru(torch.cat([p_next, action.to(p_next.dtype)], dim=-1), h_gru.to(p_next.dtype))
+        z_sp_bel = F.layer_norm(z_raw[:, :64] + 0.30 * self.gru_to_tokens(h_next).unsqueeze(1), (z.shape[-1],))
+        return torch.cat([z_sp_bel, z_raw[:, 64:65]], dim=1), h_next
+
+    def compute_loss(
+        self,
+        xb: torch.Tensor,
+        ab: torch.Tensor,
+        rb: torch.Tensor,
+        vb: torch.Tensor,
+        xg: torch.Tensor,
+        x_subgoal: Optional[torch.Tensor] = None,
+        is_expert: Optional[torch.Tensor] = None,
+        prev_x_hist: Optional[torch.Tensor] = None,
+        prev_a_hist: Optional[torch.Tensor] = None,
+    ) -> Tuple[torch.Tensor, Dict[str, float]]:
+        if prev_x_hist is not None and self.cfg.temporal_gru:
+            z0, h0 = self.encode_sequence_with_hidden(prev_x_hist, prev_a_hist, use_target=False)
+        else:
+            z0 = self.encode(xb[:, 0])
+            h0 = torch.zeros(z0.shape[0], self.cfg.latent_dim, device=z0.device, dtype=z0.dtype) if self.cfg.temporal_gru else None
+        z1_on = self.encode(xb[:, 1])
+
+        with torch.no_grad():
+            z1_t = self.encode_target(xb[:, 1])
+            z2_t = self.encode_target(xb[:, 2])
+            zg_t = self.encode_target(xg)
+            zsub_t = self.encode_target(x_subgoal) if x_subgoal is not None else z2_t
+
+        z1_p, h1 = self.predict_next(z0, ab[:, 0], h_gru=h0)
+        z2_p, _ = self.predict_next(z1_p, ab[:, 1], h_gru=h1)
+        l_jepa_sp = F.smooth_l1_loss(z1_p[:, :64].float(), z1_t[:, :64].float()) + 0.7 * F.smooth_l1_loss(
+            z2_p[:, :64].float(), z2_t[:, :64].float()
+        )
+        l_jepa_kp = F.smooth_l1_loss(z1_p[:, 64].float(), z1_t[:, 64].float()) + 0.7 * F.smooth_l1_loss(
+            z2_p[:, 64].float(), z2_t[:, 64].float()
+        )
+        l_jepa = l_jepa_sp + 0.50 * l_jepa_kp
+        l_sig = epps_pulley_sigreg(z0[:, :64]) + 0.50 * epps_pulley_sigreg(z0[:, 64:65], n_proj=48)
+
+        # Keypoint spatial diversity repulsion + self-supervised 16x16 foreground controllability mask!
+        f16_0 = self.encoder.stem16(xb[:, 0])
+        kp_raw0 = self.encoder.extract_raw_keypoints(f16_0)
+        kp_xy = kp_raw0.float().view(xb.shape[0], self.cfg.n_keypoints, 8)[:, :, :2]
+        pw = torch.cdist(kp_xy, kp_xy, p=2.0) + torch.eye(self.cfg.n_keypoints, device=xb.device).unsqueeze(0) * 2.0
+        l_rep = F.relu(0.18 - pw).mean() * 1.5
+        # Encourage foreground mask sparsity so keypoints focus on non-background / controllable objects
+        fg_prob = torch.sigmoid(self.encoder.fg_gate16(f16_0).float())
+        l_fg_sp = (fg_prob.mean() - 0.18).abs() * 0.25
+
+        p0 = self.pool(z0)
+        p1 = self.pool(z1_on)
+        pg = self.pool(zg_t).detach()
+        psub_true = self.pool(zsub_t).detach()
+        symlog = lambda y: torch.sign(y) * torch.log1p(y.abs())  # noqa: E731
+
+        # HA-CALI controllability + hazard value bottleneck (backprops into BOTH Stream A and Stream B!)
+        c0 = self.ha_proj(p0)
+        c1 = self.ha_proj(p1)
+        cg = self.ha_proj(pg).detach()
+        c1_p = self.ha_proj(self.pool(z1_p))
+        l_ha = (
+            F.smooth_l1_loss(self.ha_idm(torch.cat([c0, c1, c1 - c0], dim=-1)).float(), ab[:, 0].float())
+            + 0.65 * F.smooth_l1_loss(self.ha_rew(torch.cat([c0, ab[:, 0].to(c0.dtype)], dim=-1)).squeeze(-1).float(), symlog(rb[:, 0].float()))
+            + 0.65 * F.smooth_l1_loss(self.ha_val(torch.cat([c0, cg], dim=-1)).squeeze(-1).float(), symlog(vb[:, 0].float()))
+            + 0.60 * F.smooth_l1_loss(c1_p.float(), c1.detach().float())
+            + 0.05 * epps_pulley_sigreg(c0, n_proj=32)
+        )
+
+        em = is_expert if is_expert is not None else torch.ones(z0.shape[0], dtype=torch.bool, device=z0.device)
+        if bool(em.any().item()):
+            psub_hat = self.predict_subgoal(p0[em], pg[em])
+            l_sub = F.smooth_l1_loss(psub_hat.float(), psub_true[em].float())
+            p_tgt_pol = psub_true[em] if x_subgoal is not None else pg[em]
+            # Train policy on BOTH ground-truth K-step subgoal AND predicted subgoal for zero train/test mismatch!
+            l_pol = 0.70 * F.smooth_l1_loss(self.predict_policy_pooled(p0[em], p_tgt_pol).float(), ab[em, 0].float()) + 0.30 * F.smooth_l1_loss(
+                self.predict_policy_pooled(p0[em], psub_hat.detach()).float(), ab[em, 0].float()
+            )
+        else:
+            l_sub = l_jepa.new_tensor(0.0)
+            l_pol = l_jepa.new_tensor(0.0)
+
+        l_val = F.smooth_l1_loss(self.predict_value_pooled(p0, pg).float(), symlog(vb[:, 0].float()))
+        l_rew = F.smooth_l1_loss(self.predict_reward_pooled(p0, ab[:, 0]).float(), symlog(rb[:, 0].float()))
+
+        tot = l_jepa + 0.10 * l_sig + l_rep + l_fg_sp + 0.80 * l_ha + 0.65 * l_sub + 0.75 * l_pol + 0.35 * l_val + 0.25 * l_rew
+        return tot, {"jepa": float(l_jepa.item()), "ha": float(l_ha.item()), "pol": float(l_pol.item())}
+
+    @torch.no_grad()
+    def plan_cem(
+        self,
+        z0: torch.Tensor,
+        z_goal: torch.Tensor,
+        h0_gru: Optional[torch.Tensor] = None,
+        horizon: int = 5,
+        num_samples: int = 80,
+        num_elites: int = 14,
+        num_iters: int = 3,
+        anchor_weight: float = 0.32,
+    ) -> torch.Tensor:
+        from contextlib import nullcontext
+
+        device = z0.device
+        a_dim = self.cfg.action_dim
+        ctx_amp = torch.amp.autocast("cuda", dtype=torch.bfloat16) if device.type == "cuda" else nullcontext()
+        with ctx_amp:
+            p0 = self.pool(z0)
+            pg = self.pool(z_goal)
+            p_target = self.predict_subgoal(p0, pg)
+
+            mean = torch.zeros(horizon, a_dim, device=device)
+            zc = z0
+            hc = h0_gru
+            for t in range(horizon):
+                pc = self.pool(zc)
+                at = self.predict_policy_pooled(pc, p_target)[0].float()
+                mean[t] = at
+                zc, hc = self.predict_next(zc, at.unsqueeze(0), h_gru=hc)
+            pol_a0 = mean[0].clone()
+            std = torch.full((horizon, a_dim), 0.38, device=device)
+
+            pt_f = p_target.float()
+            pg_f = pg.float()
+            for it in range(num_iters):
+                acts = torch.clamp(mean.unsqueeze(0) + std.unsqueeze(0) * torch.randn(num_samples, horizon, a_dim, device=device), -1.0, 1.0)
+                if it == 0:
+                    acts[0] = mean
+                zc = z0.expand(num_samples, -1, -1)
+                hc = h0_gru.expand(num_samples, -1).contiguous() if h0_gru is not None else None
+                cum_r = torch.zeros(num_samples, device=device)
+                for t in range(horizon):
+                    pz_t = self.pool(zc)
+                    cum_r = cum_r + (0.94**t) * self.predict_reward_pooled(pz_t, acts[:, t]).float()
+                    zc, hc = self.predict_next(zc, acts[:, t], h_gru=hc)
+                pz_end = self.pool(zc).float()
+                sub_dist = (pz_end - pt_f).pow(2).mean(dim=-1)
+                v_end = self.predict_value_pooled(pz_end, pg_f).float()
+                anch = (acts[:, 0] - pol_a0.unsqueeze(0)).pow(2).mean(dim=-1)
+                cost = 0.55 * sub_dist - (cum_r + (0.94**horizon) * v_end) + anchor_weight * anch
+                el = acts[torch.topk(cost, k=num_elites, largest=False).indices]
+                mean = el.mean(dim=0)
+                std = el.std(dim=0, unbiased=False).clamp(min=0.05)
+        return mean[0].detach().cpu()
