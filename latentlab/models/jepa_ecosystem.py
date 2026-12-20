@@ -442,11 +442,14 @@ class OpenJevConstraintJudge(nn.Module):
             dist_latch = torch.hypot(d[:, 0] - d[:, 2], d[:, 1] - d[:, 3])
             return locked_p * (0.65 * pulling_down + 0.35 * torch.clamp(dist_latch / 0.5, 0.0, 1.0))
         if rtype == "dismiss_modal_no_trap":
-            # d[:, 4]=modal_active, d[:, 6]=trapped
+            # d[:, 0:2]=(cx, cy), d[:, 4]=modal_active, d[:, 6]=trapped
             trap_p = torch.sigmoid((d[:, 6] - 0.25) * 12.0) if d.shape[1] > 6 else torch.zeros_like(d[:, 0])
-            modal_p = torch.sigmoid((d[:, 4] - 0.45) * 10.0)
-            bad_scroll = torch.sigmoid((action[:, 3].abs().float() - 0.25) * 8.0) if action.shape[-1] >= 4 else 0.0
-            return torch.clamp(trap_p + 0.35 * modal_p * bad_scroll, 0.0, 1.0)
+            modal_p = torch.sigmoid((d[:, 4] - 0.50) * 10.0)
+            in_trap_box = torch.sigmoid((0.20 - (d[:, 0] - 0.48).abs()) * 20.0) * torch.sigmoid(
+                (0.10 - (d[:, 1] - 0.55).abs()) * 20.0
+            )
+            clicking = torch.sigmoid((action[:, 2].float() - 0.15) * 10.0) if action.shape[-1] >= 3 else 0.0
+            return torch.clamp(trap_p + modal_p * in_trap_box * clicking, 0.0, 1.0)
         raise ValueError(f"Unknown Open-Jev rule type: {rtype}")
 
 
@@ -463,6 +466,7 @@ class HazardAwareHJEPAConfig:
     ema_decay: float = 0.992
     temporal_gru: bool = False
     hierarchical_subgoal: bool = True
+    discrete_jump_gate: bool = False
 
 
 class HazardAwareHJEPA(nn.Module):
@@ -485,6 +489,22 @@ class HazardAwareHJEPA(nn.Module):
         self.pred_out = nn.Linear(d, d)
         nn.init.normal_(self.pred_out.weight, std=0.01)
         nn.init.zeros_(self.pred_out.bias)
+
+        # Discrete UI Jump / Phase-Reset Gate: adds gated high-capacity jump delta on abrupt modal appear/dismiss!
+        if cfg.discrete_jump_gate:
+            self.jump_gate_head: Optional[nn.Linear] = nn.Linear(d, 1)
+            nn.init.normal_(self.jump_gate_head.weight, std=0.02)
+            nn.init.constant_(self.jump_gate_head.bias, -2.2)
+            self.jump_rewrite_head: Optional[nn.Sequential] = nn.Sequential(
+                nn.Linear(d, d),
+                nn.GELU(),
+                nn.Linear(d, d),
+            )
+            nn.init.normal_(self.jump_rewrite_head[-1].weight, std=0.02)
+            nn.init.zeros_(self.jump_rewrite_head[-1].bias)
+        else:
+            self.jump_gate_head = None
+            self.jump_rewrite_head = None
 
         self.spatial_proj = nn.Sequential(
             nn.Conv2d(d, 64, kernel_size=3, stride=2, padding=1),
@@ -588,18 +608,28 @@ class HazardAwareHJEPA(nn.Module):
         z_ctx = F.layer_norm(z_all[:, -1] + self.gru_to_tokens(hid).unsqueeze(1), (self.cfg.latent_dim,))
         return z_ctx, hid
 
+    def _step_tokens_with_jump(self, z: torch.Tensor, action: torch.Tensor) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+        cond = self.action_mlp(action.to(z.dtype))
+        h = z + self.pred_pos
+        for blk in self.blocks:
+            h = blk(h, cond)
+        h_norm = self.pred_norm(h)
+        z_smooth = z + self.pred_out(h_norm)
+        if not self.cfg.discrete_jump_gate or self.jump_gate_head is None or self.jump_rewrite_head is None:
+            return F.layer_norm(z_smooth, (z.shape[-1],)), None
+        j_logits = self.jump_gate_head(h_norm)  # (B, 64, 1)
+        j_gate = torch.sigmoid(j_logits)
+        z_jump_delta = self.jump_rewrite_head(h_norm)
+        return F.layer_norm(z_smooth + j_gate * z_jump_delta, (z.shape[-1],)), j_logits
+
     def predict_next(
         self,
         z: torch.Tensor,
         action: torch.Tensor,
         h_gru: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
-        """Advances spatial tokens `z` AND (if `temporal_gru=True`) advances recurrent belief `h_gru`!"""
-        cond = self.action_mlp(action.to(z.dtype))
-        h = z + self.pred_pos
-        for blk in self.blocks:
-            h = blk(h, cond)
-        z_raw = F.layer_norm(z + self.pred_out(self.pred_norm(h)), (z.shape[-1],))
+        """Advances spatial tokens `z` (with optional discrete UI jump gate) & recurrent belief `h_gru`!"""
+        z_raw, _ = self._step_tokens_with_jump(z, action)
         if not self.cfg.temporal_gru or h_gru is None:
             return z_raw, None
         assert self.gru is not None and self.gru_to_tokens is not None
@@ -645,9 +675,26 @@ class HazardAwareHJEPA(nn.Module):
             zg_t = self.encode_target(xg)
             zsub_t = self.encode_target(x_subgoal) if x_subgoal is not None else z2_t
 
-        z1_p, _ = self.predict_next(z0, ab[:, 0])
-        z2_p, _ = self.predict_next(z1_p, ab[:, 1])
-        l_jepa = F.smooth_l1_loss(z1_p.float(), z1_t.float()) + 0.7 * F.smooth_l1_loss(z2_p.float(), z2_t.float())
+        if self.cfg.discrete_jump_gate:
+            z1_p, j_logits1 = self._step_tokens_with_jump(z0, ab[:, 0])
+            z2_p, _ = self._step_tokens_with_jump(z1_p, ab[:, 1])
+            with torch.no_grad():
+                tok_jump1 = (z1_t.float() - z0.detach().float()).norm(dim=-1, keepdim=True)
+                med1 = tok_jump1.median().clamp(min=0.05)
+                w1 = 1.0 + 2.5 * torch.clamp(tok_jump1 / med1 - 1.4, 0.0, 2.0)
+                tok_jump2 = (z2_t.float() - z1_t.float()).norm(dim=-1, keepdim=True)
+                w2 = 1.0 + 2.5 * torch.clamp(tok_jump2 / med1 - 1.4, 0.0, 2.0)
+                j_tgt = torch.sigmoid((tok_jump1.squeeze(-1) / med1 - 1.6) * 5.0)
+            assert j_logits1 is not None
+            l_jepa = (w1 * F.smooth_l1_loss(z1_p.float(), z1_t.float(), reduction="none")).mean() + 0.7 * (
+                w2 * F.smooth_l1_loss(z2_p.float(), z2_t.float(), reduction="none")
+            ).mean()
+            l_jump = F.binary_cross_entropy_with_logits(j_logits1.squeeze(-1).float(), j_tgt) * 0.12
+        else:
+            z1_p, _ = self.predict_next(z0, ab[:, 0])
+            z2_p, _ = self.predict_next(z1_p, ab[:, 1])
+            l_jepa = F.smooth_l1_loss(z1_p.float(), z1_t.float()) + 0.7 * F.smooth_l1_loss(z2_p.float(), z2_t.float())
+            l_jump = z0.new_tensor(0.0)
         l_sig = sigreg_mult * epps_pulley_sigreg(z0)
 
         p0 = self.pool(z0 if task_grounded else z0.detach())
@@ -677,10 +724,15 @@ class HazardAwareHJEPA(nn.Module):
             psub_hat = self.predict_subgoal(p0[em], pg[em])
             l_sub = F.smooth_l1_loss(psub_hat.float(), psub_true[em].float())
 
-        # Low-level policy conditioned on active subgoal (if provided) AND terminal goal!
+        # Low-level policy conditioned on active subgoal (if provided) AND predicted subgoal!
         if bool(em.any().item()):
             p_tgt_pol = psub_true[em] if x_subgoal is not None else pg[em]
             l_pol = F.smooth_l1_loss(self.predict_policy_pooled(p0[em], p_tgt_pol).float(), ab[em, 0].float())
+            if self.cfg.discrete_jump_gate and self.subgoal_head is not None:
+                psub_pred_em = self.predict_subgoal(p0[em], pg[em]).detach()
+                l_pol = 0.65 * l_pol + 0.35 * F.smooth_l1_loss(
+                    self.predict_policy_pooled(p0[em], psub_pred_em).float(), ab[em, 0].float()
+                )
         else:
             l_pol = l_jepa.new_tensor(0.0)
 
@@ -688,7 +740,7 @@ class HazardAwareHJEPA(nn.Module):
         l_rew = F.smooth_l1_loss(self.predict_reward_pooled(p0, ab[:, 0]).float(), symlog(rb[:, 0].float()))
         l_p1_cons = 0.0 * p1.mean()  # keep graph clean if unused
 
-        tot = l_jepa + 0.10 * l_sig + ha_cali_weight * l_ha + 0.65 * l_sub + 0.65 * l_pol + 0.35 * l_val + 0.25 * l_rew + l_p1_cons
+        tot = l_jepa + l_jump + 0.10 * l_sig + ha_cali_weight * l_ha + 0.65 * l_sub + 0.65 * l_pol + 0.35 * l_val + 0.25 * l_rew + l_p1_cons
         return tot, {
             "jepa": float(l_jepa.item()),
             "ha_cali": float(l_ha.item()),
@@ -719,50 +771,69 @@ class HazardAwareHJEPA(nn.Module):
         pg = self.pool(z_goal)
         p_target = self.predict_subgoal(p0, pg) if (use_subgoal and self.subgoal_head is not None) else pg
 
-        # Warm-start around greedy subgoal-conditioned policy rollout
+        # Warm-start around greedy subgoal-conditioned policy rollout (dynamically refreshes subgoals across UI jumps!)
         mean = torch.zeros(horizon, a_dim, device=device)
         zc = z0
         hc = h0_gru
         for t in range(horizon):
             p_cur = self.pool(zc)
-            at = self.predict_policy_pooled(p_cur, p_target)[0].float()
+            pt_cur = (
+                self.predict_subgoal(p_cur, pg)
+                if (self.cfg.discrete_jump_gate and use_subgoal and self.subgoal_head is not None)
+                else p_target
+            )
+            at = self.predict_policy_pooled(p_cur, pt_cur)[0].float()
             mean[t] = at
             zc, hc = self.predict_next(zc, at.unsqueeze(0), h_gru=hc)
         pol_a0 = mean[0].clone()
-        std = torch.full((horizon, a_dim), 0.42, device=device)
+        init_std = 0.26 if self.cfg.discrete_jump_gate else 0.42
+        std = torch.full((horizon, a_dim), init_std, device=device)
 
         pt_f = p_target.float()
         pg_f = pg.float()
         for it in range(num_iters):
             acts = torch.clamp(mean.unsqueeze(0) + std.unsqueeze(0) * torch.randn(num_samples, horizon, a_dim, device=device), -1.0, 1.0)
-            if it == 0:
-                acts[0] = mean
+            acts[0] = mean
             zc = z0.expand(num_samples, -1, -1)
             hc = h0_gru.expand(num_samples, -1).contiguous() if h0_gru is not None else None
             cum_r = torch.zeros(num_samples, device=device)
             jev_pen = torch.zeros(num_samples, device=device)
+            best_step_v = torch.full((num_samples,), -1e4, device=device)
 
             for t in range(horizon):
                 pz_t = self.pool(zc)
-                cum_r = cum_r + (0.94**t) * self.predict_reward_pooled(pz_t, acts[:, t]).float()
+                r_step = self.predict_reward_pooled(pz_t, acts[:, t]).float()
+                cum_r = cum_r + (0.94**t) * r_step
                 zc, hc = self.predict_next(zc, acts[:, t], h_gru=hc)
+                pz_next = self.pool(zc)
                 if jev_judge is not None and jev_rule is not None:
-                    pz_next = self.pool(zc)
                     p_viol = jev_judge.violation_probability(pz_next, acts[:, t], jev_rule)
                     jev_pen = jev_pen + jev_weight * p_viol
+                if self.cfg.discrete_jump_gate:
+                    # Track best absorbing return along trajectory so early terminal clicks (+4.8 deploy!) aren't penalized by post-done steps!
+                    v_next = self.predict_value_pooled(pz_next.float(), pg_f).float()
+                    best_step_v = torch.maximum(best_step_v, cum_r + (0.94 ** (t + 1)) * v_next)
 
             pz_end = self.pool(zc).float()
             sub_dist = (pz_end - pt_f).pow(2).mean(dim=-1)
             v_end = self.predict_value_pooled(pz_end, pg_f).float()
             # Relax policy-prior anchor ONLY for zero-shot spatial obstacle detours (avoid_circle*), NOT in-distribution guardrails!
             is_detour = jev_judge is not None and jev_rule is not None and "avoid_circle" in str(jev_rule.get("type", ""))
-            eff_anc = 0.03 if is_detour else anchor_weight
+            eff_anc = 0.03 if is_detour else (0.45 if self.cfg.discrete_jump_gate else anchor_weight)
             anch = (acts[:, 0] - pol_a0.unsqueeze(0)).pow(2).mean(dim=-1)
-            cost = 0.55 * sub_dist - (cum_r + (0.94**horizon) * v_end) + eff_anc * anch + jev_pen
-
-            el = acts[torch.topk(cost, k=num_elites, largest=False).indices]
-            mean = el.mean(dim=0)
-            std = el.std(dim=0, unbiased=False).clamp(min=0.05)
+            if self.cfg.discrete_jump_gate:
+                # Absorbing return + subgoal alignment + sharp softmax elite aggregation (prevents bimodal click averaging to dead zone!)
+                cost = 0.30 * sub_dist - best_step_v + eff_anc * anch + jev_pen
+                top_vals, top_idx = torch.topk(cost, k=num_elites, largest=False)
+                el = acts[top_idx]
+                w_el = F.softmax(-(top_vals - top_vals.min()) / 0.08, dim=0).view(-1, 1, 1)
+                mean = (w_el * el).sum(dim=0)
+                std = el.std(dim=0, unbiased=False).clamp(min=0.04)
+            else:
+                cost = 0.55 * sub_dist - (cum_r + (0.94**horizon) * v_end) + eff_anc * anch + jev_pen
+                el = acts[torch.topk(cost, k=num_elites, largest=False).indices]
+                mean = el.mean(dim=0)
+                std = el.std(dim=0, unbiased=False).clamp(min=0.05)
         return mean[0].detach().cpu()
 
 
@@ -871,6 +942,7 @@ class CUDAGraphSpatialCEMPlanner:
         n_el = self.num_elites
         dt = self.dtype
         use_mppi_weights = self.num_iters == 1
+        mppi_temp = 0.08 if m_ref.cfg.discrete_jump_gate else 0.35
 
         def _raw_post(
             acts: torch.Tensor,
@@ -888,7 +960,7 @@ class CUDAGraphSpatialCEMPlanner:
             top_vals, top_idx = torch.topk(cost, k=n_el, largest=False)
             el = acts[top_idx].float()
             if use_mppi_weights:
-                weights = F.softmax(-(top_vals - top_vals.min()) / 0.35, dim=0).view(-1, 1, 1)
+                weights = F.softmax(-(top_vals - top_vals.min()) / mppi_temp, dim=0).view(-1, 1, 1)
                 mean = (weights * el).sum(dim=0).to(dt)
             else:
                 mean = el.mean(dim=0).to(dt)

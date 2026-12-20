@@ -43,37 +43,33 @@
         <a href="../examples/README.md">examples/</a>
         <a href="../docs/ROADMAP.md">ROADMAP.md</a>
         <a href="../docs/RESULTS.md">RESULTS.md</a>
-        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md">71 份 JSON 账本</a>
+        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md">72 份 JSON 账本</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <h1>干了什么 &amp; 接下来具体干什么 (`v1.0`)</h1>
+    <h1>干了什么 &amp; 接下来具体干什么 (`v1.1`)</h1>
     <p style="color:var(--ink-2);">对标高 Star 开源项目工程清单：去掉晦涩实验代号，每一条直接对应代码文件与验收标准。</p>
 
     <h2>一、已经写好落地的代码模块（13/13 测试通过）</h2>
     <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>3 个百行单文件最小示例</strong> — <code>examples/01..03_*.py</code> · 5 秒跑通：<code>python examples/01_compare_when_to_use_jepa.py --quick</code></div>
-    <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>14 个闭环诊断环境 + 21 个多流派对比基线</strong> — <code>latentlab/envs/</code>, <code>latentlab/models/</code> · 验证：<code>latent-journey --smoke-all</code></div>
+    <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>14 个闭环诊断环境 + 22 个多流派对比基线</strong> — <code>latentlab/envs/</code>, <code>latentlab/models/</code> · 验证：<code>latent-journey --smoke-all</code></div>
     <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>抗干扰动作投影 + 分层子目标 + 0.13 ms 安全护栏 + 坍塌检测器</strong> — <code>latentlab/models/jepa_ecosystem.py</code></div>
     <div class="item done"><span class="badge b-done">[x] 已攻克</span><strong>双流峰值接触 + SE(2) 关键点编码器</strong> — <code>DualStreamSpatialKeypointJEPA</code>（3-Seed 下消除旋转角盲区 <code>R²: -0.37 → +0.27</code>，8 颗粒全清率从旧版 <code>8.9%</code> / 同数据单流 <code>25.6%</code> 提升至 <strong><code>44.4% ± 6.3%</code></strong>）</div>
     <div class="item done"><span class="badge b-done">[x] 已攻克</span><strong>2.90 ms (345 Hz) Triton 全图编译 + BF16 CUDAGraph 规划器</strong> — <code>CUDAGraphSpatialCEMPlanner</code>（<code>96 采样 × 6 步 + 安全护栏</code> 从 <code>69.4 ms</code> 压至 <strong><code>2.90 ms</code>，提速 <code>24×</code></strong>，门闩成功率 <code>89.3%</code>，突发障碍违规率 <code>1.3%</code>）</div>
+    <div class="item done"><span class="badge b-done">[x] 已攻克</span><strong>界面离散跳变门控 + 双模态点击保留 4 步规划</strong> — <code>HazardAwareHJEPA(discrete_jump_gate=True)</code>（3-Seed 下弹窗闪现/消失跳变误差降 <code>-28.4%</code>，弹窗滚屏 GUI 4 步规划从旧版 <code>0.0%</code> 跃升至 <strong><code>97.5% ± 3.5%</code></strong>，120 局广告陷阱误触 <code>0.0%</code>）</div>
 
     <h2>二、欢迎社区认领的单卡待办（单张显卡 15 分钟一轮）</h2>
 
     <div class="item">
-      <div><span class="badge b-todo">[ ] Todo 1</span><strong>界面离散跳变门控：解决点击关闭弹窗瞬间的多步想象漂移</strong></div>
-      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code>, <code>scroll_modal_gui.py</code> · <strong>验收目标：</strong>弹窗滚屏 GUI 4 步规划成功率 &gt;80% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+1:+Discrete+Modal+Jump+Gate+for+GUI+World+Model" target="_blank">认领 Issue →</a></div>
+      <div><span class="badge b-todo">[ ] Todo 1</span><strong>遮挡路口随机多模态预测 + 3D 身后空间记忆 + 堵路全局绕行</strong></div>
+      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code>, <code>tworoom.py</code>, <code>minicraft3d.py</code> · <strong>验收目标：</strong>遮挡纯空间规划 &gt;75%，身后矿石 R² &gt;+0.35，堵路绕行 &gt;80% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+1:+Stochastic+Occlusion+and+3D+Spatial+Memory" target="_blank">认领 Issue →</a></div>
     </div>
 
     <div class="item">
-      <div><span class="badge b-todo">[ ] Todo 2</span><strong>遮挡路口随机多模态预测 + 3D 身后空间记忆 + 堵路全局绕行</strong></div>
-      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code>, <code>tworoom.py</code>, <code>minicraft3d.py</code> · <strong>验收目标：</strong>遮挡纯空间规划 &gt;75%，身后矿石 R² &gt;+0.35，堵路绕行 &gt;80% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+2:+Stochastic+Occlusion+and+3D+Spatial+Memory" target="_blank">认领 Issue →</a></div>
-    </div>
-
-    <div class="item">
-      <div><span class="badge b-todo">[ ] Todo 3</span><strong>自然语言安全禁令 → 0.13 ms 张量护栏实时编译器 + 目标参考图去背景杂物</strong></div>
-      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code> (<code>OpenJevConstraintJudge</code>), <code>foundational_laws.py</code> · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+3:+Natural+Language+to+0.13ms+Safety+Judge+Compiler" target="_blank">认领 Issue →</a></div>
+      <div><span class="badge b-todo">[ ] Todo 2</span><strong>自然语言安全禁令 → 0.13 ms 张量护栏实时编译器 + 目标参考图去背景杂物</strong></div>
+      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/jepa_ecosystem.py</code> (<code>OpenJevConstraintJudge</code>), <code>foundational_laws.py</code> · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+2:+Natural+Language+to+0.13ms+Safety+Judge+Compiler" target="_blank">认领 Issue →</a></div>
     </div>
 
     <h2>三、社区多卡扩容接力（2–16 张卡）</h2>

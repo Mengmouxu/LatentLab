@@ -260,9 +260,20 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         question="what_jepa",
         provenance="from_scratch_dual_stream_8x8_contact_plus_16x16_2nd_moments",
         typical_latency="< 2.5 ms BF16 CUDA-Graph CEM (> 400 Hz)",
-        summary="Dual-Stream 8x8 Dense Contact + 16x16 2nd-Moment Keypoint JEPA with Goal-Residual Straggler Attention & GRU Commitment.",
+        summary="Dual-Stream 8x8 Dense Contact + 16x16 2nd-Moment Keypoint JEPA with Peak-Preserving Straggler Pool.",
         builder=lambda action_dim=2, temporal_gru=True: DualStreamSpatialKeypointJEPA(
             DualStreamJEPAConfig(action_dim=action_dim, temporal_gru=temporal_gru)
+        ),
+    ),
+    "jump_gated_hjepa": BaselineSpec(
+        key="jump_gated_hjepa",
+        family="7_nextgen_jepa",
+        question="what_jepa",
+        provenance="from_scratch_discrete_jump_gate_plus_open_jev",
+        typical_latency="2.4 ms 0-step / <3.0 ms CUDAGraph CEM",
+        summary="Discrete-Jump-Gated H-JEPA: flushes stale modal tokens on UI popup appear/dismiss & prevents bimodal click averaging.",
+        builder=lambda action_dim=4: HazardAwareHJEPA(
+            HazardAwareHJEPAConfig(action_dim=action_dim, discrete_jump_gate=True)
         ),
     ),
 }

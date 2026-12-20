@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Latent Journey — 潜空间世界模型公平评测与路线图 (v1.0)</title>
+  <title>Latent Journey — 潜空间世界模型公平评测与路线图 (v1.1)</title>
   <style>
     @font-face { font-family: "Hanken Grotesk"; src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
     @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
@@ -50,7 +50,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v1.0</span></a>
+      <a class="brand" href="#">Latent Journey <span style="font-weight:400;color:var(--ink-3);font-size:13px;">v1.1</span></a>
       <nav class="nav">
         <a href="../examples/README.md"><span data-zh>3 个百行示例</span><span data-en>3 Examples</span></a>
         <a href="../docs/ROADMAP.md"><span data-zh>干了什么 &amp; 待办清单</span><span data-en>Roadmap &amp; TODOs</span></a>
@@ -64,8 +64,8 @@
   <main class="wrap">
     <h1 data-zh>Latent Journey：不刷榜单，锁死预算测清 JEPA 真实边界</h1>
     <h1 data-en>Latent Journey: Fixed-Budget Fair Benchmarks for Action-Conditioned JEPA</h1>
-    <p class="lead" data-zh>在 14 个控制与推理环境中锁死同样的数据预算与评测种子，把潜空间世界模型（JEPA）、传统控制、强化学习与视觉大模型放在同一张桌子上对比，看清哪里该用、为什么常拿 0%、以及如何用双流编码器与 2.90 ms 静态图编译解决核心瓶颈。</p>
-    <p class="lead" data-en>Across 14 control and reasoning environments under locked transition budgets and 3 seeds, we benchmark JEPA world models against Classical Control, RL, and VLMs — separating where JEPA wins, why naive setups fail, and how dual-stream encoding + 2.90 ms CUDA-Graph compilation close key bottlenecks.</p>
+    <p class="lead" data-zh>在 14 个控制与推理环境中锁死同样的数据预算与评测种子，把潜空间世界模型（JEPA）、传统控制、强化学习与视觉大模型放在同一张桌子上对比，看清哪里该用、为什么常拿 0%、以及如何用双流编码器、界面跳变门控与 2.90 ms 静态图编译解决核心瓶颈。</p>
+    <p class="lead" data-en>Across 14 control and reasoning environments under locked transition budgets and 3 seeds, we benchmark JEPA world models against Classical Control, RL, and VLMs — separating where JEPA wins, why naive setups fail, and how dual-stream encoding, discrete UI jump gates, and 2.90 ms CUDA-Graph compilation close key bottlenecks.</p>
 
     <h2><span data-zh>1. 什么时候该用 JEPA，什么时候别用？</span><span data-en>1. When Should You Use JEPA?</span></h2>
     <figure><img src="../assets/fig_1_when_to_use_jepa.png" alt="When Should You Use JEPA" /></figure>
@@ -102,7 +102,7 @@
     <p data-zh>极简两项损失的开源 JEPA（如 <code>LeWM</code>、<code>EB-JEPA</code>）并没有表征坍塌，但直接用欧氏直线距离硬搜会在“先拨插销再拉门、先关弹窗再滚屏”的任务上全部卡死（<code>0%</code>）。<strong>在同一个模型权重上加上策略可信域约束与 0.13 ms 安全护栏，成功率立刻从 <code>0%</code> 跳到 <code>95%–100%</code>。</strong></p>
     <p data-en>Minimal 2-term JEPAs (<code>LeWM</code>, <code>EB-JEPA</code>) don't collapse, yet pure Euclidean goal distance gets trapped (<code>0%</code>) whenever an action must unlock a bolt or close a popup first. Adding policy trust-anchoring and a 0.13 ms safety shield lifts the exact same encoder to <code>95%–100%</code>.</p>
 
-    <h2><span data-zh>3. 3-Seed 安慰剂证伪、双流多颗粒突破与 2.90 ms 编译提速</span><span data-en>3. 3-Seed Placebo Proof, Dual-Stream Upgrade &amp; 2.90 ms CUDA-Graph CEM</span></h2>
+    <h2><span data-zh>3. 3-Seed 安慰剂证伪、双流多颗粒、弹窗跳变门控与 2.90 ms 编译提速</span><span data-en>3. 3-Seed Placebo Proof, Dual-Stream, UI Jump-Gate &amp; 2.90 ms CUDA-Graph CEM</span></h2>
     <figure><img src="../assets/fig_3_is_world_model_thinking.png" alt="Placebo Test and Dual-Stream Upgrade" /></figure>
 
     <h2><span data-zh>4. 按需展开：细分消融数字小表</span><span data-en>4. Optional Deep-Dive Ablation Tables (Click to Expand)</span></h2>
@@ -129,13 +129,14 @@
       </table>
     </details>
     <details>
-      <summary><span data-zh>3. 双流编码器与 2.90 ms (345 Hz) 编译静态图规划 3-Seed 实测表</span><span data-en>3. Dual-Stream Encoder &amp; 2.90 ms (345 Hz) CUDA-Graph Planner (3 Seeds)</span></summary>
+      <summary><span data-zh>3. 双流编码器、界面跳变门控与 2.90 ms (345 Hz) 编译静态图规划 3-Seed 实测表</span><span data-en>3. Dual-Stream Encoder, UI Jump-Gate &amp; 2.90 ms (345 Hz) CUDA-Graph Planner (3 Seeds)</span></summary>
       <table>
-        <thead><tr><th>方案（锁死 1.8 万步离线预算, 3-Seed）</th><th>旋转角探针 R²</th><th>8 颗粒全清率</th><th>单步规划耗时 (N=96, H=6)</th></tr></thead>
+        <thead><tr><th>方案（锁死 1.8 万步离线预算, 3-Seed）</th><th>表征 / 预测误差诊断</th><th>核心闭环成功率</th><th>单步规划耗时 / 安全性</th></tr></thead>
         <tbody>
-          <tr><td>单流 <code>8×8</code> 空间网格（Python 循环）</td><td><code>-0.37 ± 0.11</code></td><td><code>25.6% ± 3.1%</code>（旧示范 <code>8.9%</code>）</td><td><code>69.40 ms</code> (14.4 Hz)</td></tr>
-          <tr><td><strong>双流 <code>8×8</code> 峰值接触 + <code>16×16</code> <code>SE(2)</code> 关键点</strong></td><td><strong><code>+0.21 / +0.27</code>（最高 +0.41）</strong></td><td><strong><code>44.4% ± 6.3%</code>（入仓率 56.7%）</strong></td><td><code>22.50 ms</code> (BF16)</td></tr>
-          <tr><td><strong>Triton 编译 + BF16 <code>CUDAGraph</code> 热启动规划</strong></td><td>—</td><td>门闩 <code>89.3%</code> · 突发障碍违规 <code>1.3%</code></td><td><strong><code>2.90 ms</code> (345.3 Hz, 提速 24×)</strong></td></tr>
+          <tr><td>单流 <code>8×8</code> 空间网格（Python 循环）</td><td>旋转角 <code>R² = -0.37 ± 0.11</code></td><td>8 颗粒全清 <code>25.6% ± 3.1%</code>（旧 <code>8.9%</code>）</td><td><code>69.40 ms</code> (14.4 Hz)</td></tr>
+          <tr><td><strong>双流 <code>8×8</code> 峰值接触 + <code>16×16</code> <code>SE(2)</code> 关键点</strong></td><td><strong>旋转角 <code>R² = +0.21 / +0.27</code></strong></td><td><strong>8 颗粒全清 <code>44.4% ± 6.3%</code>（入仓 56.7%）</strong></td><td><code>22.50 ms</code> (BF16)</td></tr>
+          <tr><td><strong>界面离散跳变门控 (<code>discrete_jump_gate=True</code>)</strong></td><td><strong>弹窗跳变误差 <code>-28.4%</code></strong></td><td><strong>弹窗滚屏 4 步规划 <code>97.5% ± 3.5%</code>（旧 <code>0%</code>）</strong></td><td>120 局 <strong><code>0.0%</code> 广告陷阱误触</strong></td></tr>
+          <tr><td><strong>Triton 编译 + BF16 <code>CUDAGraph</code> 热启动规划</strong></td><td>全图融合零小算子开销</td><td>门闩解锁 <code>89.3% ± 10.0%</code></td><td><strong><code>2.90 ms</code> (345.3 Hz, 提速 24×, 违规 1.3%)</strong></td></tr>
         </tbody>
       </table>
     </details>
@@ -148,7 +149,7 @@ python examples/01_compare_when_to_use_jepa.py --quick</pre>
 
     <div class="cta">
       <div>
-        <strong data-zh>想直接看「干完了哪些代码」和「剩余 3 项社区待办」？</strong>
+        <strong data-zh>想直接看「干完了哪些代码」和「剩余 2 项单卡待办」？</strong>
         <strong data-en>Want to see [x] built modules and [ ] open community tasks &amp; target files?</strong>
       </div>
       <a class="btn" href="collaborator_board.html"><span data-zh>查看待办与维护看板 →</span><span data-en>Open Maintenance &amp; TODO Board →</span></a>

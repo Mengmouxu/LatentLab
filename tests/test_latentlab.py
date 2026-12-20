@@ -336,11 +336,11 @@ def test_latent_journey_package_alias() -> None:
     import latent_journey
 
     assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "1.0.0"
+    assert latent_journey.__version__ == "1.1.0"
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
-    assert len(latent_journey.list_baselines()) == 21
+    assert len(latent_journey.list_baselines()) == 22
     assert len(latent_journey.list_baselines("why_jepa")) >= 11
     assert len(latent_journey.list_baselines("what_jepa")) >= 7
     assert len(latent_journey.list_probes()) == 14
@@ -451,3 +451,19 @@ def test_v10_dual_stream_jepa_and_cudagraph_planner() -> None:
     )
     a_cg = cg_planner.plan(torch.randn(1, 64, 64), torch.randn(1, 64, 64), h0_gru=torch.randn(1, 64))
     assert a_cg.shape == (2,) and bool((a_cg.abs() <= 1.001).all())
+
+    # Discrete UI Jump-Gated H-JEPA forward/backward + 4-step CEM check
+    hj_jump = HazardAwareHJEPA(
+        HazardAwareHJEPAConfig(action_dim=4, latent_dim=64, ha_dim=16, n_layers=1, n_heads=4, discrete_jump_gate=True)
+    )
+    ab4 = torch.randn(3, 2, 4).clamp(-1, 1)
+    loss_j, _ = hj_jump.compute_loss(xb, ab4, rb, vb, xg, x_subgoal=xb[:, 2])
+    assert torch.isfinite(loss_j)
+    loss_j.backward()
+    hj_jump.eval()
+    judge4 = OpenJevConstraintJudge(latent_dim=64, desc_dim=7).eval()
+    a_jmp = hj_jump.plan_cem(
+        torch.randn(1, 64, 64), torch.randn(1, 64, 64), horizon=4, num_samples=12, num_elites=4, num_iters=2,
+        jev_judge=judge4, jev_rule={"type": "dismiss_modal_no_trap"},
+    )
+    assert a_jmp.shape == (4,) and bool((a_jmp.abs() <= 1.001).all())

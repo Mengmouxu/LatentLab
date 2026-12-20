@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "latent-journey"
-version = "1.0.0"
+version = "1.1.0"
 description = "Latent Journey: Charting how future action-conditioned JEPA should be built through fixed-budget, fair multi-paradigm probes across meaningful control and reasoning tasks."
 readme = "README.md"
 requires-python = ">=3.10"

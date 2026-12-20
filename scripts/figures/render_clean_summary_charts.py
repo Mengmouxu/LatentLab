@@ -174,15 +174,15 @@ def render_fig2_why_naive_jepa_fails() -> None:
 
 def render_fig3_is_world_model_thinking() -> None:
     apply_style(is_print=False)
-    fig, ax = plt.subplots(1, 1, figsize=(11.4, 5.2), dpi=190)
-    fig.subplots_adjust(left=0.315, right=0.965, top=0.77, bottom=0.14)
+    fig, ax = plt.subplots(1, 1, figsize=(11.4, 5.45), dpi=190)
+    fig.subplots_adjust(left=0.315, right=0.965, top=0.78, bottom=0.13)
 
-    fig.suptitle("3. Is the World Model Really Thinking? (3-Seed Placebo Test & Dual-Stream Upgrade)", fontsize=13.9, fontweight=700, x=0.04, y=0.955, ha="left")
+    fig.suptitle("3. Is the World Model Really Thinking? (3-Seed Placebo Test & 3 Solved Bottlenecks)", fontsize=13.8, fontweight=700, x=0.04, y=0.955, ha="left")
     fig.text(
         0.04,
-        0.890,
-        "Mean ± SD across 3 independent seeds: placebo dynamics score 0%, Dual-Stream lifts 8-particle sweep 5x, and BF16 CUDA-Graph runs at 2.90 ms (345 Hz)",
-        fontsize=9.2,
+        0.892,
+        "Mean ± SD across 3 independent seeds: placebo dynamics score 0%, Dual-Stream lifts 8-particle sweep 5x, Jump-Gate hits 97.5% on Popup GUI, CEM runs in 2.90 ms",
+        fontsize=9.0,
         color=C["gray_dark"],
     )
 
@@ -193,35 +193,38 @@ def render_fig3_is_world_model_thinking() -> None:
         "Pure Reactive Imitation (0-Step BC)\n(Trained on 25% noisy demos + 75% play)",
         "Real 5-Step JEPA Trajectory Planning\n(Same weights as above — +29 pts over BC!)",
         "2.90 ms (345 Hz) Compiled CUDA-Graph CEM\n(24x faster than Python loop; 98.7% hazard-safe)",
+        "4-Step Popup + Scroll GUI (Jump-Gated)\n(Lifts 4-step CEM 0% -> 97.5%, 0% adware traps)",
     ]
-    means = [8.9, 44.4, 0.0, 63.3, 92.2, 89.3]
-    stds = [1.6, 6.3, 0.0, 14.4, 5.7, 10.0]
-    colors = [C["gray"], C["plum"], C["red"], C["orange"], C["blue"], C["green"]]
+    means = [8.9, 44.4, 0.0, 63.3, 92.2, 89.3, 97.5]
+    stds = [1.6, 6.3, 0.0, 14.4, 5.7, 10.0, 3.5]
+    colors = [C["gray"], C["plum"], C["red"], C["orange"], C["blue"], C["green"], C["blue"]]
 
     y = np.arange(len(labels))
-    bars = ax.barh(y, means, height=0.55, xerr=stds, capsize=3.5, color=colors, zorder=3, error_kw={"lw": 1.0, "ecolor": C["ink2"]})
+    bars = ax.barh(y, means, height=0.56, xerr=stds, capsize=3.5, color=colors, zorder=3, error_kw={"lw": 1.0, "ecolor": C["ink2"]})
 
     for b, mv, sd, col in zip(bars, means, stds, colors):
         txt = f"{mv:.1f}% ± {sd:.1f}%" if sd > 0 else f"{mv:.0f}%"
         if abs(mv - 44.4) < 0.2:
-            txt += "  (vs 25.6% controlled 8x8 grid)"
+            txt += " (vs 25.6% single-stream)"
         elif abs(mv - 89.3) < 0.2:
             txt += " (2.90 ms, 24x)"
+        elif abs(mv - 97.5) < 0.2:
+            txt += " (-28% jump L1)"
         ax.text(
-            mv + sd + 1.6,
+            mv + sd + 1.5,
             b.get_y() + b.get_height() / 2,
             txt,
             va="center",
             ha="left",
-            fontsize=8.6,
+            fontsize=8.5,
             family="JetBrains Mono",
             color=col if col in (C["plum"], C["red"], C["blue"], C["green"]) else C["ink2"],
             fontweight=700 if col in (C["plum"], C["blue"], C["green"]) else 500,
         )
 
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=8.9)
-    ax.set_xlim(0, 146)
+    ax.set_yticklabels(labels, fontsize=8.8)
+    ax.set_xlim(0, 155)
     ax.set_xticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel("3-Seed Closed-Loop Success Rate (%)", fontsize=10.0)
     ax.grid(axis="y", visible=False)

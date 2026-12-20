@@ -11,32 +11,28 @@
 | :---: | :--- | :--- | :--- |
 | `[x]` | **3 个百行单文件最小示例**<br>*(① 何时该用 JEPA vs 传统控制；② 单文件训练双流 JEPA；③ `< 3 ms` 静态图规划提速)* | [`examples/`](../examples/README.md) | `python examples/01_compare_when_to_use_jepa.py --quick` |
 | `[x]` | **14 个轻量闭环测试环境**<br>*(推块、同色伪装干扰、8 颗粒清扫、二阶门闩、隔墙禁区、遮挡路口驾驶、弹窗滚屏 GUI、单/双箱推箱子、ARC 规则、3D 挖矿、2048/贪吃蛇/打砖块)* | [`latentlab/envs/`](../latentlab/envs/__init__.py) | `latent-journey --smoke-all` |
-| `[x]` | **统一算法注册表与命令行入口**<br>*(把 7 大类共 21 个对比算法和 14 个环境收进同一个 Python API)* | [`latent_journey/cli.py`](../latent_journey/cli.py)<br>[`unified_baselines.py`](../latentlab/models/unified_baselines.py) | `latent-journey --list --summary` |
+| `[x]` | **统一算法注册表与命令行入口**<br>*(把 7 大类共 22 个对比算法和 14 个环境收进同一个 Python API)* | [`latent_journey/cli.py`](../latent_journey/cli.py)<br>[`unified_baselines.py`](../latentlab/models/unified_baselines.py) | `latent-journey --list --summary` |
 | `[x]` | **传统控制 + 在线/离线强化学习 + 主流开源世界模型基线**<br>*(PD、MPPI、卡尔曼+MPC、网格 A*、PPO、DrQ-SAC、IQL、`LeWM`、`EB-JEPA`、冻结 `DINOv2`、流扩散、VQ-AR、`Qwen3.5-2B`)* | [`classical_and_rl.py`](../latentlab/models/classical_and_rl.py)<br>[`jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py) | `pytest -v tests/test_latentlab.py -k "v06 or v07"` |
 | `[x]` | **核心改进：抗干扰投影 + 分层子目标 + `0.13 ms` 安全护栏 + 坍塌检测器**<br>*(过滤不受控同色杂物、实时拦截突发禁区碰撞、自动识别假高秩坍塌)* | [`jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py) | `pytest -v tests/test_latentlab.py -k v07` |
 | `[x]` | **双流峰值接触 + `SE(2)` 关键点编码器（已解决原 Todo 1）**<br>*(合并 `8×8` 峰值保留接触网格与 `16×16` 二阶/三阶矩关键点：3-Seed 下消除旋转角盲区 `R²: -0.37 → +0.27`，并将 8 颗粒全清率从旧版 `8.9%` / 同数据单流 `25.6%` 提升至 **`44.4% ± 6.3%`**)* | [`foundational_laws.py`](../latentlab/models/foundational_laws.py)<br>[`02_train_dual_stream_jepa.py`](../examples/02_train_dual_stream_jepa.py) | `python examples/02_train_dual_stream_jepa.py --quick` |
-| `[x]` | **`2.90 ms (345 Hz)` 编译 + BF16 `CUDAGraph` 规划器（已解决原 Todo 2）**<br>*(Triton 单步全图融合 + 静态图重放 + 时序热启动：把 `96 采样 × 6 步 + 安全护栏` 从 `69.4 ms` 压到 **`2.90 ms/步`（提速 `24×`）**，二阶门闩 3-Seed 成功率 `89.3%`，突发障碍违规率 `1.3%`)* | [`jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)<br>[`03_sub3ms_cudagraph_planner.py`](../examples/03_sub3ms_cudagraph_planner.py) | `python examples/03_sub3ms_cudagraph_planner.py` |
-| `[x]` | **71 份原始评测 JSON 与 3 张单问题大图渲染脚本**<br>*(全部结论均可直接溯源到原始 JSON，`assets/` 总体积仅 `1.2 MB`)* | [`benchmarks/`](../benchmarks/)<br>[`render_clean_summary_charts.py`](../scripts/figures/render_clean_summary_charts.py) | `python scripts/figures/render_clean_summary_charts.py` |
+| `[x]` | **`2.90 ms (345 Hz)` 编译 + BF16 `CUDAGraph` 规划器**<br>*(Triton 单步全图融合 + 静态图重放 + 时序热启动：把 `96 采样 × 6 步 + 安全护栏` 从 `69.4 ms` 压到 **`2.90 ms/步`（提速 `24×`）**，二阶门闩 3-Seed 成功率 `89.3%`，突发障碍违规率 `1.3%`)* | [`jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)<br>[`03_sub3ms_cudagraph_planner.py`](../examples/03_sub3ms_cudagraph_planner.py) | `python examples/03_sub3ms_cudagraph_planner.py` |
+| `[x]` | **界面离散跳变门控预测器（已解决弹窗瞬间消失漂移）**<br>*(保残差跳变增量门控 `discrete_jump_gate=True` + 终局吸收态保留 + 锐化点击聚合：弹窗出现/消失跳变帧预测误差降低 **`28.4%`**，`ScrollModalGUIEnv` 4 步规划成功率从 **`0.0%` 提升至 `97.5% ± 3.5%`（`0.0%` 误点恶意广告，超越冻结 `DINOv2` `95.0%`）**)* | [`jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)<br>[`run_v11_jump_gated_gui_3seed.py`](../scripts/repro/run_v11_jump_gated_gui_3seed.py) | `pytest -v tests/test_latentlab.py -k v10` |
+| `[x]` | **72 份原始评测 JSON 与 3 张单问题大图渲染脚本**<br>*(全部结论均可直接溯源到原始 JSON，`assets/` 总体积仅 `1.2 MB`)* | [`benchmarks/`](../benchmarks/)<br>[`render_clean_summary_charts.py`](../scripts/figures/render_clean_summary_charts.py) | `python scripts/figures/render_clean_summary_charts.py` |
 
 ---
 
 ## 2. 接下来欢迎社区认领的待办（`[ ]` 剩余硬骨头）
 
-本地 `4× H200` 已跑通核心架构与 `< 3 ms` 编译闭环；下面按**单卡 15 分钟可做**和**多卡扩容**列出剩余清晰目标：
+本地 `4× H200` 已跑通双流编码器、界面跳变门控与 `< 3 ms` 编译闭环；下面按**单卡 15 分钟可做**和**多卡扩容**列出仅剩的清晰目标：
 
 ### A. 单卡算法待办（单张显卡 15 分钟一轮，绑死目标文件与验收线）
 
-- [ ] **Todo 1 · 界面离散跳变门控：解决点击关闭弹窗瞬间的多步想象漂移**
-  - **要解决的问题：** 在弹窗滚屏 GUI 环境里，单步反应控制能拿 `72.5%`，但连续高斯采样往后推演 4 步反而掉分——因为“点叉号弹窗瞬间消失”是离散画面跳变，不是平滑移动。
-  - **修改文件：** [`latentlab/models/jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)、[`latentlab/envs/scroll_modal_gui.py`](../latentlab/envs/scroll_modal_gui.py)
-  - **怎么算完成：** `ScrollModalGUIEnv` 上 4 步规划成功率从 `0%` 提升到 `> 80%`（超过单步反应策略且 `0%` 误点广告）。
-
-- [ ] **Todo 2 · 遮挡路口随机多模态预测 + 3D 身后空间记忆 + 堵路全局绕行**
+- [ ] **Todo 1 · 遮挡路口随机多模态预测 + 3D 身后空间记忆 + 堵路全局绕行**
   - **要解决的问题：** ① 确定性空间特征会把桥后看不见的来车均值抹平（纯空间规划仅 `16%`，目前靠时序记忆护栏救回）；② `MiniCraft3D` 转身后忘掉背后的矿石（`R² = -0.016`）；③ 唯一走廊被新障碍堵死时，安全护栏只能急刹保 `0%` 碰撞，不会像网格 `A*` 那样大绕路（仅 `4%` 绕过）。
   - **修改文件：** [`latentlab/models/jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)、[`latentlab/envs/tworoom.py`](../latentlab/envs/tworoom.py)、[`latentlab/envs/minicraft3d.py`](../latentlab/envs/minicraft3d.py)
   - **怎么算完成：** 纯空间多模态预测在遮挡路口成功率 `> 75%`；`MiniCraft3D` 身后矿石 `R² > +0.35`；隔墙突发堵路绕行成功率 `> 80%`（保持 `0%` 碰撞）。
 
-- [ ] **Todo 3 · 自然语言安全规则实时编译器 + 目标图像去干扰**
+- [ ] **Todo 2 · 自然语言安全规则实时编译器 + 目标图像去干扰**
   - **要解决的问题：** ① 目前 `0.13 ms` 安全护栏规则是用字典手写的（如 `avoid_circle`），需支持输入一句英文禁令（如 *"never click Accept Adware"*）自动编译成张量约束；② 当目标参考图 `x_goal` 本身也带有背景杂物（如 `Push-T` 同色干扰块被画进 `goal_rgb`）时，需自动剥离目标图里的无关背景。
   - **修改文件：** [`latentlab/models/jepa_ecosystem.py`](../latentlab/models/jepa_ecosystem.py)（`OpenJevConstraintJudge`）、[`latentlab/models/foundational_laws.py`](../latentlab/models/foundational_laws.py)
 
