@@ -1,72 +1,79 @@
 <div align="center">
-  <img src="assets/logo_nanolatent.png" alt="NanoLatent" width="460" />
+  <img src="assets/logo_latentbench.png" alt="LatentBench" width="470" />
 
-  <p><b>极简、高吞吐的并行 JEPA 潜空间动力学求解器 —— 面向大模型协同、闭环策略与强化学习</b></p>
+  <p><b>面向 JEPA 世界模型的全流程、四领域 × 五维指标开源评测基准与社区实验台</b></p>
 
   <p>
-    <a href="examples/00_fleet512_parallel_anchor.py"><b>512 世界并行示例</b></a> ·
-    <a href="demo/index.html"><b>技术博客 &amp; 交互 Demo</b></a> ·
-    <a href="docs/ROADMAP.md"><b>工程路线图 &amp; 待办</b></a> ·
-    <a href="docs/RESULTS.md"><b>实验结果 &amp; 附录</b></a> ·
+    <a href="examples/04_latentbench_leaderboard.py"><b>五维排行榜 &amp; 插件 API</b></a> ·
+    <a href="demo/index.html"><b>交互排行榜 &amp; 博客</b></a> ·
+    <a href="docs/ROADMAP.md"><b>12 项社区开放 Todo</b></a> ·
+    <a href="docs/RESULTS.md"><b>4 条基线实验手册</b></a> ·
     <a href="README.md"><b>English</b></a>
   </p>
 </div>
 
 ---
 
-## 为什么做 `NanoLatent`？（探究 JEPA 的真实定位）
+## 为什么做 `LatentBench`？
 
-像素扩散模型（Diffusion）本质上是**高开销渲染器**（每步需 10–20 次迭代去噪），大语言模型（LLM/VLM）擅长**慢速语义与规则推理**，而 **JEPA 最不可替代的生态位，是夹在两者之间的「高速并行动力学求解器（Parallel Dynamics Solver & Planner）」**：
+现有世界模型评测要么停留在**几十局少样本 Toy 小游戏**，要么只看单步预测误差/`eRank`（极易被假高秩坍塌欺骗）。`LatentBench` 构建了一套**防 Toy、大样本（每基线 `1,440` 局闭环评测 × 3 随机种子 + `384px` 真实数据集锚点 `LIBERO` / `ViZDoom` / `Mind2Web+AC`）**的全流程基准：
 
-1. **天然适配 LLM 协同（System 2 × System 1.5）**：`2B` 多模态大模型只需在任务开始时把自然语言指令与安全禁令**编译一次**为紧凑约束张量；随后数百个并行 JEPA 实例在毫秒级推演上万条未来物理分支、剔除危险轨迹。
-2. **比 Diffusion 更适合策略搜索与强化学习（RL）**：省去像素重建与多步 ODE 去噪后，单张 H200 即可在 **15.7 秒内完成 `512,000` 步带梯度的 `512` Actor 潜空间强化学习**（把零步策略从 `90.6%` 推至 **`100.0%`**，比 `1.03B DiT Diffusion` 快 **`86×`**）。
-3. **真正的瓶颈在两层工程基建**：裸跑极简开源 JEPA（如两项损失 `LeWM` + Python 循环）往往拿低分且吃不满显卡。`NanoLatent` 把跑通 JEPA 所需的**训练稳定栈**（防假高秩坍塌 `CollapseGuard`、策略可信域锚定、双流接触+关键点、界面跳变门控）与**批量并行推演核**（`BatchedFleetJEPAPlanner`：Triton 编译 + BF16 `CUDAGraph`）浓缩成了几百行干净可读的 PyTorch 代码。
-
----
-
-## 旗舰实验：`512` 世界并发实时调度（vs `1.03B Diffusion` & `2B VLM`）
-
-<p align="center">
-  <img src="assets/fig_1_when_to_use_jepa.png" alt="512-World Showdown" width="100%" />
-</p>
-
-<p align="center">
-  <img src="assets/fig_3_is_world_model_thinking.png" alt="LiveDispatch-512 Concurrent Worlds" width="100%" />
-</p>
-
-在 `LiveDispatch-512`（4 类物理与界面控制场景 × 128 个并发世界 = **512 个含自然语言突发安全禁令的实时任务**，锁死每场景 `18,000` 步离线数据，`4× H200` 实测）上：
-
-| 方案（同离线预算，零碰撞训练） | 512 世界平均成功率 | 突发禁区碰撞率 | 512 世界单步耗时 (`4× H200`) | 核心瓶颈 / 胜出原因 |
-| :--- | :---: | :---: | :---: | :--- |
-| **`Qwen3.5-2B` 端到端直控** *(2.2B VLM)* | `0.0%` | `100.0%` *(盲区)* | `4,351 ms` | 读得懂英文禁令，但文本 Token 算不出连续多步接触与盲区车速。 |
-| **裸跑极简 JEPA** *(`LeWM` + Python 循环)* | `9.4%` | `40.6%` *(弹窗陷阱)* | `1,884 ms` | 欧氏直线距离卡死多阶段锁扣/墙壁；Python 串行循环饿死 GPU。 |
-| **`1.03B DiT Diffusion` 多步 MPC** | `24.2%` | `12.5%` | `21,563 ms` *(21.6 秒)* | 每控制步需跑数十万次十亿参数去噪前向，并行算力墙慢 **`401×`**。 |
-| **`1.03B DiT Diffusion` 10 步策略** | `32.2%` | `13.3%` | `410 ms` | 开环动作块克隆无法在测试时根据新语言禁令做反事实绕行。 |
-| **`Qwen3.5-2B` + `512× NanoLatent`** | **`83.4%`** *(门闩/GUI `100%`)* | **`3.9%`** *(无规则时 `60.2%`)* | **`53.8 ms`** *(`0.105 ms`/世界)* | **LLM 一次编译规则 + 单次 `CUDAGraph` 并行推演 `98,304` 步（快 `401×`，峰值 `1.96M` 步/秒）。** |
+- **四大评测领域（4 Pillars）**：**`CUA`**（桌面/网页弹窗控制）· **`Robo`**（多阶段锁扣、伪装接触推块与多颗粒清扫）· **`Gaming`**（推箱子不可逆死锁、随机 2048 与 3D 视野记忆）· **`Grounding`**（少样本 ARC 规则归纳、同色干扰状态 `R²`、`SE(2)` 角度接地与自然语言安全约束编译）。
+- **五维统一指标（5 Metrics, `0–100`）**：**`Acc`**（准确率 `35%`）· **`Speed`**（实时与并行吞吐 `20%`）· **`Efficiency`**（样本效率与零碰撞安全 `20%`）· **`Robust`**（抗噪/伪装/跨物理泛化与安全合规 `25%`）· **`Overall`**（综合总分）。
+- **四条跨流派参考通过线（Pass Lines）**：以 **`2B VLM` (`Qwen3.5-2B`)**、**`1.03B DiT Diffusion`**、**`传统控制/MPC`**、**`无模型/离线像素 RL`** 的最高综合分（**`59.9 / 100`**）作为客观守门线。
 
 ---
 
-## 30 秒上手
+## 官方基线排行榜与 4 条初步实验结论（欢迎社区共建挑战）
+
+<p align="center">
+  <img src="assets/fig_1_when_to_use_jepa.png" alt="LatentBench Overall Score & 5-Metric Profile" width="100%" />
+</p>
+
+| 类别 / 基线（锁死每域 1.8 万步预算, 3 Seeds × 1,440 局） | `CUA` | `Robo` | `Game` | `Grnd` | `Acc` | `Spd` | `Eff` | `Rob` | **`OVERALL` (±SD)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **通过线 1 · `Pixel RL`** *(PPO-100k / DrQ-SAC / IQL)* | `26.2` | `24.5` | `38.4` | `8.0` | `24.3` | `85.5` | `11.6` | `25.2` | **`34.2`** *(±6.8)* |
+| **通过线 2 · `Qwen3.5-2B`** *(2.21B VLM + LoRA)* | `42.5` | `5.0` | `14.0` | `38.8` | `25.1` | `34.6` | `71.7` | `62.4` | **`45.6`** *(±1.8)* |
+| **通过线 3 · `1.03B DiT Diffusion`** *(Policy / MPC)* | `28.6` | `48.2` | `64.0` | `45.6` | `46.6` | `47.0` | `92.0` | `61.1` | **`59.4`** *(±3.4)* |
+| **通过线 4 · `Classical CV + MPC`** *(PD / MPPI / A\*)* | `35.0` | `68.5` | `44.0` | `18.7` | `41.5` | `83.9` | `85.6` | `45.9` | **`59.9`** *(±0.9, **最高通过线**)* |
+| **结论 1 · 基础搜参**：未调优 (`3e-4`) → **调优 Base JEPA (`8e-4 + SIGReg + EMA`)** | `100.0` | `64.6` | `21.2` | `62.8` | `62.1` | `80.2` | `100.0` | `86.7` | **`70.6 → 79.5`** *(±5.5)* |
+| **结论 2 · 类 LLM 三阶段**：`Pretrain` (`46.7`) → `+SFT` (`79.5`) → **无锚定 RL vs `+KL 锚定 RL`** | `100.0` | `49.6` | `22.1` | `64.9` | `59.1` | `80.2` | `100.0` | **`88.2`** | **`62.1 (±14.3) → 78.8 (±7.9)`** |
+| **结论 3 · 并行基建**：Python 循环 (`67.7`) → **`512×` 编译并行 JEPA + LLM 护栏** | **`100.0`** | `43.5` | **`26.2`** | **`64.9`** | `58.6` | **`99.0`** | **`100.0`** | `87.6` | **`82.2`** *(±8.8, **快 DiT 401×**)* |
+| **结论 4 · 可选 Trick 方差**：无 EMA (`30.8`) → 缺模块 (`72.9 ±11.3`) → **全模块 JEPA** | **`100.0`** | `43.5` | **`26.2`** | `62.7` | `58.1` | **`99.0`** | **`100.0`** | `86.7` | **`81.8`** *(±9.1)* |
+
+<p align="center">
+  <img src="assets/fig_2_why_naive_jepa_fails.png" alt="3-Stage JEPA Pipeline & 512-World Parallel Speed" width="100%" />
+</p>
+
+<p align="center">
+  <img src="assets/fig_3_is_world_model_thinking.png" alt="Optional Trick Stack & 3-Seed Variance" width="100%" />
+</p>
+
+### 四条初步结论速览（详见 [`docs/RESULTS.md`](docs/RESULTS.md)）
+1. **基础训练搜参不能省**：默认参数（`lr=3e-4, EMA=0.95`）或去 EMA 极简损失（`Overall 30.8`）极易欠拟合或假高秩坍塌；`lr=8e-4, 10% warmup, EMA=0.992, SIGReg(0.10) + CollapseGuard` 直接将四域均分从 `46.3%` 拉升至 `62.1%`（`Overall 79.5`）。
+2. **类 LLM `Pretrain → SFT → RL` 成立，但 Stage-3 必须加可信域锚定**：纯无标签预训练（`Overall 46.7`）过不了通过线；`SFT` 接地后跃升至 `79.5`；不加 KL/L2 约束的潜空间 RL 会钻模型误差漏洞刷分（掉至 `62.1`，跨种子方差暴增至 `±14.3%`），加锚定后取得最高抗噪鲁棒分（`Robust 88.2`，速度比 `1.03B DiT` 快 `86×`），同时也诚实暴露了精细接触操作下潜空间标量奖励的瓶颈（引出社区 `TODO-B2: Latent-GRPO/DPO`）。
+3. **并行推理基建决定上限**：Triton + BF16 `CUDAGraph` 批量并行规划器（`BatchedFleetJEPAPlanner`）在 `4× H200` 上同时推进 **512 个并发世界仅需 `53.8 ms/步`**（比 `1.03B DiT MPC` 快 **`401×`**，比 `Qwen3.5-2B` 快 **`81×`**），将 `Speed` 推至 `99.0`、总分推至 **`82.2`**。
+4. **模块化 Trick 显著降方差，但多步推演方差仍是开放富矿**：界面跳变门控（`Jump-Gate`）、双流 `SE(2)` 关键点、抗杂物 `HA-CALI` 与状态置换表（`LTT`）把总分从 `72.9 (±11.3)` 提升至 `81.8 (±9.1)`；如何把多步规划跨种子方差进一步压到零步 SFT 水平（`±5.5%` 以下）欢迎社区认领挑战！
+
+---
+
+## 30 秒上手 & 10 行代码贡献新任务/新 Trick
 
 ```bash
 git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab && pip install -e ".[dev]"
 
-# 5 秒跑通并行 JEPA 动力学求解器 + 潜空间强化学习最小示例（去掉 --quick 跑完整 512 世界）
-python examples/00_fleet512_parallel_anchor.py --quick
+# 打印官方四域 × 五维排行榜与通过线，并演示注册新社区任务/新 JEPA 求解器
+python examples/04_latentbench_leaderboard.py
 
-# 查看全部 24 个对比基线与 14 个环境套件（含 2048 / ARC / Sokoban 等基础探针附录）
-nanolatent --list --summary
+# 5 秒跑通 512 世界并行 JEPA 求解器与潜空间强化学习冒烟示例
+python examples/00_fleet512_parallel_anchor.py --quick
 ```
 
----
-
-## 仓库极简导览
-
-- **[`nanolatent/`](nanolatent/__init__.py) & [`latentlab/models/fleet_parallel.py`](latentlab/models/fleet_parallel.py)** — 核心并行求解器 `BatchedFleetJEPAPlanner`、`1.03B DiT` 流扩散基线与 `512` Actor 潜空间强化学习。
-- **[`examples/`](examples/README.md)** — **4 个百行单文件可运行脚本**（`00` 旗舰 512 世界并行求解、`01` 传统控制 vs JEPA、`02` 双流关键点编码、`03` 单世界 `2.90 ms` 静态图规划）。
-- **[`docs/RESULTS.md`](docs/RESULTS.md)** — 完整工程训练配方图（为什么裸跑 JEPA 失败、如何稳定训练与加速）+ 可折叠细分表与小游戏探针附录（溯源至 `benchmarks/` 下全部 **73 份原始 JSON**）。
-- **[`docs/ROADMAP.md`](docs/ROADMAP.md)** — 一眼看清 `[x]` 已落地模块与 `[ ]` 剩余社区认领待办（附修改文件与验收标准）。
+想加入共建？请直接查看 **[`docs/ROADMAP.md`（12 项开放社区 Todo 与接入指南）](docs/ROADMAP.md)**：
+- **Track A（扩充真实场景）**：`BrowserGym/OSWorld` 网页闭环、`ManiSkill3` 三维接触、`Crafter/MineRL` 长程记忆、200+ 自然语言安全禁令集；
+- **Track B（三阶段训练）**：`>95%` 纯视频预训练可控性相变、潜空间 `Latent-GRPO/DPO`、在线交互回流校准；
+- **Track C & D（并行系统与低方差架构）**：纯 GPU 物理环境 `>100 Hz` 直连、双频异步 `5Hz VLM × 345Hz JEPA`、预训练 `V-JEPA 2 / DINOv2 + HA-CALI LoRA`。
 
 ## License
 

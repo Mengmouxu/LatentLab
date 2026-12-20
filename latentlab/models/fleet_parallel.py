@@ -277,7 +277,12 @@ class BatchedFleetJEPAPlanner:
             p0, pg, p_target, pol_a0, pol_seq, mean0 = self._pre_fn(
                 z0, zg, self.static_prev_mean, self.static_has_prev
             )
-            init_std = 0.28 if self.model.cfg.discrete_jump_gate else 0.42
+            if self.model.cfg.discrete_jump_gate:
+                init_std = 0.28
+            elif self.jev_judge is None:
+                init_std = 0.16
+            else:
+                init_std = 0.36
             acts = torch.clamp(mean0.unsqueeze(1) + init_std * self.static_noise, -1.0, 1.0)
             # Inject deterministic warm-start & greedy policy proposals in slots 0 and 1 for every world
             acts = torch.cat([mean0.unsqueeze(1), pol_seq.unsqueeze(1), acts[:, 2:, :, :]], dim=1)

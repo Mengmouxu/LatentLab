@@ -336,7 +336,7 @@ def test_latent_journey_package_alias() -> None:
     import latent_journey
 
     assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "1.2.0"
+    assert latent_journey.__version__ == "1.3.0"
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
@@ -508,3 +508,23 @@ def test_v12_nanolatent_fleet_and_dit_diffusion() -> None:
     assert tiny_dit.sample_policy_actions(xc, xg, denoise_steps=2).shape == (2, 3, 2)
     xn, vn = tiny_dit.sample_next_frame(xc, xg, ach[:, 0], denoise_steps=2)
     assert xn.shape == (2, 3, 64, 64) and vn.shape == (2,)
+
+
+def test_v13_latentbench_scoreboard_and_registry() -> None:
+    import latentbench
+
+    assert latentbench.__project_name__ == "LatentBench"
+    assert latentbench.__version__ == "1.3.0"
+    board = latentbench.load_official_leaderboard()
+    assert len(board) >= 4
+    pass_lines = [e for e in board if e.category == "pass_line"]
+    assert len(pass_lines) == 4
+    for e in board:
+        s = e.to_summary_dict()
+        assert 0.0 <= float(s["overall"]) <= 100.0
+        assert set(latentbench.PILLAR_NAMES) == {"cua", "robo", "gaming", "grounding"}
+
+    latentbench.register_benchmark_task("unit_test_task", "cua", lambda seed=0: seed)
+    latentbench.register_jepa_solver("unit_test_solver", lambda: None)
+    assert "cua/unit_test_task" in latentbench.CUSTOM_TASK_REGISTRY
+    assert "unit_test_solver" in latentbench.CUSTOM_SOLVER_REGISTRY

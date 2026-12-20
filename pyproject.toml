@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "latent-journey"
-version = "1.2.0"
-description = "Latent Journey: Charting how future action-conditioned JEPA should be built through fixed-budget, fair multi-paradigm probes across meaningful control and reasoning tasks."
+name = "latentbench"
+version = "1.3.0"
+description = "LatentBench: Full-pipeline multi-domain (CUA, Robo, Gaming, Grounding) and multi-metric (Acc, Speed, Efficiency, Robustness, Overall) open benchmark for JEPA world models."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
@@ -24,6 +24,7 @@ foundation = ["transformers>=4.48.0", "peft>=0.13.0"]
 figures = ["matplotlib>=3.8.0"]
 
 [project.scripts]
+latentbench = "latentbench.cli:main"
 nanolatent = "nanolatent.cli:main"
 latent-journey = "latent_journey.cli:main"
 
@@ -32,7 +33,7 @@ Repository = "https://github.com/WayneJin0918/LatentLab"
 Issues = "https://github.com/WayneJin0918/LatentLab/issues"
 
 [tool.setuptools.packages.find]
-include = ["nanolatent*", "latent_journey*", "latentlab*"]
+include = ["latentbench*", "nanolatent*", "latent_journey*", "latentlab*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -1,13 +1,13 @@
-# AGENTS.md — Coding Agent Onboarding for NanoLatent (`v1.2.0`)
+# AGENTS.md — Coding Agent Onboarding for LatentBench (`v1.3.0`)
 
 > Read this file first, then read:
-> 1. [`examples/README.md`](examples/README.md) (4 ~100-line single-file runnable scripts, starting with `00_fleet512_parallel_anchor.py`)
-> 2. [`docs/ROADMAP.md`](docs/ROADMAP.md) (`[x]` built modules -> `.py` files, `[ ]` concrete next tasks, and fair comparison rules)
-> 3. [`docs/RESULTS.md`](docs/RESULTS.md) (3 minimal-text summary charts + collapsible `<details>` tables & arcade appendix)
-> 4. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (73-experiment raw JSON reproducibility ledger).
+> 1. [`examples/README.md`](examples/README.md) (5 ~100-line single-file runnable scripts, starting with `04_latentbench_leaderboard.py` & `00_fleet512_parallel_anchor.py`)
+> 2. [`docs/ROADMAP.md`](docs/ROADMAP.md) (`[x]` verified baselines & pass lines, `[ ]` 12 open community TODOs, and anti-toy evaluation rules)
+> 3. [`docs/RESULTS.md`](docs/RESULTS.md) (4-Pillar x 5-Metric leaderboard, 4 preliminary baseline tracks, and 3 minimal-text charts)
+> 4. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (74-experiment raw JSON reproducibility ledger).
 
 ## 1. Repository Identity (Locked)
-- **Project Name:** **NanoLatent** (`v1.2.0`, Apache-2.0; Python packages `nanolatent`, `latent_journey`, and `latentlab`).
+- **Project Name:** **LatentBench** (`v1.3.0`, Apache-2.0; Python packages `latentbench`, `nanolatent`, `latent_journey`, and `latentlab`).
 - **Full Title:** *Latent Journey: Charting How Future Action-Conditioned JEPA Should Be Built — Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*.
 - **Single Primary Mission (Not SOTA-Chasing):** *Evaluate action-conditioned JEPA under locked data, compute, seed, and latency settings across 14 meaningful diagnostic worlds against Classical Control, RL, Diffusion/AR, VLMs, and open-source JEPA/Open-Jev variants — treating clean failure modes as first-class signals for how next-gen JEPA must be built.*
 
@@ -29,9 +29,10 @@
 
 ## 3. Verified Local Checks & Commands
 ```bash
-# Mandatory before every commit (CPU-fast, <9s)
-ruff check nanolatent/ latent_journey/ latentlab/ examples/ tests/ scripts/
+# Mandatory before every commit (CPU-fast, <10s)
+ruff check latentbench/ nanolatent/ latent_journey/ latentlab/ examples/ tests/ scripts/
 pytest -v tests/
+python examples/04_latentbench_leaderboard.py
 
 # Quick 5-second single-file runnable examples
 python examples/00_fleet512_parallel_anchor.py --quick

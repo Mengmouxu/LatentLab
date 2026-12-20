@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NanoLatent — 工程路线图与待办看板 (v1.2)</title>
+  <title>LatentBench — 社区共建路线图与 12 项开放 Todo (v1.3)</title>
   <style>
     @font-face { font-family: "Hanken Grotesk"; src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
     @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
@@ -11,9 +11,10 @@
       --paper: #FFFFFF; --paper-2: #F8F9FA; --ink: #17212F; --ink-2: #3C4043;
       --rule-2: #E8EAED; --accent: #1A73E8; --tint: #E8F0FE; --tint-ink: #0B57D0;
       --sage: #E6F4EA; --sage-ink: #137333; --amber: #FEF7E0; --amber-ink: #B06000;
+      --plum: #F3E8FD; --plum-ink: #6E56CF;
       --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-      --max: 880px;
+      --max: 920px;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font-sans); background: var(--paper); color: var(--ink); font-size: 15.5px; line-height: 1.62; }
@@ -26,52 +27,98 @@
     .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; }
     .wrap { max-width: var(--max); margin: 0 auto; padding: 34px 24px 72px; }
     h1 { font-size: 28px; margin: 0 0 8px; }
-    h2 { font-size: 20px; margin: 32px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule-2); }
-    .item { border: 1px solid var(--rule-2); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: var(--paper); }
-    .item.done { background: var(--paper-2); }
-    .badge { font-family: var(--font-mono); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+    h2 { font-size: 19.5px; margin: 30px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule-2); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 12px; }
+    .item { border: 1px solid var(--rule-2); border-radius: 8px; padding: 13px 15px; background: var(--paper); }
+    .item.done { background: var(--paper-2); margin-bottom: 10px; }
+    .badge { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-right: 7px; }
     .b-done { background: var(--sage); color: var(--sage-ink); }
     .b-todo { background: var(--tint); color: var(--tint-ink); }
+    .b-rl { background: var(--plum); color: var(--plum-ink); }
     .b-scale { background: var(--amber); color: var(--amber-ink); }
-    .meta { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; }
+    .meta { font-size: 13.3px; color: var(--ink-2); margin-top: 6px; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="index.html"><img src="../assets/icon_nanolatent.png" alt="icon" /> ← NanoLatent 首页</a>
+      <a class="brand" href="index.html"><img src="../assets/icon_latentbench.png" alt="icon" /> ← LatentBench 主页与排行榜</a>
       <nav class="nav">
-        <a href="../examples/README.md">examples/</a>
+        <a href="../examples/04_latentbench_leaderboard.py">插件示例</a>
         <a href="../docs/ROADMAP.md">ROADMAP.md</a>
         <a href="../docs/RESULTS.md">RESULTS.md</a>
-        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md">73 份 JSON 账本</a>
+        <a href="../docs/deep_dives/EXPERIMENT_LEDGER.md">74 份 JSON 账本</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <h1>NanoLatent：干了什么 &amp; 接下来干什么</h1>
-    <p style="color:var(--ink-2);">极简工程维护清单：每一条直接对应代码文件与可量化验收指标（14/14 测试通过）。</p>
+    <h1>LatentBench 社区共建看板：4 条已证基线 &amp; 12 项开放 Todo</h1>
+    <p style="color:var(--ink-2);">我们已将四条参考通过线（<code>2B VLM</code>、<code>1.03B DiT</code>、<code>传统 MPC</code>、<code>像素 RL</code>）与四条 JEPA 初步基线在大样本 3-Seed 下全部跑通；欢迎认领下方开放问题共同探索 JEPA 真实边界。</p>
 
-    <h2>一、已经写好落地的核心模块</h2>
-    <div class="item done"><span class="badge b-done">[x] 旗舰落地</span><strong>512+ 世界并行 JEPA 求解器 &amp; 潜空间 RL</strong> — <code>BatchedFleetJEPAPlanner</code>, <code>train_fleet_imagined_rl</code>（<code>4× H200</code> 上 512 并发世界 <strong><code>53.8 ms/步</code></strong>、成功率 <strong><code>83.4%</code></strong>，比 <code>1.03B DiT MPC</code> 快 <strong><code>401×</code></strong>；512k 步潜空间强化学习仅 <strong><code>15.7 秒</code>，快 <code>86×</code></strong>）</div>
-    <div class="item done"><span class="badge b-done">[x] 已完成</span><strong>4 个百行单文件最小示例 + 24 个对比基线（含 1.03B DiT &amp; Qwen3.5-2B）</strong> — <code>examples/00..03_*.py</code>, <code>nanolatent/</code></div>
-    <div class="item done"><span class="badge b-done">[x] 已攻克</span><strong>稳定训练四件套</strong> — <code>CollapseGuard</code> 防假高秩坍塌 + 策略可信域锚定（门闩 <code>100%</code>）+ 双流峰值接触/关键点（8 颗粒清扫 <code>44.4% ± 6.3%</code>）+ 界面离散跳变门控（弹窗 GUI <code>97.5%–100%</code>）</div>
+    <h2>一、已落地的评测底座与 4 条初步结论基线（15/15 测试通过）</h2>
+    <div class="item done"><span class="badge b-done">[x] 评测底座</span><strong>四域（CUA / Robo / Gaming / Grounding）× 五维（Acc / Speed / Eff / Robust / Overall）评分器与 4 条通过线</strong> — <code>latentbench/scoreboard.py</code>, <code>examples/04_latentbench_leaderboard.py</code></div>
+    <div class="item done"><span class="badge b-done">[x] 基线 1–4</span><strong>① 基础搜参防假高秩坍塌 · ② 类 LLM 三阶段（Pretrain → SFT → KL-Anchored RL）· ③ 512 世界并行 CUDAGraph 基建 · ④ 可选 Trick 跨种子方差矩阵</strong> — 每方法 3 Seeds × 1,440 局大样本闭环验证</div>
 
-    <h2>二、欢迎社区认领的单卡工程待办</h2>
-    <div class="item">
-      <div><span class="badge b-todo">[ ] Todo 1</span><strong>纯 GPU 张量物理环境（Vectorized GPU Physics）直连 <code>BatchedFleetJEPAPlanner</code></strong></div>
-      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/fleet_parallel.py</code>, <code>latentlab/envs/</code> · <strong>验收目标：</strong>消除 Python 环境步进拷贝，512 世界端到端闭环突破 &gt;50 Hz · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+1:+Pure+GPU+Vectorized+Environments+for+BatchedFleetJEPAPlanner" target="_blank">认领 Issue →</a></div>
+    <h2>二、Track A · 扩充防 Toy 真实场景评测集（<code>register_benchmark_task</code>）</h2>
+    <div class="grid2">
+      <div class="item">
+        <div><span class="badge b-todo">[ ] TODO-A1 · CUA</span><strong>接入 BrowserGym / OSWorld 真实多标签网页闭环</strong></div>
+        <div class="meta">评测离散跳变门控 JEPA 在真实 DOM + 像素混合界面上的多步规划收益 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-A1:+BrowserGym+and+OSWorld+CUA+Connector" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-todo">[ ] TODO-A2 · Robo</span><strong>接入 GPU 并行 ManiSkill3 / MuJoCo Warp 三维接触操作</strong></div>
+        <div class="meta">将双流 <code>SE(2)</code> 关键点扩展到 <code>SE(3)</code> 6-DoF 机械臂装配与多物体推扫 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-A2:+ManiSkill3+SE3+Robotic+Manipulation+Connector" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-todo">[ ] TODO-A3 · Gaming</span><strong>接入 Crafter / MineRL 千步长程科技树与多智能体 POMDP</strong></div>
+        <div class="meta">评测 &gt;500 步跨时间尺度分层子目标与三维外部空间记忆 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-A3:+Long-Horizon+Crafter+and+MineRL+Gaming+Track" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-todo">[ ] TODO-A4 · Grounding</span><strong>200+ 组合自然语言安全禁令集 + 反事实物理 VoE 套件</strong></div>
+        <div class="meta">测试 <code>2B LLM → 0.13 ms 潜空间张量护栏</code> 在复杂时空逻辑下的零样本泛化率 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-A4:+Compositional+Language+Safety+and+IntPhys+VoE+Suite" target="_blank">认领 Issue →</a></div>
+      </div>
     </div>
 
-    <div class="item">
-      <div><span class="badge b-todo">[ ] Todo 2</span><strong>遮挡路口 K=3 多假设风险推演 + 堵路粗粒度潜空间航点绕行</strong></div>
-      <div class="meta"><strong>修改文件：</strong><code>latentlab/models/fleet_parallel.py</code>, <code>jepa_ecosystem.py</code> · <strong>验收目标：</strong><code>LiveDispatch-512</code> 平均成功率从 <code>83.4%</code> 提升至 &gt;92% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=Todo+2:+Multi-Hypothesis+Fleet+Rollout+and+Topological+Waypoints" target="_blank">认领 Issue →</a></div>
+    <h2>三、Track B · 类 LLM 三阶段训练探索（<code>Pretrain → SFT → RL</code>）</h2>
+    <div class="grid2">
+      <div class="item">
+        <div><span class="badge b-rl">[ ] TODO-B1</span><strong>&gt;95% 无动作纯视频预训练的动作可控性相变边界</strong></div>
+        <div class="meta">探究动作标签最低降到多少比例时 <code>do(a)</code> 因果干预敏感度发生坍塌 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-B1:+95pct+Unlabeled+Video+Pretraining+Scaling+Law" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-rl">[ ] TODO-B2</span><strong>潜空间 Latent-GRPO / DPO 轨迹偏好对齐</strong></div>
+        <div class="meta">用成组想象轨迹相对排序 + 自适应 KL 退火替代标量奖励头，进一步压低 Stage-3 方差 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-B2:+Latent-GRPO+and+DPO+Trajectory+Alignment" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-rl">[ ] TODO-B3</span><strong>Stage-3 在线交互回流修补世界模型分布外幻觉</strong></div>
+        <div class="meta">研究最小在线采集预算下的迭代式世界模型校准（Iterative Calibration） · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-B3:+Iterative+Online+World-Model+Calibration" target="_blank">认领 Issue →</a></div>
+      </div>
     </div>
 
-    <h2>三、多卡生态扩展（2–16 张卡）</h2>
-    <div class="item"><span class="badge b-scale">[ ] Scale 1</span><strong>预训练 <code>V-JEPA 2</code> / <code>DINOv2</code> 顶层 LoRA + <code>BatchedFleetJEPAPlanner</code> 并行微调</strong></div>
-    <div class="item"><span class="badge b-scale">[ ] Scale 2</span><strong>对接 <code>ManiSkill3</code>（GPU 并行三维机械臂）与 <code>BrowserGym</code> 真实网页集群评测</strong></div>
+    <h2>四、Track C &amp; D · 并行系统基建与低方差 Trick 探索</h2>
+    <div class="grid2">
+      <div class="item">
+        <div><span class="badge b-scale">[ ] TODO-C1</span><strong>纯 GPU 张量物理环境直连 <code>BatchedFleetJEPAPlanner</code> (&gt;100 Hz)</strong></div>
+        <div class="meta">消除 Python 环境步进拷贝，实现 512 世界观测→规划→步进全驻留显存 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-C1:+Pure+GPU+Tensorized+Physics+for+512-World+Fleet" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-scale">[ ] TODO-C2</span><strong>固定显存 CUDAGraph 连续投机树搜索（LTT + MPPI 融合）</strong></div>
+        <div class="meta">在连续控制中引入潜空间置换去重与非凸死锁剪枝 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-C2:+Speculative+CUDAGraph+Latent+Tree+Search" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-scale">[ ] TODO-C3</span><strong>双频异步运行时：5 Hz VLM 调度器 × 345 Hz JEPA 控制器</strong></div>
+        <div class="meta">后台大模型非阻塞刷新子目标与安全张量，前台 JEPA 零卡顿闭环控制 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-C3:+Dual-Frequency+Async+VLM+x+345Hz+JEPA+Runtime" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-todo">[ ] TODO-D1</span><strong>多假设潜空间流预测头（Latent Flow / WTA）消除遮挡模糊</strong></div>
+        <div class="meta">解决桥下盲区快慢车均值化，将盲区通行率推至 &gt;90% ± 2% · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-D1:+Multi-Hypothesis+Latent+Flow+Predictor" target="_blank">认领 Issue →</a></div>
+      </div>
+      <div class="item">
+        <div><span class="badge b-todo">[ ] TODO-D2</span><strong>预训练 V-JEPA 2 / DINOv2 + 轻量因果投影（LoRA + HA-CALI）</strong></div>
+        <div class="meta">兼顾预训练基座 95% UI 语义能力并消除 73% 同色杂物方差劫持 · <a href="https://github.com/WayneJin0918/LatentLab/issues/new?title=TODO-D2:+Pretrained+Backbone+LoRA+with+HA-CALI+Adapter" target="_blank">认领 Issue →</a></div>
+      </div>
+    </div>
   </main>
 </body>
 </html>
