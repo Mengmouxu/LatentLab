@@ -336,11 +336,11 @@ def test_latent_journey_package_alias() -> None:
     import latent_journey
 
     assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "1.1.0"
+    assert latent_journey.__version__ == "1.2.0"
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
-    assert len(latent_journey.list_baselines()) == 22
+    assert len(latent_journey.list_baselines()) == 24
     assert len(latent_journey.list_baselines("why_jepa")) >= 11
     assert len(latent_journey.list_baselines("what_jepa")) >= 7
     assert len(latent_journey.list_probes()) == 14
@@ -467,3 +467,44 @@ def test_v10_dual_stream_jepa_and_cudagraph_planner() -> None:
         jev_judge=judge4, jev_rule={"type": "dismiss_modal_no_trap"},
     )
     assert a_jmp.shape == (4,) and bool((a_jmp.abs() <= 1.001).all())
+
+
+def test_v12_nanolatent_fleet_and_dit_diffusion() -> None:
+    import nanolatent
+
+    assert nanolatent.__project_name__ == "NanoLatent"
+    hj = nanolatent.HazardAwareHJEPA(
+        nanolatent.HazardAwareHJEPAConfig(action_dim=2, latent_dim=32, ha_dim=8, n_layers=1, n_heads=4)
+    ).eval()
+    judge = nanolatent.OpenJevConstraintJudge(latent_dim=32, desc_dim=6).eval()
+
+    for rtype in ("avoid_circle_detour", "unlatch_before_pull", "yield_blind_spot"):
+        fleet = nanolatent.BatchedFleetJEPAPlanner(
+            hj, num_worlds=6, horizon=3, num_samples=8, num_elites=3,
+            jev_judge=judge, jev_rule_type=rtype, compile_kernels=False, capture_cudagraph=False,
+        )
+        z0 = torch.randn(6, 64, 32)
+        zg = torch.randn(6, 64, 32)
+        haz = torch.tensor([[0.5, 0.4, 0.08, 1.0]] * 6)
+        acts = fleet.plan_fleet(z0, zg, haz)
+        assert acts.shape == (6, 2) and bool((acts.abs() <= 1.001).all())
+        fleet.reset_worlds(torch.tensor([True, False, False, True, False, False]))
+
+    actor, stats = nanolatent.train_fleet_imagined_rl(
+        hj, torch.randn(16, 64, 32), torch.randn(16, 64, 32), num_actors=8, horizon=3, updates=3
+    )
+    assert stats["total_imagined_transitions"] == 72 and actor is not None
+
+    tiny_dit = nanolatent.DiT1BDiffusionModel(
+        nanolatent.DiT1BDiffusionConfig(action_dim=2, horizon=3, hidden_size=64, n_layers=2, n_heads=4)
+    )
+    xc = torch.rand(2, 3, 64, 64)
+    xg = torch.rand(2, 3, 64, 64)
+    ach = torch.randn(2, 3, 2).clamp(-1, 1)
+    loss_d, _ = tiny_dit.compute_joint_flow_loss(xc, ach, xc, xg, torch.randn(2))
+    assert torch.isfinite(loss_d)
+    loss_d.backward()
+    tiny_dit.eval()
+    assert tiny_dit.sample_policy_actions(xc, xg, denoise_steps=2).shape == (2, 3, 2)
+    xn, vn = tiny_dit.sample_next_frame(xc, xg, ach[:, 0], denoise_steps=2)
+    assert xn.shape == (2, 3, 64, 64) and vn.shape == (2,)

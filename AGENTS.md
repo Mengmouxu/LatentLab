@@ -1,13 +1,13 @@
-# AGENTS.md — Coding Agent Onboarding for Latent Journey (`v1.1.0`)
+# AGENTS.md — Coding Agent Onboarding for NanoLatent (`v1.2.0`)
 
 > Read this file first, then read:
-> 1. [`examples/README.md`](examples/README.md) (3 ~100-line single-file runnable scripts)
-> 2. [`docs/ROADMAP.md`](docs/ROADMAP.md) (`[x]` built modules -> `.py` files, `[ ]` concrete next tasks, and the 4 fair comparison rules)
-> 3. [`docs/RESULTS.md`](docs/RESULTS.md) (3 single-question summary charts, 5-row comparison table, and collapsible `<details>` ablations)
-> 4. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (72-experiment raw JSON reproducibility ledger).
+> 1. [`examples/README.md`](examples/README.md) (4 ~100-line single-file runnable scripts, starting with `00_fleet512_parallel_anchor.py`)
+> 2. [`docs/ROADMAP.md`](docs/ROADMAP.md) (`[x]` built modules -> `.py` files, `[ ]` concrete next tasks, and fair comparison rules)
+> 3. [`docs/RESULTS.md`](docs/RESULTS.md) (3 minimal-text summary charts + collapsible `<details>` tables & arcade appendix)
+> 4. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (73-experiment raw JSON reproducibility ledger).
 
 ## 1. Repository Identity (Locked)
-- **Project Name:** **Latent Journey** (`v1.1.0`, Apache-2.0; Python packages `latent_journey` and backward-compatible `latentlab`).
+- **Project Name:** **NanoLatent** (`v1.2.0`, Apache-2.0; Python packages `nanolatent`, `latent_journey`, and `latentlab`).
 - **Full Title:** *Latent Journey: Charting How Future Action-Conditioned JEPA Should Be Built — Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*.
 - **Single Primary Mission (Not SOTA-Chasing):** *Evaluate action-conditioned JEPA under locked data, compute, seed, and latency settings across 14 meaningful diagnostic worlds against Classical Control, RL, Diffusion/AR, VLMs, and open-source JEPA/Open-Jev variants — treating clean failure modes as first-class signals for how next-gen JEPA must be built.*
 
@@ -25,15 +25,16 @@
    - Distractor + POMDP hazard control: **`HA-CALI` (joint `IDM + Hazard V/R` subspace) + `GRU-Unrolled CEM`** (never IDM-only `CALI` when exogenous uncontrollable traffic/hazards determine survival!).
    - Multi-particle contact + `SE(2)` pose: **`DualStreamSpatialKeypointJEPA`** (`8×8` peak-contact + `16×16` `SE(2)` keypoints, `latentlab/models/foundational_laws.py`).
    - Discrete UI modal jumps: **`HazardAwareHJEPA(..., discrete_jump_gate=True)`** + hybrid click-preserving CEM (`97.5% ± 3.5%` 4-step popup GUI SR, `-28.4%` jump `L1`).
-   - Sub-3ms compiled planning + runtime safety shield: **`CUDAGraphSpatialCEMPlanner`** (`2.90 ms / 345.3 Hz`, `24×` speedup) + **`OpenJevConstraintJudge`** (`0.13 ms` per `576` imagined states).
+   - Sub-3ms single-world & 512-world fleet planning: **`CUDAGraphSpatialCEMPlanner`** (`2.90 ms / 345.3 Hz`) & **`BatchedFleetJEPAPlanner`** (`53.8 ms` across 512 worlds on `4× H200`, `1.96M` steps/s peak, `401×` faster than `1.033B DiT` MPC) + **`OpenJevConstraintJudge`**.
 
 ## 3. Verified Local Checks & Commands
 ```bash
-# Mandatory before every commit (CPU-fast, <6s)
-ruff check latent_journey/ latentlab/ examples/ tests/ scripts/
+# Mandatory before every commit (CPU-fast, <9s)
+ruff check nanolatent/ latent_journey/ latentlab/ examples/ tests/ scripts/
 pytest -v tests/
 
 # Quick 5-second single-file runnable examples
+python examples/00_fleet512_parallel_anchor.py --quick
 python examples/01_compare_when_to_use_jepa.py --quick
 python examples/02_train_dual_stream_jepa.py --quick
 python examples/03_sub3ms_cudagraph_planner.py --quick

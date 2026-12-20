@@ -1,66 +1,73 @@
 <div align="center">
+  <img src="assets/logo_nanolatent.png" alt="NanoLatent" width="460" />
 
-# Latent Journey
+  <p><b>极简、高吞吐的并行 JEPA 潜空间动力学求解器 —— 面向大模型协同、闭环策略与强化学习</b></p>
 
-**不刷 SOTA 榜单：锁死同样的数据预算与评测种子，在 14 个控制与推理环境里公平对比潜空间世界模型（JEPA）、传统控制、强化学习与视觉大模型。**
-
-[![Tests](https://img.shields.io/badge/Tests-ruff_0_%7C_pytest_13%2F13-137333.svg)](docs/ci-template.yml)
-[![Version](https://img.shields.io/badge/Version-v1.0.0-1A73E8.svg)](pyproject.toml)
-[![Assets](https://img.shields.io/badge/Assets-1.2_MB-188038.svg)](assets/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-
-**[English](README.md) · [3 个百行单文件示例](examples/README.md) · [干了什么 & 待办清单 (ROADMAP)](docs/ROADMAP.md) · [实验结论与折叠消融 (RESULTS)](docs/RESULTS.md) · [网页看板](demo/index.html)**
-
-<br/>
-
-<img src="assets/fig_1_when_to_use_jepa.png" alt="什么时候该用 JEPA，什么时候别用" width="94%"/>
-
+  <p>
+    <a href="examples/00_fleet512_parallel_anchor.py"><b>512 世界并行示例</b></a> ·
+    <a href="demo/index.html"><b>技术博客 &amp; 交互 Demo</b></a> ·
+    <a href="docs/ROADMAP.md"><b>工程路线图 &amp; 待办</b></a> ·
+    <a href="docs/RESULTS.md"><b>实验结果 &amp; 附录</b></a> ·
+    <a href="README.md"><b>English</b></a>
+  </p>
 </div>
 
 ---
 
-## 30 秒快速上手
+## 为什么做 `NanoLatent`？（探究 JEPA 的真实定位）
+
+像素扩散模型（Diffusion）本质上是**高开销渲染器**（每步需 10–20 次迭代去噪），大语言模型（LLM/VLM）擅长**慢速语义与规则推理**，而 **JEPA 最不可替代的生态位，是夹在两者之间的「高速并行动力学求解器（Parallel Dynamics Solver & Planner）」**：
+
+1. **天然适配 LLM 协同（System 2 × System 1.5）**：`2B` 多模态大模型只需在任务开始时把自然语言指令与安全禁令**编译一次**为紧凑约束张量；随后数百个并行 JEPA 实例在毫秒级推演上万条未来物理分支、剔除危险轨迹。
+2. **比 Diffusion 更适合策略搜索与强化学习（RL）**：省去像素重建与多步 ODE 去噪后，单张 H200 即可在 **15.7 秒内完成 `512,000` 步带梯度的 `512` Actor 潜空间强化学习**（把零步策略从 `90.6%` 推至 **`100.0%`**，比 `1.03B DiT Diffusion` 快 **`86×`**）。
+3. **真正的瓶颈在两层工程基建**：裸跑极简开源 JEPA（如两项损失 `LeWM` + Python 循环）往往拿低分且吃不满显卡。`NanoLatent` 把跑通 JEPA 所需的**训练稳定栈**（防假高秩坍塌 `CollapseGuard`、策略可信域锚定、双流接触+关键点、界面跳变门控）与**批量并行推演核**（`BatchedFleetJEPAPlanner`：Triton 编译 + BF16 `CUDAGraph`）浓缩成了几百行干净可读的 PyTorch 代码。
+
+---
+
+## 旗舰实验：`512` 世界并发实时调度（vs `1.03B Diffusion` & `2B VLM`）
+
+<p align="center">
+  <img src="assets/fig_1_when_to_use_jepa.png" alt="512-World Showdown" width="100%" />
+</p>
+
+<p align="center">
+  <img src="assets/fig_3_is_world_model_thinking.png" alt="LiveDispatch-512 Concurrent Worlds" width="100%" />
+</p>
+
+在 `LiveDispatch-512`（4 类物理与界面控制场景 × 128 个并发世界 = **512 个含自然语言突发安全禁令的实时任务**，锁死每场景 `18,000` 步离线数据，`4× H200` 实测）上：
+
+| 方案（同离线预算，零碰撞训练） | 512 世界平均成功率 | 突发禁区碰撞率 | 512 世界单步耗时 (`4× H200`) | 核心瓶颈 / 胜出原因 |
+| :--- | :---: | :---: | :---: | :--- |
+| **`Qwen3.5-2B` 端到端直控** *(2.2B VLM)* | `0.0%` | `100.0%` *(盲区)* | `4,351 ms` | 读得懂英文禁令，但文本 Token 算不出连续多步接触与盲区车速。 |
+| **裸跑极简 JEPA** *(`LeWM` + Python 循环)* | `9.4%` | `40.6%` *(弹窗陷阱)* | `1,884 ms` | 欧氏直线距离卡死多阶段锁扣/墙壁；Python 串行循环饿死 GPU。 |
+| **`1.03B DiT Diffusion` 多步 MPC** | `24.2%` | `12.5%` | `21,563 ms` *(21.6 秒)* | 每控制步需跑数十万次十亿参数去噪前向，并行算力墙慢 **`401×`**。 |
+| **`1.03B DiT Diffusion` 10 步策略** | `32.2%` | `13.3%` | `410 ms` | 开环动作块克隆无法在测试时根据新语言禁令做反事实绕行。 |
+| **`Qwen3.5-2B` + `512× NanoLatent`** | **`83.4%`** *(门闩/GUI `100%`)* | **`3.9%`** *(无规则时 `60.2%`)* | **`53.8 ms`** *(`0.105 ms`/世界)* | **LLM 一次编译规则 + 单次 `CUDAGraph` 并行推演 `98,304` 步（快 `401×`，峰值 `1.96M` 步/秒）。** |
+
+---
+
+## 30 秒上手
 
 ```bash
 git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab && pip install -e ".[dev]"
 
-latent-journey --list --summary                         # 查看全部 22 个对比算法、14 个环境与一句话结论
-latent-journey --smoke-all                              # 零数据集下载，2 秒在 CPU 上跑通全部 14 个环境
-python examples/01_compare_when_to_use_jepa.py --quick  # 5 秒跑通「传统控制 vs 动作接地 JEPA」单文件示例
-pytest -v tests/                                        # 运行单元测试（13/13 通过）
+# 5 秒跑通并行 JEPA 动力学求解器 + 潜空间强化学习最小示例（去掉 --quick 跑完整 512 世界）
+python examples/00_fleet512_parallel_anchor.py --quick
+
+# 查看全部 24 个对比基线与 14 个环境套件（含 2048 / ARC / Sokoban 等基础探针附录）
+nanolatent --list --summary
 ```
 
 ---
 
-## 一张小表看懂核心结论
+## 仓库极简导览
 
-3 张单问题大图与按需展开的消融数字小表见 **[`docs/RESULTS.md`](docs/RESULTS.md)**：
+- **[`nanolatent/`](nanolatent/__init__.py) & [`latentlab/models/fleet_parallel.py`](latentlab/models/fleet_parallel.py)** — 核心并行求解器 `BatchedFleetJEPAPlanner`、`1.03B DiT` 流扩散基线与 `512` Actor 潜空间强化学习。
+- **[`examples/`](examples/README.md)** — **4 个百行单文件可运行脚本**（`00` 旗舰 512 世界并行求解、`01` 传统控制 vs JEPA、`02` 双流关键点编码、`03` 单世界 `2.90 ms` 静态图规划）。
+- **[`docs/RESULTS.md`](docs/RESULTS.md)** — 完整工程训练配方图（为什么裸跑 JEPA 失败、如何稳定训练与加速）+ 可折叠细分表与小游戏探针附录（溯源至 `benchmarks/` 下全部 **73 份原始 JSON**）。
+- **[`docs/ROADMAP.md`](docs/ROADMAP.md)** — 一眼看清 `[x]` 已落地模块与 `[ ]` 剩余社区认领待办（附修改文件与验收标准）。
 
-| 场景与核心问题 | 实测结论（锁死预算 & 3-Seed 验证） | 一句话大白话解释 |
-| :--- | :--- | :--- |
-| **画面干净的快反射** *(干净推块、打砖块)* | **传统控制 (`70% @ <4 ms`) / PPO 胜出** | 颜色好分割、不怕试错的场景别硬套世界模型，传统几何控制更快更准。 |
-| **同色杂物干扰 & 死锁搜索** *(伪装推块、双箱推箱子、3-Pair ARC)* | **动作接地 JEPA 胜出 (`68%` / `78%` / `95% @ 28ms`)** | 传统视觉跌至 `2.5%`，在线 RL 训练撞车数千次；JEPA 零碰撞抗干扰，比 2B VLM 快 `111 倍`。 |
-| **为什么很多开源极简 JEPA 得 `0%`？** | **加上「策略可信域 + `0.13 ms` 护栏」即 `0% → 95%+`** | `~75%` 的失败不是表征塌了，而是直接拿直线距离硬搜卡在局部死胡同。 |
-| **双流 + 弹窗跳变门控 + `< 3 ms` 编译规划 (`v1.0`)** | **8 颗粒 `8.9% → 44.4%` · 弹窗 GUI `0% → 97.5%` · `2.90 ms`** | 双流编码器提升多颗粒全清 `5×`，离散跳变门控消除弹窗残影（`-28%` 跳变误差），BF16 `CUDAGraph` 提速 **`24×`（`345 Hz`）**。 |
-| **还剩哪些硬骨头欢迎社区接力？** | **2 项单卡待办 + 2 项多卡扩容 → [`docs/ROADMAP.md`](docs/ROADMAP.md)** | 遮挡随机多模态 + 3D 身后空间记忆 + 堵路全局绕行、自然语言安全禁令编译器。 |
+## License
 
----
-
-## 仓库目录（去哪找什么）
-
-```text
-LatentLab/
-├── examples/               # 【首选入口】3 个 CleanRL 风格百行单文件可运行示例（对比 / 双流训练 / <3ms 编译规划）
-├── docs/
-│   ├── ROADMAP.md          # 【维护主线】[x] 已经写好的代码模块 + [ ] 剩余社区待办与目标文件
-│   ├── RESULTS.md          # 【结果手册】3 张单问题大图 + 极简小表 + 4 个可折叠 <details> 消融数字表
-│   └── deep_dives/         # 全部 72 份原始实验 JSON 溯源账本 (EXPERIMENT_LEDGER.md)
-├── latent_journey/         # 顶层 Python 接口与 `latent-journey` 命令行工具
-├── latentlab/              # 核心库：envs/ (14 个环境), models/ (22 个算法基线、双流/跳变门控与 CUDAGraph 规划器)
-├── scripts/                # figures/ (3 张主图渲染脚本) + repro/ (72 份历史实验复现归档)
-├── benchmarks/             # 72 份原始实验结果 JSON（所有图表数字均可直接查验）
-└── tests/test_latentlab.py # CPU 快速回归测试套件（13/13 通过）
-```
-
-开源协议：[Apache License 2.0](LICENSE)。
+Apache-2.0.

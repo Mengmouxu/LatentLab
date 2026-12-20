@@ -1,14 +1,14 @@
-"""Render 3 Ultra-Clean 'One Figure = One Question' Charts for Latent Journey.
+"""Render 3 Ultra-Clean, Minimal-Text Charts for NanoLatent (`assets/fig_1..3_*.png`).
 
-Replaces dense 3-panel academic collages in main docs with breathable, plain-language,
-high-star-repo-style single-view visuals:
-  1. `assets/fig_1_when_to_use_jepa.png`       : When to use JEPA vs. Classical Control, RL & VLMs
-  2. `assets/fig_2_why_naive_jepa_fails.png`   : Why naive open-source JEPAs get 0% & how trust-anchoring fixes them
-  3. `assets/fig_3_is_world_model_thinking.png`: 3-Seed Placebo sanity check + the remaining 9% multi-body bottleneck
+Design principles (Karpathy / high-star engineering repo style):
+  - ZERO long subtitle paragraphs baked into PNGs (explanations live in Markdown below).
+  - Short 2-3 word axis labels in large 13pt+ font; bold numbers only on bars.
+  - Reads directly from `benchmarks/v12_nanolatent_fleet512_vs_1b_diff_2b_llm.json`.
 """
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -30,216 +30,285 @@ for _ttf in ("HankenGrotesk.ttf", "HankenGrotesk-Italic.ttf", "InstrumentSans.tt
 
 C = {
     "blue": "#1A73E8",
+    "navy": "#17212F",
     "green": "#188038",
     "orange": "#E37400",
-    "red": "#C5221F",
+    "red": "#D93025",
     "plum": "#6E56CF",
     "gray": "#9AA0A6",
+    "gray_light": "#BDC1C6",
     "gray_dark": "#5F6368",
     "ink": "#202124",
-    "ink2": "#3C4043",
     "rule": "#DADCE0",
-    "grid": "#E8EAED",
+    "grid": "#EEF0F2",
     "paper": "#FFFFFF",
 }
 
 
-def apply_style(is_print: bool = False) -> None:
+def apply_clean_style() -> None:
     mpl.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["Hanken Grotesk", "Instrument Sans", "DejaVu Sans"],
-        "mathtext.fontset": "dejavusans",
         "figure.facecolor": C["paper"],
         "axes.facecolor": C["paper"],
         "axes.edgecolor": C["rule"],
-        "axes.linewidth": 0.75 if is_print else 0.9,
+        "axes.linewidth": 1.0,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.grid": True,
         "grid.color": C["grid"],
-        "grid.linewidth": 0.55 if is_print else 0.7,
-        "xtick.color": C["gray_dark"],
-        "ytick.color": C["gray_dark"],
+        "grid.linewidth": 0.8,
+        "xtick.color": C["ink"],
+        "ytick.color": C["ink"],
         "text.color": C["ink"],
-        "axes.labelcolor": C["ink2"],
-        "legend.frameon": False,
+        "axes.labelcolor": C["gray_dark"],
     })
 
 
-def render_fig1_when_to_use_jepa() -> None:
-    apply_style(is_print=False)
-    fig, ax = plt.subplots(1, 1, figsize=(11.2, 5.2), dpi=190)
-    fig.subplots_adjust(left=0.075, right=0.975, top=0.78, bottom=0.17)
+def render_fig1_fleet512_anchor(v12: dict) -> None:
+    """Flagship 512-World Showdown: Solve Rate (%) & Fleet Speedup (x) — minimal text, huge font."""
+    apply_clean_style()
+    hl = v12["headline_512world_comparison"]
 
-    fig.suptitle("1. When Should You Use JEPA? (Locked Data Budget, Same Seeds)", fontsize=14.5, fontweight=700, x=0.075, y=0.955, ha="left")
-    fig.text(
-        0.075,
-        0.892,
-        "Classical control wins clean high-speed reflex; JEPA wins under camouflaged clutter, deadlocks & few-shot rule search (0 training crashes)",
-        fontsize=9.6,
-        color=C["gray_dark"],
-    )
-
-    tasks = [
-        "Clean Push-T\n(Clean Reflex: Don't Overkill)",
-        "Camouflaged Push-T\n(Same-Color Moving Clutter)",
-        "Unseen 2-Box Sokoban\n(Irreversible Deadlocks)",
-        "3-Pair Few-Shot ARC\n(12-Op Rule Search, 0 Target)",
+    names = [
+        "Naive JEPA",
+        "Qwen3.5-2B",
+        "1B Diffusion\nPolicy",
+        "1B Diffusion\nMPC",
+        "Qwen3.5-2B +\n512x NanoLatent",
     ]
-    classical = [70.0, 2.5, 0.0, 18.7]   # CV+MPPI 70%, Camouf CV 2.5%, Heuristic 0%, Pixel-L1 18.7%
-    rl_or_vlm = [7.5, 2.5, 0.0, 0.0]     # SAC-80k 7.5%, PPO-100k 2.5% (SAC 0%), PPO/DDQN 0%, Qwen3.5-2B 0%
-    jepa = [57.8, 67.8, 78.0, 94.7]      # Locked 18k-20k offline transitions
-
-    x = np.arange(len(tasks))
-    w = 0.24
-    b1 = ax.bar(x - w, classical, width=w, color=C["orange"], label="Classical CV / Pixel Heuristic (0 Data, <4 ms)", zorder=3)
-    b2 = ax.bar(x, rl_or_vlm, width=w, color=C["plum"], label="Model-Free Pixel RL (80k-100k) / 2B VLM", zorder=3)
-    b3 = ax.bar(x + w, jepa, width=w, color=C["blue"], label="Action-Grounded JEPA (18k-20k Offline, 0 Crashes)", zorder=3)
-
-    for bars, col in [(b1, C["orange"]), (b2, C["plum"]), (b3, C["blue"])]:
-        for b in bars:
-            v = b.get_height()
-            lbl = f"{v:.0f}%" if (v >= 10 or v == 0) else f"{v:.1f}%"
-            ax.text(
-                b.get_x() + b.get_width() / 2,
-                v + 1.8,
-                lbl,
-                ha="center",
-                va="bottom",
-                fontsize=8.6,
-                family="JetBrains Mono",
-                color=C["gray_dark"] if v == 0 else (col if col == C["blue"] else C["ink2"]),
-                fontweight=700 if col == C["blue"] else 500,
-            )
-
-    ax.set_xticks(x)
-    ax.set_xticklabels(tasks, fontsize=9.3)
-    ax.set_ylim(0, 114)
-    ax.set_ylabel("Closed-Loop Solve / Success Rate (%)", fontsize=10.0)
-    ax.legend(fontsize=8.9, loc="upper left", frameon=True)
-    ax.grid(axis="x", visible=False)
-
-    out = Path("assets/fig_1_when_to_use_jepa.png")
-    fig.savefig(out)
-    plt.close(fig)
-
-
-def render_fig2_why_naive_jepa_fails() -> None:
-    apply_style(is_print=False)
-    fig, ax = plt.subplots(1, 1, figsize=(11.2, 5.1), dpi=190)
-    fig.subplots_adjust(left=0.075, right=0.975, top=0.78, bottom=0.17)
-
-    fig.suptitle("2. Why Open-Source JEPAs Score 0%: Naive Goal-Distance vs. Trust-Anchored Planning", fontsize=14.3, fontweight=700, x=0.075, y=0.955, ha="left")
-    fig.text(
-        0.075,
-        0.892,
-        "On the exact same world-model checkpoints, ~75% of control failures vanish once policy trust-regions, subgoals, or safety shields are added",
-        fontsize=9.5,
-        color=C["gray_dark"],
-    )
-
-    cases = [
-        "2-Stage Door Latch\n(Slide Bolt Before Pulling Door)",
-        "4D Popup + Scroll GUI\n(Same Frozen DINOv2 Backbone)",
-        "Occluded Cross-Traffic\n(Bridge Blindspot Yielding)",
-        "3-Step Imagined RL\n(Same Breakout World Model)",
+    srs = [
+        hl["naive_jepa_lewm_python_loop"]["mean_512world_solve_rate_pct"],
+        hl["qwen35_2b_alone"]["mean_512world_solve_rate_pct"],
+        hl["dit_1b_diffusion_policy_10step"]["mean_512world_solve_rate_pct"],
+        hl["dit_1b_diffusion_wm_mpc"]["mean_512world_solve_rate_pct"],
+        hl["qwen35_2b_plus_512x_nanolatent"]["mean_512world_solve_rate_pct"],
     ]
-    naive = [0.0, 0.0, 16.0, 26.1]      # LeWM/EB-JEPA 0%, DINO Pure L2 0%, Spatial CEM 16%, Unanchored Dyna 4.11/15.73=26.1%
-    anchored = [100.0, 95.0, 100.0, 100.0]
-
-    x = np.arange(len(cases))
-    w = 0.32
-    bn = ax.bar(x - w / 2, naive, width=w, color=C["gray"], label="Naive Usage (Pure Euclidean ||z - z_goal|| / Unanchored Rollout)", zorder=3)
-    ba = ax.bar(x + w / 2, anchored, width=w, color=C["green"], label="Anchored Usage (+ Policy Trust Region / Subgoal / 0.13ms Safety Shield)", zorder=3)
-
-    for b in bn:
-        v = b.get_height()
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.8, f"{v:.0f}%", ha="center", va="bottom", fontsize=8.8, family="JetBrains Mono", color=C["gray_dark"])
-    for b in ba:
-        v = b.get_height()
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.8, f"{v:.0f}%", ha="center", va="bottom", fontsize=8.8, family="JetBrains Mono", color=C["green"], fontweight=700)
-
-    ax.set_xticks(x)
-    ax.set_xticklabels(cases, fontsize=9.3)
-    ax.set_ylim(0, 132)
-    ax.set_yticks([0, 20, 40, 60, 80, 100])
-    ax.set_ylabel("Normalized Solve / Survival Rate (%)", fontsize=10.0)
-    ax.legend(fontsize=8.8, loc="upper left", frameon=True)
-    ax.grid(axis="x", visible=False)
-
-    out = Path("assets/fig_2_why_naive_jepa_fails.png")
-    fig.savefig(out)
-    plt.close(fig)
-
-
-def render_fig3_is_world_model_thinking() -> None:
-    apply_style(is_print=False)
-    fig, ax = plt.subplots(1, 1, figsize=(11.4, 5.45), dpi=190)
-    fig.subplots_adjust(left=0.315, right=0.965, top=0.78, bottom=0.13)
-
-    fig.suptitle("3. Is the World Model Really Thinking? (3-Seed Placebo Test & 3 Solved Bottlenecks)", fontsize=13.8, fontweight=700, x=0.04, y=0.955, ha="left")
-    fig.text(
-        0.04,
-        0.892,
-        "Mean ± SD across 3 independent seeds: placebo dynamics score 0%, Dual-Stream lifts 8-particle sweep 5x, Jump-Gate hits 97.5% on Popup GUI, CEM runs in 2.90 ms",
-        fontsize=9.0,
-        color=C["gray_dark"],
-    )
-
-    labels = [
-        "8-Particle Sweep (Old Single-Stream 8x8)\n(Non-Markov demos + stride-2 straggler blur)",
-        "8-Particle Sweep (Dual-Stream 8x8 + 16x16)\n(Peak-contact + SE(2) keypoints: 5x full clear!)",
-        "Placebo World Model (Frozen z' = z)\n(0-prior planning without real dynamics)",
-        "Pure Reactive Imitation (0-Step BC)\n(Trained on 25% noisy demos + 75% play)",
-        "Real 5-Step JEPA Trajectory Planning\n(Same weights as above — +29 pts over BC!)",
-        "2.90 ms (345 Hz) Compiled CUDA-Graph CEM\n(24x faster than Python loop; 98.7% hazard-safe)",
-        "4-Step Popup + Scroll GUI (Jump-Gated)\n(Lifts 4-step CEM 0% -> 97.5%, 0% adware traps)",
+    ms4 = [
+        hl["naive_jepa_lewm_python_loop"]["fleet512_step_ms_4xh200"],
+        hl["qwen35_2b_alone"]["fleet512_step_ms_4xh200"],
+        hl["dit_1b_diffusion_policy_10step"]["fleet512_step_ms_4xh200"],
+        hl["dit_1b_diffusion_wm_mpc"]["fleet512_step_ms_4xh200"],
+        hl["qwen35_2b_plus_512x_nanolatent"]["fleet512_step_ms_4xh200"],
     ]
-    means = [8.9, 44.4, 0.0, 63.3, 92.2, 89.3, 97.5]
-    stds = [1.6, 6.3, 0.0, 14.4, 5.7, 10.0, 3.5]
-    colors = [C["gray"], C["plum"], C["red"], C["orange"], C["blue"], C["green"], C["blue"]]
+    hz4 = [1000.0 / max(0.1, m) for m in ms4]
+    cols = [C["gray"], C["plum"], C["orange"], C["red"], C["blue"]]
 
-    y = np.arange(len(labels))
-    bars = ax.barh(y, means, height=0.56, xerr=stds, capsize=3.5, color=colors, zorder=3, error_kw={"lw": 1.0, "ecolor": C["ink2"]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.6), dpi=200)
+    fig.subplots_adjust(left=0.065, right=0.98, top=0.82, bottom=0.19, wspace=0.22)
 
-    for b, mv, sd, col in zip(bars, means, stds, colors):
-        txt = f"{mv:.1f}% ± {sd:.1f}%" if sd > 0 else f"{mv:.0f}%"
-        if abs(mv - 44.4) < 0.2:
-            txt += " (vs 25.6% single-stream)"
-        elif abs(mv - 89.3) < 0.2:
-            txt += " (2.90 ms, 24x)"
-        elif abs(mv - 97.5) < 0.2:
-            txt += " (-28% jump L1)"
-        ax.text(
-            mv + sd + 1.5,
-            b.get_y() + b.get_height() / 2,
-            txt,
-            va="center",
-            ha="left",
-            fontsize=8.5,
+    # Left Panel: 512-World Success Rate
+    x = np.arange(len(names))
+    b1 = ax1.bar(x, srs, width=0.56, color=cols, zorder=3)
+    for b, v, col in zip(b1, srs, cols):
+        ax1.text(
+            b.get_x() + b.get_width() / 2,
+            v + 2.2,
+            f"{v:.0f}%" if v >= 10 or v == 0 else f"{v:.1f}%",
+            ha="center",
+            va="bottom",
+            fontsize=12.5,
             family="JetBrains Mono",
-            color=col if col in (C["plum"], C["red"], C["blue"], C["green"]) else C["ink2"],
-            fontweight=700 if col in (C["plum"], C["blue"], C["green"]) else 500,
+            fontweight=800 if col == C["blue"] else 600,
+            color=C["blue"] if col == C["blue"] else C["ink"],
         )
+    ax1.set_title("512-World Success Rate", fontsize=15.0, fontweight=800, pad=14, loc="left")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(names, fontsize=10.8, fontweight=600)
+    ax1.set_ylim(0, 112)
+    ax1.set_yticks([0, 25, 50, 75, 100])
+    ax1.tick_params(axis="y", labelsize=11)
+    ax1.set_ylabel("Success (%)", fontsize=11.5, fontweight=600)
+    ax1.grid(axis="x", visible=False)
 
-    ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=8.8)
-    ax.set_xlim(0, 155)
-    ax.set_xticks([0, 20, 40, 60, 80, 100])
-    ax.set_xlabel("3-Seed Closed-Loop Success Rate (%)", fontsize=10.0)
-    ax.grid(axis="y", visible=False)
-    ax.grid(axis="x", visible=True)
+    # Right Panel: 512-World Fleet Control Frequency (Hz, Log Scale)
+    speed_names = ["1B Diffusion\nMPC", "Qwen3.5-2B", "Python\nJEPA", "Compiled 512x\nNanoLatent"]
+    speed_hz = [hz4[3], hz4[1], hz4[0], hz4[4]]
+    speed_ms = [ms4[3], ms4[1], ms4[0], ms4[4]]
+    speed_cols = [C["red"], C["plum"], C["gray"], C["green"]]
 
-    out = Path("assets/fig_3_is_world_model_thinking.png")
-    fig.savefig(out)
+    x2 = np.arange(len(speed_names))
+    b2 = ax2.bar(x2, speed_hz, width=0.52, color=speed_cols, zorder=3)
+    ax2.set_yscale("log")
+    for b, hz_v, ms_v, col in zip(b2, speed_hz, speed_ms, speed_cols):
+        lbl = f"{ms_v / 1000.0:.1f} s" if ms_v >= 1000 else f"{ms_v:.0f} ms"
+        ax2.text(
+            b.get_x() + b.get_width() / 2,
+            hz_v * 1.38,
+            lbl,
+            ha="center",
+            va="bottom",
+            fontsize=12.0,
+            family="JetBrains Mono",
+            fontweight=800 if col == C["green"] else 600,
+            color=C["green"] if col == C["green"] else C["ink"],
+        )
+    ax2.set_title("512-World Step Time (4x H200)", fontsize=15.0, fontweight=800, pad=14, loc="left")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(speed_names, fontsize=11.0, fontweight=600)
+    ax2.set_ylim(min(speed_hz) * 0.45, max(speed_hz) * 6.5)
+    ax2.tick_params(axis="y", labelsize=11)
+    ax2.set_ylabel("Fleet Rate (Hz, log)", fontsize=11.5, fontweight=600)
+    ax2.grid(axis="x", visible=False)
+
+    fig.savefig("assets/fig_1_when_to_use_jepa.png")
+    plt.close(fig)
+
+
+def render_fig2_engineering_and_rl(v12: dict) -> None:
+    """Why JEPA Needs Engineering: Training Stack Lift (Left) & Parallel Infra / RL Throughput (Right)."""
+    apply_clean_style()
+    rl = v12["imagined_rl_512_actors"]
+    sc = v12["fleet_parallel_scaling"][-1]  # W=512 per GPU / W=2048 on 4x H200
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.5), dpi=200)
+    fig.subplots_adjust(left=0.065, right=0.98, top=0.82, bottom=0.19, wspace=0.22)
+
+    # Left: Training Stability & Architecture Stack
+    stack_names = [
+        "Naive L2\n(LeWM)",
+        "+ Trust\nAnchor",
+        "+ Dual-Stream\n(8-Puck)",
+        "+ Jump-Gate\n(Popup GUI)",
+    ]
+    before_vals = [0.0, 0.0, 8.9, 0.0]
+    after_vals = [0.0, 92.2, 44.4, 97.5]
+    x = np.arange(len(stack_names))
+    ax1.bar(x[1:] - 0.16, before_vals[1:], width=0.28, color=C["gray_light"], zorder=3)
+    b_main = ax1.bar(
+        [0, 1 + 0.16, 2 + 0.16, 3 + 0.16],
+        after_vals,
+        width=0.32,
+        color=[C["gray"], C["blue"], C["plum"], C["green"]],
+        zorder=4,
+    )
+    for b, v, col in zip(b_main, after_vals, [C["gray"], C["blue"], C["plum"], C["green"]]):
+        ax1.text(
+            b.get_x() + b.get_width() / 2,
+            v + 2.2,
+            f"{v:.0f}%" if v == 0 or v >= 50 else f"{v:.1f}%",
+            ha="center",
+            va="bottom",
+            fontsize=12.2,
+            family="JetBrains Mono",
+            fontweight=800 if v > 0 else 600,
+            color=col if v > 0 else C["gray_dark"],
+        )
+    ax1.set_title("Training Engineering Unlocks JEPA", fontsize=14.8, fontweight=800, pad=14, loc="left")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(stack_names, fontsize=10.8, fontweight=600)
+    ax1.set_ylim(0, 114)
+    ax1.set_yticks([0, 25, 50, 75, 100])
+    ax1.tick_params(axis="y", labelsize=11)
+    ax1.set_ylabel("Success (%)", fontsize=11.5, fontweight=600)
+    ax1.grid(axis="x", visible=False)
+
+    # Right: Parallel Rollout & RL Throughput (Imagined Dynamics Steps / Sec, Log Scale)
+    tp_names = [
+        "1B Diffusion\nRollout",
+        "512x JEPA\nRL (w/ Grad)",
+        "512x JEPA\n(1x H200)",
+        "2048x JEPA\n(4x H200)",
+    ]
+    tp_vals = [
+        rl["dit_1b_diffusion_rollout"]["imagined_steps_per_sec"],
+        rl["anchored_nanolatent_rl"]["imagined_steps_per_sec"],
+        sc["million_imagined_steps_per_sec_1gpu"] * 1e6,
+        sc["million_imagined_steps_per_sec_4xh200"] * 1e6,
+    ]
+    tp_lbls = [
+        f"{tp_vals[0]:.0f}/s",
+        f"{tp_vals[1] / 1e3:.1f}k/s",
+        f"{tp_vals[2] / 1e3:.0f}k/s",
+        f"{tp_vals[3] / 1e6:.2f}M/s",
+    ]
+    tp_cols = [C["red"], C["orange"], C["blue"], C["green"]]
+
+    x2 = np.arange(len(tp_names))
+    b_tp = ax2.bar(x2, tp_vals, width=0.50, color=tp_cols, zorder=3)
+    ax2.set_yscale("log")
+    for b, v, lbl, col in zip(b_tp, tp_vals, tp_lbls, tp_cols):
+        ax2.text(
+            b.get_x() + b.get_width() / 2,
+            v * 1.42,
+            lbl,
+            ha="center",
+            va="bottom",
+            fontsize=11.8,
+            family="JetBrains Mono",
+            fontweight=800 if col in (C["blue"], C["green"]) else 600,
+            color=col if col in (C["blue"], C["green"]) else C["ink"],
+        )
+    ax2.set_title("Parallel Rollout & RL Throughput", fontsize=14.8, fontweight=800, pad=14, loc="left")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(tp_names, fontsize=10.8, fontweight=600)
+    ax2.set_ylim(150, 1.2e7)
+    ax2.tick_params(axis="y", labelsize=11)
+    ax2.set_ylabel("Imagined Steps / Sec (log)", fontsize=11.5, fontweight=600)
+    ax2.grid(axis="x", visible=False)
+
+    fig.savefig("assets/fig_2_why_naive_jepa_fails.png")
+    plt.close(fig)
+
+
+def render_fig3_live_fleet_mosaic(v12: dict) -> None:
+    """Visual 512-World Live Dispatch Mosaic (Real GPU frames across all 4 regimes, near-zero text)."""
+    apply_clean_style()
+    domains = [
+        ("tworoom_hazard", "Unseen Hazard"),
+        ("articulated_latch", "2-Stage Latch"),
+        ("driving_blindspot", "Bridge Blindspot"),
+        ("popup_trap_gui", "Popup Trap GUI"),
+    ]
+    hl = v12["headline_512world_comparison"]["qwen35_2b_plus_512x_nanolatent"]["per_domain_solve_rate_pct"]
+
+    fig, axes = plt.subplots(1, 4, figsize=(11.6, 3.65), dpi=200)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.80, bottom=0.05, wspace=0.08)
+
+    from scripts.repro.run_v12_nanolatent_fleet512_showdown import build_eval_env
+
+    base_seeds = {"tworoom_hazard": 5000, "articulated_latch": 6000, "driving_blindspot": 7000, "popup_trap_gui": 8000}
+
+    for ax, (dom, short_title) in zip(axes, domains):
+        cache_p = Path(f"/tmp/v12_vis_cache/{dom}_frames.npy")
+        if cache_p.exists():
+            imgs = np.load(cache_p)[:16]
+        else:
+            imgs = np.stack([build_eval_env(dom, base_seeds[dom] + i).render_rgb(64) for i in range(16)], axis=0)
+        # Assemble crisp 4x4 = 16 world sub-mosaic with 2px clean white dividers
+        cell = 64
+        pad = 3
+        grid_h = 4 * cell + 3 * pad
+        canvas = np.full((grid_h, grid_h, 3), 255, dtype=np.uint8)
+        for idx in range(16):
+            r, c = divmod(idx, 4)
+            y0 = r * (cell + pad)
+            x0 = c * (cell + pad)
+            canvas[y0 : y0 + cell, x0 : x0 + cell] = imgs[idx]
+
+        ax.imshow(canvas, interpolation="nearest")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(True)
+            sp.set_edgecolor(C["rule"])
+            sp.set_linewidth(1.1)
+        sr_val = hl[dom]
+        ax.set_title(f"{short_title}  ·  {sr_val:.0f}%", fontsize=12.5, fontweight=800, pad=10, color=C["navy"])
+
+    fig.suptitle("LiveDispatch-512  ·  4 x 128 Concurrent Worlds on GPU", fontsize=14.5, fontweight=800, y=0.96)
+    fig.savefig("assets/fig_3_is_world_model_thinking.png")
     plt.close(fig)
 
 
 def main() -> None:
-    render_fig1_when_to_use_jepa()
-    render_fig2_why_naive_jepa_fails()
-    render_fig3_is_world_model_thinking()
-    print("Rendered fig_1, fig_2, fig_3 clean single-question charts")
+    v12_path = Path("benchmarks/v12_nanolatent_fleet512_vs_1b_diff_2b_llm.json")
+    assert v12_path.exists(), f"Missing {v12_path}"
+    v12 = json.loads(v12_path.read_text())
+    render_fig1_fleet512_anchor(v12)
+    render_fig2_engineering_and_rl(v12)
+    render_fig3_live_fleet_mosaic(v12)
+    print("Rendered ultra-clean minimal-text NanoLatent fig_1, fig_2, fig_3")
 
 
 if __name__ == "__main__":

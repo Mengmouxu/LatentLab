@@ -27,6 +27,7 @@ from latentlab.models.classical_and_rl import (
     TwoRoomClassicalController,
 )
 from latentlab.models.continuous_jepa import ContinuousActionJEPA, ContinuousJEPAConfig
+from latentlab.models.fleet_parallel import BatchedFleetJEPAPlanner, DiT1BDiffusionConfig, DiT1BDiffusionModel
 from latentlab.models.foundational_laws import (
     DualStreamJEPAConfig,
     DualStreamSpatialKeypointJEPA,
@@ -274,6 +275,31 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         summary="Discrete-Jump-Gated H-JEPA: flushes stale modal tokens on UI popup appear/dismiss & prevents bimodal click averaging.",
         builder=lambda action_dim=4: HazardAwareHJEPA(
             HazardAwareHJEPAConfig(action_dim=action_dim, discrete_jump_gate=True)
+        ),
+    ),
+    "dit_1b_flow_diffusion": BaselineSpec(
+        key="dit_1b_flow_diffusion",
+        family="4_pixel_and_token_wm",
+        question="why_jepa",
+        provenance="from_scratch_1.03b_adaln_dit_rectified_flow",
+        typical_latency="~38 ms Policy (B=1) / >20,000 ms 512-World MPC",
+        summary="1.03B-Param AdaLN-Zero DiT Rectified-Flow World Model & Action-Chunk Policy (24 layers, d=1536, 24 heads).",
+        builder=lambda action_dim=2, horizon=6: DiT1BDiffusionModel(
+            DiT1BDiffusionConfig(action_dim=action_dim, horizon=horizon)
+        ),
+    ),
+    "nanolatent_fleet512": BaselineSpec(
+        key="nanolatent_fleet512",
+        family="7_nextgen_jepa",
+        question="both",
+        provenance="compiled_bf16_cudagraph_512world_parallel_jepa_plus_llm_shield",
+        typical_latency="~0.03-0.09 ms/world across 512 parallel worlds (4x H200)",
+        summary="NanoLatent BatchedFleetJEPAPlanner: steps 512+ concurrent closed-loop worlds (98k-196k rollouts/tick) with per-world LLM safety shields.",
+        builder=lambda action_dim=2, num_worlds=16: BatchedFleetJEPAPlanner(
+            HazardAwareHJEPA(HazardAwareHJEPAConfig(action_dim=action_dim)),
+            num_worlds=num_worlds,
+            compile_kernels=False,
+            capture_cudagraph=False,
         ),
     ),
 }
