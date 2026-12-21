@@ -703,8 +703,8 @@
       </a>
       <nav class="top-nav">
         <a href="#top" class="is-current"><span data-zh>研究博客</span><span data-en>Blog</span></a>
-        <a href="https://github.com/WayneJin0918/LatentLab/blob/main/examples/README.md" target="_blank" rel="noopener"><span data-zh>8 个代码示例</span><span data-en>Examples</span></a>
-        <a href="https://github.com/WayneJin0918/LatentLab/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener"><span data-zh>共建路线图</span><span data-en>Roadmap</span></a>
+        <a class="nav-lang" href="examples.html"><span data-zh>8 个代码示例</span><span data-en>Examples</span></a>
+        <a class="nav-lang" href="roadmap.html"><span data-zh>共建路线图</span><span data-en>Roadmap</span></a>
         <a class="gh-btn" href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
@@ -1891,6 +1891,10 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         root.setAttribute("lang", isEn ? "en" : "zh-CN");
         document.getElementById("btnEn").classList.toggle("on", isEn);
         document.getElementById("btnZh").classList.toggle("on", !isEn);
+        document.querySelectorAll("a.nav-lang").forEach(a => {
+          const base = a.getAttribute("href").split("?")[0];
+          a.setAttribute("href", `${base}?lang=${isEn ? "en" : "zh"}`);
+        });
         if (updateUrl && window.history && window.history.replaceState) {
           const u = new URL(window.location.href);
           u.searchParams.set("lang", isEn ? "en" : "zh");

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roadmap | LatentLab</title>
+  <meta name="description" content="LatentLab open roadmap: 12 Sim-Hard community frontier tasks, Pretrain/RL/MoE infra TODOs, and PR contribution guide." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/png" href="assets/icon_latentlab.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFFFFF; --surface: #F8F9FA; --ink: #202124; --ink-2: #3C4043; --muted: #5F6368;
+      --border: #E8EAED; --blue: #1A73E8; --blue-ink: #174EA6; --blue-bg: #E8F0FE;
+      --emerald: #1F9D55; --emerald-bg: #E6F4EA; --terra: #C96442;
+      --sans: "Hanken Grotesk", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue-ink); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    html[data-lang="zh"] [data-en] { display: none; }
+    html[data-lang="en"] [data-zh] { display: none; }
+
+    .site-bar { position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .site-bar-in { max-width: 1080px; margin: 0 auto; padding: 11px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand-link { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none !important; }
+    .brand-link img { width: 28px; height: 28px; }
+    .brand-link span { color: var(--blue); }
+    .top-nav { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 500; flex-wrap: wrap; }
+    .top-nav a { color: var(--muted); }
+    .top-nav a.is-current, .top-nav a:hover { color: var(--ink); text-decoration: none; }
+    .top-nav .gh-btn { padding: 5px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 13px; }
+    .top-nav .gh-btn:hover { background: var(--blue); color: #fff; }
+
+    .page { max-width: 960px; margin: 0 auto; padding: 36px 24px 80px; }
+    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .crumb { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+    .crumb b { color: var(--ink); }
+    .lang-pill { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-pill button { border: 0; background: transparent; padding: 4px 12px; border-radius: 999px; font-family: var(--sans); font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .lang-pill button.on { background: var(--ink); color: #fff; }
+
+    h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.18; margin: 8px 0 12px; }
+    h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.015em; margin: 38px 0 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .standfirst { font-size: 17px; color: var(--ink-2); margin: 0 0 24px; max-width: 780px; }
+
+    .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin: 18px 0 28px; }
+    .tier-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .tier-tag { display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; background: var(--blue-bg); color: var(--blue-ink); }
+    .tier-card h3 { margin: 0 0 6px; font-size: 16px; }
+    .tier-card p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+    .tb-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface); font-weight: 700; font-size: 13px; color: var(--ink); white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .hl { background: #F4F8FF; }
+
+    ul.check { padding-left: 20px; margin: 10px 0 20px; }
+    ul.check li { margin-bottom: 8px; color: var(--ink-2); font-size: 14.5px; }
+    code { font-family: var(--mono); font-size: 0.88em; background: var(--surface); padding: 1px 5px; border-radius: 4px; }
+    pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-family: var(--mono); font-size: 13px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="site-bar-in">
+      <a class="brand-link nav-lang" href="index.html">
+        <img src="assets/icon_latentlab.png" alt="LatentLab" />
+        <div>Latent<span>Lab</span></div>
+      </a>
+      <nav class="top-nav">
+        <a class="nav-lang" href="index.html"><span data-zh>研究博客</span><span data-en>Blog</span></a>
+        <a class="nav-lang" href="examples.html"><span data-zh>8 个代码示例</span><span data-en>Examples</span></a>
+        <a class="nav-lang is-current" href="roadmap.html"><span data-zh>共建路线图</span><span data-en>Roadmap</span></a>
+        <a class="gh-btn" href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="head-row">
+      <div class="crumb">
+        <b>LatentLab</b><span>›</span>
+        <span data-zh>开放问题与社区共建路线图</span>
+        <span data-en>Open Questions &amp; Community Roadmap</span>
+      </div>
+      <div class="lang-pill" role="group" aria-label="Language">
+        <button type="button" id="btnZh" class="on">中文</button>
+        <button type="button" id="btnEn">EN</button>
+      </div>
+    </div>
+
+    <h1 data-zh>开放问题与社区共建路线图</h1>
+    <h1 data-en>Open Questions &amp; Community Roadmap</h1>
+
+    <p class="standfirst" data-zh>
+      当前实验基于中小预算、尚未大规模化。我们把已完成的种子难题、12 项待认领的 <code>Sim-Hard</code> 新环境，以及 <code>Pretrain / Latent-GRPO / Sparse MoE / 1.1B–3.8B</code> 扩展 TODO 全部列在这里，欢迎随时提 Issue 或 PR 一起推进。
+    </p>
+    <p class="standfirst" data-en>
+      All current runs use modest unscaled budgets. Here we list our seeded <code>Sim-Hard</code> suite, 12 open frontier environments, and our <code>Pretrain / Latent-GRPO / Sparse MoE / 1.1B–3.8B</code> scaling TODOs — PRs and issues are always welcome.
+    </p>
+
+    <div class="tier-grid">
+      <div class="tier-card">
+        <span class="tier-tag">Toy · Training Probe</span>
+        <h3><span data-zh>训练期 5 秒体检</span><span data-en>Online &lt;5s Health Probe</span></h3>
+        <p data-zh>不计入测试分，专门在训练循环里抓常数坍缩、Fake <code>eRank</code> 与背景噪声干扰。</p>
+        <p data-en>Excluded from test scores; runs inside training loops to catch collapse, Fake <code>eRank</code>, and clutter hijacking.</p>
+      </div>
+      <div class="tier-card">
+        <span class="tier-tag">Simple · Standard Test</span>
+        <h3><span data-zh>单阶段标准测试集</span><span data-en>Single-Stage Closed-Loop Suite</span></h3>
+        <p data-zh>3D MuJoCo 抓取/擦拭、无头 Chromium DOM、3D 导航与少样本规则，用于公平跨流派对比。</p>
+        <p data-en>3D MuJoCo lift/wipe, headless Chromium DOM, 3D navigation, and few-shot rules against cross-paradigm pass lines.</p>
+      </div>
+      <div class="tier-card">
+        <span class="tier-tag">Hard · Open Frontier</span>
+        <h3><span data-zh>联合社区探索上限</span><span data-en>Co-Explored Frontier</span></h3>
+        <p data-zh>已开源 8 个种子难题（3D 双物块堆叠 <code>2.4%</code>、三阶段网页流 <code>8.3%</code>），外加 12 项开放认领任务。</p>
+        <p data-en>8 seeded hard tasks (3D stack <code>2.4%</code>, 3-stage web <code>8.3%</code>) plus 12 open community frontier tracks.</p>
+      </div>
+    </div>
+
+    <h2><span data-zh>1. 开放认领：12 项 Sim-Hard 边界环境</span><span data-en>1. Open Frontier: 12 Sim-Hard Community Tasks</span></h2>
+    <div class="tb-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th><span data-zh>领域</span><span data-en>Domain</span></th>
+            <th><span data-zh>任务名称</span><span data-en>Task</span></th>
+            <th><span data-zh>推荐引擎</span><span data-en>Engine</span></th>
+            <th><span data-zh>核心难点</span><span data-en>Core Challenge</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>HARD-ROBO-1</code></td><td>Robo</td><td><b>Bimanual-RoboTwin2-PegInHole</b></td><td>SAPIEN / RoboTwin 2.0</td><td><span data-zh>14-DoF 双臂协同插销与空中换手接触力同步</span><span data-en>14-DoF bimanual peg-in-hole &amp; mid-air handover</span></td></tr>
+          <tr><td><code>HARD-ROBO-2</code></td><td>Robo</td><td><b>RoboCasa-GR1-KitchenMobile</b></td><td>MuJoCo / RoboCasa</td><td><span data-zh>移动底盘 + 厨房抽屉/柜门超长程操作（&gt;250 步）</span><span data-en>Mobile manipulation across kitchen drawers (&gt;250 steps)</span></td></tr>
+          <tr><td><code>HARD-ROBO-3</code></td><td>Robo</td><td><b>ManiSkill3-DeformableCloth</b></td><td>ManiSkill3 / MuJoCo Warp</td><td><span data-zh>GPU 并行柔体叠衣与线缆绕障</span><span data-en>GPU-parallel deformable cloth folding &amp; cable routing</span></td></tr>
+          <tr><td><code>HARD-CUA-1</code></td><td>CUA</td><td><b>OSWorld-UbuntuMultiApp</b></td><td>Docker QEMU Desktop VM</td><td><span data-zh>跨 Terminal + VSCode + LibreOffice 真实多软件协同</span><span data-en>Cross-app desktop workflows (Terminal + VSCode + Office)</span></td></tr>
+          <tr><td><code>HARD-CUA-2</code></td><td>CUA</td><td><b>BrowserGym-WebArenaAuth</b></td><td>Playwright / WebArena</td><td><span data-zh>登录态 GitLab 评审、后台管理与异步弹窗</span><span data-en>Authenticated GitLab reviews &amp; async AJAX modals</span></td></tr>
+          <tr><td><code>HARD-CUA-3</code></td><td>CUA</td><td><b>AndroidWorld-LiveIntent</b></td><td>Android Emulator</td><td><span data-zh>移动端多 App 跳转、软键盘与权限弹窗</span><span data-en>Mobile multi-app intents, IME input &amp; permission dialogs</span></td></tr>
+          <tr><td><code>HARD-GAME-1</code></td><td>Gaming</td><td><b>Crafter-22TechTree-1kSteps</b></td><td>Crafter / MineRL</td><td><span data-zh>&gt;1,000 步开放世界科技树解锁</span><span data-en>&gt;1,000-step open-world tech-tree progression</span></td></tr>
+          <tr><td><code>HARD-GAME-2</code></td><td>Gaming</td><td><b>Procgen-UnseenGenSuite</b></td><td>Procgen / ALE Atari-57</td><td><span data-zh>程序化未见关卡零样本泛化与高随机敌人</span><span data-en>Zero-shot generalization on unseen procedural levels</span></td></tr>
+          <tr><td><code>HARD-GAME-3</code></td><td>Gaming</td><td><b>RTS-FogOfWar-MultiAgent</b></td><td>MicroRTS / StarCraft-Lite</td><td><span data-zh>战争迷雾下的对手建模与多单位协同</span><span data-en>Fog-of-war opponent modeling &amp; multi-unit coordination</span></td></tr>
+          <tr><td><code>HARD-GRND-1</code></td><td>Grounding</td><td><b>IntPhys2-3DVoEPermanence</b></td><td>OpenPhysics / Kubric 3D</td><td><span data-zh>3D 反直觉物理检测（恒常性、质量比碰撞）</span><span data-en>3D violation-of-expectation physics &amp; object permanence</span></td></tr>
+          <tr><td><code>HARD-GRND-2</code></td><td>Grounding</td><td><b>Ego4D-HandObjectAffordance</b></td><td>Ego4D / 3DGS</td><td><span data-zh>第一视角手物接触点预测与可操作性定位</span><span data-en>Egocentric hand-object contact &amp; affordance grounding</span></td></tr>
+          <tr><td><code>HARD-GRND-3</code></td><td>Grounding</td><td><b>LTL200-TemporalSafetyBench</b></td><td>LLM-to-Latent Shield</td><td><span data-zh>200+ 条时序逻辑安全禁令实时编译</span><span data-en>200+ temporal logic (UNTIL/ALWAYS) latent safety rules</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span data-zh>2. 扩展基建与 1.1B–3.8B 大规模 TODO</span><span data-en>2. Scaling Infrastructure &amp; 1.1B–3.8B TODOs</span></h2>
+    <div class="tb-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>TODO</th>
+            <th><span data-zh>参考代码</span><span data-en>Module</span></th>
+            <th><span data-zh>已有原型与开放扩展目标</span><span data-en>Prototype Signal &amp; Open Scaling Goal</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>TODO-PRE-1..2</b></td>
+            <td><a href="https://github.com/WayneJin0918/LatentLab/blob/main/latentlab/infra/pretrain_infra.py" target="_blank" rel="noopener"><code>pretrain_infra.py</code></a></td>
+            <td><span data-zh>上下文块剪枝（<code>3.39×</code> ViT 提速）、异步 EMA、跨卡 <code>SIGReg</code> 与 <code>FSQ</code> 95% 无标视频桥接。<b>TODO</b>：接入 <code>FlexAttention</code> 变长打包与开放视频混训。</span><span data-en>Context block pruning (<code>3.39×</code> ViT speedup), async EMA, cross-rank <code>SIGReg</code>, and <code>FSQ</code> 95% unlabeled-video bridge. <b>TODO</b>: <code>FlexAttention</code> packing &amp; web-video streaming.</span></td>
+          </tr>
+          <tr>
+            <td><b>TODO-RL-1..2</b></td>
+            <td><a href="https://github.com/WayneJin0918/LatentLab/blob/main/latentlab/infra/rl_infra.py" target="_blank" rel="noopener"><code>rl_infra.py</code></a></td>
+            <td><span data-zh>2,048 GPU 并发世界（<code>87.2 万步/秒</code>）+ <code>Latent-GRPO</code> + <code>Pessimistic Ensemble</code>（刷分 <code>97.7% → 0.0%</code>）。<b>TODO</b>：打通异步 Dyna 在线校准闭环。</span><span data-en>2,048 GPU worlds (<code>871.5k steps/s</code>) + <code>Latent-GRPO</code> + <code>Pessimistic Ensemble</code> (trap hacking <code>97.7% → 0.0%</code>). <b>TODO</b>: async Dyna real-to-latent calibration.</span></td>
+          </tr>
+          <tr>
+            <td><b>TODO-MOE-1</b></td>
+            <td><a href="https://github.com/WayneJin0918/LatentLab/blob/main/latentlab/infra/moe_jepa.py" target="_blank" rel="noopener"><code>moe_jepa.py</code></a></td>
+            <td><span data-zh>共享平滑专家 + 无辅助损失路由（<code>AuxFreeTopKRouter</code>，自发工况分化 <code>JS/KL=0.167</code>）。<b>TODO</b>：<code>Grouped-GEMM</code> 融合算子与专家并行 <code>EP=8/16</code>。</span><span data-en>Shared inertial expert + aux-loss-free routing (<code>AuxFreeTopKRouter</code>, <code>JS/KL=0.167</code> specialization). <b>TODO</b>: fused <code>Grouped-GEMM</code> &amp; <code>EP=8/16</code>.</span></td>
+          </tr>
+          <tr class="hl">
+            <td><b>TODO-SCALE-1</b></td>
+            <td><a href="https://github.com/WayneJin0918/LatentLab/blob/main/latentlab/infra/scale_todo.py" target="_blank" rel="noopener"><code>scale_todo.py</code></a></td>
+            <td><span data-zh><code>Action-JEPA-1.1B-Dense</code> 与 <code>MoE-Action-JEPA-3.8B-A1.1B</code>（FSDP2 + EP）规格蓝图已就绪。<b>TODO</b>：多机三阶段训练冲击 <code>Sim-Hard</code> 长程堆叠与网页流。</span><span data-en><code>Action-JEPA-1.1B-Dense</code> &amp; <code>MoE-Action-JEPA-3.8B-A1.1B</code> (FSDP2 + EP) blueprints ready. <b>TODO</b>: multi-node 3-stage scaling on unsaturated <code>Sim-Hard</code>.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span data-zh>3. 3 步提交贡献（PR Checklist）</span><span data-en>3. 3-Step Contribution Guide</span></h2>
+    <ul class="check" data-zh>
+      <li>查看当前三级任务表与插件注册示例：运行 <code>latentbench --tiers</code> 与 <code>python examples/04_latentbench_leaderboard.py</code>。</li>
+      <li>调用 <code>register_benchmark_task(..., tier="tier3_sim_hard")</code> 或 <code>register_jepa_solver(...)</code>，在同等预算下跑 3 个随机种子（<code>42, 123, 2026</code>）。</li>
+      <li>将原始 JSON 存入 <code>benchmarks/</code>，确保 <code>ruff check</code> 与 <code>pytest -q tests/</code> 全绿即可提交 PR。</li>
+    </ul>
+    <ul class="check" data-en>
+      <li>Inspect the 3-tier board &amp; plugin API: run <code>latentbench --tiers</code> and <code>python examples/04_latentbench_leaderboard.py</code>.</li>
+      <li>Call <code>register_benchmark_task(..., tier="tier3_sim_hard")</code> or <code>register_jepa_solver(...)</code> under matched budgets across 3 seeds (<code>42, 123, 2026</code>).</li>
+      <li>Commit raw JSON logs under <code>benchmarks/</code> and verify <code>ruff check</code> + <code>pytest -q tests/</code> pass before opening a PR.</li>
+    </ul>
+
+    <pre>latentbench --tiers --leaderboard
+ruff check latentlab/ latentbench/ examples/ tests/
+pytest -q tests/</pre>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function applyLang(lang, updateUrl) {
+        const isEn = lang === "en";
+        root.setAttribute("data-lang", isEn ? "en" : "zh");
+        root.setAttribute("lang", isEn ? "en" : "zh-CN");
+        document.getElementById("btnEn").classList.toggle("on", isEn);
+        document.getElementById("btnZh").classList.toggle("on", !isEn);
+        document.querySelectorAll("a.nav-lang").forEach(a => {
+          const base = a.getAttribute("href").split("?")[0];
+          a.setAttribute("href", `${base}?lang=${isEn ? "en" : "zh"}`);
+        });
+        if (updateUrl && window.history && window.history.replaceState) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("lang", isEn ? "en" : "zh");
+          window.history.replaceState({}, "", u.toString());
+        }
+      }
+      document.getElementById("btnZh").addEventListener("click", () => applyLang("zh", true));
+      document.getElementById("btnEn").addEventListener("click", () => applyLang("en", true));
+      const init = new URLSearchParams(window.location.search).get("lang");
+      applyLang(init === "en" ? "en" : "zh", false);
+    })();
+  </script>
+</body>
+</html>
