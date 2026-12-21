@@ -825,7 +825,7 @@
         <!-- Section 1: Blog Introduction, Author Journey & 3-Tier Functional Roles -->
         <section id="intro">
           <blockquote class="note-callout" data-zh>
-            <strong>一点心路历程：</strong>我并不想「解决」JEPA，只是最近围绕世界模型、像素扩散与多模态大模型的讨论，让我真的很好奇两件事——<strong>JEPA 这个系统的真实边界在哪里（<code>Why JEPA</code>）</strong>，以及<strong>它真正卡住、需要解决的问题是什么（<code>What JEPA</code>）</strong>。真正动手从头训控制型 JEPA 时，我连续撞上了静默坍缩（<code>Std=0.0002</code> 却报 <code>eRank=48.8</code>）、动态背景劫持 <code>90%+</code> 方差、VLM 帧间语义抖动以及想象 RL 3 步内钻误差漏洞刷分。与其只挑一个好看的 Demo，我决定把从 <code>Simple</code> 到 <code>Hard</code> 的评测（<code>LatentBench</code>）、统一的训练评测接口，以及一路打上的工程补丁全部整理成 <strong>LatentLab</strong>——既是一份方便我自己持续研究的入门探索指南，也欢迎对这条「没那么主流」的路线有兴趣的社区朋友一起维护和推进。
+            <strong>一点心路历程：</strong>我并不想「解决」JEPA，只是最近围绕世界模型、像素扩散与多模态大模型的讨论，让我真的很好奇两件事——<strong>JEPA 这个系统的真实边界在哪里（<code>Why JEPA</code>）</strong>，以及<strong>它真正卡住、需要解决的问题是什么（<code>What JEPA</code>）</strong>。真正动手从头训控制型 JEPA 时，我连续撞上了静默坍缩（<code>Std=0.0002</code> 却报 <code>eRank=48.8</code>）、动态背景吃掉 <code>90%+</code> 方差、VLM 帧间语义抖动以及 <code>Imagined RL</code> 3 步内钻误差漏洞刷分。与其只挑一个好看的 Demo，我决定把从 <code>Simple</code> 到 <code>Hard</code> 的评测（<code>LatentBench</code>）、统一的训练评测接口，以及一路打上的工程补丁全部整理成 <strong>LatentLab</strong>——既是一份方便我自己持续研究的入门探索指南，也欢迎对这条「没那么主流」的路线有兴趣的社区朋友一起维护和推进。
           </blockquote>
           <blockquote class="note-callout" data-en>
             <strong>Why I built this:</strong> I’m not trying to "solve" JEPA. Recent discussions around world models, pixel diffusion, and VLMs simply made me genuinely curious about two things: <strong>where JEPA’s real boundaries lie (<code>Why JEPA</code>)</strong>, and <strong>what concrete problems still break it (<code>What JEPA</code>)</strong>. When I trained action-conditioned JEPAs from scratch, I ran straight into silent collapse (<code>Std=0.0002</code> reading <code>eRank=48.8</code>), distractors hijacking <code>90%+</code> of latent variance, VLM hidden-state jitter, and imagined RL hacking world-model errors within 3 steps. Instead of cherry-picking one flashy demo, I organized everything—a simple-to-hard <code>LatentBench</code>, a unified train/eval interface, and every engineering patch—into <strong>LatentLab</strong>: a starter field guide for myself and anyone else curious about this less mainstream direction.
@@ -1002,9 +1002,9 @@
                 <div class="seg-pill" id="f5-tabs">
                   <button type="button" data-cmetric="clean" class="on"><span data-zh>干净环境 (%)</span><span data-en>Clean (%)</span></button>
                   <button type="button" data-cmetric="dist"><span data-zh>带干扰物 (%)</span><span data-en>Dist/OOD (%)</span></button>
-                  <button type="button" data-cmetric="ctrl"><span data-zh>可控特征 (%)</span><span data-en>Ctrl-Var (%)</span></button>
+                  <button type="button" data-cmetric="ctrl">Ctrl-Var (%)</button>
                   <button type="button" data-cmetric="grasp"><span data-zh>3D 抓取 (%)</span><span data-en>3D Grasp (%)</span></button>
-                  <button type="button" data-cmetric="erank"><span data-zh>有效秩</span><span data-en>eRank</span></button>
+                  <button type="button" data-cmetric="erank">eRank</button>
                 </div>
               </div>
             </div>
@@ -1033,9 +1033,9 @@
                 <tr>
                   <th><span data-zh>防坍缩方法</span><span data-en>Method</span></th>
                   <th><span data-zh>类别</span><span data-en>Family</span></th>
-                  <th class="num"><span data-zh>特征波动</span><span data-en>Std</span></th>
-                  <th class="num"><span data-zh>有效秩</span><span data-en>eRank</span></th>
-                  <th class="num"><span data-zh>可控特征</span><span data-en>Ctrl-Var</span></th>
+                  <th class="num">Std</th>
+                  <th class="num">eRank</th>
+                  <th class="num">Ctrl-Var</th>
                   <th class="num"><span data-zh>干净 (%)</span><span data-en>Clean (%)</span></th>
                   <th class="num"><span data-zh>干扰/OOD</span><span data-en>Dist/OOD</span></th>
                   <th class="num"><span data-zh>3D 抓取</span><span data-en>3D Grasp</span></th>
@@ -1050,19 +1050,19 @@
         <!-- Section 5: Three-Stage Pipeline & 512-World Rollout Latency -->
         <section id="three-stage">
           <h2>
-            <span data-zh>把 LLM 三阶段训练搬进潜空间：想象强化学习为什么会 3 步刷崩？</span>
+            <span data-zh>把 LLM 三阶段训练搬进潜空间：Imagined RL 为什么会 3 步刷崩？</span>
             <span data-en>Three-Stage Training in Latent Space: Why Unanchored RL Hacks Within 3 Steps</span>
           </h2>
 
           <p data-zh>
-            既然大语言模型靠 <code>Pretrain → SFT → RL</code> 走向成熟，这套三阶段流水线能不能原封不动搬给 JEPA？我们在固定预算下实测发现：第一阶段只做无动作视频预训练（<code>39.2</code>）难以自发建立动作干预边界；第二阶段加入专家动作接地微调（<code>+SFT</code>）后，综合分跃升至 <code>70.9</code>。
+            既然大语言模型靠 <code>Pretrain → SFT → RL</code> 走向成熟，这套三阶段流水线能不能直接搬给 JEPA？实测发现：第一阶段只做无动作视频 <code>Pretrain</code>（<code>39.2</code>）学不会动作因果；第二阶段加上专家动作 <code>SFT</code> 后，综合分直接跳到 <code>70.9</code>。
           </p>
           <p data-en>
             Can the LLM <code>Pretrain → SFT → RL</code> recipe transfer directly to action-conditioned JEPAs? Under matched budgets, Stage-1 passive video pretraining alone (<code>39.2</code>) fails to ground interventional causality, whereas Stage-2 action-grounded SFT lifts Overall sharply to <code>70.9</code>.
           </p>
 
           <p data-zh>
-            真正的意外发生在第三阶段（潜空间想象强化学习）：如果不加约束直接在世界模型里最大化想象回报（<code>RL, No KL</code>），<strong>策略在短短 3 步想象展开内就会精准找到世界模型的动力学误差漏洞刷出虚高回报，导致真实三维弹簧门锁成功率从 <code>73.8%</code> 瞬间归零（总分跌回 <code>48.9</code>）</strong>。只有引入 SFT 策略先验 KL 锚定（<code>67.3</code>，抗扰鲁棒分升至全场最高 <code>88.2</code>）或认知不确定性悲观惩罚，才能守住潜空间强化学习的真实收益；再配合编译态向量化规划器（512 世界单步 <strong><code>53.8 ms</code></strong>），整体表现推升至 <strong><code>75.1</code></strong>。
+            真正的意外发生在第三阶段（<code>Imagined RL</code>）：如果不加约束直接在世界模型里最大化想象回报（<code>RL, No KL</code>），<strong>策略在短短 3 步展开内就会精准找到世界模型的误差漏洞刷高分，导致真实 3D 弹簧门锁成功率从 <code>73.8%</code> 瞬间归零（总分跌回 <code>48.9</code>）</strong>。只有加上 <code>SFT KL</code> 约束（<code>67.3</code>，抗扰鲁棒分达全场最高 <code>88.2</code>）或 <code>Pessimistic Ensemble</code> 扣分，才能守住 <code>Imagined RL</code> 的真实收益；再配合 512 世界并行规划（单步 <strong><code>53.8 ms</code></strong>），整体表现推升至 <strong><code>75.1</code></strong>。
           </p>
           <p data-en>
             The surprise hits in Stage 3 (imagined latent RL). Optimizing policy returns inside the learned world model without prior constraints (<code>RL, No KL</code>) causes the actor to <strong>exploit world-model approximation errors within just 3 rollout steps—crashing real 3D door opening from <code>73.8%</code> to <code>0.0%</code> (Overall drops to <code>48.9</code>)</strong>. Anchoring Stage-3 optimization to the SFT reference via KL regularization (<code>67.3</code>, peak <code>88.2</code> OOD robustness)—and pairing with compiled 512-world rollouts (<strong><code>53.8 ms/step</code></strong>)—reaches <strong><code>75.1</code></strong> Overall.
@@ -1077,10 +1077,10 @@
               <button type="button" class="tgl-btn" id="f2-tgl"><span data-zh>表格</span><span data-en>Table</span></button>
             </div>
             <div class="legend">
-              <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>纯预训练 / AR VLM</span><span data-en>Pretrain / AR VLM</span></span>
-              <span class="li"><span class="sw" style="background:#C96442"></span><span data-zh>第二阶段 (+SFT)</span><span data-en>Stage 2 (+SFT)</span></span>
-              <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>无约束 RL（钻漏洞崩掉）</span><span data-en>Unanchored RL (Hack)</span></span>
-              <span class="li"><span class="sw" style="background:#1F9D55"></span><span data-zh>加约束 RL / Qwen+JEV</span><span data-en>+KL RL / Qwen+JEV</span></span>
+              <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>Pretrain / AR VLM</span><span data-en>Pretrain / AR VLM</span></span>
+              <span class="li"><span class="sw" style="background:#C96442"></span>Stage 2 (+SFT)</span>
+              <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>Unanchored RL（钻漏洞崩掉）</span><span data-en>Unanchored RL (Hack)</span></span>
+              <span class="li"><span class="sw" style="background:#1F9D55"></span>+KL RL / Qwen+JEV</span>
               <span class="li"><span class="sw" style="background:#1A73E8"></span><span data-zh>512× 编译并行 JEPA</span><span data-en>512× Compiled JEPA</span></span>
             </div>
             <div id="f2-svg-wrap"></div>
@@ -1104,7 +1104,7 @@
           </h2>
 
           <p data-zh>
-            从头训 JEPA 最容易踩四个坑：<strong>学习率/热身没调好、表面没塌实际已失效、容量全被背景噪声吃掉、想象 RL 钻漏洞刷分</strong>。下面用 3 组可切换曲线 + 7 行大白话补丁表，把我们踩过的坑和修法一次讲清（原始日志都在 <code>benchmarks/</code>）。
+            从头训 JEPA 最容易踩四个坑：<strong>LR / Warmup 没调好、表面没塌实际已失效、容量全被背景噪声吃掉、<code>Imagined RL</code> 钻漏洞刷分</strong>。下面用 3 组可切换曲线 + 7 行大白话补丁表，把我们踩过的坑和修法一次讲清（原始日志都在 <code>benchmarks/</code>）。
           </p>
           <p data-en>
             Training closed-loop JEPA from scratch hits four recurring traps: <strong>suboptimal LR/warmup, fake-rank collapse, distractor variance hijacking, and imagined RL hacking</strong>. Below are 3 interactive training-curve comparisons and our compact 6-patch cheat sheet (raw logs in <code>benchmarks/sweep_S00*.json</code>, <code>v14–v17*.json</code>).
@@ -1118,9 +1118,9 @@
                 <span data-en>Training &amp; Dynamics Curves: LR Sweeps, Regularizers &amp; Imagined RL</span>
               </h4>
               <div class="vh-controls" id="fc-tabs">
-                <button type="button" class="tgl-btn on" data-mode="lr"><span data-zh>LR / Warmup 损失</span><span data-en>LR / Warmup Loss</span></button>
-                <button type="button" class="tgl-btn" data-mode="reg"><span data-zh>防坍缩可控方差</span><span data-en>Ctrl-Var vs Collapse</span></button>
-                <button type="button" class="tgl-btn" data-mode="rl"><span data-zh>想象 RL 刷分分化</span><span data-en>Imagined vs Real RL</span></button>
+                <button type="button" class="tgl-btn on" data-mode="lr"><span data-zh>LR / Warmup Loss</span><span data-en>LR / Warmup Loss</span></button>
+                <button type="button" class="tgl-btn" data-mode="reg"><span data-zh>Ctrl-Var vs Collapse</span><span data-en>Ctrl-Var vs Collapse</span></button>
+                <button type="button" class="tgl-btn" data-mode="rl"><span data-zh>Imagined RL 刷分分化</span><span data-en>Imagined vs Real RL</span></button>
               </div>
             </div>
             <div id="fc-svg-wrap" style="margin-top:10px;"></div>
@@ -1129,7 +1129,7 @@
               <span>benchmarks/sweep_S00_micro_lr_optim.json · v16_anti_collapse_zoo_ablation.json · v17_infra_and_moe_preliminary_probe.json</span>
             </div>
             <figcaption>
-              <span data-zh>Figure 4B. 切换标签查看：① S00 学习率与热身 Total Loss 曲线（<code>8e-4 + 10% wu</code> 达 <code>96.2% beam24</code>）；② 4 组防坍缩方案在干扰物下的可控方差 <code>Ctrl-Var</code> 演化；③ 无锚定想象 RL（虚线想象回报飙升至 <code>0.94</code>、实线真实回报暴跌 <code>3.8×</code>）对比 <code>KL + 悲观集成</code> 稳定收敛。</span>
+              <span data-zh>Figure 4B. 切换标签查看：① S00 <code>LR / Warmup</code> Total Loss 曲线（<code>8e-4 + 10% Warmup</code> 达 <code>96.2% beam24</code>）；② 4 组防坍缩方案在干扰物下的 <code>Ctrl-Var</code> 演化；③ <code>Unanchored Imagined RL</code>（虚线想象回报飙升至 <code>0.94</code>、实线真实回报暴跌 <code>3.8×</code>）对比 <code>KL + Pessimistic Ensemble</code> 稳定收敛。</span>
               <span data-en>Figure 4B. Switch tabs to inspect: (1) S00 LR &amp; warmup total loss curves (<code>8e-4 + 10% wu</code> hits <code>96.2% beam24</code>); (2) <code>Ctrl-Var</code> trajectories under distractors across regularizers; (3) Unanchored RL divergence (dashed imagined return <code>0.94</code> vs. <code>3.8×</code> real drop) vs. <code>KL + Pessimistic</code> stability.</span>
             </figcaption>
           </figure>
@@ -1146,29 +1146,29 @@
               </thead>
               <tbody>
                 <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>学习率与热身</span><span data-en>LR &amp; Warmup</span></b></td>
-                  <td><span data-zh><code>1e-4</code> 学太慢；不热身会震荡</span><span data-en><code>1e-4</code> underfits; no warmup jitters</span></td>
-                  <td><span data-zh>小模型用 <code>lr=8e-4, 热身 10%, EMA=0.992</code> → <b>搜索精确率 71.2% → 96.2%</b>；大模型用 <code>3.6e-4, wd=0.05</code>（0 发散）。</span><span data-en>Micro: <code>lr=8e-4, wu=10%, wd=1e-2, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>; Macro: <code>3.6e-4, wd=0.05</code> (<code>0</code> NaN).</span></td>
+                  <td style="white-space:nowrap;"><b>LR &amp; Warmup</b></td>
+                  <td><span data-zh><code>1e-4</code> 学太慢；无 Warmup 会震荡</span><span data-en><code>1e-4</code> underfits; no warmup jitters</span></td>
+                  <td><span data-zh>Micro: <code>lr=8e-4, Warmup 10%, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>；Macro: <code>3.6e-4, wd=0.05</code>（0 NaN）。</span><span data-en>Micro: <code>lr=8e-4, wu=10%, wd=1e-2, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>; Macro: <code>3.6e-4, wd=0.05</code> (<code>0</code> NaN).</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>补丁 1 · 先去均值</span><span data-en>P1 · Batch Center</span></b></td>
-                  <td><span data-zh>特征快成常数还报假高秩 <code>48.8</code></span><span data-en>Fake <code>eRank=48.8</code> at <code>Std=0.0002</code></span></td>
-                  <td><span data-zh>拉平网格特征前先按 batch 去均值，再一起盯紧 <code>(Std, eRank, 可控特征占比)</code> 三个数。</span><span data-en>Center spatial tokens along batch dim before flattening + monitor <code>(Std, eRank, Ctrl-Var)</code> online.</span></td>
+                  <td style="white-space:nowrap;"><b>P1 · Batch Centering</b></td>
+                  <td><span data-zh><code>Std=0.0002</code> 还报假高秩 <code>eRank=48.8</code></span><span data-en>Fake <code>eRank=48.8</code> at <code>Std=0.0002</code></span></td>
+                  <td><span data-zh>展平空间 Token 前先做 <code>Batch Centering</code>，同时盯紧 <code>(Std, eRank, Ctrl-Var)</code>。</span><span data-en>Center spatial tokens along batch dim before flattening + monitor <code>(Std, eRank, Ctrl-Var)</code> online.</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>补丁 2 · 可控特征</span><span data-en>P2 · HA-CALI</span></b></td>
+                  <td style="white-space:nowrap;"><b>P2 · HA-CALI</b></td>
                   <td><span data-zh><code>VICReg</code> <code>90.7%</code> 容量被背景吃掉</span><span data-en><code>VICReg</code> loses <code>90.7%</code> var to clutter</span></td>
-                  <td><span data-zh>强制把容量留给「动了会变」的区域（<code>HA-CALI + SIGReg</code>）→ <b>有效特征 9.3% → 71.0%</b>，3D 抓取 <b>45.8%</b>。</span><span data-en>Action-controllable subspace + IDM (<code>λ_cali=0.5, SIGReg 0.15–0.30</code>) → <b>Ctrl-Var 71.0%</b>, 3D grasp <b>45.8%</b>.</span></td>
+                  <td><span data-zh>把容量留给「动了会变」的区域（<code>HA-CALI + SIGReg</code>）→ <b>Ctrl-Var 9.3% → 71.0%</b>，3D 抓取 <b>45.8%</b>。</span><span data-en>Action-controllable subspace + IDM (<code>λ_cali=0.5, SIGReg 0.15–0.30</code>) → <b>Ctrl-Var 71.0%</b>, 3D grasp <b>45.8%</b>.</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>补丁 3 · 拆开 VLM 目标</span><span data-en>P3 · Decoupled JEV</span></b></td>
+                  <td style="white-space:nowrap;"><b>P3 · Decoupled JEV</b></td>
                   <td><span data-zh>直接猜 VLM 内部特征抖动太大</span><span data-en>Raw VLM hidden states jitter over steps</span></td>
-                  <td><span data-zh>让 VLM 只负责理解，预测目标交给稳定空间编码器 → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b>（快 <b>9.8×</b>）。</span><span data-en>Condition on VLM, predict stable spatial targets → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b> (<b>9.8×</b> faster).</span></td>
+                  <td><span data-zh>让 VLM 只管语义，预测目标交给稳定空间编码器 → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b>（快 <b>9.8×</b>）。</span><span data-en>Condition on VLM, predict stable spatial targets → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b> (<b>9.8×</b> faster).</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>补丁 4 · 防 RL 钻漏洞</span><span data-en>P4 · KL + Pessimism</span></b></td>
-                  <td><span data-zh>想象 RL 3 步内就钻模型误差刷分</span><span data-en>Imagined RL hacks model error in 3 steps</span></td>
-                  <td><span data-zh>限制策略别离专家太远 + 模型拿不准时主动扣分 → 刷分 <b>97.7% → 0.0%</b>，真实回报 <b>+31.8%</b>。</span><span data-en>SFT KL anchor + <code>&lt;3%</code> orthogonal ensemble pessimism → trap hacking <b>97.7% → 0.0%</b>, real return <b>+31.8%</b>.</span></td>
+                  <td style="white-space:nowrap;"><b>P4 · KL + Pessimism</b></td>
+                  <td><span data-zh><code>Imagined RL</code> 3 步内钻模型误差刷分</span><span data-en>Imagined RL hacks model error in 3 steps</span></td>
+                  <td><span data-zh><code>SFT KL</code> 约束 + <code>Pessimistic Ensemble</code> 扣分 → 刷分 <b>97.7% → 0.0%</b>，真实回报 <b>+31.8%</b>。</span><span data-en>SFT KL anchor + <code>&lt;3%</code> orthogonal ensemble pessimism → trap hacking <b>97.7% → 0.0%</b>, real return <b>+31.8%</b>.</span></td>
                 </tr>
                 <tr>
                   <td style="white-space:nowrap;"><b><span data-zh>补丁 5 · 2 步扩散</span><span data-en>P5 · 2-Step Reflow</span></b></td>
@@ -1297,7 +1297,7 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
           </p>
 
           <p data-zh>
-            <strong>给训练世界模型的实践者（What JEPA）</strong>：切勿单看谱有效秩 <code>eRank</code> 判断是否坍缩，必须用 <code>Toy</code> 在线训练探针联合监控标准差 <code>Std</code> 与动作可控方差比 <code>Ctrl-Var</code>，并在展平空间 Token 前先沿 Batch 维逐位置中心化；在预训练视觉主干上结合 <code>SIGReg + HA-CALI LoRA</code>，并用策略先验 KL + 认知悲观惩罚锚定 <code>Latent-GRPO</code>，是目前最稳健的起步组合。
+            <strong>给训练世界模型的实践者（What JEPA）</strong>：不要只看 <code>eRank</code> 判断是否坍缩，必须用 <code>Toy</code> 在线探针一起监控 <code>(Std, eRank, Ctrl-Var)</code>，并在展平空间 Token 前先做 <code>Batch Centering</code>；在预训练视觉主干上结合 <code>SIGReg + HA-CALI LoRA</code>，并用 <code>SFT KL + Pessimistic Ensemble</code> 稳住 <code>Latent-GRPO</code>，是目前最省心的起步配方。
           </p>
           <p data-en>
             <strong>On What JEPA</strong>: Never trust spectral <code>eRank</code> alone—monitor <code>Std</code> and controllable variance ratio (<code>Ctrl-Var</code>) online with <code>Toy</code> training probes, and center spatial tokens along the batch dimension before flattening. Pairing pretrained visual trunks with <code>SIGReg + HA-CALI LoRA</code> and anchoring Stage-3 <code>Latent-GRPO</code> with SFT KL + epistemic pessimism provides a practical foundation for scaling.
@@ -1830,10 +1830,10 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
             yMin: 0.0, yMax: 1.0, yTicks: [0.0, 0.25, 0.5, 0.75, 1.0],
             yFmt: v => v.toFixed(2),
             series: [
-              { label: t("Unanchored (Imagined → 0.94)", "无锚定 RL · 想象回报 (0.94)"), col: "#D93025", w: 2.2, dash: "5,4", pts: [[0,0.48],[0.2,0.62],[0.4,0.78],[0.6,0.88],[0.8,0.92],[1.0,0.94]] },
-              { label: t("KL + Pessimistic (Real +31.8%)", "KL + 悲观集成 · 真实 (+31.8%)"), col: "#1F9D55", w: 2.8, dash: "", pts: [[0,0.48],[0.2,0.56],[0.4,0.63],[0.6,0.69],[0.8,0.72],[1.0,0.74]] },
-              { label: t("KL + Pessimistic (Imagined)", "KL + 悲观集成 · 想象回报"), col: "#1A73E8", w: 2.0, dash: "4,3", pts: [[0,0.48],[0.2,0.58],[0.4,0.66],[0.6,0.71],[0.8,0.74],[1.0,0.76]] },
-              { label: t("Unanchored (Real Crashes 3.8×)", "无锚定 RL · 真实暴跌 3.8×"), col: "#C96442", w: 2.6, dash: "", pts: [[0,0.48],[0.2,0.44],[0.4,0.34],[0.6,0.26],[0.8,0.25],[1.0,0.25]] }
+              { label: t("Unanchored (Imagined → 0.94)", "Unanchored RL · Imagined (0.94)"), col: "#D93025", w: 2.2, dash: "5,4", pts: [[0,0.48],[0.2,0.62],[0.4,0.78],[0.6,0.88],[0.8,0.92],[1.0,0.94]] },
+              { label: t("KL + Pessimistic (Real +31.8%)", "KL + Pessimistic · Real (+31.8%)"), col: "#1F9D55", w: 2.8, dash: "", pts: [[0,0.48],[0.2,0.56],[0.4,0.63],[0.6,0.69],[0.8,0.72],[1.0,0.74]] },
+              { label: t("KL + Pessimistic (Imagined)", "KL + Pessimistic · Imagined"), col: "#1A73E8", w: 2.0, dash: "4,3", pts: [[0,0.48],[0.2,0.58],[0.4,0.66],[0.6,0.71],[0.8,0.74],[1.0,0.76]] },
+              { label: t("Unanchored (Real Crashes 3.8×)", "Unanchored RL · Real 暴跌 3.8×"), col: "#C96442", w: 2.6, dash: "", pts: [[0,0.48],[0.2,0.44],[0.4,0.34],[0.6,0.26],[0.8,0.25],[1.0,0.25]] }
             ]
           }
         };
