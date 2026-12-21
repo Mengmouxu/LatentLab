@@ -446,7 +446,7 @@ def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any], v15: Dict[str, 
 
     x2 = PW1 + GAP
     svg.append(f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">512-World Planning Latency</text>')
-    svg.append(f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">Lower is better · wall-clock on 4× H200</text>')
+    svg.append(f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">Lower is better · matched hardware wall-clock</text>')
     for tk in (6, 12, 18, 24):
         yy = y2_fn(tk)
         svg.append(f'<line x1="{x2}" y1="{yy:.1f}" x2="{x2 + PW2}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
@@ -498,9 +498,9 @@ def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any], v15: Dict[str, 
     {"".join(svg)}
     <div class="src-row">
       <b>LatentLab</b>
-      <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head · 4× H200</span>
+      <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head · matched budget</span>
     </div>
-    <p class="cap">Figure 4 (Preliminary, 4× H200). Left: Passive video pretraining alone (39.2) and unanchored imagined RL (48.9, reward-hacking within 3 steps) underperform; SFT (70.9) and KL-anchored RL (67.3, 88.2 robustness) stabilize training. Right: Even 1-step 1.03B DiT MPC takes 2.39 s across 512 worlds vs 53.8 ms for Compiled Parallel JEPA.</p>
+    <p class="cap">Figure 4 (Preliminary, Fixed Budget). Left: Passive video pretraining alone (39.2) and unanchored imagined RL (48.9, reward-hacking within 3 steps) underperform; SFT (70.9) and KL-anchored RL (67.3, 88.2 robustness) stabilize training. Right: Even 1-step 1.03B DiT MPC takes 2.39 s across 512 worlds vs 53.8 ms for Compiled Parallel JEPA.</p>
   </div>
 </body></html>"""
 

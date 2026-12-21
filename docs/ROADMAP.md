@@ -1,8 +1,8 @@
 # `LatentLab` 开放问题与社区共建路线图：围绕 `Why JEPA` 与 `What JEPA` 的下一步探索
 
-> 返回 **[中文首页](../README_ZH.md)** · **[1B 三阶段参考骨架 (`05_scale_1b_jepa_3stage_todo.py`)](../examples/05_scale_1b_jepa_3stage_todo.py)** · **[7 个单文件示例](../examples/README.md)** · **[初步实验结果手册](RESULTS.md)** · **[Project Page & 博客](../demo/index.html)**
+> 返回 **[中文首页](../README_ZH.md)** · **[预训练/RL/MoE 基建与扩展骨架 (`07_jepa_pretrain_rl_moe_infra_todo.py`)](../examples/07_jepa_pretrain_rl_moe_infra_todo.py)** · **[8 个单文件示例](../examples/README.md)** · **[初步实验结果手册](RESULTS.md)** · **[Project Page & 博客](../demo/index.html)**
 
-`LatentLab` 当前的实验仅在单机固定预算下给出了关于 **`Why JEPA`（潜空间多步规划的生态位与 VLM 互补性）** 和 **`What JEPA`（防坍缩、三阶段训练与并行推理机制）** 的**初步实验结论（Preliminary Findings）**。为避免用 2D 小球或少样本 Toy 夸大结论，我们将测试环境按难度划分为三级阶梯，并在主评分中**完全剥离 `Tier 1 (Toy)`**（主分 `Acc = 45% × Tier 2 Sim-Simple + 55% × Tier 3 Sim-Hard`）：
+`LatentLab` 当前的实验**尚未进行大规模化预训练，仅在有限的固定中小预算下作为抛砖引玉**，围绕 **`Why JEPA`（潜空间多步规划的生态位与 VLM 互补性）** 和 **`What JEPA`（防坍缩、三阶段训练与并行推理机制）** 给出可复现的**初步实验线索（Preliminary Findings）**。为避免用 2D 小球或少样本 Toy 夸大结论，我们将测试环境按难度划分为三级阶梯，并在主评分中**完全剥离 `Tier 1 (Toy)`**（主分 `Acc = 45% × Tier 2 Sim-Simple + 55% × Tier 3 Sim-Hard`）：
 
 1. **`Tier 1 · Diagnostic / Toy`（单独隔离的秒级诊断探针，不计入主榜能力分）**
    - `2D Push-T`、`TwoRoomWall`、`2D Latch`、`2D Canvas GUI`、`7×7 单箱推箱子`、`2048` 等纯几何探针，仅用于 **5 秒内快速定位假高秩坍塌（Fake-`eRank`）与同色干扰物方差劫持机制**。
@@ -48,17 +48,27 @@
 
 ---
 
-## 三、召集社区攻关：1B 规模三阶段训练与 8 项算法/并行基建开放问题（参考骨架：[`examples/05_scale_1b_jepa_3stage_todo.py`](../examples/05_scale_1b_jepa_3stage_todo.py)）
+## 三、召集社区攻关：面向大规模化的 JEPA 预训练基建、潜空间 RL 基建、MoE 初步探索与 `1.1B–3.8B` 扩展 TODO
 
-- [ ] **`TODO-1B [Flagship Scaling]` `1.08B` Action-JEPA（`ViT-g` `1408d×40L` + `12L` Predictor）三阶段分布式训练**：基于 [`examples/05_scale_1b_jepa_3stage_todo.py`](../examples/05_scale_1b_jepa_3stage_todo.py) 参考骨架，接入 FSDP2 + 大规模无标注视频与操作轨迹，验证 1B 规模下 `Sim-Hard` 长程堆叠与多步网页任务的涌现能力。
-- [ ] **`TODO-B1 [3-Stage Pretrain]` `>95%` 无动作纯视频预训练的动作因果可控性相变边界**：动作标注最低降到多少比例时 `do(a)` 干预敏感度发生断崖下跌？
-- [ ] **`TODO-B2 [3-Stage RL]` 潜空间 `Latent-GRPO / DPO` 轨迹偏好对齐**：在 `PandaStack-3D` / `PandaDoor-3D` 等精细三维接触任务上，用成组想象轨迹相对排序 + 自适应 KL 退火替代标量 Reward Head，攻克 Stage-3 RL 接触漂移。
-- [ ] **`TODO-B3 [3-Stage Online]` 在线交互回流校准（Iterative World-Model Calibration）**：当策略探索到离线数据未覆盖的三维接触姿态时，如何用最少在线回合修补潜空间幻觉？
+> 参考实现与一行自检：[`latentlab/infra/`](../latentlab/infra/) · [`examples/07_jepa_pretrain_rl_moe_infra_todo.py`](../examples/07_jepa_pretrain_rl_moe_infra_todo.py) · [`examples/05_scale_1b_jepa_3stage_todo.py`](../examples/05_scale_1b_jepa_3stage_todo.py) · 初步机制微探针账本：[`benchmarks/v17_infra_and_moe_preliminary_probe.json`](../benchmarks/v17_infra_and_moe_preliminary_probe.json)
+
+我们目前已完成了上述核心基建模块的**可运行参考代码与轻量机制微探针（不需要也不包含完整大规模训练，旨在抛砖引玉）**，并将大规模分布式落地拆解为清晰的社区开放 TODO：
+
+| TODO 编号 | 基建方向 | 已开源参考模块（可直接 `--dry-run` 验证） | 初步微探针线索 & 开放大规模化目标 |
+| :--- | :---: | :--- | :--- |
+| **`TODO-PRE-1`** | `Pretrain Infra` | [`pretrain_infra.py`](../latentlab/infra/pretrain_infra.py) (`SpatioTemporalBlockMasker`, `AsyncEMATargetUpdater`, `DistributedIsotropyReducer`) | 在 `1,024`-token 视频 Tubelet 规模下仅编码可见上下文可提速 **`3.39×`**；跨卡带梯度 `AllGather` 解决小微批 `SIGReg` 秩饥饿。**TODO**：接入 PyTorch `FlexAttention` 变长打包与多机异步 CUDA 流 EMA。 |
+| **`TODO-PRE-2`** | `Pretrain Infra` | [`pretrain_infra.py`](../latentlab/infra/pretrain_infra.py) (`LatentActionBridge` FSQ 逆动作瓶颈) | 用零参数 `FSQ` 离散潜动作瓶颈把 **`95%` 无标注视频与 `5%` 动作轨迹**统一进同一预测器批次，避免无动作视频浪费预测器算力。**TODO**：在 Ego4D/SSv2 + OXE/网页轨迹混合流上做大规模配比相变实验。 |
+| **`TODO-RL-1`** | `Latent RL Infra` | [`rl_infra.py`](../latentlab/infra/rl_infra.py) (`VectorizedLatentImaginationEnv`, `LatentGRPOTrainer`, `PessimisticEnsemblePredictor`) | `2,048` 并发 GPU 驻留想象世界吞吐达 **`87.2 万步/秒`**；无 Critic 组内相对策略优化 + `<3%` 参数正交残差集成认知不确定性惩罚，在误差陷阱探针上将刷分利用从 `97.7%` 压至 `0.0%` 并净提真实回报 `+31.8%`。**TODO**：在三维双物块堆叠与弹簧门锁上大规模替代标量价值头。 |
+| **`TODO-RL-2`** | `Latent RL Infra` | [`rl_infra.py`](../latentlab/infra/rl_infra.py) (`HallucinationCalibrationBuffer`) | 按真实状态与想象状态预测残差 `\|\|z_real - z_imag\|\|` 优先回放高惊奇接触帧。**TODO**：打通异步 Dyna 真实仿真采样进程与世界模型在线校准闭环。 |
+| **`TODO-MOE-1`** | `MoE-JEPA (初步)` | [`moe_jepa.py`](../latentlab/infra/moe_jepa.py) (`MoEActionJEPA`: `1` 共享惯性专家 + `E` 路由工况专家, `AuxFreeTopKRouter`) | **无辅助损失动态偏置均衡**避免负载均衡梯度破坏 JEPA 潜空间几何，在多工况微探针上自发按平滑运动/刚体碰撞/UI 跳变分化路由（`JS/KL = 0.167`）；同时诚实测得小规模未融合 Python 分发存在 `2.1×` 延迟开销。**TODO**：接入 `torch._grouped_mm` / MegaBlocks 融合算子与专家并行（`EP=8/16`），扩展至 **`3.82B` 总参 / `1.14B` 激活**。 |
+| **`TODO-SCALE-1`** | `Large-Scale 3-Stage` | [`scale_todo.py`](../latentlab/infra/scale_todo.py) · [`05_scale_1b_jepa_3stage_todo.py`](../examples/05_scale_1b_jepa_3stage_todo.py) | 已给出 **`Action-JEPA-1.1B-Dense`（`1.11B`，FSDP2）** 与 **`MoE-Action-JEPA-3.8B-A1.1B`（`3.82B` 总参 / `1.14B` 激活，FSDP2 + EP）** 完整规格蓝图。**TODO**：在多机集群执行 `Pretrain → HA-CALI LoRA → Pessimistic Latent-GRPO` 三阶段大规模训练，检验 `Sim-Hard` 长程堆叠（当前 `2.4%`）与三阶段网页流（`8.3%`）的规模化涌现边界。 |
+
+此外，围绕控制算法与实时系统的更多开放课题亦欢迎认领：
 - [ ] **`TODO-C1 [Parallel Infra]` 纯 GPU 物理仿真（`ManiSkill3` / `MuJoCo Warp`）零拷贝直连 `BatchedFleetJEPAPlanner`**，将 512 并发三维世界闭环推上 `>100 Hz`。
 - [ ] **`TODO-C2 [Tree Search]` 静态图 `CUDAGraph` 连续动作投机树搜索（`LTT + CEM` 融合）**，解决三维门锁与多箱推扫中的连续非凸死锁。
 - [ ] **`TODO-C3 [Async System 2×1]` `5 Hz` VLM 慢思考调度器 × `345 Hz` 编译态 JEPA 快控制器异步双频运行时**。
 - [ ] **`TODO-D1 [Architecture]` 多假设潜空间流预测头（Latent Flow / `K`-Head `WTA`）**，消除三维遮挡与移动哨兵 POMDP 下的多模态均值模糊。
-- [ ] **`TODO-D2 [Foundation]` 预训练 `V-JEPA 2 / DINOv2` + 三维 `SE(3) HA-CALI LoRA` 轻量因果微调**，在保留高语义泛化的同时把 `Tier 3 Sim-Hard` 成功率推过 `80%`。
+- [ ] **`TODO-D2 [Foundation]` 预训练 `V-JEPA 2 / DINOv2` + 三维 `SE(3) HA-CALI LoRA` 轻量因果微调**，在保留高语义泛化的同时提升 `Tier 3 Sim-Hard` 精细接触成功率。
 
 ---
 

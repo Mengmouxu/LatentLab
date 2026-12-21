@@ -512,7 +512,7 @@
         <a href="#sec-overview"><span data-zh>生态位</span><span data-en>Niche</span></a>
         <a href="#sec-scores" class="active-tab">Why JEPA</a>
         <a href="#sec-collapse">What JEPA</a>
-        <a href="#sec-1b"><span data-zh>开放问题与 1B</span><span data-en>Open 1B Track</span></a>
+        <a href="#sec-1b"><span data-zh>基建、MoE 与扩展 TODO</span><span data-en>Infra, MoE &amp; Scaling TODOs</span></a>
         <a href="../docs/ROADMAP.md"><span data-zh>共建路线图</span><span data-en>Roadmap</span></a>
         <a class="gh-pill" href="https://github.com/WayneJin0918/LatentLab">GitHub ↗</a>
       </nav>
@@ -528,8 +528,8 @@
 
     <div class="meta-top">
       <div class="pub-date">
-        <span data-zh>2026 年 12 月 · 4× H200 固定单机预算下的初步实验线索（Preliminary Findings）</span>
-        <span data-en>Dec 2026 · Preliminary Findings Under a Fixed 4× H200 Single-Node Budget</span>
+        <span data-zh>2026 年 12 月 · 固定中小预算下的初步实验线索（尚未大规模化 · 仅作抛砖引玉）</span>
+        <span data-en>Dec 2026 · Preliminary Findings Under Matched Modest Budgets (Not Yet Scaled Up)</span>
       </div>
       <div class="seg-pill" role="group" aria-label="Language">
         <button type="button" id="btnZh" class="on">中文</button>
@@ -550,8 +550,8 @@
     <div class="byline">
       <img src="../assets/icon_latentlab.png" alt="LatentLab" />
       <span>
-        <span data-zh><b>LatentLab 研究组</b> · 初步基线开放共建 · 77 份原始评测 JSON 归档可查</span>
-        <span data-en><b>LatentLab Team</b> · Open preliminary baselines · All 77 raw benchmark JSONs archived</span>
+        <span data-zh><b>LatentLab 研究组</b> · 初步基线开放共建（抛砖引玉） · 78 份原始评测 JSON 归档可查</span>
+        <span data-en><b>LatentLab Team</b> · Open preliminary baselines · All 78 raw benchmark JSONs archived</span>
       </span>
     </div>
 
@@ -561,7 +561,7 @@
       <a href="#sec-gains"><span data-zh>Why 2: 任务得失边界</span><span data-en>Why 2: Where JEPA gains/stalls</span></a>
       <a href="#sec-collapse"><span data-zh>What 1: 15 组防坍缩与致谢</span><span data-en>What 1: 15-method anti-collapse</span></a>
       <a href="#sec-3stage"><span data-zh>What 2: 三阶段与 512× 并行</span><span data-en>What 2: 3-stage &amp; 512× speed</span></a>
-      <a href="#sec-1b"><span data-zh>开放问题与 1B 骨架</span><span data-en>Open 1B blueprint</span></a>
+      <a href="#sec-1b"><span data-zh>基建 / MoE 与大规模 TODO</span><span data-en>Pretrain / RL / MoE TODOs</span></a>
       <a href="#sec-fulltable"><span data-zh>附录完整数据表</span><span data-en>Appendix table</span></a>
     </nav>
 
@@ -614,8 +614,8 @@
     </div>
 
     <div class="scope-note">
-      <span data-zh><b>关于初步结论的边界说明</b>：本文所有数据均基于单机固定预算（<code>4× H200</code>、统一训练步数与 <code>3</code> 随机种子 <code>42, 123, 2026</code>），属于<b>初步受控实验线索（Preliminary Findings）</b>而非大规模预训练终局定论。我们将 2D <code>Toy</code> 探针严格剥离出主评分（<code>0%</code> 权重），并将尚未攻克的长程 <code>Sim-Hard</code> 瓶颈与 <code>1.08B</code> 扩展骨架开放给社区继续验证。</span>
-      <span data-en><b>Scope Note on Preliminary Findings</b>: All results below reflect a fixed single-node budget (<code>4× H200</code>, matched training steps, <code>3</code> seeds <code>42, 123, 2026</code>). They are presented as <b>controlled preliminary probes</b> rather than final laws at foundation scale: 2D <code>Toy</code> diagnostics carry <code>0%</code> primary weight, and unsaturated <code>Sim-Hard</code> bottlenecks remain open for community scaling.</span>
+      <span data-zh><b>关于实验边界的诚实声明（尚未大规模化 · 抛砖引玉）</b>：本文目前的实验<b>尚未进行大规模化基础训练</b>，所有数据均基于同等硬件与固定中小预算（统一训练步数与 <code>3</code> 随机种子 <code>42, 123, 2026</code>），旨在<b>抛砖引玉</b>提供干净机制探针与初步线索（Preliminary Findings）。我们将 2D <code>Toy</code> 探针严格剥离出主评分（<code>0%</code> 权重），并在第 5 节配套开源了 <b>JEPA 预训练基建、悲观 <code>Latent-GRPO</code> 强化学习基建、稀疏 <code>MoE-JEPA</code> 初步探索与 <code>1.1B–3.8B</code> 大规模训练 TODO</b>。</span>
+      <span data-en><b>Scope Note (Not Yet Scaled Up · Preliminary Catalyst)</b>: Our current experiments <b>have not yet been scaled to large-scale foundation pretraining</b>. All results use matched hardware and fixed modest budgets (<code>3</code> seeds <code>42, 123, 2026</code>) as an honest preliminary starting point: 2D <code>Toy</code> diagnostics carry <code>0%</code> primary weight, and Section 5 provides runnable blueprints &amp; open TODOs for <b>JEPA Pretrain Infra, Pessimistic <code>Latent-GRPO</code> RL Infra, preliminary Sparse <code>MoE-JEPA</code>, and <code>1.1B–3.8B</code> scaling</b>.</span>
     </div>
 
     <!-- PART I · FIGURE 1: Interactive Paradigm Ranking Bar Chart -->
@@ -797,48 +797,94 @@
       <div id="f2-table-wrap" class="data-table-wrap" hidden></div>
       <div class="src-row">
         <b>LatentLab</b>
-        <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 4× H200</span>
+        <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · matched hardware</span>
       </div>
       <figcaption>
-        <span data-zh>Figure 4. 左：固定预算下三阶段训练的综合分变化（越高越好）。右：4× H200 上并发推演 512 个想象世界的单步墙钟耗时（越低越好）。</span>
-        <span data-en>Figure 4. Left: Composite Overall score across the three-stage training pipeline under fixed budgets. Right: Wall-clock latency to step 512 concurrent imagined worlds on 4× H200.</span>
+        <span data-zh>Figure 4. 左：固定预算下三阶段训练的综合分变化（越高越好）。右：同等硬件环境下并发推演 512 个想象世界的单步墙钟耗时（越低越好）。</span>
+        <span data-en>Figure 4. Left: Composite Overall score across the three-stage training pipeline under fixed budgets. Right: Wall-clock latency to step 512 concurrent imagined worlds on matched hardware.</span>
       </figcaption>
     </figure>
 
-    <!-- PART III · FIGURE 5: Vertical Progression Timeline to 1.08B 3-Stage JEPA TODO -->
-    <div class="part-kicker kicker-open">Part III · Open Frontier &amp; Scaling</div>
+    <!-- PART III · FIGURE 5: Pretrain Infra, Latent-GRPO RL Infra, Sparse MoE Preliminary Probe & 1B-3.8B Scaling TODOs -->
+    <div class="part-kicker kicker-open">Part III · Open Infra, MoE &amp; Large-Scale TODOs</div>
     <h2 id="sec-1b">
-      <span data-zh>5. 初步结论的边界与 1.08B 三阶段社区扩展骨架</span>
-      <span data-en>5. Limits of Preliminary Baselines &amp; the Open 1.08B Three-Stage Blueprint</span>
+      <span data-zh>5. 面向大规模化的基建初步探索与开放 TODO（Pretrain · Latent-GRPO · Sparse MoE · 1.1B–3.8B）</span>
+      <span data-en>5. Preliminary Infra Exploration &amp; Open Scaling TODOs (Pretrain · Latent-GRPO · Sparse MoE · 1.1B–3.8B)</span>
     </h2>
     <p data-zh>
-      需要坦诚指出：当前单机小样本实验只是探路性质的初步基线，在长程双物块三维堆叠（<code>2.4%</code>）与多阶段网页流（<code>8.3%</code>）上远未饱和。结合防坍缩消融中“冻结预训练特征擅长宏观泛化、<code>HA-CALI</code> 擅长精细接触控制”的互补现象，我们在 <a href="../examples/05_scale_1b_jepa_3stage_todo.py"><code>examples/05_scale_1b_jepa_3stage_todo.py</code></a> 中编写了可直接运行的 <strong>1.08B 参数规模三阶段 Action-JEPA 参考代码骨架</strong>（<code>ViT-g 1408d×40L</code> + <code>12L</code> 动作预测器 + <code>HA-CALI LoRA</code> + <code>KL Latent-GRPO</code>），作为社区大规模验证的起点：
+      需要坦诚指出：我们目前的实验<b>尚未大规模化，仅属于抛砖引玉的初步机制基线</b>，在长程双物块三维堆叠（<code>2.4%</code>）与多阶段网页流（<code>8.3%</code>）上远未饱和。为了让社区在向大规模世界模型推进时不必从零踩坑，我们在 <a href="../latentlab/infra/"><code>latentlab/infra/</code></a> 与 <a href="../examples/07_jepa_pretrain_rl_moe_infra_todo.py"><code>examples/07_jepa_pretrain_rl_moe_infra_todo.py</code></a> 中设计并开源了四块针对 JEPA 痛点的可运行参考基建与轻量微探针（无需完整训练即可验证，原始数据归档于 <code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>）：
     </p>
     <p data-en>
-      Importantly, our single-node baselines are preliminary probes—long-horizon 3D two-cube stacking (<code>2.4%</code>) and 3-stage web workflows (<code>8.3%</code>) remain far from saturated. Motivated by the complementarity between pretrained ViT features and control-grounded <code>HA-CALI</code> subspaces, we provide a runnable <strong>1.08B-parameter three-stage Action-JEPA reference blueprint</strong> in <a href="../examples/05_scale_1b_jepa_3stage_todo.py"><code>examples/05_scale_1b_jepa_3stage_todo.py</code></a> (<code>ViT-g 1408d×40L</code> + <code>12L</code> Predictor + <code>HA-CALI LoRA</code> + <code>KL Latent-GRPO</code>) as an open community starting point:
+      Importantly, our current experiments <b>have not yet been scaled up and serve only as a preliminary catalyst</b>—long-horizon 3D two-cube stacking (<code>2.4%</code>) and 3-stage web workflows (<code>8.3%</code>) remain far from saturated. To help contributors scale JEPA without starting from scratch, we ship four runnable JEPA-specific infrastructure modules and preliminary micro-probes in <a href="../latentlab/infra/"><code>latentlab/infra/</code></a> and <a href="../examples/07_jepa_pretrain_rl_moe_infra_todo.py"><code>examples/07_jepa_pretrain_rl_moe_infra_todo.py</code></a> (no full large-scale training required; logged in <code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>):
     </p>
+
+    <div class="data-table-wrap" style="margin-bottom: 24px;">
+      <table class="clean-tb">
+        <thead>
+          <tr>
+            <th><span data-zh>开放基建 / 扩展 TODO</span><span data-en>Open Infra / Scaling TODO</span></th>
+            <th><span data-zh>已开源参考代码</span><span data-en>Reference Code</span></th>
+            <th><span data-zh>核心机制设计与初步微探针线索（无需完整大规模训练）</span><span data-en>Mechanism Design &amp; Preliminary Micro-Probe Signal</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>TODO-PRE-1..2</b><br><span style="color:#5F6368;font-size:12px;">Pretrain Infra</span></td>
+            <td><code>latentlab/infra/pretrain_infra.py</code></td>
+            <td>
+              <span data-zh>① <b>时空掩码剪枝 + 异步 CUDA 流 EMA + 跨卡带梯度 <code>SIGReg</code></b>：在 <code>1,024</code>-token 视频 Tubelet 规模下在线 ViT 编码提速 <b>3.39×</b>，同时防止小微批秩饥饿；② <b><code>LatentActionBridge</code> (FSQ 逆潜动作瓶颈)</b>：将 <code>95%</code> 无动作视频与 <code>5%</code> 动作轨迹统一进同一预测器批次。<b>TODO</b>：接入 <code>FlexAttention</code> 变长打包与开放视频流混训。</span>
+              <span data-en>(1) <b>Context-only block pruning + async CUDA-stream EMA + cross-rank differentiable <code>SIGReg</code></b>: <b>3.39×</b> online ViT speedup on <code>1,024</code>-token video tubelets without microbatch rank starvation; (2) <b><code>LatentActionBridge</code> (FSQ bottleneck)</b>: batches <code>95%</code> unlabeled video with <code>5%</code> action trajectories in one predictor pass. <b>TODO</b>: jagged <code>FlexAttention</code> packing &amp; web-video streaming.</span>
+            </td>
+          </tr>
+          <tr>
+            <td><b>TODO-RL-1..2</b><br><span style="color:#5F6368;font-size:12px;">Latent RL Infra</span></td>
+            <td><code>latentlab/infra/rl_infra.py</code></td>
+            <td>
+              <span data-zh><b>2,048 并发 GPU 想象世界无 Critic <code>Latent-GRPO</code> + 认知不确定性悲观惩罚</b>：单卡达 <b>87.2 万想象步/秒</b>；<code>&lt;3%</code> 参数的正交残差头估算认知分歧配合 SFT KL 锚定，在误差陷阱微探针上将刷分利用从 <code>97.7%</code> 压至 <b>0.0%</b> 并净提真实物理回报 <code>+31.8%</code>，附带高残差优先回放队列 <code>HallucinationCalibrationBuffer</code>。<b>TODO</b>：接入真实三维接触环境异步 Dyna 在线校准闭环。</span>
+              <span data-en><b>2,048-world GPU-resident critic-free <code>Latent-GRPO</code> + epistemic ensemble pessimism</b>: steps <b>871.5k imagined transitions/s</b>; <code>&lt;3%</code>-param orthogonal residual heads + SFT KL anchor cut world-model trap exploitation from <code>97.7% → 0.0%</code> (<code>+31.8%</code> true return), paired with <code>HallucinationCalibrationBuffer</code>. <b>TODO</b>: close async Dyna real-to-latent calibration on 3D contact.</span>
+            </td>
+          </tr>
+          <tr>
+            <td><b>TODO-MOE-1</b><br><span style="color:#5F6368;font-size:12px;">Sparse MoE-JEPA</span></td>
+            <td><code>latentlab/infra/moe_jepa.py</code></td>
+            <td>
+              <span data-zh><b><code>1</code> 共享惯性专家 + <code>E</code> 路由工况专家 + 无辅助损失偏置均衡（<code>AuxFreeTopKRouter</code>）</b>：避免传统负载均衡损失污染 JEPA 潜空间几何；3-Seed 多工况初步微探针下路由自发按平滑平移/刚体碰撞/UI 弹窗跳变分化（<code>JS/KL = 0.167</code>），同时诚实暴露小规模未融合 Python 分发存在 <code>2.1×</code> 步延迟开销。<b>TODO</b>：接入 <code>torch._grouped_mm</code> 融合算子与专家并行 <code>EP=8/16</code>。</span>
+              <span data-en><b><code>1</code> Shared Smooth Inertial Expert + <code>E</code> Routed Regime Experts + auxiliary-loss-free bias balancing (<code>AuxFreeTopKRouter</code>)</b>: avoids polluting latent geometry with aux losses; 3-seed micro-probe shows spontaneous routing specialization across smooth motion, stiff contact &amp; discrete UI jumps (<code>JS/KL = 0.167</code>) while exposing <code>2.1×</code> unfused Python dispatch overhead. <b>TODO</b>: fused <code>Grouped-GEMM</code> + Expert Parallelism <code>EP=8/16</code>.</span>
+            </td>
+          </tr>
+          <tr class="hl-row">
+            <td><b>TODO-SCALE-1</b><br><span style="color:#1967D2;font-size:12px;">1.1B–3.8B Scaling</span></td>
+            <td><code>scale_todo.py</code> · <code>examples/05</code></td>
+            <td>
+              <span data-zh><b><code>Action-JEPA-1.1B-Dense</code>（FSDP2）与 <code>MoE-Action-JEPA-3.8B-A1.1B</code>（<code>3.82B</code> 总参 / <code>1.14B</code> 激活，FSDP2 + EP）</b>完整规格蓝图已就绪。<b>TODO</b>：在多机集群执行 <code>Pretrain → HA-CALI LoRA → Pessimistic Latent-GRPO</code> 三阶段大规模训练，检验三维堆叠与多阶段网页任务涌现边界。</span>
+              <span data-en><b><code>Action-JEPA-1.1B-Dense</code> (FSDP2) &amp; <code>MoE-Action-JEPA-3.8B-A1.1B</code> (<code>3.82B</code> total / <code>1.14B</code> active, FSDP2 + EP)</b> blueprints ready. <b>TODO</b>: execute multi-node <code>Pretrain → HA-CALI LoRA → Pessimistic Latent-GRPO</code> scaling to test emergence on 3D stacking &amp; multi-tab browser flows.</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <figure class="viz" id="fig-roadmap">
       <div class="vh">
         <h4>
-          <span data-zh>从单机初步机制探针到 1.08B 三阶段社区规模化探索路径</span>
-          <span data-en>From single-node preliminary probes to 1.08B three-stage community scaling</span>
+          <span data-zh>从初步机制探针（抛砖引玉）到大规模 Pretrain / RL / MoE-JEPA 的社区共建路径</span>
+          <span data-en>From preliminary mechanism probes to open Pretrain / RL / MoE-JEPA community scaling</span>
         </h4>
       </div>
       <div id="f4-svg-wrap" style="margin-top:16px;"></div>
       <div class="src-row">
         <b>LatentLab</b>
-        <span>examples/05_scale_1b_jepa_3stage_todo.py &amp; docs/ROADMAP.md</span>
+        <span>latentlab/infra/ · examples/07_jepa_pretrain_rl_moe_infra_todo.py · docs/ROADMAP.md</span>
       </div>
       <figcaption>
-        <span data-zh>Figure 5. 前四个节点为本仓库已完成初步基线验证的实验模块；底部蓝色节点为面向开源社区开放的 1.08B 三阶段规模化扩展与验证方向。</span>
-        <span data-en>Figure 5. Preliminary baseline probes completed in LatentLab, leading into the open 1.08B three-stage community scaling track.</span>
+        <span data-zh>Figure 5. 前四个节点为本仓库已完成初步验证的机制与基建微探针；底部两个蓝色节点为面向开源社区开放的预训练/悲观 Latent-GRPO/稀疏 MoE 与 1.1B–3.8B 大规模训练 TODO。</span>
+        <span data-en>Figure 5. Preliminary mechanism probes completed in LatentLab, leading into the open Pretrain / Latent-GRPO / Sparse MoE and 1.1B–3.8B community scaling tracks.</span>
       </figcaption>
     </figure>
 
-    <pre><code># 3 秒验证 1.08B Action-JEPA 三阶段（Pretrain -> SFT -> KL Latent-GRPO）参考代码骨架
-python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
-# Target 1B Config : ViT-g (1408d x 40L) + Predictor (1024d x 12L) -> 1.11B parameters</code></pre>
+    <pre><code># 几秒内自检 JEPA 预训练基建、2,048 世界悲观 Latent-GRPO、无辅助损失 MoE-JEPA 与 1.1B/3.8B 规格蓝图
+python examples/07_jepa_pretrain_rl_moe_infra_todo.py --dry-run
+python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
 
     <!-- Detailed Blog Breakdown Table (holds all detailed specs kept out of GitHub README!) -->
     <h2 id="sec-fulltable">
@@ -1057,7 +1103,7 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
         // Right: 512-World Step Latency (incl. 1-Step 1B DiT MPC & Qwen+JEV Head)
         const x2 = PW1 + GAP, y2 = (sec) => BASE - (BASE - TOP) * (sec / 25.0);
         svgEl("text", { x: x2, y: 15, "font-size": 14, "font-weight": 700, fill: "#202124", text: t("512-World Planning Latency", "512 并发世界规划单步耗时") }, svg);
-        svgEl("text", { x: x2, y: 32, "font-size": 11.8, fill: "#5F6368", text: t("Lower is better (4× H200)", "越低越好 (4× H200 实测)") }, svg);
+        svgEl("text", { x: x2, y: 32, "font-size": 11.8, fill: "#5F6368", text: t("Lower is better (matched hardware)", "越低越好 (同等硬件实测)") }, svg);
         [6, 12, 18, 24].forEach(tk => {
           svgEl("line", { x1: x2, y1: y2(tk), x2: x2 + PW2, y2: y2(tk), stroke: "#E8EAED" }, svg);
           svgEl("text", { x: x2, y: y2(tk) - 4, "font-size": 11, fill: "#5F6368", text: tk + "s" }, svg);
@@ -1163,11 +1209,16 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
           },
           {
             title: t("Compile 512-World Parallel Rollout Infra (53.8 ms)", "构建 512 世界编译态并行规划底座 (53.8 ms/步)"),
-            desc: t("401× faster than 1.03B DiT MPC on 4× H200, reaching 75.1 Overall as a fast System-1.5 solver.", "单步并发推演 512 个想象世界比 1.03B DiT 快 401 倍，总分达 75.1，天然适配慢思考大模型。")
+            desc: t("44×–441× faster than 1.03B DiT MPC under matched hardware, reaching 75.1 Overall as a System-1.5 solver.", "同等硬件下单步并发推演 512 世界比 1.03B DiT 快 44–441 倍，总分 75.1，天然适配慢思考 VLM。")
           },
           {
-            title: t("[Open Community TODO] Scale 1.08B ViT-g Three-Stage Action-JEPA", "【开放社区 TODO】扩展 1.08B ViT-g 三阶段 Action-JEPA"),
-            desc: t("Runnable skeleton in examples/05_scale_1b_jepa_3stage_todo.py (FSDP2 video pretrain + SE(3) LoRA + Latent-GRPO).", "参考代码已就绪（examples/05_scale_1b_jepa_3stage_todo.py），召集社区在 1B 规模攻克三维堆叠与多阶段网页瓶颈。"),
+            title: t("[Open Infra TODO] Pretrain Pruning, Pessimistic Latent-GRPO & Aux-Free MoE", "【开放基建 TODO】掩码剪枝预训练、悲观 Latent-GRPO 与无损均衡 MoE 初步探索"),
+            desc: t("Runnable in latentlab/infra/: 3.39× video pruning, 872k steps/s 2,048-world GRPO, and 1-shared+E-routed MoE.", "已开源可运行原型（3.39× 剪枝、87.2 万步/秒想象 GRPO、自发分化工况路由 MoE），待接入 FlexAttn 与 Grouped-GEMM。"),
+            hi: true
+          },
+          {
+            title: t("[Open Scaling TODO] 1.11B Dense & 3.82B-A1.14B MoE Three-Stage Training", "【大规模化 TODO】1.11B 稠密 / 3.82B-A1.14B 稀疏 MoE 三阶段分布式训练"),
+            desc: t("Blueprints in examples/05 & examples/07 (FSDP2 + EP=8/16): test emergence on 3D stacking & multi-tab web.", "规格与骨架已就绪（examples/05 & 07），召集社区多机扩展，攻克三维双物块堆叠与多阶段网页流瓶颈。"),
             end: true, hi: true
           }
         ];

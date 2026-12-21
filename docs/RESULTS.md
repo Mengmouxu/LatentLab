@@ -1,8 +1,8 @@
 # `LatentLab` 初步实验结果与消融手册：围绕 `Why JEPA` 与 `What JEPA` 的固定预算实测
 
-> 返回 **[中文首页](../README_ZH.md)** · **[7 个百行单文件示例](../examples/README.md)** · **[开放问题与共建路线图](ROADMAP.md)** · **[77 份原始 JSON 账本](deep_dives/EXPERIMENT_LEDGER.md)**
+> 返回 **[中文首页](../README_ZH.md)** · **[8 个百行单文件示例](../examples/README.md)** · **[开放问题与共建路线图](ROADMAP.md)** · **[78 份原始 JSON 账本](deep_dives/EXPERIMENT_LEDGER.md)**
 
-本手册汇总了 `LatentLab` 在单机固定预算（`4× NVIDIA H200`、统一更新步数、`3` 个独立随机种子 `42, 123, 2026`）下的**初步受控实验结果（Preliminary Findings）**。所有 2D 几何探针已被严格隔离至 **`Tier 1 · Diagnostic / Toy`（不计入主评分）**，主榜评测覆盖真实 3D MuJoCo `7-DoF Franka Panda`（硬件 EGL + 腕部双摄）、无头 Chromium 浏览器 DOM、三维透视迷宫与 `Depth-5` 随机调色板规则搜索（原始数据归档于 [`benchmarks/v14_latentbench_3tier_sim_and_hard.json`](../benchmarks/v14_latentbench_3tier_sim_and_hard.json)、[`v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json) 与 [`v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json)）。
+本手册汇总了 `LatentLab` 在同等硬件与固定中小预算（统一更新步数、`3` 个独立随机种子 `42, 123, 2026`）下的**初步受控实验结果（Preliminary Findings，目前尚未大规模化，仅作抛砖引玉）**。所有 2D 几何探针已被严格隔离至 **`Tier 1 · Diagnostic / Toy`（不计入主评分）**，主榜评测覆盖真实 3D MuJoCo `7-DoF Franka Panda`（硬件 EGL + 腕部双摄）、无头 Chromium 浏览器 DOM、三维透视迷宫与 `Depth-5` 随机调色板规则搜索（原始数据归档于 [`benchmarks/v14_latentbench_3tier_sim_and_hard.json`](../benchmarks/v14_latentbench_3tier_sim_and_hard.json)、[`v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json)、[`v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json) 与 [`v17_infra_and_moe_preliminary_probe.json`](../benchmarks/v17_infra_and_moe_preliminary_probe.json)）。
 
 ---
 
@@ -28,7 +28,7 @@
   2. `Stage 2 + SFT`：总分跃升至 **`70.9`**（`PandaLift-3D 59.5%`、`PandaDoor-3D 73.8%`、`DungeonKeyLava3D 55.6%`）；
   3. `Stage 3a + Unanchored RL (β=0)`：不加策略先验约束在潜空间最大化想象奖励，在 3D `PandaDoor` 上从 `73.8%` **直接崩盘至 `0.0%`**，总分跌回 `48.9`（未过守门线）；
   4. `Stage 3b + KL-Anchored RL (β=0.40)`：稳住 3D `PandaDoor`（`73.8% ± 6.7%`）并将 Chromium `CUA` 从 `9.3%` 提升至 `15.2%`（`Robust = 88.2` 全场最高），但同时暴露出 3D `PandaLift` 精细夹爪闭合驻留阶段标量奖励头过早诱导抬升的问题——直接引出社区 **`TODO-B2: Latent-GRPO / DPO`**。
-- **结论 3（`512` 世界并行吞吐）**：`BatchedFleetJEPAPlanner` 在 `4× H200` 上单步推进 `512` 并发世界仅 **`53.8 ms`**（比 `1.03B DiT MPC` 的 `21.6 s` 快 **`401×`**，比 `Qwen3.5-2B` 的 `4.35 s` 快 **`81×`**）。
+- **结论 3（`512` 世界并行吞吐）**：`BatchedFleetJEPAPlanner` 在同等硬件环境下单步推进 `512` 并发世界仅 **`53.8 ms`**（比 `1.03B DiT MPC` 的 `21.6 s` 快 **`401×`**，比 `Qwen3.5-2B` 的 `4.35 s` 快 **`81×`**）。
 
 ---
 
@@ -53,7 +53,7 @@
 
 ## 四、`Why JEPA?` 进阶对照：Few-Step DiT 蒸馏 & `Qwen3.5-2B + JEV Head`（3 Seeds: `42, 123, 2026`）
 
-为进一步检验“**如果给 DiT 做少步蒸馏加速、给 Qwen 接上 JEV 潜空间世界/规划头会怎样？**”，我们在 `4× H200` 上补充了完整 3-Seed 实验（原始数据：[`benchmarks/v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json)）：
+为进一步检验“**如果给 DiT 做少步蒸馏加速、给 Qwen 接上 JEV 潜空间世界/规划头会怎样？**”，我们在同等硬件与预算下补充了完整 3-Seed 实验（原始数据：[`benchmarks/v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json)）：
 
 1. **Few-Step DiT（朴素少步 vs `2-Rectified Flow + 一致性蒸馏`）**：
    - **朴素 `1-Step` 欧拉截断崩塌**：不经蒸馏直接把 10 步流模型截断为 1 步，在双峰与接触任务上发生均值模糊（`Overall` 从 `49.6` 跌至 `41.8`，`ChromiumDeploy` 从 `52.8% → 25.0%`）。
@@ -69,7 +69,7 @@
 
 ![15-Method Anti-Collapse Zoo Ablation](../assets/fig_5_anti_collapse_ablation.png)
 
-为彻底厘清开源社区主流非对比/世界模型防坍缩技巧在控制任务中的真实表现，我们在 `4× H200` 上以相同骨干（`ConvSpatialEncoder` + `AdaLNSpatialBlock`）与公平两阶段协议（`460` 步表征/动力学训练 + `220` 步固定表征空间读出 + `CEM` 规划）评测了 **15 组方案 × 3 随机种子 × 4 项三维/浏览器任务**（代码：[`latentlab/models/anti_collapse_zoo.py`](../latentlab/models/anti_collapse_zoo.py)，单文件沙盒：[`examples/06_anti_collapse_zoo_playground.py`](../examples/06_anti_collapse_zoo_playground.py)，原始账本：[`benchmarks/v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json)）：
+为彻底厘清开源社区主流非对比/世界模型防坍缩技巧在控制任务中的真实表现，我们在同等硬件与预算下以相同骨干（`ConvSpatialEncoder` + `AdaLNSpatialBlock`）与公平两阶段协议（`460` 步表征/动力学训练 + `220` 步固定表征空间读出 + `CEM` 规划）评测了 **15 组方案 × 3 随机种子 × 4 项三维/浏览器任务**（代码：[`latentlab/models/anti_collapse_zoo.py`](../latentlab/models/anti_collapse_zoo.py)，单文件沙盒：[`examples/06_anti_collapse_zoo_playground.py`](../examples/06_anti_collapse_zoo_playground.py)，原始账本：[`benchmarks/v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json)）：
 
 | 方案 | 族系 | `Voxel3D` | `ChromUI` | `Lift3D` | `Door3D` | **Clean 均分** | **Dist/OOD** | `Std` | `eRank` | `Ctrl-Var` | `IDM R²` | 致谢开源 GitHub 仓库 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |

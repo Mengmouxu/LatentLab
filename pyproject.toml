@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "latentbench"
-version = "1.4.0"
+version = "1.7.0"
 description = "LatentBench: Full-pipeline multi-domain (CUA, Robo, Gaming, Grounding) and multi-metric (Acc, Speed, Efficiency, Robustness, Overall) open benchmark for JEPA world models."
 readme = "README.md"
 requires-python = ">=3.10"

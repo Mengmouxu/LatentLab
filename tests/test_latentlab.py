@@ -336,7 +336,7 @@ def test_latent_journey_package_alias() -> None:
     import latent_journey
 
     assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "1.4.0"
+    assert latent_journey.__version__ == "1.7.0"
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
@@ -521,7 +521,7 @@ def test_v13_latentbench_scoreboard_and_registry() -> None:
     )
 
     assert latentbench.__project_name__ == "LatentBench"
-    assert latentbench.__version__ == "1.4.0"
+    assert latentbench.__version__ == "1.7.0"
     assert latentbench.TIER_NAMES == ("tier1_toy", "tier2_sim_simple", "tier3_sim_hard")
     assert len(latentbench.COMMUNITY_HARD_CALL_TASKS) == 12
     for t_name in latentbench.TIER_NAMES:

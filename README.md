@@ -5,8 +5,8 @@
 
   <p>
     <a href="demo/index.html"><b>Project Page &amp; Research Blog</b></a> ·
-    <a href="examples/05_scale_1b_jepa_3stage_todo.py"><b>1B 3-Stage Blueprint (TODO)</b></a> ·
-    <a href="examples/README.md"><b>7 Single-File Examples</b></a> ·
+    <a href="examples/07_jepa_pretrain_rl_moe_infra_todo.py"><b>Pretrain / RL / MoE &amp; Scaling TODOs</b></a> ·
+    <a href="examples/README.md"><b>8 Single-File Examples</b></a> ·
     <a href="docs/ROADMAP.md"><b>Open Questions &amp; Roadmap</b></a> ·
     <a href="README_ZH.md"><b>中文首页</b></a>
   </p>
@@ -25,7 +25,7 @@ Rather than chasing closed-leaderboard SOTA on a single domain or packaging prod
 - **`Part I · Why JEPA?` (Ecological Niche & Complementarity)**: With mature diffusion policies (`1B DiT` and few-step distillation), autoregressive VLMs (`Qwen3.5-2B`), and classical/RL controllers already available, where does multi-step counterfactual planning in latent space actually earn its keep — and how should it pair with slow-thinking VLMs/LLMs?
 - **`Part II · What JEPA?` (Stabilization, Training & Scaling Recipe)**: Why do off-the-shelf passive visual JEPAs often stall on closed-loop control? Across constant collapse vs. distractor variance hijacking, LLM-style three-stage training (`Pretrain → SFT → RL`), and batched parallel execution, what works so far and what remains unsolved?
 
-> **Scope Note on Preliminary Findings**: All current experiments are conducted under a **fixed single-node budget** (`4× H200`, matched update steps, `3` seeds `42, 123, 2026`). They represent **controlled preliminary findings** intended to spark open investigation rather than final laws at foundation scale. To avoid 2D toy optimism, `Toy` probes carry `0%` weight in primary scores (`Primary Acc = 45% × Simple + 55% × Hard`), while unsaturated `Sim-Hard` bottlenecks and a `1.08B` 3-stage blueprint are left open for community scaling.
+> **Scope Note (Not Yet Scaled Up · Preliminary Catalyst)**: Current experiments in `LatentLab` **have not yet been scaled to large-scale foundation pretraining**. All runs use matched hardware and a modest fixed training budget (`3` seeds `42, 123, 2026`) as an **honest preliminary starting point (`抛砖引玉`)** to spark community investigation rather than claim final scaling laws. To avoid 2D toy optimism, `Toy` probes carry `0%` primary weight (`Primary Acc = 45% × Simple + 55% × Hard`), and we pair our baselines with runnable reference blueprints &amp; open TODOs for **JEPA Pretrain Infra, Latent-GRPO RL Infra, preliminary Sparse MoE-JEPA, and `1.1B–3.8B` distributed scaling**.
 
 <p align="center">
   <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Evaluation Ladder" width="88%" />
@@ -110,7 +110,21 @@ In action-conditioned world models, preventing **constant collapse** (`Std → 0
 ### Preliminary Observations &amp; Open Questions on `What JEPA?`
 1. **`SIGReg` Leads EMA-Free SSL, While Frozen Features &amp; Controllable Subspaces Complement Each Other**: Under our small fixed budget, `SIGReg` (`29.2%`) is the steadiest EMA-free regularizer (outperforming distractor-hijacked `VICReg` and metric-distorting `W-MSE`). **Frozen `DINO-WM` (`59.4%`)** excels at macro navigation and UI layout yet scores `0%` on millimeter 3D jaw grasp, whereas from-scratch **`EMA + SIGReg + HA-CALI`** reaches **`71.0%` controllable variance** and **`45.8%` 3D grasp** (`±1.5%`) — motivating pretrained backbones paired with lightweight `HA-CALI LoRA` adaptation.
 2. **Imagined Latent RL Requires Prior Anchoring**: Passive pretraining alone (`39.2`) lacks action causality, and unanchored imagined RL (`48.9`) exploits world-model error within 3 rollout steps; SFT-prior KL anchoring (`67.3`, `88.2` robustness) offers a workable baseline, while preference-based `Latent-GRPO / DPO` for fine contact remains open.
-3. **Long-Horizon `Sim-Hard` Remains Wide Open**: Small-budget runs stay at `2.4%` on 3D two-cube stacking and `8.3%` on 3-stage browser workflows. We provide a runnable **`1.08B` 3-stage reference skeleton** in **[`examples/05_scale_1b_jepa_3stage_todo.py`](examples/05_scale_1b_jepa_3stage_todo.py)** and open community tracks in **[`docs/ROADMAP.md`](docs/ROADMAP.md)**.
+3. **Long-Horizon `Sim-Hard` Remains Wide Open**: Unscaled modest-budget runs stay at `2.4%` on 3D two-cube stacking and `8.3%` on 3-stage browser workflows, motivating the runnable **JEPA Pretrain, Latent RL, Sparse MoE, and `1.1B–3.8B` Large-Scale Training TODOs** below.
+
+---
+
+## Preliminary Infra Exploration &amp; Open Scaling TODOs (Pretrain · Latent-GRPO · Sparse MoE)
+
+Scaling JEPA from controlled probes to foundation world models requires JEPA-specific training and rollout infrastructure: mixing massive unlabeled video with scarce action labels, preventing imagined-RL reward hacking without fragile value critics, and expanding dynamics capacity across discontinuous physical regimes. Under [`latentlab/infra/`](latentlab/infra/), we ship runnable PyTorch reference modules and preliminary micro-probes (**no full large-scale training required to verify**; raw log [`benchmarks/v17_infra_and_moe_preliminary_probe.json`](benchmarks/v17_infra_and_moe_preliminary_probe.json)) as open community TODOs:
+
+| Open Track | Reference Module | Preliminary Mechanism Design (Runnable Today) | Micro-Probe Signal &amp; Community Scaling TODO |
+| :--- | :--- | :--- | :--- |
+| **Pretrain Infra**<br>*(Mask Pruning + Distributed Isotropy)* | [`pretrain_infra.py`](latentlab/infra/pretrain_infra.py) | `SpatioTemporalBlockMasker` context-only token pruning + secondary CUDA-stream `AsyncEMA` + differentiable cross-rank `DistributedIsotropyReducer` | **`3.39×` online ViT speedup** on `1,024`-token video tubelets while preventing small-microbatch `SIGReg` rank starvation; **`TODO-PRE-1`**: jagged `FlexAttention` packing. |
+| **Pretrain Data Mix**<br>*(95% Unlabeled Video Bridge)* | [`pretrain_infra.py`](latentlab/infra/pretrain_infra.py) | `LatentActionBridge` parameter-free `FSQ` inverse-latent-action bottleneck unifying unlabeled video &amp; action trajectories in one predictor pass | Trains the action predictor jointly with only `5%` action labels; **`TODO-PRE-2`**: large-scale web video + embodied/GUI streaming &amp; label-ratio phase curves. |
+| **Latent RL Infra**<br>*(Pessimistic `Latent-GRPO`)* | [`rl_infra.py`](latentlab/infra/rl_infra.py) | `VectorizedLatentImaginationEnv` + critic-free `LatentGRPOTrainer` + `<3%`-param orthogonal ensemble epistemic pessimism + `HallucinationCalibrationBuffer` | **`871.5k` imagined transitions/s** across `2,048` GPU worlds; cuts world-model reward-trap exploitation from `97.7% → 0.0%` (`+31.8%` true return over SFT); **`TODO-RL-1..2`**: async Dyna replay calibration. |
+| **Sparse MoE-JEPA**<br>*(Preliminary Exploration)* | [`moe_jepa.py`](latentlab/infra/moe_jepa.py) | `1` Shared Smooth Inertial Expert + `E` Routed Regime Experts with **auxiliary-loss-free bias load balancing** (`AuxFreeTopKRouter`, preserving latent geometry) | 3-seed micro-probe spontaneously specializes routing across smooth motion, stiff contact &amp; UI jumps (`JS/KL=0.167`), while exposing `2.1×` unfused dispatch overhead; **`TODO-MOE-1`**: `Grouped-GEMM` + `EP`. |
+| **Large-Scale Training**<br>*(1.1B–3.8B Blueprints)* | [`scale_todo.py`](latentlab/infra/scale_todo.py) · [`examples/05`](examples/05_scale_1b_jepa_3stage_todo.py) | `Action-JEPA-1.1B-Dense` (`ViT-g/14` + `12L` Predictor, FSDP2) and `MoE-Action-JEPA-3.8B-A1.1B` (`16` experts Top-2, `1.14B` active, FSDP2 + `EP=8/16`) | **`TODO-SCALE-1`**: multi-node `Pretrain → HA-CALI LoRA → Pessimistic Latent-GRPO` training to test whether `Sim-Hard` 3D stacking &amp; multi-tab web flows break `60%+` (see [`docs/ROADMAP.md`](docs/ROADMAP.md)). |
 
 ---
 
@@ -124,9 +138,10 @@ cd LatentLab && pip install -e ".[dev]"   # Optional 3D MuJoCo & Chromium sim: p
 latentbench --tiers --leaderboard
 python examples/04_latentbench_leaderboard.py
 
-# 2. Run the 512-world planner, 15-method anti-collapse playground & 1.08B 3-stage blueprint (TODO)
+# 2. Run the 512-world planner, 15-method anti-collapse playground, Pretrain/RL/MoE infra & 1B–3.8B TODOs
 python examples/00_fleet512_parallel_anchor.py --quick
 python examples/06_anti_collapse_zoo_playground.py
+python examples/07_jepa_pretrain_rl_moe_infra_todo.py --dry-run
 python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
 ```
 
