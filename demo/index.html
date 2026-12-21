@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LatentLab — Probing, Training &amp; Scaling JEPA World Models</title>
+  <title>LatentLab — Why JEPA, What JEPA: Preliminary Empirical Probes</title>
   <style>
     @font-face {
       font-family: "Hanken Grotesk";
@@ -240,8 +240,67 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.28;
-      margin: 52px 0 14px;
+      margin: 48px 0 14px;
       color: var(--ink);
+    }
+    .part-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin: 44px 0 6px;
+    }
+    .part-kicker + h2 { margin-top: 4px; }
+    .kicker-why { background: #E8F0FE; color: #1967D2; }
+    .kicker-what { background: #FCEEE9; color: #B24829; }
+    .kicker-open { background: #E6F4EA; color: #188038; }
+    .niche-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin: 24px 0 18px;
+    }
+    .niche-card {
+      background: #F8F9FA;
+      border: 1px solid var(--rule-2);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .niche-card .nc-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .niche-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1.32;
+    }
+    .niche-card p {
+      margin: 0;
+      font-size: 14.3px;
+      line-height: 1.62;
+      color: var(--ink-2);
+    }
+    .scope-note {
+      background: #F8F9FA;
+      border-left: 3px solid var(--blue);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14.2px;
+      line-height: 1.62;
+      color: var(--ink-2);
+      margin: 0 0 22px;
     }
     p { margin: 0 0 18px; color: var(--ink-2); }
     p strong { color: var(--ink); font-weight: 700; }
@@ -450,10 +509,10 @@
         <div>Latent<span>Lab</span></div>
       </a>
       <nav class="site-links">
-        <a href="#sec-overview"><span data-zh>概览</span><span data-en>Overview</span></a>
-        <a href="#sec-scores" class="active-tab"><span data-zh>核心实验</span><span data-en>Results</span></a>
-        <a href="#sec-3stage"><span data-zh>三阶段与并行</span><span data-en>3-Stage &amp; Parallel</span></a>
-        <a href="#sec-1b"><span data-zh>1B 扩展 TODO</span><span data-en>1B Scaling</span></a>
+        <a href="#sec-overview"><span data-zh>生态位</span><span data-en>Niche</span></a>
+        <a href="#sec-scores" class="active-tab">Why JEPA</a>
+        <a href="#sec-collapse">What JEPA</a>
+        <a href="#sec-1b"><span data-zh>开放问题与 1B</span><span data-en>Open 1B Track</span></a>
         <a href="../docs/ROADMAP.md"><span data-zh>共建路线图</span><span data-en>Roadmap</span></a>
         <a class="gh-pill" href="https://github.com/WayneJin0918/LatentLab">GitHub ↗</a>
       </nav>
@@ -463,14 +522,14 @@
   <main class="article-wrap">
     <div class="crumb">
       <b>LatentLab</b> &nbsp;›&nbsp;
-      <span data-zh>JEPA 世界模型真实边界、三阶段训练与并行扩展报告</span>
-      <span data-en>Probing, Training &amp; Scaling JEPA World Models</span>
+      <span data-zh>Why JEPA &amp; What JEPA · 潜空间世界模型初步实证探索</span>
+      <span data-en>Why JEPA &amp; What JEPA · Preliminary Empirical Probes</span>
     </div>
 
     <div class="meta-top">
       <div class="pub-date">
-        <span data-zh>2026 年 12 月 · 4× H200 固定预算实测（结论已锁定）</span>
-        <span data-en>Dec 2026 · Fixed-Budget 4× H200 Empirical Study</span>
+        <span data-zh>2026 年 12 月 · 4× H200 固定单机预算下的初步实验线索（Preliminary Findings）</span>
+        <span data-en>Dec 2026 · Preliminary Findings Under a Fixed 4× H200 Single-Node Budget</span>
       </div>
       <div class="seg-pill" role="group" aria-label="Language">
         <button type="button" id="btnZh" class="on">中文</button>
@@ -478,32 +537,32 @@
       </div>
     </div>
 
-    <h1 class="hero-title" data-zh>替 JEPA 找出路：潜空间世界模型的真实边界、三阶段训练与并行扩展</h1>
-    <h1 class="hero-title" data-en>Finding the Path for JEPA: Real-World Boundaries, Three-Stage Training, and Parallel Scaling</h1>
+    <h1 class="hero-title" data-zh>Why JEPA, What JEPA：潜空间世界模型生态位与训练方法的初步探索</h1>
+    <h1 class="hero-title" data-en>Why JEPA, What JEPA: Preliminary Empirical Probes into Latent World Models</h1>
 
     <p class="hero-dek" data-zh>
-      在完全对齐的数据与算力预算下，剥离 2D Toy 虚高分数，系统对比 JEPA 与像素 RL、1.03B 扩散模型及 2B 多模态大模型的优劣势，并给出 1.08B 三阶段扩展参考代码骨架。
+      不刷封闭榜单、不包装大而全的产品外壳——在公平预算下剥离 2D Toy 虚高分数，专注回答「为什么需要 JEPA（跨范式生态位与 VLM 互补）」与「需要什么样的 JEPA（15 组防坍缩消融、三阶段训练与并行扩展）」。
     </p>
     <p class="hero-dek" data-en>
-      Isolating 2D toy inflation under matched budgets to compare JEPA world models against pixel RL, 1.03B diffusion policies, and 2B VLMs — with an open 1.08B three-stage scaling blueprint.
+      Isolating 2D toy inflation under matched budgets to investigate two foundational questions with clean baselines: Why JEPA (ecological niche &amp; VLM complementarity) and What JEPA (15-method anti-collapse taxonomy, 3-stage training &amp; parallel scaling).
     </p>
 
     <div class="byline">
       <img src="../assets/icon_latentlab.png" alt="LatentLab" />
       <span>
-        <span data-zh><b>LatentLab 研究组</b> · 77 份原始评测 JSON 全部开源可复现</span>
-        <span data-en><b>LatentLab Team</b> · All 77 raw benchmark JSONs archived in repository</span>
+        <span data-zh><b>LatentLab 研究组</b> · 初步基线开放共建 · 77 份原始评测 JSON 归档可查</span>
+        <span data-en><b>LatentLab Team</b> · Open preliminary baselines · All 77 raw benchmark JSONs archived</span>
       </span>
     </div>
 
     <nav class="toc-bar">
-      <a href="#sec-overview"><span data-zh>为什么剥离 Toy</span><span data-en>Why isolate toys</span></a>
-      <a href="#sec-scores"><span data-zh>跨范式对比</span><span data-en>Paradigm comparison</span></a>
-      <a href="#sec-3stage"><span data-zh>Pretrain → SFT → RL 与并行</span><span data-en>3-Stage &amp; 512× speed</span></a>
-      <a href="#sec-gains"><span data-zh>JEPA 赢在哪、卡在哪</span><span data-en>Where JEPA gains &amp; stalls</span></a>
-      <a href="#sec-collapse"><span data-zh>15 组防坍缩消融与致谢</span><span data-en>15-Method Anti-Collapse &amp; Credits</span></a>
-      <a href="#sec-1b"><span data-zh>1.08B 三阶段参考 TODO</span><span data-en>1.08B 3-Stage TODO</span></a>
-      <a href="#sec-fulltable"><span data-zh>完整实验细项表</span><span data-en>Full breakdown table</span></a>
+      <a href="#sec-overview"><span data-zh>双命题生态位</span><span data-en>Our two-question niche</span></a>
+      <a href="#sec-scores"><span data-zh>Why 1: 跨范式与 VLM+JEV</span><span data-en>Why 1: Baselines &amp; VLM+JEV</span></a>
+      <a href="#sec-gains"><span data-zh>Why 2: 任务得失边界</span><span data-en>Why 2: Where JEPA gains/stalls</span></a>
+      <a href="#sec-collapse"><span data-zh>What 1: 15 组防坍缩与致谢</span><span data-en>What 1: 15-method anti-collapse</span></a>
+      <a href="#sec-3stage"><span data-zh>What 2: 三阶段与 512× 并行</span><span data-en>What 2: 3-stage &amp; 512× speed</span></a>
+      <a href="#sec-1b"><span data-zh>开放问题与 1B 骨架</span><span data-en>Open 1B blueprint</span></a>
+      <a href="#sec-fulltable"><span data-zh>附录完整数据表</span><span data-en>Appendix table</span></a>
     </nav>
 
     <!-- Live 8x8 Rollout & Interactive NxN Parallel Sandbox -->
@@ -529,23 +588,47 @@
       <canvas id="nxnCanvas" width="820" height="820"></canvas>
     </div>
 
-    <p data-zh>
-      过去关于潜空间世界模型（JEPA）的讨论往往陷入两极：一端在低维几何小球上汇报极高的潜空间有效秩（<code>eRank</code>），却掩盖了编码器把容量浪费在背景噪声上的<strong>假高秩坍塌</strong>；另一端直接下结论“不重建像素就无法做精细控制”。在 <strong>LatentLab</strong> 中，我们构造了三级难度阶梯（单独隔离的 <code>Toy</code> 诊断探针、单阶段仿真 <code>Sim-Simple</code>、多阶段非凸接触与局部观测 <code>Sim-Hard</code>；涵盖三维刚体/弹簧铰接机构、真实无头浏览器 DOM、三维遮挡迷宫与深层组合规则等设计参考），专门回答<strong>何时该用 JEPA、怎么把 JEPA 训稳、以及未来如何扩展到 1B 规模</strong>。
-    </p>
-    <p data-en>
-      Prior evaluations of Joint-Embedding Predictive Architectures (JEPA) often polarize between 2D toy probes—where high latent effective rank (<code>eRank</code>) can mask distractor variance hijacking—and skepticism that pixel-free models cannot handle contact-rich control. <strong>LatentLab</strong> separates fast <code>Toy</code> diagnostics (<code>0%</code> primary weight) from <code>Sim-Simple</code> and <code>Sim-Hard</code> simulation probes (spanning 3D articulated MuJoCo physics, live headless Chromium DOM workflows, 3D partial-observability mazes, and compositional rule search) under a strictly matched budget.
-    </p>
+    <div class="niche-grid">
+      <div class="niche-card">
+        <span class="nc-tag kicker-why">PART I · WHY JEPA?</span>
+        <h3 data-zh>生态位：毫秒级反事实推演与 VLM 快思考拍档</h3>
+        <h3 data-en>Niche: Fast Counterfactual Rollouts &amp; VLM Partner</h3>
+        <p data-zh>
+          少步蒸馏虽能加速直出扩散策略（<code>51.5</code>），但做多步世界模型规划时即便 <code>1-Step 1B DiT</code> 在 512 世界仍需 <code>2.39 s</code>；仅编码一次的并行 JEPA 只需 <strong>53.8 ms</strong>。同时给 <code>Qwen3.5-2B</code> 接上解耦 <code>JEV Head</code> 可将总分从 <code>43.4</code> 推至 <strong>63.9</strong>（快 <code>9.8×</code>），展现天然互补性。
+        </p>
+        <p data-en>
+          Few-step distillation speeds up reactive DiT policies (<code>51.5</code>), yet <code>1-Step 1B DiT</code> MPC still takes <code>2.39 s</code> across 512 worlds vs. <strong>53.8 ms</strong> for Parallel JEPA. Coupling <code>Qwen3.5-2B</code> with a decoupled <code>JEV Head</code> lifts Overall from <code>43.4</code> to <strong>63.9</strong> (<code>9.8×</code> faster), showing clear complementarity.
+        </p>
+      </div>
+      <div class="niche-card">
+        <span class="nc-tag kicker-what">PART II · WHAT JEPA?</span>
+        <h3 data-zh>方法论：抗方差劫持、先验锚定 RL 与未解瓶颈</h3>
+        <h3 data-en>Recipe: Anti-Hijacking, KL-Anchored RL &amp; Open Limits</h3>
+        <p data-zh>
+          横评 15 组开源防坍缩方案发现：高 <code>eRank</code> 常掩盖常数坍缩（<code>48.8</code>）或 <code>90%+</code> 背景方差劫持；无 EMA 自监督中 <code>SIGReg</code> 最稳，冻结 <code>DINO-WM</code>（<code>59.4%</code>）与从头控制接地 <code>HA-CALI</code>（三维抓取 <code>45.8%</code>）高度互补；三阶段想象 RL 则依赖 SFT 先验 KL 锚定。
+        </p>
+        <p data-en>
+          Across 15 anti-collapse tricks, high <code>eRank</code> can mask constant collapse (<code>48.8</code>) or <code>90%+</code> distractor hijacking; <code>SIGReg</code> leads EMA-free SSL, while frozen <code>DINO-WM</code> (<code>59.4%</code>) and control-grounded <code>HA-CALI</code> (<code>45.8%</code> 3D grasp) complement each other, and Stage-3 latent RL requires KL prior anchoring.
+        </p>
+      </div>
+    </div>
 
-    <!-- FIGURE 1: Interactive Paradigm Ranking Bar Chart (exact Wenhao Chai Figure 1 style with metric toggle!) -->
+    <div class="scope-note">
+      <span data-zh><b>关于初步结论的边界说明</b>：本文所有数据均基于单机固定预算（<code>4× H200</code>、统一训练步数与 <code>3</code> 随机种子 <code>42, 123, 2026</code>），属于<b>初步受控实验线索（Preliminary Findings）</b>而非大规模预训练终局定论。我们将 2D <code>Toy</code> 探针严格剥离出主评分（<code>0%</code> 权重），并将尚未攻克的长程 <code>Sim-Hard</code> 瓶颈与 <code>1.08B</code> 扩展骨架开放给社区继续验证。</span>
+      <span data-en><b>Scope Note on Preliminary Findings</b>: All results below reflect a fixed single-node budget (<code>4× H200</code>, matched training steps, <code>3</code> seeds <code>42, 123, 2026</code>). They are presented as <b>controlled preliminary probes</b> rather than final laws at foundation scale: 2D <code>Toy</code> diagnostics carry <code>0%</code> primary weight, and unsaturated <code>Sim-Hard</code> bottlenecks remain open for community scaling.</span>
+    </div>
+
+    <!-- PART I · FIGURE 1: Interactive Paradigm Ranking Bar Chart -->
+    <div class="part-kicker kicker-why">Part I · Why JEPA?</div>
     <h2 id="sec-scores">
-      <span data-zh>1. 跨流派公平对比：剥离 Toy 后的综合表现</span>
-      <span data-en>1. Cross-Paradigm Comparison After Removing Toy Inflation</span>
+      <span data-zh>1. 跨流派基线、少步 DiT 边界与 VLM + JEV 互补</span>
+      <span data-en>1. Cross-Paradigm Baselines, Few-Step DiT &amp; VLM + JEV Complementarity</span>
     </h2>
     <p data-zh>
-      我们首先将传统像素强化学习（<code>Pixel RL</code>）、经典视觉控制（<code>Classical MPC</code>）、<code>Qwen3.5-2B</code> 多模态微调以及 <code>1.03B DiT</code> 扩散策略设为四条参考基线（最高非 JEPA 综合分为 <strong>49.6</strong>）。点击右上角按钮可在 <code>Overall</code>、<code>Sim-Simple</code>、<code>Sim-Hard</code> 与被隔离的 <code>Toy</code> 分数之间实时切换：
+      我们将传统像素强化学习（<code>Pixel RL</code>）、经典视觉控制（<code>Classical MPC</code>）、<code>Qwen3.5-2B</code>（含直出 <code>MLP</code> 头与解耦 <code>JEV</code> 潜空间规划头）以及 <code>1.03B DiT</code>（10 步与 <code>2-Step Reflow</code> 蒸馏）放在同一套剥离 <code>Toy</code> 后的仿真探针上对比。点击右上角胶囊按钮可在 <code>Overall</code>、<code>Simple</code>、<code>Hard</code> 与被隔离的 <code>Toy</code> 分数之间实时切换：
     </p>
     <p data-en>
-      We establish four non-JEPA reference baselines—<code>Pixel RL</code>, <code>Classical MPC</code>, <code>Qwen3.5-2B</code>, and <code>1.03B DiT</code> (setting the reference pass threshold at <strong>49.6</strong>). Toggle between <code>Overall</code>, <code>Sim-Simple</code>, <code>Sim-Hard</code>, and isolated <code>Toy</code> accuracy below:
+      We compare <code>Pixel RL</code>, <code>Classical MPC</code>, <code>Qwen3.5-2B</code> (AR tokens, direct <code>MLP</code> head, and decoupled <code>JEV</code> latent planning head), and <code>1.03B DiT</code> (10-step and <code>2-Step Reflow</code> distilled) on the exact same simulation suite after removing <code>Toy</code> inflation. Toggle between <code>Overall</code>, <code>Simple</code>, <code>Hard</code>, and isolated <code>Toy</code> scores below:
     </p>
 
     <figure class="viz" id="fig-ranking">
@@ -577,69 +660,23 @@
       <figcaption id="f1-cap"></figcaption>
     </figure>
 
-    <!-- FIGURE 2: Paired Rounded-Bar Chart (3-Stage Training & 512-World Latency, Wenhao Chai Figure 3 style) -->
-    <h2 id="sec-3stage">
-      <span data-zh>2. 类 LLM 三阶段训练铁律与 512 世界并行推理红利</span>
-      <span data-en>2. Three-Stage Training Dynamics and 512-World Parallel Latency</span>
-    </h2>
-    <p data-zh>
-      如果把大语言模型的 <code>Pretrain → SFT → RL</code> 范式迁移到潜空间世界模型，会发生什么？实测表明：仅靠无动作视频预训练（<code>39.2</code>）无法习得干预因果边界；而在潜空间直接做无约束策略强化学习（<code>RL, No KL</code>）会在 <strong>3 步想象展开内迅速钻世界模型误差漏洞刷高想象回报，导致真实三维门锁成功率从 73.8% 暴跌至 0%</strong>（总分跌回 <code>48.9</code>）。只有加入 SFT 策略 KL 锚定（<code>67.3</code>，抗扰鲁棒分达全场最高 <code>88.2</code>）并配合编译态并行搜索（<strong>512 个并发世界单步仅 53.8 ms，快 1.03B DiT 401 倍</strong>），潜空间规划器的威力才会真正释放。
-    </p>
-    <p data-en>
-      Transferring the LLM <code>Pretrain → SFT → RL</code> recipe directly to JEPA reveals a sharp stability law: passive video pretraining alone (<code>39.2</code>) lacks interventional causality, while unanchored imagined RL (<code>48.9</code>) exploits world-model error within 3 rollout steps—crashing 3D spring-latch opening from <code>73.8%</code> to <code>0.0%</code>. Anchoring Stage-3 RL to the SFT prior via KL regularization restores stability (<code>67.3</code>, peak <code>88.2</code> robustness), while compiled parallel execution steps <strong>512 concurrent worlds in 53.8 ms (401× faster than 1.03B DiT MPC)</strong>.
-    </p>
-
-    <p data-zh>
-      此外，针对“<strong>DiT 能否靠少步蒸馏追平 JEPA 速度？给 Qwen 接上 JEV 潜空间世界头会怎样？</strong>”两个关键追问，实测进一步揭示：① <code>1.03B DiT</code> 朴素 <code>1-Step</code> 截断会均值坍塌（<code>41.8</code>），经 <code>2-Step Reflow</code> 蒸馏后直出策略快 <code>7.9×</code>、总分升至 <strong>51.5</strong>，但做多步世界模型规划（MPC）时<strong>即便 1-Step 1B DiT 在 512 世界单步仍需 2.39 s（仍比 53.8 ms 的编译并行 JEPA 慢 44 倍）</strong>；② 给 <code>Qwen3.5-2B</code> 接入空间动力学与高层语义解耦的 <strong>JEV Head</strong>（消除 24 层 VLM 隐状态高频抖动对预测目标 <code>z<sub>t+1</sub></code> 的污染），单步仅 <code>27.2 ms</code>（512 世界 <code>446 ms</code>，快自回归 Qwen <code>9.8×</code>），把 <code>Qwen3.5-2B</code> 综合总分从 <code>43.4</code>（直出 MLP 头 <code>53.2</code>）大幅推升至 <strong>63.9</strong>，并在 <code>Sim-Hard</code> 上取得 <strong>30.6%</strong> 的高分！
-    </p>
-    <p data-en>
-      Testing <strong>Few-Step Reflow DiT</strong> and <strong>Qwen3.5-2B + JEV Head</strong> sharpens both conclusions: (1) naive <code>1-Step</code> DiT collapses (<code>41.8</code>), while <code>2-Step Reflow</code> distillation speeds up direct policies <code>7.9×</code> and lifts DiT Overall to <strong>51.5</strong>—yet even <strong>1-Step 1.03B DiT MPC takes 2.39 s across 512 worlds (still 44× slower than 53.8 ms Compiled JEPA)</strong>; (2) attaching a target-decoupled <strong>JEV Head</strong> to <code>Qwen3.5-2B</code> (<code>446 ms</code> / 512 worlds, <code>9.8×</code> faster than AR decoding) lifts Overall from <code>43.4</code> (<code>53.2</code> with a direct MLP head) to <strong>63.9</strong> and reaches <strong>30.6%</strong> on <code>Sim-Hard</code>.
-    </p>
-
-    <figure class="viz" id="fig-3stage">
-      <div class="vh">
-        <h4>
-          <span data-zh>类 LLM 三阶段训练总分变化与 512 世界单步并发延迟</span>
-          <span data-en>Three-stage training progression and 512-world step latency</span>
-        </h4>
-        <button type="button" class="tgl-btn" id="f2-tgl">Table</button>
-      </div>
-      <div class="legend">
-        <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>纯预训练 / 未编译基线</span><span data-en>Pretrain / Uncompiled</span></span>
-        <span class="li"><span class="sw" style="background:#C96442"></span>Stage 2 (+SFT)</span>
-        <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>无锚定 RL（刷分坍塌）</span><span data-en>Unanchored RL (Hack)</span></span>
-        <span class="li"><span class="sw" style="background:#1F9D55"></span>Stage 3 (+KL RL)</span>
-        <span class="li"><span class="sw" style="background:#1A73E8"></span><span data-zh>512× 编译并行 JEPA</span><span data-en>512× Compiled JEPA</span></span>
-      </div>
-      <div id="f2-svg-wrap"></div>
-      <div id="f2-table-wrap" class="data-table-wrap" hidden></div>
-      <div class="src-row">
-        <b>LatentLab</b>
-        <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 4× H200</span>
-      </div>
-      <figcaption>
-        <span data-zh>Figure 2. 左：三阶段训练在真实仿真与 Hard 任务上的综合分（越高越好）。右：在 4× H200 上并发推演 512 个想象世界的单步墙钟耗时（越低越好）。</span>
-        <span data-en>Figure 2. Left: Composite Overall score across the three-stage training pipeline (higher is better). Right: Wall-clock latency to step 512 concurrent imagined worlds on 4× H200 (lower is better).</span>
-      </figcaption>
-    </figure>
-
-    <!-- FIGURE 3: Horizontal Dumbbell Gain & Bottleneck Chart (exact Wenhao Chai Figure 5 style) -->
+    <!-- PART I · FIGURE 2: Horizontal Dumbbell Gain & Bottleneck Chart -->
     <h2 id="sec-gains">
-      <span data-zh>3. 细项任务拆解：潜空间规划赢在哪里，又卡在哪里？</span>
-      <span data-en>3. Task-Level Breakdown: Where Latent Planning Gains and Where It Stalls</span>
+      <span data-zh>2. 任务级拆解：多步潜空间推演赢在哪里，又卡在哪里？</span>
+      <span data-en>2. Task-Level Breakdown: Where Multi-Step Latent Search Gains and Where It Stalls</span>
     </h2>
     <p data-zh>
-      拆开具体任务机制后，JEPA 的真实定位非常清晰：凡是需要<strong>在潜空间做多步反事实推演、死锁剪枝或三维局部观测记忆</strong>的任务（如三箱死锁推箱子 <code>+75%</code>、三维钥匙巡逻迷宫 <code>+56%</code>、5 层组合规则搜索 <code>+41%</code>、三维弹簧门把手解锁 <code>+24%</code>），潜空间并行规划均大幅领先扩散与自回归基线；相反，在单页双峰随机点击上扩散采样仍有优势，而在<strong>长程双物块三维堆叠与三阶段网页跨标签流</strong>上，小样本从头训练的模型均处于 <code>2%–10%</code> 未饱和区间，为大规模预训练留下了最干净的试金石。
+      拆开具体任务机制后，<code>Why JEPA</code> 的真实边界更为清晰：凡是需要<strong>在潜空间做多步反事实推演、死锁剪枝或三维局部观测记忆</strong>的任务（如三箱死锁推箱子 <code>+75%</code>、三维钥匙巡逻迷宫 <code>+56%</code>、5 层组合规则搜索 <code>+41%</code>、三维弹簧门把手解锁 <code>+24%</code>），潜空间并行搜索均明显优于无多步推演基线；相反，在单页双峰随机点击上扩散采样依然占优，而在<strong>长程双物块三维堆叠与三阶段跨标签网页流</strong>上，当前小样本从头训练均处于 <code>2%–10%</code> 未饱和区间。
     </p>
     <p data-en>
-      Looking across individual probe mechanisms clarifies JEPA's exact niche: multi-step counterfactual search drives large gains on combinatorial deadlocks (<code>+75 pts</code>), 3D partial-observability mazes (<code>+56 pts</code>), depth-5 compositional rule search (<code>+41 pts</code>), and 3D articulated door latches (<code>+24 pts</code>). Conversely, stochastic diffusion retains an edge on bimodal single-click scrolling, while long-horizon 3D two-cube stacking and 3-stage dark-pattern browser workflows remain honestly unsaturated (<code>2%–10%</code>) under small from-scratch budgets.
+      Inspecting individual probe mechanisms clarifies <code>Why JEPA</code>'s actual boundary: multi-step counterfactual search drives large gains on combinatorial deadlocks (<code>+75 pts</code>), 3D partial-observability mazes (<code>+56 pts</code>), depth-5 compositional rule search (<code>+41 pts</code>), and 3D articulated door latches (<code>+24 pts</code>). Conversely, stochastic diffusion retains an edge on bimodal single-click scrolling, while long-horizon 3D two-cube stacking and 3-stage browser workflows remain unsaturated (<code>2%–10%</code>) under small budgets.
     </p>
 
     <figure class="viz" id="fig-gains">
       <div class="vh">
         <h4>
-          <span data-zh>各代表性探针任务上的潜空间规划增益与开放瓶颈</span>
-          <span data-en>Where latent planning gains — and where hard tasks remain open</span>
+          <span data-zh>各代表性探针任务上的潜空间多步搜索增益与未解瓶颈</span>
+          <span data-en>Where multi-step latent search gains — and where hard tasks remain open</span>
         </h4>
       </div>
       <div class="legend">
@@ -653,21 +690,22 @@
         <span>benchmarks/v14_latentbench_3tier_sim_and_hard.json · sorted by net gain</span>
       </div>
       <figcaption>
-        <span data-zh>Figure 3. 鼠标悬停任一行可查看精确对比数值。上方橙色条目为潜空间多步搜索显著占优的任务，蓝色条目为小样本从头训练尚未攻克、亟待 1B 预训练扩展的开放 Hard 任务。</span>
-        <span data-en>Figure 3. Hover any row for exact task accuracy. Terracotta rows highlight tasks where multi-step latent search dominates; blue rows mark unsaturated hard tasks open for 1B-scale pretraining.</span>
+        <span data-zh>Figure 2. 鼠标悬停任一行可查看精确对比数值。上方橙色条目为潜空间多步搜索占优的任务，底部灰色条目为扩散采样占优的单步双峰任务，蓝色条目为小样本下尚未解决的开放 Hard 任务。</span>
+        <span data-en>Figure 2. Hover any row for exact task accuracy. Terracotta rows highlight tasks where multi-step latent search leads; the grey row shows bimodal diffusion advantage; blue rows mark unsaturated hard tasks open for scaling.</span>
       </figcaption>
     </figure>
 
-    <!-- FIGURE 5: 15-Method Anti-Collapse Zoo & Open-Source GitHub Credits -->
+    <!-- PART II · FIGURE 3: 15-Method Anti-Collapse Zoo & Open-Source GitHub Credits -->
+    <div class="part-kicker kicker-what">Part II · What JEPA?</div>
     <h2 id="sec-collapse">
-      <span data-zh>4. 防坍缩与潜空间稳定化完整消融（15 组方法 · 24 个开源仓库致谢）</span>
-      <span data-en>4. Anti-Collapse &amp; Latent Stabilization Ablation (15 Methods · 24 Credited Repos)</span>
+      <span data-zh>3. 防坍缩与抗方差劫持完整消融（15 组方案 · 24 个开源仓库致谢）</span>
+      <span data-en>3. Anti-Collapse &amp; Variance-Hijacking Ablation (15 Methods · 24 Credited Repos)</span>
     </h2>
     <p data-zh>
-      在动作条件潜空间世界模型中，仅仅阻止<strong>常数坍缩</strong>（<code>Std → 0</code>，此时尺度不变的谱有效秩 <code>eRank</code> 仍会在浮点噪声上虚高达 <code>48.8</code>）远远不够——更隐蔽的杀手是<strong>背景干扰物方差劫持（假高秩坍缩）</strong>：当画面中存在高熵动态角标或闪烁干扰时，纯协方差去相关正则（如 <code>VICReg</code>，<code>eRank = 59.1</code>）会把 <code>90.7%</code> 的方差分配给无关背景，导致可控能量比 <code>Ctrl-Var</code> 跌至 <code>9.3%</code>、微小鼠标与三维夹爪控制失效。我们在相同骨干与预算下系统消融了 <strong>4 大流派共 15 组防坍缩方法</strong>，并链接全部官方 GitHub 仓库致谢：
+      回答完 <code>Why JEPA</code>，接下来的核心问题是 <code>What JEPA</code>：<strong>什么样的防坍缩与表征约束才能真正支撑闭环控制？</strong>实测表明，仅仅阻止<strong>常数坍缩</strong>（<code>Std → 0</code>，此时尺度不变的谱有效秩 <code>eRank</code> 在浮点噪声上仍虚高达 <code>48.8</code>）远远不够——当画面存在高熵动态角标干扰时，任务无关的协方差正则（如 <code>VICReg</code>，<code>eRank = 59.1</code>）会把 <code>90.7%</code> 的方差分配给无关背景（可控能量比 <code>Ctrl-Var</code> 仅 <code>9.3%</code>）。我们在相同骨干与两阶段公平协议下对比了 <strong>4 大流派共 15 组防坍缩方法</strong>，并链接全部官方 GitHub 仓库致谢：
     </p>
     <p data-en>
-      In action-conditioned latent world models, avoiding <strong>constant collapse</strong> (<code>Std → 0</code>, where scale-invariant spectral <code>eRank</code> still reads a misleading <code>48.8</code>) is only half the battle. The subtler failure mode is <strong>distractor variance hijacking ("false high-rank collapse")</strong>: task-agnostic covariance regularizers (e.g., <code>VICReg</code>, <code>eRank = 59.1</code>) allocate <code>90.7%</code> of latent variance to animated background widgets (<code>Ctrl-Var = 9.3%</code>), erasing 5px cursors and 3D jaw contact. Below we benchmark <strong>15 methods across 4 families</strong> with direct links to all 24 official open-source GitHub repositories:
+      Turning to <code>What JEPA</code>: <strong>which stabilization mechanisms actually support closed-loop control?</strong> Avoiding <strong>constant collapse</strong> (<code>Std → 0</code>, where scale-invariant spectral <code>eRank</code> still reads <code>48.8</code>) is only step one. Under animated corner distractors, task-agnostic covariance regularizers (e.g., <code>VICReg</code>, <code>eRank = 59.1</code>) spend <code>90.7%</code> of latent variance on background noise (<code>Ctrl-Var = 9.3%</code>). Below we compare <strong>15 methods across 4 families</strong> with direct links to all 24 official open-source GitHub repositories:
     </p>
 
     <figure class="viz" id="fig-collapse">
@@ -697,8 +735,8 @@
         <span>benchmarks/v16_anti_collapse_zoo_ablation.json · 3 seeds (42, 123, 2026) · 24 GitHub repos credited</span>
       </div>
       <figcaption>
-        <span data-zh>Figure 4. 点击右上角切换 Clean / Dist-OOD / Ctrl-Var / 3D Grasp / eRank：切到 eRank 可直观看到无正则基线（48.8）与 Barlow/VICReg 的高秩幻觉；切到 3D Grasp 可看到冻结预训练 DINO-WM（0%）与从头控制接地 HA-CALI（45.8%）的精准互补。</span>
-        <span data-en>Figure 4. Toggle Clean, Dist/OOD, Ctrl-Var, 3D Grasp, and eRank above: switching to eRank exposes the Fake-eRank illusion on collapsed/hijacked latents, while switching to 3D Grasp highlights the complementarity between frozen DINO-WM (0%) and control-grounded HA-CALI (45.8%).</span>
+        <span data-zh>Figure 3. 点击右上角切换 Clean / Dist-OOD / Ctrl-Var / 3D Grasp / eRank：切到 eRank 可直观看到无正则基线（48.8）与协方差背景劫持的高秩幻觉；切到 3D Grasp 可看到冻结预训练 DINO-WM（0%）与从头控制接地 HA-CALI（45.8%）的互补关系。</span>
+        <span data-en>Figure 3. Toggle Clean, Dist/OOD, Ctrl-Var, 3D Grasp, and eRank above: switching to eRank exposes the Fake-eRank illusion, while switching to 3D Grasp highlights the complementarity between frozen DINO-WM (0%) and control-grounded HA-CALI (45.8%).</span>
       </figcaption>
     </figure>
 
@@ -721,23 +759,70 @@
       </table>
     </div>
 
-    <!-- FIGURE 4: Vertical Progression Timeline to 1.08B 3-Stage JEPA TODO (exact Wenhao Chai Figure 4 style!) -->
-    <h2 id="sec-1b">
-      <span data-zh>5. 迈向 1.08B 规模三阶段 Action-JEPA：参考代码骨架与社区 TODO</span>
-      <span data-en>5. Scaling to 1.08B Three-Stage Action-JEPA: Reference Blueprint &amp; TODO</span>
+    <!-- PART II · FIGURE 4: Paired Rounded-Bar Chart (3-Stage Training & 512-World Latency) -->
+    <h2 id="sec-3stage">
+      <span data-zh>4. 类 LLM 三阶段训练初步动态与 512 世界并行推理底座</span>
+      <span data-en>4. Three-Stage Training Dynamics and 512-World Parallel Rollout Infrastructure</span>
     </h2>
     <p data-zh>
-      目前仓库中的实验结论已全部锁定在单机可快速复现的固定算力预算上。为了支撑社区进一步探索大规模预训练能否攻克上述 <code>Sim-Hard</code> 长程接触与多步交互瓶颈，我们在 <a href="../examples/05_scale_1b_jepa_3stage_todo.py"><code>examples/05_scale_1b_jepa_3stage_todo.py</code></a> 中编写了可直接运行的 <strong>1.08B 参数规模三阶段 Action-JEPA 参考代码骨架</strong>（<code>ViT-g 1408d×40L</code> 编码器 + <code>12L</code> 动作条件预测器 + <code>HA-CALI LoRA</code> + <code>KL Latent-GRPO</code>）：
+      如果把大语言模型的 <code>Pretrain → SFT → RL</code> 范式迁移到潜空间世界模型，需要注意什么？在当前预算下我们观察到：仅靠无动作视频预训练（<code>39.2</code>）难以自发涌现干预因果边界；而在潜空间直接做无约束策略强化学习（<code>RL, No KL</code>）在 <strong>3 步想象展开内就会钻世界模型误差漏洞刷高想象回报，导致真实三维门锁成功率从 73.8% 跌至 0%</strong>（总分回落至 <code>48.9</code>）。加入 SFT 策略先验 KL 锚定（<code>67.3</code>，鲁棒分 <code>88.2</code>）配合编译态并行搜索（<strong>512 并发世界单步仅 53.8 ms</strong>），是目前较为稳健的初步工程组合。
     </p>
     <p data-en>
-      With our fixed-budget baseline findings locked, breaking through the <code>2%–10%</code> ceiling on multi-object 3D stacking and multi-tab web workflows points directly to foundation-scale pretraining. We provide a clean, runnable <strong>1.08B-parameter three-stage Action-JEPA reference blueprint</strong> in <a href="../examples/05_scale_1b_jepa_3stage_todo.py"><code>examples/05_scale_1b_jepa_3stage_todo.py</code></a> (<code>ViT-g 1408d×40L</code> + <code>12L</code> Predictor + <code>HA-CALI LoRA</code> + <code>KL Latent-GRPO</code>) as an open community scaling track:
+      What happens when transferring the LLM <code>Pretrain → SFT → RL</code> pipeline to JEPA? Under our fixed budget, passive video pretraining alone (<code>39.2</code>) lacks interventional causality, while unanchored imagined RL (<code>48.9</code>) exploits world-model error within 3 rollout steps—dropping 3D spring-latch opening from <code>73.8%</code> to <code>0.0%</code>. Anchoring Stage-3 RL to the SFT prior via KL regularization stabilizes performance (<code>67.3</code>, <code>88.2</code> robustness), while compiled parallel execution steps <strong>512 concurrent worlds in 53.8 ms</strong>.
+    </p>
+
+    <p data-zh>
+      结合少步蒸馏与多模态桥接实验进一步看：① <code>1.03B DiT</code> 经 <code>2-Step Reflow</code> 蒸馏后直出策略提速 <code>7.9×</code>（<code>51.5</code>），但做多步世界模型规划（MPC）时<strong>即便 1-Step 1B DiT 在 512 世界单步仍需 2.39 s（比 53.8 ms 编译并行 JEPA 慢 44 倍）</strong>；② 给 <code>Qwen3.5-2B</code> 接入空间动力学与高层语义解耦的 <strong>JEV Head</strong>（消除 VLM 隐状态帧间高频抖动对预测目标 <code>z<sub>t+1</sub></code> 的干扰），512 世界仅 <code>446 ms</code>（快自回归 Qwen <code>9.8×</code>），将总分从 <code>43.4</code>（直出 MLP 头 <code>53.2</code>）推至 <strong>63.9</strong>（<code>Sim-Hard</code> 达 <strong>30.6%</strong>）。
+    </p>
+    <p data-en>
+      Cross-checking against few-step distillation and VLM bridging reinforces both points: (1) <code>2-Step Reflow</code> speeds up direct <code>1.03B DiT</code> policies <code>7.9×</code> (<code>51.5</code>), yet <strong>1-Step 1.03B DiT MPC still takes 2.39 s across 512 worlds (44× slower than 53.8 ms Compiled JEPA)</strong>; (2) coupling <code>Qwen3.5-2B</code> with a target-decoupled <strong>JEV Head</strong> (<code>446 ms</code> / 512 worlds, <code>9.8×</code> faster than AR decoding) lifts Overall from <code>43.4</code> (<code>53.2</code> with a direct MLP head) to <strong>63.9</strong> and reaches <strong>30.6%</strong> on <code>Sim-Hard</code>.
+    </p>
+
+    <figure class="viz" id="fig-3stage">
+      <div class="vh">
+        <h4>
+          <span data-zh>类 LLM 三阶段训练总分变化与 512 世界单步并发延迟</span>
+          <span data-en>Three-stage training progression and 512-world step latency</span>
+        </h4>
+        <button type="button" class="tgl-btn" id="f2-tgl">Table</button>
+      </div>
+      <div class="legend">
+        <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>纯预训练 / AR VLM</span><span data-en>Pretrain / AR VLM</span></span>
+        <span class="li"><span class="sw" style="background:#C96442"></span>Stage 2 (+SFT)</span>
+        <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>无锚定 RL（刷分坍缩）</span><span data-en>Unanchored RL (Hack)</span></span>
+        <span class="li"><span class="sw" style="background:#1F9D55"></span>+KL RL / Qwen+JEV</span>
+        <span class="li"><span class="sw" style="background:#1A73E8"></span><span data-zh>512× 编译并行 JEPA</span><span data-en>512× Compiled JEPA</span></span>
+      </div>
+      <div id="f2-svg-wrap"></div>
+      <div id="f2-table-wrap" class="data-table-wrap" hidden></div>
+      <div class="src-row">
+        <b>LatentLab</b>
+        <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 4× H200</span>
+      </div>
+      <figcaption>
+        <span data-zh>Figure 4. 左：固定预算下三阶段训练的综合分变化（越高越好）。右：4× H200 上并发推演 512 个想象世界的单步墙钟耗时（越低越好）。</span>
+        <span data-en>Figure 4. Left: Composite Overall score across the three-stage training pipeline under fixed budgets. Right: Wall-clock latency to step 512 concurrent imagined worlds on 4× H200.</span>
+      </figcaption>
+    </figure>
+
+    <!-- PART III · FIGURE 5: Vertical Progression Timeline to 1.08B 3-Stage JEPA TODO -->
+    <div class="part-kicker kicker-open">Part III · Open Frontier &amp; Scaling</div>
+    <h2 id="sec-1b">
+      <span data-zh>5. 初步结论的边界与 1.08B 三阶段社区扩展骨架</span>
+      <span data-en>5. Limits of Preliminary Baselines &amp; the Open 1.08B Three-Stage Blueprint</span>
+    </h2>
+    <p data-zh>
+      需要坦诚指出：当前单机小样本实验只是探路性质的初步基线，在长程双物块三维堆叠（<code>2.4%</code>）与多阶段网页流（<code>8.3%</code>）上远未饱和。结合防坍缩消融中“冻结预训练特征擅长宏观泛化、<code>HA-CALI</code> 擅长精细接触控制”的互补现象，我们在 <a href="../examples/05_scale_1b_jepa_3stage_todo.py"><code>examples/05_scale_1b_jepa_3stage_todo.py</code></a> 中编写了可直接运行的 <strong>1.08B 参数规模三阶段 Action-JEPA 参考代码骨架</strong>（<code>ViT-g 1408d×40L</code> + <code>12L</code> 动作预测器 + <code>HA-CALI LoRA</code> + <code>KL Latent-GRPO</code>），作为社区大规模验证的起点：
+    </p>
+    <p data-en>
+      Importantly, our single-node baselines are preliminary probes—long-horizon 3D two-cube stacking (<code>2.4%</code>) and 3-stage web workflows (<code>8.3%</code>) remain far from saturated. Motivated by the complementarity between pretrained ViT features and control-grounded <code>HA-CALI</code> subspaces, we provide a runnable <strong>1.08B-parameter three-stage Action-JEPA reference blueprint</strong> in <a href="../examples/05_scale_1b_jepa_3stage_todo.py"><code>examples/05_scale_1b_jepa_3stage_todo.py</code></a> (<code>ViT-g 1408d×40L</code> + <code>12L</code> Predictor + <code>HA-CALI LoRA</code> + <code>KL Latent-GRPO</code>) as an open community starting point:
     </p>
 
     <figure class="viz" id="fig-roadmap">
       <div class="vh">
         <h4>
-          <span data-zh>从固定预算机制验证到 1.08B 三阶段规模化扩展路径</span>
-          <span data-en>From fixed-budget mechanism probes to 1.08B three-stage scaling</span>
+          <span data-zh>从单机初步机制探针到 1.08B 三阶段社区规模化探索路径</span>
+          <span data-en>From single-node preliminary probes to 1.08B three-stage community scaling</span>
         </h4>
       </div>
       <div id="f4-svg-wrap" style="margin-top:16px;"></div>
@@ -746,8 +831,8 @@
         <span>examples/05_scale_1b_jepa_3stage_todo.py &amp; docs/ROADMAP.md</span>
       </div>
       <figcaption>
-        <span data-zh>Figure 4. 黑色实心节点与空心节点为本仓库已完成并锁定的四个实验阶段；底部蓝色实心节点为面向开源社区开放的 1.08B 三阶段分布式训练 TODO。</span>
-        <span data-en>Figure 4. Completed and locked experimental stages in LatentLab, culminating in the open 1.08B three-stage community scaling blueprint.</span>
+        <span data-zh>Figure 5. 前四个节点为本仓库已完成初步基线验证的实验模块；底部蓝色节点为面向开源社区开放的 1.08B 三阶段规模化扩展与验证方向。</span>
+        <span data-en>Figure 5. Preliminary baseline probes completed in LatentLab, leading into the open 1.08B three-stage community scaling track.</span>
       </figcaption>
     </figure>
 
@@ -1069,12 +1154,12 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
             end: true
           },
           {
-            title: t("Eliminate Silent Collapse (SIGReg + HA-CALI)", "消除假高秩坍塌与可控子空间失配"),
-            desc: t("Isotropic Epps-Pulley regularization + controllable subspace alignment lifts Overall from 50.7 to 70.9.", "通过各向同性正则与动作可控子空间对齐，将默认 JEPA 总分从 50.7 提升至 70.9（三维门锁从 40.5% 提至 78.6%）。")
+            title: t("Mitigate Collapse & Variance Hijacking (15-Method Zoo)", "防坍缩与抗方差劫持初步消融（15 组方案横评）"),
+            desc: t("SIGReg leads EMA-free SSL (29.2%); frozen DINO-WM (59.4%) and HA-CALI (45.8% 3D grasp) complement each other.", "SIGReg 在无 EMA 自监督中更稳（29.2%）；冻结 DINO-WM（59.4%）与控制接地 HA-CALI（三维抓取 45.8%）互补。")
           },
           {
-            title: t("Anchor Stage-3 Latent RL with SFT KL Prior", "确立类 LLM 三阶段训练中的 KL 锚定铁律"),
-            desc: t("Prevents 3-step world-model reward hacking (48.9 -> 67.3) and achieves peak 88.2 OOD robustness.", "阻断潜空间策略在 3 步想象展开内钻误差刷分（48.9 -> 67.3），取得全场最高 88.2 抗扰鲁棒分。")
+            title: t("Stabilize Stage-3 Latent RL via SFT Prior Anchoring", "三阶段训练初步线索：用 SFT 先验 KL 锚定想象强化学习"),
+            desc: t("Mitigates 3-step world-model reward hacking (48.9 -> 67.3) under fixed budgets while lifting OOD robustness to 88.2.", "在当前预算下缓解 3 步想象展开内的世界模型刷分坍缩（48.9 -> 67.3），抗扰鲁棒分达 88.2。")
           },
           {
             title: t("Compile 512-World Parallel Rollout Infra (53.8 ms)", "构建 512 世界编译态并行规划底座 (53.8 ms/步)"),

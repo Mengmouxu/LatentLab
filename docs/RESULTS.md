@@ -1,12 +1,12 @@
-# `LatentBench v1.4` 实验结果手册：三级难度分层（Toy 隔离 / Sim-Simple / Sim-Hard）与 4 条基线结论
+# `LatentLab` 初步实验结果与消融手册：围绕 `Why JEPA` 与 `What JEPA` 的固定预算实测
 
-> 返回 **[中文首页](../README_ZH.md)** · **[7 个百行单文件示例](../examples/README.md)** · **[12 项 Hard-Track 召集令](ROADMAP.md)** · **[77 份原始 JSON 账本](deep_dives/EXPERIMENT_LEDGER.md)**
+> 返回 **[中文首页](../README_ZH.md)** · **[7 个百行单文件示例](../examples/README.md)** · **[开放问题与共建路线图](ROADMAP.md)** · **[77 份原始 JSON 账本](deep_dives/EXPERIMENT_LEDGER.md)**
 
-`LatentBench v1.4` 将原有的 2D 几何探针严格隔离至 **`Tier 1 · Diagnostic / Toy`（不计入主榜总分）**，并在 `4× NVIDIA H200` 上使用 **真实 3D MuJoCo `7-DoF Franka Panda`（硬件 EGL 渲染 + 腕部相机画中画）**、**真实无头 Chromium 浏览器（Playwright DOM/CSS3）**、**3D 透视钥匙-铁门-岩浆-哨兵 POMDP 地牢**与 **`Depth-5` 随机调色板置换 ARC-AGI** 完成了 **3 随机种子（`42, 123, 2026`）** 闭环评测（落盘于 [`benchmarks/v14_latentbench_3tier_sim_and_hard.json`](../benchmarks/v14_latentbench_3tier_sim_and_hard.json)）。
+本手册汇总了 `LatentLab` 在单机固定预算（`4× NVIDIA H200`、统一更新步数、`3` 个独立随机种子 `42, 123, 2026`）下的**初步受控实验结果（Preliminary Findings）**。所有 2D 几何探针已被严格隔离至 **`Tier 1 · Diagnostic / Toy`（不计入主评分）**，主榜评测覆盖真实 3D MuJoCo `7-DoF Franka Panda`（硬件 EGL + 腕部双摄）、无头 Chromium 浏览器 DOM、三维透视迷宫与 `Depth-5` 随机调色板规则搜索（原始数据归档于 [`benchmarks/v14_latentbench_3tier_sim_and_hard.json`](../benchmarks/v14_latentbench_3tier_sim_and_hard.json)、[`v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json) 与 [`v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json)）。
 
 ---
 
-## 一、去 Toy 主榜总分与三级真实度难度衰减（Pass Gate = `49.6`）
+## 一、`Part I · Why JEPA?` — 去 Toy 主榜对比与三级难度衰减
 
 ![LatentBench v1.4 Overall Score & 3-Tier Dropoff](../assets/fig_1_when_to_use_jepa.png)
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 二、类 LLM 三阶段训练（`Pretrain → SFT → RL`）与 `512` 世界并行提速
+## 二、`Part II · What JEPA?` — 类 LLM 三阶段训练（`Pretrain → SFT → RL`）与 `512` 世界并行提速
 
 ![3-Stage JEPA Pipeline & 512-World Parallel Speed](../assets/fig_2_why_naive_jepa_fails.png)
 
@@ -32,7 +32,7 @@
 
 ---
 
-## 三、`Sim-Hard` 细分任务前沿：哪些已突破，哪些急需社区贡献？
+## 三、`Why JEPA?` 细项拆解：潜空间多步规划赢在哪里、又在哪里尚未饱和？
 
 ![Sim+Hard Trick Stack & Tier-3 Sim-Hard Frontier](../assets/fig_3_is_world_model_thinking.png)
 
@@ -51,7 +51,7 @@
 
 ---
 
-## 四、跨流派进阶补强实验：Few-Step DiT 蒸馏 & `Qwen3.5-2B + JEV Head`（`v15`，3 Seeds: `42, 123, 2026`）
+## 四、`Why JEPA?` 进阶对照：Few-Step DiT 蒸馏 & `Qwen3.5-2B + JEV Head`（3 Seeds: `42, 123, 2026`）
 
 为进一步检验“**如果给 DiT 做少步蒸馏加速、给 Qwen 接上 JEV 潜空间世界/规划头会怎样？**”，我们在 `4× H200` 上补充了完整 3-Seed 实验（原始数据：[`benchmarks/v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json)）：
 
@@ -65,7 +65,7 @@
 
 ---
 
-## 五、15 组开源防坍缩与潜空间稳定化完整消融及开源致谢（`v16`，3 Seeds: `42, 123, 2026`）
+## 五、`What JEPA?` 核心机制：15 组开源防坍缩与潜空间稳定化消融及致谢（3 Seeds: `42, 123, 2026`）
 
 ![15-Method Anti-Collapse Zoo Ablation](../assets/fig_5_anti_collapse_ablation.png)
 
@@ -89,7 +89,7 @@
 | **`DINO-WM (Frozen)`** | IV. 动态/控制感知 | **100.0%** | **87.5%** | 0.0% | **50.0%** | **`59.4 ± 8.8%`** | **`36.5%`** | 0.4130 | 18.9 | 23.1% | 22.2% | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) · [facebookresearch/dinov2](https://github.com/facebookresearch/dinov2) |
 | **`EMA+SIGReg+HA-CALI`** | IV. 动态/控制感知 | 95.8% | 37.5% | **45.8%** | 29.2% | **`52.1 ± 1.5%`** | **`32.3%`** | **0.9495** | 10.2 | **71.0%** | 33.3% | [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) · [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) · [danijar/dreamerv3](https://github.com/danijar/dreamerv3) |
 
-### 4 条关键防坍缩工程铁律
+### 4 条防坍缩初步实验观察与工程建议（Preliminary Observations）
 1. **警惕空间 Token 展平带来的“位置编码假方差”**：在 ViT / Conv-ViT 空间 JEPA 中，若直接将 `(B, S, D)` 展平为 `(B*S, D)` 再计算 `VICReg / SIGReg / BatchNorm`，固定空间位置编码 `pos[1, S, D]` 会在编码器完全忽略输入图像时伪造满秩方差；**必须先沿 Batch 维 `dim=0` 逐位置中心化 `z - z.mean(dim=0, keepdim=True)`**。
 2. **仅看 `eRank` 会漏判 100% 坍缩**：无正则基线 `Std = 0.0002`（100% 死通道），但因奇异值归一化尺度不变，浮点底噪的 `eRank` 仍高达 `48.8`；必须联合监控 **`Std` + `Ctrl-Var %`（动作可控能量占比）**。
 3. **无 EMA 纯自监督首选 `SIGReg`，切忌直接用硬白化 `W-MSE` 做欧氏 CEM**：硬 Cholesky 白化与超球均匀排斥（`Align-Uniform`）虽能拉高谱秩，却扭曲了局部平滑动作距离度量（均分跌至 `5.2%–6.2%`）；`SIGReg`（`29.2%`）保住了局部高斯几何，在无 EMA 组全面领先。

@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/logo_latentlab.png" alt="LatentLab" width="460" />
+  <img src="assets/logo_latentlab.png" alt="LatentLab" width="480" />
 
-  <p><b>Open Research Lab &amp; Fast Parallel Planning Testbed for JEPA World Models</b></p>
+  <p><b>An Open Empirical Testbed Probing Two Core Questions: Why JEPA, and What JEPA</b></p>
 
   <p>
-    <a href="demo/index.html"><b>Project Page &amp; Blog</b></a> ·
-    <a href="examples/05_scale_1b_jepa_3stage_todo.py"><b>1B 3-Stage Reference TODO</b></a> ·
+    <a href="demo/index.html"><b>Project Page &amp; Research Blog</b></a> ·
+    <a href="examples/05_scale_1b_jepa_3stage_todo.py"><b>1B 3-Stage Blueprint (TODO)</b></a> ·
     <a href="examples/README.md"><b>7 Single-File Examples</b></a> ·
-    <a href="docs/ROADMAP.md"><b>Community Roadmap</b></a> ·
+    <a href="docs/ROADMAP.md"><b>Open Questions &amp; Roadmap</b></a> ·
     <a href="README_ZH.md"><b>中文首页</b></a>
   </p>
 </div>
@@ -18,30 +18,33 @@
 
 ---
 
-## What is `LatentLab`?
+## Our Niche: `Why JEPA` and `What JEPA`
 
-`LatentLab` investigates a focused scientific and systems question: **under matched data and compute budgets, where do latent-space world models (JEPA) outperform pixel RL, diffusion policies, and autoregressive VLMs — where do they fail — and how should we train and parallelize them?**
+Rather than chasing closed-leaderboard SOTA on a single domain or packaging product wrappers, `LatentLab` focuses on answering two foundational questions for the open-source community with **matched compute budgets, clean code, and honest preliminary baselines**:
 
-To prevent 2D toy inflation, representative probe tasks (spanning 3D rigid/articulated contact physics, live headless browser DOM workflows, 3D partial-observability mazes, and compositional rule search) are stratified into three difficulty tiers, with **`Toy` strictly excluded from primary capability scores** (`Primary Acc = 45% × Simple + 55% × Hard`):
+- **`Part I · Why JEPA?` (Ecological Niche & Complementarity)**: With mature diffusion policies (`1B DiT` and few-step distillation), autoregressive VLMs (`Qwen3.5-2B`), and classical/RL controllers already available, where does multi-step counterfactual planning in latent space actually earn its keep — and how should it pair with slow-thinking VLMs/LLMs?
+- **`Part II · What JEPA?` (Stabilization, Training & Scaling Recipe)**: Why do off-the-shelf passive visual JEPAs often stall on closed-loop control? Across constant collapse vs. distractor variance hijacking, LLM-style three-stage training (`Pretrain → SFT → RL`), and batched parallel execution, what works so far and what remains unsolved?
+
+> **Scope Note on Preliminary Findings**: All current experiments are conducted under a **fixed single-node budget** (`4× H200`, matched update steps, `3` seeds `42, 123, 2026`). They represent **controlled preliminary findings** intended to spark open investigation rather than final laws at foundation scale. To avoid 2D toy optimism, `Toy` probes carry `0%` weight in primary scores (`Primary Acc = 45% × Simple + 55% × Hard`), while unsaturated `Sim-Hard` bottlenecks and a `1.08B` 3-stage blueprint are left open for community scaling.
 
 <p align="center">
-  <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Evaluation Ladder" width="90%" />
+  <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Evaluation Ladder" width="88%" />
 </p>
 
-| Tier | Weight | Role &amp; Representative Probe Environments |
+| Tier | Primary Weight | Purpose &amp; Representative Probe Environments |
 | :--- | :---: | :--- |
-| **Toy** | 0% *(Isolated)* | `<5s` diagnostic probes for isolating fake-`eRank` collapse and background variance hijacking. |
-| **Sim-Simple** | 45% | Single-stage simulation probes (3D MuJoCo 7-DoF Panda lift/wipe, headless Chromium actions, 3D arena navigation, few-shot rule induction). |
-| **Sim-Hard** | 55% | Multi-stage contact &amp; long-horizon probes (3D spring-latch door opening, two-cube stacking with wrist PiP, 3-stage dark-pattern web workflows, 3D key-lava POMDP maze, Depth-5 OOD rule search). |
+| **Toy** | 0% *(Isolated)* | `<5s` diagnostic probes isolating fake-`eRank` collapse and background variance hijacking. |
+| **Sim-Simple** | 45% | Single-stage simulation probes (3D MuJoCo 7-DoF rigid-body lift/wipe, headless Chromium actions, 3D arena navigation, few-shot rule induction). |
+| **Sim-Hard** | 55% | Multi-stage contact &amp; partial-observability probes (3D spring-latch door opening, two-cube stacking, 3-stage popup web flows, 3D key-lava POMDP maze, Depth-5 OOD rule search). |
 
 ---
 
-## Summary Results (Fixed Budget · 3 Seeds: `42, 123, 2026`)
+## Part I · `Why JEPA?` — Cross-Paradigm Niche, Few-Step DiT &amp; `VLM + JEV` Complementarity
 
-> Full per-task breakdowns, hyperparameter sweeps, and failure analyses are presented in the **[Project Page &amp; Research Blog (`demo/index.html`)](demo/index.html)** and **[`docs/RESULTS.md`](docs/RESULTS.md)**.
+> Detailed task breakdowns, hyperparameter sweeps, and failure analyses live in the **[Project Page &amp; Research Blog (`demo/index.html`)](demo/index.html)** and **[`docs/RESULTS.md`](docs/RESULTS.md)**.
 
 <p align="center">
-  <img src="assets/fig_1_when_to_use_jepa.png" alt="Overall Evaluation Scores and Difficulty-Tier Scaling" width="100%" />
+  <img src="assets/fig_1_when_to_use_jepa.png" alt="Part I: Why JEPA - Cross-Paradigm Baselines, Few-Step DiT, and Qwen + JEV" width="100%" />
 </p>
 
 | Method | Simple | Hard | Acc | Speed | Eff | Robust | **Overall** |
@@ -61,28 +64,23 @@ To prevent 2D toy inflation, representative probe tasks (spanning 3D rigid/artic
 | **JEPA (512× Parallel)** | **51.5** | 27.3 | **38.2** | **99.0** | **100.0** | 87.6 | **75.1** |
 
 <p align="center">
-  <img src="assets/fig_2_why_naive_jepa_fails.png" alt="Three-Stage Training Recipe and 512-World Planning Latency" width="100%" />
+  <img src="assets/fig_3_is_world_model_thinking.png" alt="Part I: Why JEPA - Where Multi-Step Latent Search Gains and Where It Stalls" width="100%" />
 </p>
 
-<p align="center">
-  <img src="assets/fig_3_is_world_model_thinking.png" alt="Where Latent Planning Gains and Open Hard Tasks" width="100%" />
-</p>
-
-### 5 Locked Takeaways
-1. **Collapse Regulation &amp; Controllable Subspaces Matter**: Untuned JEPA (`50.7`) barely clears non-JEPA baselines; adding isotropic `SIGReg` and controllable subspace alignment (`HA-CALI`) lifts `Overall` to **`70.9`** (and 3D spring-latch door opening from `40.5% → 78.6%`).
-2. **LLM-Style `Pretrain → SFT → RL` Requires KL Anchoring**: Passive pretraining alone (`39.2`) lacks action causality, and unanchored imagined RL (`48.9`) exploits world-model error within 3 rollout steps; SFT-anchored KL RL stabilizes **`67.3`** with peak **`88.2`** OOD robustness.
-3. **Few-Step DiT Distillation Helps Reactive Policies, Not Multi-Step MPC**: Naive `1-Step` Euler collapses (`41.8`), while `2-Step Reflow` distillation speeds up direct policies `7.9×` and lifts DiT `Overall` to **`51.5`**; yet even **`1-Step 1.03B DiT` MPC takes `2.39 s` across 512 worlds** (**`44×` slower** than **`53.8 ms`** Compiled Parallel JEPA) because the `1B` backbone must run at every imagined rollout step.
-4. **`Qwen3.5-2B + JEV Head` Demonstrates VLM × JEPA Complementarity (`43.4 → 63.9`)**: Mixing raw VLM hidden states directly into the JEPA prediction target `z_{t+1}` causes rollout target jitter; decoupling clean spatial dynamics from Qwen semantic subgoal/shield conditioning lifts `Qwen3.5-2B` from `43.4` (`53.2` with a direct MLP head) to **`63.9` Overall** and **`30.6%` on `Sim-Hard`** (`9.8×` faster than AR token decoding).
-5. **`Sim-Hard` Remains Unsaturated, With a `1B` 3-Stage Scaling Blueprint Ready**: Small-budget runs remain at `2%–10%` on 3D two-cube stacking and 3-stage browser workflows; **[`examples/05_scale_1b_jepa_3stage_todo.py`](examples/05_scale_1b_jepa_3stage_todo.py)** provides a runnable **`1.08B` Action-JEPA (`ViT-g` + `Latent-GRPO`) 3-stage reference skeleton** for community scaling.
+### Preliminary Observations on `Why JEPA?`
+1. **Fast Multi-Step Counterfactual Planning (vs. `1.03B DiT` &amp; Few-Step Distillation)**: `2-Step Reflow` distillation accelerates reactive diffusion policies `7.9×` (`49.6 → 51.5`, avoiding the `41.8` mode-averaging drop of naive `1-Step` Euler). However, for **multi-step world-model planning (MPC)**, diffusion must still invoke its `1B` backbone at every imagined step (`2.39 s` across `512` worlds even at `1-Step`), whereas encoding observations once and rolling out a lightweight compiled latent predictor runs in **`53.8 ms`** (`44×–441×` faster) and yields its largest gains on combinatorial deadlocks, 3D POMDPs, and articulated latches (while stochastic diffusion retains an edge on single-step bimodal actions).
+2. **Complementarity with VLMs (`Qwen3.5-2B + JEV Head`)**: Coupling `Qwen3.5-2B` semantic conditioning with a target-decoupled **`JEV` latent world-planning head** (avoiding frame-to-frame VLM hidden-state jitter in `z_{t+1}`) runs **`9.8×` faster** than autoregressive action tokens (`446 ms` vs `4.35 s` / `512` worlds) and lifts `Overall` from `43.4` (`53.2` with a direct MLP head) to **`63.9`** (**`30.6%` on `Sim-Hard`**), pointing toward a practical `System 2 VLM × System 1.5 JEPA` division of labor.
 
 ---
 
-## Anti-Collapse &amp; Latent Stabilization Ablation (15 Methods · 3 Seeds · Open-Source Credits)
+## Part II · `What JEPA?` — Anti-Collapse Zoo (15 Methods &amp; Credits), 3-Stage Training &amp; Open Limits
 
-Preventing collapse in action-conditioned world models requires overcoming two distinct failure modes: (1) **Constant Collapse** (`Std → 0`, even while scale-invariant spectral `eRank` reads a misleading `48.8` on FP32 dust), and (2) **Distractor Variance Hijacking ("False High-Rank Collapse")**, where task-agnostic regularizers allocate `90%+` of latent variance to high-entropy background noise while erasing tiny cursors or 3D gripper contact. Under a matched backbone and compute budget ([`latentlab/models/anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py), raw log [`benchmarks/v16_anti_collapse_zoo_ablation.json`](benchmarks/v16_anti_collapse_zoo_ablation.json)), we benchmark **15 methods across 4 families** with direct credits to their canonical open-source repositories:
+### 1. Anti-Collapse &amp; Variance-Hijacking Ablation (15 Methods · 3 Seeds · 24 Credited Repos)
+
+In action-conditioned world models, preventing **constant collapse** (`Std → 0`, where scale-invariant spectral `eRank` still reads `48.8` on FP32 dust) is not enough; **distractor variance hijacking** causes task-agnostic regularizers to spend `90%+` of latent capacity on animated background noise while losing tiny cursors or 3D gripper contact. Under a matched backbone and budget ([`latentlab/models/anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py), raw log [`benchmarks/v16_anti_collapse_zoo_ablation.json`](benchmarks/v16_anti_collapse_zoo_ablation.json)), we compare **15 methods across 4 families** and credit their official open-source repositories:
 
 <p align="center">
-  <img src="assets/fig_5_anti_collapse_ablation.png" alt="15-Method Anti-Collapse Tricks Ablation and Controllable Variance" width="100%" />
+  <img src="assets/fig_5_anti_collapse_ablation.png" alt="Part II: What JEPA - 15-Method Anti-Collapse Ablation and Controllable Variance" width="100%" />
 </p>
 
 | Method | Family | Std | eRank | Ctrl-Var | Clean (%) | Dist/OOD (%) | 3D Grasp (%) | Official Open-Source Credits |
@@ -103,7 +101,16 @@ Preventing collapse in action-conditioned world models requires overcoming two d
 | **DINO-WM (Frozen)** | Control-Grounded | 0.4130 | 18.9 | 23.1% | **59.4 ± 8.8** | **36.5** | 0.0 *(Nav 100)* | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) · [facebookresearch/dinov2](https://github.com/facebookresearch/dinov2) |
 | **EMA + SIGReg + HA-CALI** | Control-Grounded | **0.9495** | 10.2 | **71.0%** | **52.1 ± 1.5** | **32.3** | **45.8** | [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) · [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) · [danijar/dreamerv3](https://github.com/danijar/dreamerv3) |
 
-> **Key Takeaway**: Among EMA-free self-supervised regularizers, **`SIGReg` (`29.2%`) is the strongest generalist**, outperforming `VICReg` (`20.8%`, `90.7%` variance hijacked by distractors) and hard Cholesky whitening `W-MSE` (`5.2%`, which distorts local Euclidean CEM distances). **Frozen pretrained `DINO-WM`** leads macro navigation and layout (`59.4%` avg) with zero collapse risk, yet misses millimeter-scale 3D jaw grasp (`0.0%` on `PandaLift-3D`); from-scratch **`EMA + SIGReg + HA-CALI`** achieves **`71.0%` controllable variance**, **`45.8%` 3D rigid-body grasp**, and the tightest seed stability (**`±1.5%`**).
+### 2. LLM-Style Three-Stage Training (`Pretrain → SFT → RL`) &amp; Parallel Infrastructure
+
+<p align="center">
+  <img src="assets/fig_2_why_naive_jepa_fails.png" alt="Part II: What JEPA - Three-Stage Training Dynamics and 512-World Planning Latency" width="100%" />
+</p>
+
+### Preliminary Observations &amp; Open Questions on `What JEPA?`
+1. **`SIGReg` Leads EMA-Free SSL, While Frozen Features &amp; Controllable Subspaces Complement Each Other**: Under our small fixed budget, `SIGReg` (`29.2%`) is the steadiest EMA-free regularizer (outperforming distractor-hijacked `VICReg` and metric-distorting `W-MSE`). **Frozen `DINO-WM` (`59.4%`)** excels at macro navigation and UI layout yet scores `0%` on millimeter 3D jaw grasp, whereas from-scratch **`EMA + SIGReg + HA-CALI`** reaches **`71.0%` controllable variance** and **`45.8%` 3D grasp** (`±1.5%`) — motivating pretrained backbones paired with lightweight `HA-CALI LoRA` adaptation.
+2. **Imagined Latent RL Requires Prior Anchoring**: Passive pretraining alone (`39.2`) lacks action causality, and unanchored imagined RL (`48.9`) exploits world-model error within 3 rollout steps; SFT-prior KL anchoring (`67.3`, `88.2` robustness) offers a workable baseline, while preference-based `Latent-GRPO / DPO` for fine contact remains open.
+3. **Long-Horizon `Sim-Hard` Remains Wide Open**: Small-budget runs stay at `2.4%` on 3D two-cube stacking and `8.3%` on 3-stage browser workflows. We provide a runnable **`1.08B` 3-stage reference skeleton** in **[`examples/05_scale_1b_jepa_3stage_todo.py`](examples/05_scale_1b_jepa_3stage_todo.py)** and open community tracks in **[`docs/ROADMAP.md`](docs/ROADMAP.md)**.
 
 ---
 
@@ -117,13 +124,11 @@ cd LatentLab && pip install -e ".[dev]"   # Optional 3D MuJoCo & Chromium sim: p
 latentbench --tiers --leaderboard
 python examples/04_latentbench_leaderboard.py
 
-# 2. Run the 512-world planner, 15-method anti-collapse playground & 1.08B 3-stage skeleton (TODO)
+# 2. Run the 512-world planner, 15-method anti-collapse playground & 1.08B 3-stage blueprint (TODO)
 python examples/00_fleet512_parallel_anchor.py --quick
 python examples/06_anti_collapse_zoo_playground.py
 python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
 ```
-
-Want to contribute an open `Sim-Hard` environment or scale the `1B` 3-stage pipeline? See **[`docs/ROADMAP.md`](docs/ROADMAP.md)**.
 
 ## License
 

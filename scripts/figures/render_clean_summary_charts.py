@@ -83,6 +83,15 @@ def _font_css() -> str:
       border-radius: 999px;
       white-space: nowrap;
     }}
+    .pill-what {{
+      background: #FCEEE9;
+      color: #B24829;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
     .legend {{
       display: flex;
       flex-wrap: wrap;
@@ -211,7 +220,7 @@ def build_logo_html() -> str:
     </svg>
     <div>
       <div class="brand-title">Latent<span>Lab</span></div>
-      <div class="brand-sub">Open Research &amp; Parallel Planning for JEPA World Models</div>
+      <div class="brand-sub">Why JEPA &amp; What JEPA · Open Empirical Testbed for Latent World Models</div>
     </div>
   </div>
 
@@ -360,8 +369,8 @@ def build_fig1_html(by_key: Dict[str, Any], v15_by_key: Dict[str, Any]) -> str:
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="capture">
     <div class="vh">
-      <h3>Cross-paradigm scores, few-step DiT distillation, and Qwen + JEV head</h3>
-      <span class="pill">Sim-Simple + Hard</span>
+      <h3>Why JEPA? Cross-paradigm baselines, few-step DiT &amp; Qwen + JEV head</h3>
+      <span class="pill">Part I · Why JEPA?</span>
     </div>
     <div class="legend">
       <span class="li"><span class="sw" style="background:#BDC1C6"></span>RL / AR VLM</span>
@@ -375,7 +384,7 @@ def build_fig1_html(by_key: Dict[str, Any], v15_by_key: Dict[str, Any]) -> str:
       <b>LatentLab</b>
       <span>benchmarks/v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 3 seeds (42, 123, 2026)</span>
     </div>
-    <p class="cap">Figure 1. Left: Composite Overall score (excluding diagnostic toys). Right: Naive 1-step DiT collapses (41.8) whereas 2-step Reflow distillation lifts DiT to 51.5; attaching a decoupled JEV latent planning head to Qwen3.5-2B lifts Overall from 43.4 → 63.9 and matches peak Sim-Hard accuracy (30.6%).</p>
+    <p class="cap">Figure 1 (Preliminary, Fixed Budget). Left: Composite Overall score (excluding diagnostic toys). Right: 2-step Reflow distillation lifts reactive 1.03B DiT to 51.5, while attaching a target-decoupled JEV latent planning head to Qwen3.5-2B lifts Overall from 43.4 → 63.9 (30.6% Sim-Hard), illustrating VLM × JEPA complementarity.</p>
   </div>
 </body></html>"""
 
@@ -476,8 +485,8 @@ def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any], v15: Dict[str, 
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="capture">
     <div class="vh">
-      <h3>Three-stage training recipe and 512-world planning latency</h3>
-      <span class="pill">4× H200 Measured</span>
+      <h3>What JEPA? Three-stage training dynamics and 512-world planning latency</h3>
+      <span class="pill-what">Part II · What JEPA?</span>
     </div>
     <div class="legend">
       <span class="li"><span class="sw" style="background:#BDC1C6"></span>Unanchored / AR</span>
@@ -491,7 +500,7 @@ def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any], v15: Dict[str, 
       <b>LatentLab</b>
       <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head · 4× H200</span>
     </div>
-    <p class="cap">Figure 2. Left: Passive pretraining (39.2) and unanchored latent RL (48.9) fail; SFT (70.9) and KL-anchored RL (67.3, peak 88.2 robustness) stabilize dynamics. Right: Even 1-step 1.03B DiT MPC takes 2.39 s across 512 worlds (still 44× slower than 53.8 ms Compiled JEPA); Qwen3.5-2B + JEV Head runs in 446 ms (9.8× faster than AR Qwen).</p>
+    <p class="cap">Figure 4 (Preliminary, 4× H200). Left: Passive video pretraining alone (39.2) and unanchored imagined RL (48.9, reward-hacking within 3 steps) underperform; SFT (70.9) and KL-anchored RL (67.3, 88.2 robustness) stabilize training. Right: Even 1-step 1.03B DiT MPC takes 2.39 s across 512 worlds vs 53.8 ms for Compiled Parallel JEPA.</p>
   </div>
 </body></html>"""
 
@@ -578,8 +587,8 @@ def build_fig3_html(v14: Dict[str, Any]) -> str:
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="capture">
     <div class="vh">
-      <h3>Where latent planning gains — and where hard tasks remain open</h3>
-      <span class="pill">Task Breakdown</span>
+      <h3>Why JEPA? Where multi-step latent search gains — and where it stalls</h3>
+      <span class="pill">Part I · Why JEPA?</span>
     </div>
     <div class="legend">
       <span class="li"><span class="dt" style="background:#9AA0A6"></span>1.03B DiT / Greedy Baseline</span>
@@ -591,7 +600,7 @@ def build_fig3_html(v14: Dict[str, Any]) -> str:
       <b>LatentLab</b>
       <span>benchmarks/v14_latentbench_3tier_sim_and_hard.json · sorted by JEPA gain</span>
     </div>
-    <p class="cap">Figure 3. Multi-step latent planning excels on combinatorial deadlocks, 3D partial-observability mazes, compositional rule search, and 3D articulated contact, while stochastic diffusion still leads on bimodal single-click scrolling and long-horizon 3D stacking / 3-stage browser workflows remain open for 1B-scale community pretraining.</p>
+    <p class="cap">Figure 2 (Preliminary, Fixed Budget). Multi-step latent search gains most on combinatorial deadlocks, 3D partial-observability mazes, compositional rule search, and 3D articulated latches, whereas stochastic diffusion retains an edge on bimodal single-click scrolling and long-horizon 3D stacking / 3-stage browser workflows remain unsaturated open problems.</p>
   </div>
 </body></html>"""
 
@@ -857,8 +866,8 @@ def build_fig5_html(v16: Dict[str, Any]) -> str:
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="capture">
     <div class="vh">
-      <h3>Anti-collapse tricks ablation: constant collapse, variance hijacking &amp; 3D contact</h3>
-      <span class="pill">15 Methods · 3 Seeds</span>
+      <h3>What JEPA? 15-method anti-collapse ablation, variance hijacking &amp; 3D contact</h3>
+      <span class="pill-what">Part II · What JEPA?</span>
     </div>
     <div class="legend">
       <span class="li"><span class="sw" style="background:#D93025"></span>Unregularized (Fake eRank 48.8)</span>
@@ -873,7 +882,7 @@ def build_fig5_html(v16: Dict[str, Any]) -> str:
       <span>benchmarks/v16_anti_collapse_zoo_ablation.json · 24 official open-source GitHub repositories credited</span>
     </div>
     <div class="cap">
-      Figure 5. Left: 4-task closed-loop accuracy under matched budgets. Right: Task-agnostic covariance regularizers (VICReg eRank=59.1) lose 90.7% of variance to animated distractors, while frozen DINOv2 excels on layout/navigation (59.4% avg) yet misses millimeter 3D jaw grasp (0% vs 45.8% HA-CALI).
+      Figure 3 (Preliminary, 3 Seeds). Left: 4-task closed-loop accuracy across 15 anti-collapse methods. Right: Task-agnostic covariance regularizers (VICReg eRank=59.1) lose 90.7% of variance to animated distractors, while frozen DINOv2 excels on macro layout/navigation (59.4% avg) yet misses millimeter 3D jaw grasp (0% vs 45.8% HA-CALI).
     </div>
   </div>
 </body></html>"""

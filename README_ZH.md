@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/logo_latentlab.png" alt="LatentLab" width="460" />
+  <img src="assets/logo_latentlab.png" alt="LatentLab" width="480" />
 
-  <p><b>探究 JEPA 世界模型何时有效、如何训练与并行扩展的开源实验台与评测底座</b></p>
+  <p><b>围绕「Why JEPA」与「What JEPA」两个核心命题的潜空间世界模型开源实验台</b></p>
 
   <p>
     <a href="demo/index.html"><b>Project Page &amp; 实验博客</b></a> ·
-    <a href="examples/05_scale_1b_jepa_3stage_todo.py"><b>1B 三阶段训练参考骨架 (TODO)</b></a> ·
+    <a href="examples/05_scale_1b_jepa_3stage_todo.py"><b>1B 三阶段参考骨架 (TODO)</b></a> ·
     <a href="examples/README.md"><b>7 个单文件示例</b></a> ·
-    <a href="docs/ROADMAP.md"><b>社区共建路线图</b></a> ·
+    <a href="docs/ROADMAP.md"><b>开放问题与共建路线图</b></a> ·
     <a href="README.md"><b>English</b></a>
   </p>
 </div>
@@ -18,30 +18,33 @@
 
 ---
 
-## `LatentLab` 在研究什么？
+## 我们的生态位：`Why JEPA` 与 `What JEPA`
 
-`LatentLab` 聚焦一个核心问题：**在同等数据与算力预算下，潜空间世界模型（JEPA）相比传统强化学习、扩散策略与自回归多模态大模型，究竟擅长什么、卡在哪里、以及应该如何训练与并行化？**
+`LatentLab` 不追求在单一任务上刷封闭榜单，也不包装成大而全的产品外壳，而是专注于用**公平预算、干净代码与诚实基线**回答开源社区最关心的两个基础问题：
 
-为避免纯 2D 小球或少样本 Toy 带来的虚假结论，我们将代表性测试场景（覆盖三维刚体与铰接接触、真实浏览器 DOM 交互、三维局部观测迷宫与深层组合规则搜索等设计参考）划分为三级难度，并在主评分中**完全剥离 `Toy` 层**（主分 `Acc = 45% × Simple + 55% × Hard`）：
+- **`Part I · Why JEPA?`（为什么做 JEPA？它的真实生态位在哪？）**：在扩散策略（`1B DiT` 及少步蒸馏）、自回归多模态大模型（`Qwen3.5-2B`）与传统控制/RL 已经十分成熟的今天，潜空间多步反事实推演不可替代的价值究竟是什么？它与慢思考大模型（VLM/LLM）应当如何分工互补？
+- **`Part II · What JEPA?`（什么样的 JEPA 才能真正跑通控制？）**：为什么直接套用无动作视觉预训练 JEPA 在控制上容易退化？面对常数坍缩与背景方差劫持（假高秩坍缩）、类 LLM 三阶段训练（`Pretrain → SFT → RL`）以及大规模并行搜索，哪些机制真正有效、哪些仍是未解瓶颈？
+
+> **关于初步结论（Preliminary Findings）的诚实声明**：当前仓库中的结果均在**单机固定算力与数据预算**（`4× H200`、统一训练步数、`3` 个独立随机种子 `42, 123, 2026`）下测得，仅代表**受控条件下的初步实验线索**，而非大规模预训练下的终局定论。为避免纯 2D 小球带来的虚假乐观，我们将 `Toy` 诊断探针完全剥离出主评分（主分 `Acc = 45% × Simple + 55% × Hard`），并将远未饱和的 `Sim-Hard` 长程难题与 `1.08B` 三阶段扩展骨架开放给社区共同探索。
 
 <p align="center">
-  <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Evaluation Ladder" width="90%" />
+  <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Evaluation Ladder" width="88%" />
 </p>
 
-| 难度层级 | 主榜权重 | 定位与代表性测试环境（仅作机制与规划能力探针参考） |
+| 难度分层 | 主分权重 | 设计目的与代表性测试场景（仅作机制探针参考） |
 | :--- | :---: | :--- |
-| **Toy** | 0% *(隔离)* | 5 秒内定位假高秩坍塌（Fake-`eRank`）与背景干扰物方差劫持的轻量几何诊断探针。 |
-| **Sim-Simple** | 45% | 标准单阶段仿真（3D MuJoCo 7-DoF Panda 抓取/擦拭、无头 Chromium 单页操作、三维石柱导航、少样本规则归纳）。 |
-| **Sim-Hard** | 55% | 多阶段非凸接触与长程规划（三维弹簧门锁解锁、双物块堆叠与腕部双视角、三阶段暗黑弹窗网页、三维钥匙迷宫 POMDP、Depth-5 OOD 规则搜索）。 |
+| **Toy** | 0% *(隔离)* | 5 秒内复现假高秩坍缩（Fake-`eRank`）与背景干扰物方差劫持的轻量几何诊断探针。 |
+| **Sim-Simple** | 45% | 单阶段标准仿真探针（3D MuJoCo 7-DoF 刚体抓取/擦拭、无头 Chromium 单页操作、三维石柱导航、少样本规则归纳）。 |
+| **Sim-Hard** | 55% | 多阶段非凸接触与局部观测探针（三维弹簧门锁解锁、双物块三维堆叠、三阶段弹窗网页、三维钥匙迷宫 POMDP、Depth-5 规则搜索）。 |
 
 ---
 
-## 核心实验结果（固定预算 · 3 Seeds: `42, 123, 2026`）
+## Part I · `Why JEPA?` — 跨范式生态位、少步 DiT 边界与 `VLM + JEV` 互补
 
-> 各任务细项拆解、超参数消融与失败案例分析请直接阅读 **[Project Page & 实验博客 (`demo/index.html`)](demo/index.html)** 与 **[`docs/RESULTS.md`](docs/RESULTS.md)**。
+> 完整任务细项、超参数配置与失败案例分析见 **[Project Page & 实验博客 (`demo/index.html`)](demo/index.html)** 与 **[`docs/RESULTS.md`](docs/RESULTS.md)**。
 
 <p align="center">
-  <img src="assets/fig_1_when_to_use_jepa.png" alt="Overall Evaluation Scores and Difficulty-Tier Scaling" width="100%" />
+  <img src="assets/fig_1_when_to_use_jepa.png" alt="Part I: Why JEPA - Cross-Paradigm Baselines, Few-Step DiT, and Qwen + JEV" width="100%" />
 </p>
 
 | 方法 | Simple | Hard | Acc | Speed | Eff | Robust | **Overall** |
@@ -61,33 +64,28 @@
 | **JEPA (512× Parallel)** | **51.5** | 27.3 | **38.2** | **99.0** | **100.0** | 87.6 | **75.1** |
 
 <p align="center">
-  <img src="assets/fig_2_why_naive_jepa_fails.png" alt="Three-Stage Training Recipe and 512-World Planning Latency" width="100%" />
+  <img src="assets/fig_3_is_world_model_thinking.png" alt="Part I: Why JEPA - Where Multi-Step Latent Search Gains and Where It Stalls" width="100%" />
 </p>
 
-<p align="center">
-  <img src="assets/fig_3_is_world_model_thinking.png" alt="Where Latent Planning Gains and Open Hard Tasks" width="100%" />
-</p>
-
-### 当前已锁定的 5 条核心结论
-1. **防坍塌调优与可控子空间决定下限**：默认超参 JEPA（`50.7`）仅略高于非 JEPA 基线；引入 `SIGReg` 各向同性正则与动作可控子空间对齐（`HA-CALI`）后，`Overall` 跃升至 **`70.9`**（三维弹簧门锁成功率从 `40.5%` 提至 `78.6%`）。
-2. **类 LLM 三阶段（`Pretrain → SFT → RL`）必须加 KL 锚定**：纯无动作预训练（`39.2`）缺乏干预因果性；无约束潜空间想象 RL（`48.9`）在 3 步展开内就会钻世界模型误差刷分；加入 SFT 策略 KL 锚定后稳住 **`67.3`** 并取得全场最高抗扰鲁棒分（**`88.2`**）。
-3. **Few-Step DiT 蒸馏提速有效，但多步规划仍被 1B 主干绑死**：朴素 `1-Step` 截断会均值坍塌（`41.8`），经 `2-Step Reflow` 一致性蒸馏后直出策略快 `7.9×`、总分升至 **`51.5`**；但若做多步反事实规划（MPC），即便 **`1-Step 1.03B DiT` 在 512 世界单步仍需 `2.39 s`**，比仅编码一次、在轻量潜空间推演的编译并行 JEPA（**`53.8 ms`**）慢 **`44×`**。
-4. **`Qwen3.5-2B + JEV Head` 强力验证了 VLM 与 JEPA 的互补性（`43.4 → 63.9`）**：若把高层 VLM 隐状态直接混入 JEPA 预测目标 `z_{t+1}`，语义高频抖动反而会损伤展开精度；采用**空间动力学解耦 + Qwen 语义子目标/护栏条件化的 `JEV Head`** 后，相比直出 `MLP` 头（`53.2`）将总分推至 **`63.9`**（`Sim-Hard` 达 **`30.6%`**，快自回归 Qwen `9.8×`）。
-5. **`Sim-Hard` 远未饱和，并已提供 `1B` 三阶段扩展骨架**：小样本训练在双物块三维堆叠与多阶段网页交互上仍处 `2%–10%` 区间；我们在 **[`examples/05_scale_1b_jepa_3stage_todo.py`](examples/05_scale_1b_jepa_3stage_todo.py)** 中提供了 **`1.08B` Action-JEPA（`ViT-g` + `Latent-GRPO`）三阶段参考代码骨架**，欢迎社区共同扩展。
+### 关于 `Why JEPA?` 的初步观察
+1. **极速多步反事实规划生态位（对比 `1.03B DiT` 及少步蒸馏）**：`2-Step Reflow` 一致性蒸馏能将直出扩散策略提速 `7.9×`（总分 `49.6 → 51.5`，明显优于均值坍塌的朴素 `1-Step` `41.8`）；但一旦需要做**多步世界模型推演（MPC）**，扩散架构每推进一步想象仍需跑一遍 `1B` 主干（`512` 世界单步即便降到 `1-Step` 仍需 `2.39 s`），而仅编码一次观测、在轻量潜空间推演的编译并行 JEPA 单步仅 **`53.8 ms`**（快 `44×–441×`），并在死锁剪枝、三维局部观测迷宫与三维弹簧门锁上带来显著增益（单步双峰随机点击则仍是扩散采样占优）。
+2. **与 VLM 慢思考天然互补，而非零和替代（`Qwen3.5-2B + JEV Head`）**：把 `Qwen3.5-2B` 的高层语义接到与空间动力学目标 `z_{t+1}` 解耦的 **`JEV` 潜空间世界规划头**上（消除 VLM 帧间高频语义抖动对多步展开的干扰），推理快自回归动作生成 **`9.8×`**（`512` 世界 `446 ms` vs `4.35 s`），在当前预算下把 `Qwen3.5-2B` 综合分从 `43.4`（直出 MLP 头 `53.2`）推升至 **`63.9`**（`Sim-Hard` 达 **`30.6%`**），初步展现出 `System 2 VLM × System 1.5 JEPA` 的协同潜力。
 
 ---
 
-## 防坍缩与潜空间稳定化完整消融（15 组方法 · 3 Seeds · 开源仓库致谢）
+## Part II · `What JEPA?` — 防坍缩消融（15 组方案与致谢）、三阶段训练与开放边界
 
-在动作条件世界模型中，防坍缩需要同时克服两重陷阱：① **常数坍缩**（`Std → 0`，但尺度不变的谱有效秩 `eRank` 仍可能虚高达 `48.8`）；② **背景干扰物方差劫持（假高秩坍缩）**（编码器把 `90%+` 自由度全分给高熵动态背景噪声，导致微小可控目标与三维接触几何丢失）。我们在统一骨干与预算下系统消融了 **4 大流派共 15 组方案**（算子实现见 [`latentlab/models/anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py)，原始账本见 [`benchmarks/v16_anti_collapse_zoo_ablation.json`](benchmarks/v16_anti_collapse_zoo_ablation.json)），并向各方法原始开源仓库致谢：
+### 1. 防坍缩与抗方差劫持消融表（15 组方法 · 3 Seeds · 24 个开源仓库致谢）
+
+在控制型世界模型中，不仅要防止**常数坍缩**（`Std → 0`，此时尺度不变的谱有效秩 `eRank` 在浮点底噪上仍可能高达 `48.8`），更要防止**背景干扰物方差劫持（假高秩坍缩）**——即编码器把 `90%+` 方差分配给高熵动态背景噪声，导致微小可控光标与三维夹爪接触丢失。我们在统一骨干与预算下对比了 **4 大类共 15 组方案**（实现见 [`latentlab/models/anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py)，原始数据见 [`benchmarks/v16_anti_collapse_zoo_ablation.json`](benchmarks/v16_anti_collapse_zoo_ablation.json)），并向全部原始开源仓库致谢：
 
 <p align="center">
-  <img src="assets/fig_5_anti_collapse_ablation.png" alt="15-Method Anti-Collapse Tricks Ablation and Controllable Variance" width="100%" />
+  <img src="assets/fig_5_anti_collapse_ablation.png" alt="Part II: What JEPA - 15-Method Anti-Collapse Ablation and Controllable Variance" width="100%" />
 </p>
 
 | 防坍缩方案 | 类别 | Std | eRank | Ctrl-Var | Clean (%) | Dist/OOD (%) | 3D Grasp (%) | 官方开源仓库致谢 (Credits) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| Unregularized | 对照组 | 0.0002 | 48.8 *(假高秩)* | 0.0% | 3.1 ± 2.6 | 4.2 | 0.0 | — *(无 EMA / 无正则坍缩基线)* |
+| Unregularized | 对照组 | 0.0002 | 48.8 *(假高秩)* | 0.0% | 3.1 ± 2.6 | 4.2 | 0.0 | — *(无 EMA / 无正则坍缩对照)* |
 | SimSiam | 非对称/动量 | 0.7945 | 3.7 | 48.7% | 30.2 ± 17.0 | 15.6 | 0.0 | [facebookresearch/simsiam](https://github.com/facebookresearch/simsiam) |
 | EMA + Target LN | 非对称/动量 | 0.1333 | 24.8 | 54.5% | 17.7 ± 2.9 | 14.6 | 0.0 | [facebookresearch/ijepa](https://github.com/facebookresearch/ijepa) · [vjepa2](https://github.com/facebookresearch/vjepa2) · [mila-iqia/spr](https://github.com/mila-iqia/spr) |
 | DINO Centering | 非对称/动量 | 0.2036 | 22.5 | 50.8% | 25.0 ± 9.2 | 14.6 | 0.0 | [facebookresearch/dino](https://github.com/facebookresearch/dino) · [dinov2](https://github.com/facebookresearch/dinov2) |
@@ -103,7 +101,16 @@
 | **DINO-WM (Frozen)** | 动态/控制感知 | 0.4130 | 18.9 | 23.1% | **59.4 ± 8.8** | **36.5** | 0.0 *(导航 100)* | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) · [facebookresearch/dinov2](https://github.com/facebookresearch/dinov2) |
 | **EMA + SIGReg + HA-CALI** | 动态/控制感知 | **0.9495** | 10.2 | **71.0%** | **52.1 ± 1.5** | **32.3** | **45.8** | [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) · [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) · [danijar/dreamerv3](https://github.com/danijar/dreamerv3) |
 
-> **关键发现**：无 EMA 纯自监督正则中 **`SIGReg`（`29.2%`）综合最稳**，显著优于易被动态背景劫持方差的 `VICReg`（`eRank=59.1` 但可控方差仅 `9.3%`）与破坏局部欧氏规划度量的硬白化 `W-MSE`（`5.2%`）；**冻结预训练 `DINO-WM`** 天然免疫训练坍缩并在宏观导航/网页布局上最强（均分 `59.4%`），但通用网页语义丢失了毫米级三维夹爪闭合几何（`3D Grasp = 0.0%`）；从头训练的 **`EMA + SIGReg + HA-CALI`** 将可控方差比拉升至 **`71.0%`**，拿到全场最高三维刚体抓取（**`45.8%`**）与最低随机种子方差（**`±1.5%`**）。
+### 2. 类 LLM 三阶段训练（`Pretrain → SFT → RL`）与并行推理基建
+
+<p align="center">
+  <img src="assets/fig_2_why_naive_jepa_fails.png" alt="Part II: What JEPA - Three-Stage Training Dynamics and 512-World Planning Latency" width="100%" />
+</p>
+
+### 关于 `What JEPA?` 的初步观察与未解问题
+1. **无 EMA 纯自监督中 `SIGReg` 更稳，而预训练特征与可控子空间呈现清晰互补**：在当前小样本预算下，`SIGReg`（`29.2%`）在无 EMA 正则中表现最均衡（优于 `90.7%` 方差被动态背景劫持的 `VICReg` 与扭曲局部 CEM 距离的 `W-MSE`）；**冻结 `DINO-WM`（`59.4%`）** 在宏观导航与布局任务上优势明显，却在毫米级三维夹爪抓取上掉到 `0%`，而从头训练的 **`EMA + SIGReg + HA-CALI`** 将可控方差比拉到 **`71.0%`** 并把三维抓取提至 **`45.8%`**（`±1.5%`）——提示未来值得重点探索“预训练视觉主干 + 控制可控子空间轻量微调”。
+2. **三阶段想象强化学习需要策略先验约束**：纯无动作预训练（`39.2`）缺乏动作干预因果性；无锚定的潜空间想象 RL（`48.9`）在 3 步展开内即会钻世界模型误差漏洞刷高想象回报；加入 SFT 策略 KL 锚定（`67.3`，鲁棒分 `88.2`）是当前初步可行的稳定手段，但精细接触阶段的 `Latent-GRPO / DPO` 仍有很大改进空间。
+3. **长程 `Sim-Hard` 仍远未饱和，诚邀社区共建扩展**：当前小样本从头训练在双物块三维堆叠（`2.4%`）与三阶段网页流（`8.3%`）上远未解决；我们在 **[`examples/05_scale_1b_jepa_3stage_todo.py`](examples/05_scale_1b_jepa_3stage_todo.py)** 提供了 **`1.08B` 三阶段训练参考骨架**，并在 **[`docs/ROADMAP.md`](docs/ROADMAP.md)** 列出了开放任务与研究假设。
 
 ---
 
@@ -111,19 +118,17 @@
 
 ```bash
 git clone https://github.com/WayneJin0918/LatentLab.git
-cd LatentLab && pip install -e ".[dev]"   # 如需运行 3D MuJoCo / Chromium 仿真：pip install -e ".[sim]"
+cd LatentLab && pip install -e ".[dev]"   # 可选安装 3D MuJoCo 与浏览器仿真依赖：pip install -e ".[sim]"
 
-# 1. 查看三级评测看板与插件注册示例
+# 1. 查看三级评测看板与插件注册接口
 latentbench --tiers --leaderboard
 python examples/04_latentbench_leaderboard.py
 
-# 2. 跑通 512 世界并行规划、15 组防坍缩算子对比沙盒 & 1.08B 三阶段训练骨架 (TODO)
+# 2. 体验 512 世界并行规划、15 组防坍缩算子对比沙盒 & 1.08B 三阶段参考骨架 (TODO)
 python examples/00_fleet512_parallel_anchor.py --quick
 python examples/06_anti_collapse_zoo_playground.py
 python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
 ```
-
-想认领开放的 `Sim-Hard` 评测场景或大规模 `1B` 三阶段训练任务？请查看 **[`docs/ROADMAP.md`](docs/ROADMAP.md)**。
 
 ## License
 

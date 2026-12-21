@@ -1,8 +1,8 @@
-# `LatentLab` 社区路线图：1B 三阶段规模化扩展 & 三级难度（Toy / Sim-Simple / Sim-Hard）共建指南
+# `LatentLab` 开放问题与社区共建路线图：围绕 `Why JEPA` 与 `What JEPA` 的下一步探索
 
-> 返回 **[中文首页](../README_ZH.md)** · **[1B 三阶段参考骨架 (`05_scale_1b_jepa_3stage_todo.py`)](../examples/05_scale_1b_jepa_3stage_todo.py)** · **[6 个单文件示例](../examples/README.md)** · **[实测实验结果](RESULTS.md)** · **[Project Page & 博客](../demo/index.html)**
+> 返回 **[中文首页](../README_ZH.md)** · **[1B 三阶段参考骨架 (`05_scale_1b_jepa_3stage_todo.py`)](../examples/05_scale_1b_jepa_3stage_todo.py)** · **[7 个单文件示例](../examples/README.md)** · **[初步实验结果手册](RESULTS.md)** · **[Project Page & 博客](../demo/index.html)**
 
-为彻底杜绝“用 2D 小球/少样本 Toy 刷高分冒充通用世界模型”，`LatentBench v1.4` 将评测环境严格拆分为**三级真实度与难度阶梯（3-Tier Taxonomy）**，并在主榜总分中**彻底剥离 `Tier 1 (Toy)`**（主榜 `Acc = 45% × Tier 2 Sim-Simple + 55% × Tier 3 Sim-Hard`）：
+`LatentLab` 当前的实验仅在单机固定预算下给出了关于 **`Why JEPA`（潜空间多步规划的生态位与 VLM 互补性）** 和 **`What JEPA`（防坍缩、三阶段训练与并行推理机制）** 的**初步实验结论（Preliminary Findings）**。为避免用 2D 小球或少样本 Toy 夸大结论，我们将测试环境按难度划分为三级阶梯，并在主评分中**完全剥离 `Tier 1 (Toy)`**（主分 `Acc = 45% × Tier 2 Sim-Simple + 55% × Tier 3 Sim-Hard`）：
 
 1. **`Tier 1 · Diagnostic / Toy`（单独隔离的秒级诊断探针，不计入主榜能力分）**
    - `2D Push-T`、`TwoRoomWall`、`2D Latch`、`2D Canvas GUI`、`7×7 单箱推箱子`、`2048` 等纯几何探针，仅用于 **5 秒内快速定位假高秩坍塌（Fake-`eRank`）与同色干扰物方差劫持机制**。
