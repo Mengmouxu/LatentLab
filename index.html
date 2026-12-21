@@ -871,16 +871,16 @@
       <!-- Sticky Section Contents Bar -->
       <nav class="ar-toc" aria-label="Contents">
         <ol id="tocList">
-          <li><a href="#intro" class="active"><span data-zh>1. 什么是 JEPA 与历史</span><span data-en>1. What is JEPA</span></a></li>
-          <li><a href="#why-jepa"><span data-zh>2. 为什么用 JEPA</span><span data-en>2. Why JEPA</span></a></li>
-          <li><a href="#where-gains"><span data-zh>3. 赢在哪、输在哪</span><span data-en>3. Task Gains</span></a></li>
-          <li><a href="#anti-collapse"><span data-zh>4. 15 组防坍缩横评</span><span data-en>4. 15 Anti-Collapse</span></a></li>
+          <li><a href="#intro" class="active"><span data-zh>1. 背景与 JEPA 简介</span><span data-en>1. Background</span></a></li>
+          <li><a href="#why-jepa"><span data-zh>2. Why JEPA</span><span data-en>2. Why JEPA</span></a></li>
+          <li><a href="#where-gains"><span data-zh>3. 分任务对比</span><span data-en>3. Task Breakdown</span></a></li>
+          <li><a href="#anti-collapse"><span data-zh>4. 15 种防坍缩对比</span><span data-en>4. Anti-Collapse</span></a></li>
           <li><a href="#three-stage"><span data-zh>5. 三阶段与速度</span><span data-en>5. 3-Stage &amp; Speed</span></a></li>
-          <li><a href="#deep-analysis"><span data-zh>6. 四个意外发现</span><span data-en>6. 4 Key Findings</span></a></li>
-          <li><a href="#settings-cookbook"><span data-zh>7. 调参速查与曲线</span><span data-en>7. Cookbook</span></a></li>
+          <li><a href="#deep-analysis"><span data-zh>6. 能力与难度分析</span><span data-en>6. Analysis</span></a></li>
+          <li><a href="#settings-cookbook"><span data-zh>7. 调参记录与曲线</span><span data-en>7. Tuning Notes</span></a></li>
           <li><a href="#scaling-todos"><span data-zh>8. 大规模扩展基建</span><span data-en>8. Scaling Infra</span></a></li>
-          <li><a href="#applications"><span data-zh>9. 实际用在哪</span><span data-en>9. Applications</span></a></li>
-          <li><a href="#takeaways"><span data-zh>10. 最后几句大实话</span><span data-en>10. Takeaways</span></a></li>
+          <li><a href="#applications"><span data-zh>9. 应用场景</span><span data-en>9. Applications</span></a></li>
+          <li><a href="#takeaways"><span data-zh>10. 总结</span><span data-en>10. Summary</span></a></li>
         </ol>
       </nav>
 
@@ -952,8 +952,8 @@
           </blockquote>
 
           <h2>
-            <span data-zh>先给个直观印象：什么是 JEPA？它的发展脉络</span>
-            <span data-en>First, What Is JEPA? A Brief History</span>
+            <span data-zh>什么是 JEPA 及其发展脉络</span>
+            <span data-en>What Is JEPA and How It Evolved</span>
           </h2>
 
           <p data-zh>
@@ -1044,8 +1044,8 @@
         <!-- Section 2: Part I - Why JEPA? -->
         <section id="why-jepa">
           <h2>
-            <span data-zh>Why JEPA：在脑海里快速试错，再和大模型搭档</span>
-            <span data-en>Why JEPA: Fast Lookahead + VLM Teamwork</span>
+            <span data-zh>Why JEPA：多步潜空间规划与 VLM 结合</span>
+            <span data-en>Why JEPA: Fast Latent Planning and VLM Pairing</span>
           </h2>
 
           <p data-zh>
@@ -1102,8 +1102,8 @@
         <!-- Section 3: Task-Level Gain & Stall Breakdown -->
         <section id="where-gains">
           <h2>
-            <span data-zh>拆开任务看：JEPA 赢在哪，又输在哪？</span>
-            <span data-en>Task Breakdown: Where JEPA Wins and Where It Stalls</span>
+            <span data-zh>分任务对比：JEPA 的优势与局限</span>
+            <span data-en>Task Breakdown: Strengths and Limitations</span>
           </h2>
 
           <p data-zh>
@@ -1147,8 +1147,8 @@
         <!-- Section 4: Part II - What JEPA? 15-Method Anti-Collapse Zoo -->
         <section id="anti-collapse">
           <h2>
-            <span data-zh>What JEPA：试了 15 种防坍缩方法，踩出的三个坑</span>
-            <span data-en>What JEPA: 3 Pitfalls Across 15 Anti-Collapse Methods</span>
+            <span data-zh>What JEPA：15 种防坍缩方法的对比与三个常见问题</span>
+            <span data-en>What JEPA: Comparing 15 Anti-Collapse Methods</span>
           </h2>
 
           <p data-zh>
@@ -1224,7 +1224,7 @@
         <!-- Section 5: Three-Stage Pipeline & 512-World Rollout Latency -->
         <section id="three-stage">
           <h2>
-            <span data-zh>套用 LLM 三阶段训练：Imagined RL 为什么 3 步就刷崩？</span>
+            <span data-zh>三阶段训练：为什么无约束 Imagined RL 在 3 步内失效</span>
             <span data-en>3-Stage Training: Why Unanchored Imagined RL Fails in 3 Steps</span>
           </h2>
 
@@ -1273,26 +1273,26 @@
         <!-- Section 6: Deep Quantitative Analysis — 4 Empirical Laws Across Capabilities & Difficulty -->
         <section id="deep-analysis">
           <h2>
-            <span data-zh>数据里藏着四个让人意外的发现</span>
-            <span data-en>Four Surprising Patterns in the Data</span>
+            <span data-zh>按能力与难度拆解后的四点观察</span>
+            <span data-en>Four Findings Across Skills and Difficulty</span>
           </h2>
 
           <p data-zh>
-            如果只看一个总分，很容易错过关键信息。我们把所有结果按<strong>四类能力（看屏幕、3D 物理、多步规划、空间感知）</strong>和<strong>三级难度（Toy → Simple → Hard）</strong>拆开后，跑出了四个既反直觉、又很扎实的发现：
+            仅看综合总分容易掩盖不同方法之间的结构差异。将评测结果按<strong>四类能力（界面操作、3D 物理、多步规划、空间感知）</strong>与<strong>三级难度（Toy → Simple → Hard）</strong>拆分后，可以得到以下四点结论：
           </p>
           <p data-en>
-            A single overall score hides the real story. Splitting our results across <strong>4 skills (UI, 3D physics, lookahead, spatial sense)</strong> and <strong>3 difficulty tiers (Toy → Simple → Hard)</strong> surfaces four sharp findings:
+            Aggregate scores hide structural differences between paradigms. Breaking the results down across <strong>4 skill categories (UI, 3D physics, lookahead, spatial grounding)</strong> and <strong>3 difficulty tiers (Toy → Simple → Hard)</strong> yields four findings:
           </p>
 
           <figure class="viz" id="fig-deep-laws">
             <div class="vh">
               <h4>
-                <span data-zh>四类任务谁擅长什么？哪些指标真的靠谱？</span>
-                <span data-en>Who Wins Each Skill? Which Metrics Actually Predict Control?</span>
+                <span data-zh>四类能力对比与诊断指标相关性</span>
+                <span data-en>4-Skill Breakdown and Diagnostic Metric Correlation</span>
               </h4>
               <div class="vh-controls" id="fd-tabs">
-                <button type="button" class="tgl-btn on" data-mode="pillars"><span data-zh>四类能力与抗扰</span><span data-en>4 Skills &amp; OOD</span></button>
-                <button type="button" class="tgl-btn" data-mode="corr"><span data-zh>哪个指标最准 (r)</span><span data-en>Metric Accuracy (r)</span></button>
+                <button type="button" class="tgl-btn on" data-mode="pillars"><span data-zh>四类能力与 OOD</span><span data-en>4 Skills &amp; OOD</span></button>
+                <button type="button" class="tgl-btn" data-mode="corr"><span data-zh>指标相关性 (r)</span><span data-en>Correlation (r)</span></button>
               </div>
             </div>
             <div id="fd-svg-wrap" style="margin-top:10px;"></div>
@@ -1348,28 +1348,28 @@
 
           <div class="app-grid">
             <div class="app-card">
-              <span class="app-kicker"><span data-zh>发现 1 · 指标反直觉</span><span data-en>Finding 1 · Metric Trap</span></span>
-              <h4><span data-zh>eRank 越高反而越差，Ctrl-Var 才靠谱</span><span data-en>Higher eRank Means Worse Control; Watch Ctrl-Var</span></h4>
-              <p data-zh>在 14 组从头训的方法里，大家最爱看的 <code>eRank</code> 跟真实控制竟然是<strong>负相关</strong>（Clean <code>r = -0.37</code>，Hard <code>r = -0.24</code>）——因为高秩方差全被背景噪点吃掉了；真正准的是 <code>Ctrl-Var</code>（<code>r = +0.61 ~ +0.72</code>）。</p>
-              <p data-en>Across 14 from-scratch methods, higher <code>eRank</code> actually predicts <strong>worse</strong> control (Clean <code>r = -0.37</code>, Hard <code>r = -0.24</code>) because noise eats the variance. <code>Ctrl-Var</code> is the real signal (<code>r = +0.61 to +0.72</code>).</p>
+              <span class="app-kicker"><span data-zh>观察 1 · 诊断指标</span><span data-en>Finding 1 · Diagnostics</span></span>
+              <h4><span data-zh>eRank 与控制效果不呈正相关，Ctrl-Var 更具预测性</span><span data-en>eRank Does Not Track Control; Ctrl-Var Does</span></h4>
+              <p data-zh>在 14 组从头训练的方法中，常用的 <code>eRank</code> 与闭环成功率呈弱负相关（Clean <code>r = -0.37</code>，Hard <code>r = -0.24</code>），因为无约束的高秩方差容易被背景噪声占据；相比之下，<code>Ctrl-Var</code> 与 Clean / OOD / Hard 均呈正相关（<code>r = +0.61 ~ +0.72</code>）。</p>
+              <p data-en>Across 14 from-scratch methods, <code>eRank</code> correlates slightly negatively with control (Clean <code>r = -0.37</code>, Hard <code>r = -0.24</code>) due to background noise variance. <code>Ctrl-Var</code> is a much stronger predictor (<code>r = +0.61 to +0.72</code>).</p>
             </div>
             <div class="app-card">
-              <span class="app-kicker"><span data-zh>发现 2 · 上难度就露馅</span><span data-en>Finding 2 · Difficulty Cliff</span></span>
-              <h4><span data-zh>5 秒小测试很准，上高难拉开 2.6 倍差距</span><span data-en>5s Toy Probes Work; Hard Opens a 2.6× Gap</span></h4>
-              <p data-zh>5 秒 <code>Toy</code> 体检和真实 3D 高难成绩强相关（<code>r = +0.82</code>），提前排雷非常省卡。从 <code>Simple → Hard</code> 时，没调好的 JEPA 只保住 <code>25.3%</code>、<code>1B DiT</code> 保住 <code>43.2%</code>，而调好的 JEPA 和 <code>Qwen+JEV</code> 保住 <b>65.3%–68.8%</b>。</p>
-              <p data-en>Our 5s <code>Toy</code> probe tracks real <code>Hard</code> scores closely (<code>r = +0.82</code>). Moving from <code>Simple → Hard</code>, untuned JEPA keeps <code>25.3%</code> and <code>1B DiT</code> keeps <code>43.2%</code>, vs. <b>65.3%–68.8%</b> for tuned JEPA and <code>Qwen+JEV</code>.</p>
+              <span class="app-kicker"><span data-zh>观察 2 · 难度衰减</span><span data-en>Finding 2 · Difficulty Scaling</span></span>
+              <h4><span data-zh>Toy 探针与高难任务正相关，难度提升后保持率差异明显</span><span data-en>Toy Probes Track Hard; Retention Splits by 2.6×</span></h4>
+              <p data-zh><code>Toy</code> 探针与真实 3D <code>Hard</code> 任务呈强正相关（<code>r = +0.82</code>），适合用于训练期筛选配置。从 <code>Simple</code> 过渡到 <code>Hard</code> 时，未调优 JEPA 保持率为 <code>25.3%</code>、<code>1B DiT</code> 为 <code>43.2%</code>，而调优后的 JEPA 与 <code>Qwen+JEV</code> 保持率在 <b>65.3%–68.8%</b>。</p>
+              <p data-en>The 5s <code>Toy</code> probe correlates closely with <code>Hard</code> tasks (<code>r = +0.82</code>). Moving from <code>Simple → Hard</code>, untuned JEPA retains <code>25.3%</code> and <code>1B DiT</code> retains <code>43.2%</code>, while tuned JEPA and <code>Qwen+JEV</code> retain <b>65.3%–68.8%</b>.</p>
             </div>
             <div class="app-card">
-              <span class="app-kicker"><span data-zh>发现 3 · 各干各的活</span><span data-en>Finding 3 · Clean Split</span></span>
-              <h4><span data-zh>VLM 和 JEPA 擅长完全不重合，拼一起正好互补</span><span data-en>VLM and JEPA Don’t Overlap — They Pair Naturally</span></h4>
-              <p data-zh><code>Qwen3.5-2B</code> 看网页最强（<code>37.0%</code>）但 3D 物理只有 <code>4.0%</code>；JEPA 多步规划（<code>70.6%</code>）、3D 物理（<code>30.7%</code>）和抗扰（<code>86.0%</code>）最强，但看网页只有 <code>12.4%</code>。把两者拼成 <code>Qwen+JEV</code>，高难集直接从 <code>18.0% → 30.6%</code>。</p>
-              <p data-en><code>Qwen3.5-2B</code> wins web UIs (<code>37.0%</code>) but scores <code>4.0%</code> on 3D physics; JEPA wins lookahead (<code>70.6%</code>), physics (<code>30.7%</code>), and OOD (<code>86.0%</code>) but lags on UIs (<code>12.4%</code>). Pairing them (<code>Qwen+JEV</code>) lifts Hard from <code>18.0% → 30.6%</code>.</p>
+              <span class="app-kicker"><span data-zh>观察 3 · 能力互补</span><span data-en>Finding 3 · Complementarity</span></span>
+              <h4><span data-zh>VLM 与 JEPA 在四类任务上的优势区间互补</span><span data-en>VLM and JEPA Cover Complementary Skills</span></h4>
+              <p data-zh><code>Qwen3.5-2B</code> 在网页语义任务 <code>CUA</code> 上表现最好（<code>37.0%</code>），但 3D 物理任务仅 <code>4.0%</code>；JEPA 在多步规划（<code>70.6%</code>）、3D 物理（<code>30.7%</code>）和 <code>OOD</code> 保持率（<code>86.0%</code>）上占优，而在纯语义 <code>CUA</code> 仅 <code>12.4%</code>。两者结合（<code>Qwen+JEV</code>）将高难集从 <code>18.0%</code> 提升至 <code>30.6%</code>。</p>
+              <p data-en><code>Qwen3.5-2B</code> leads on web <code>CUA</code> (<code>37.0%</code>) but scores <code>4.0%</code> on 3D physics; JEPA leads on lookahead (<code>70.6%</code>), physics (<code>30.7%</code>), and <code>OOD</code> (<code>86.0%</code>) while lagging on <code>CUA</code> (<code>12.4%</code>). Combining them (<code>Qwen+JEV</code>) lifts Hard from <code>18.0% → 30.6%</code>.</p>
             </div>
             <div class="app-card">
-              <span class="app-kicker"><span data-zh>发现 4 · 看懂 ≠ 会做</span><span data-en>Finding 4 · Seeing ≠ Acting</span></span>
-              <h4><span data-zh>纯看视频就能学好几何，接上动作才会干活</span><span data-en>Passive Video Learns Geometry, Not Action</span></h4>
-              <p data-zh>只看视频不学动作的 <code>Stage-1 Pretrain</code> 在空间感知上拿到全场最高的 <b>44.4%</b>，但动手控制几乎为 <code>0%</code>（<code>Robo 0.5%</code>）。这说明它<strong>已经看懂了 3D 世界，只是不会把画面和动作连起来</strong>——补上 <code>Stage-2 SFT</code> 立刻飙到 <code>30.7% / 70.6%</code>。</p>
-              <p data-en><code>Stage-1 Pretrain</code> hits a top <b>44.4%</b> on spatial grounding yet near-zero control (<code>0.5%</code> Robo). It already <strong>sees 3D geometry—it just lacks action grounding</strong>, which <code>Stage-2 SFT</code> immediately unlocks (<code>30.7% / 70.6%</code>).</p>
+              <span class="app-kicker"><span data-zh>观察 4 · 感知与控制分离</span><span data-en>Finding 4 · Perception vs. Control</span></span>
+              <h4><span data-zh>纯视频预训练能学到空间几何，但仍需动作微调</span><span data-en>Passive Video Learns Geometry, Still Needs Action SFT</span></h4>
+              <p data-zh>无动作的 <code>Stage-1 Pretrain</code> 在空间几何任务 <code>Grounding</code> 上达到 <b>44.4%</b>，但在实际控制中几乎失效（<code>Robo 0.5%</code>）。这说明纯视频预训练已具备一定空间表征能力，主要缺失的是动作条件对齐；加入 <code>Stage-2 SFT</code> 后，<code>Robo</code> 与 <code>Gaming</code> 分别提升至 <code>30.7%</code> 与 <code>70.6%</code>。</p>
+              <p data-en>Action-free <code>Stage-1 Pretrain</code> reaches <b>44.4%</b> on spatial <code>Grounding</code> yet fails at control (<code>0.5%</code> Robo). Representation is not the main bottleneck—action grounding is, which <code>Stage-2 SFT</code> unlocks (<code>30.7% / 70.6%</code>).</p>
             </div>
           </div>
         </section>
@@ -1377,8 +1377,8 @@
         <!-- Section 7: Concise Settings, Interactive Loss Curves & JEPA Patches Cookbook -->
         <section id="settings-cookbook">
           <h2>
-            <span data-zh>调参速查与训练曲线</span>
-            <span data-en>Tuning Cookbook &amp; Loss Curves</span>
+            <span data-zh>调参记录与训练曲线</span>
+            <span data-en>Tuning Notes &amp; Loss Curves</span>
           </h2>
 
           <p data-zh>
@@ -1481,8 +1481,8 @@
         <!-- Section 7: Open Scaling Infrastructure (Pretrain, Latent-GRPO, Sparse MoE & 1.1B-3.8B TODOs) -->
         <section id="scaling-todos">
           <h2>
-            <span data-zh>怎么往更大规模扩？四块开源基建拼图</span>
-            <span data-en>Scaling Up: 4 Open Infra Building Blocks</span>
+            <span data-zh>面向更大规模训练的四项开源基建</span>
+            <span data-en>Four Open Infrastructure Modules for Scaling</span>
           </h2>
 
           <p data-zh>
@@ -1566,8 +1566,8 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         <!-- Section 8: Practical Applications -->
         <section id="applications">
           <h2>
-            <span data-zh>JEPA 实际能用在哪？</span>
-            <span data-en>Where JEPA Fits in Practice</span>
+            <span data-zh>应用场景</span>
+            <span data-en>Practical Applications</span>
           </h2>
 
           <p data-zh>
@@ -1607,7 +1607,7 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
 
         <!-- Section 9: Takeaways, Acknowledgements, Citation & Collapsible Appendix -->
         <section id="takeaways">
-          <h2><span data-zh>最后几句大实话</span><span data-en>Key Takeaways</span></h2>
+          <h2><span data-zh>总结</span><span data-en>Summary</span></h2>
 
           <p data-zh>
             <strong>给架构与多模态研究者（Why JEPA）</strong>：少步扩散蒸馏适合直出反应式控制，但一旦需要多步反事实前瞻，在紧凑潜空间推演的并行 JEPA 仍比 <code>1-Step 1B DiT</code> 快 <code>44×</code> 以上；同时，把 VLM 高层语义接到目标解耦的 <code>JEV</code> 潜空间规划头上（<code>Qwen3.5-2B</code> 总分 <code>43.4 → 63.9</code>），比让二者单打独斗更有前景。
