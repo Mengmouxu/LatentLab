@@ -945,10 +945,10 @@
         <!-- Section 1: Blog Introduction, Author Journey & 3-Tier Functional Roles -->
         <section id="intro">
           <blockquote class="note-callout" data-zh>
-            <strong>一点心路历程：</strong>我并不想「解决」JEPA，只是最近围绕世界模型、像素扩散与多模态大模型的讨论，让我真的很好奇两件事——<strong>JEPA 这个系统的真实边界在哪里（<code>Why JEPA</code>）</strong>，以及<strong>它真正卡住、需要解决的问题是什么（<code>What JEPA</code>）</strong>。真正动手从头训控制型 JEPA 时，我连续撞上了静默坍缩（<code>Std=0.0002</code> 却报 <code>eRank=48.8</code>）、动态背景吃掉 <code>90%+</code> 方差、VLM 帧间语义抖动以及 <code>Imagined RL</code> 3 步内钻误差漏洞刷分。与其只挑一个好看的 Demo，我决定把从 <code>Simple</code> 到 <code>Hard</code> 的评测（<code>LatentBench</code>）、统一的训练评测接口，以及一路打上的工程补丁全部整理成 <strong>LatentLab</strong>——既是一份方便我自己持续研究的入门探索指南，也欢迎对这条「没那么主流」的路线有兴趣的社区朋友一起维护和推进。
+            <strong>缘起：</strong>我并没有打算「解决」JEPA，只是最近看到不少关于世界模型、扩散策略和 VLM 的讨论，想自己实测两个具体问题：JEPA 的适用边界在哪里（<code>Why JEPA</code>），以及训练和使用时有哪些需要处理的问题（<code>What JEPA</code>）。实际从头训练控制型 JEPA 的过程中，陆续遇到了特征坍缩（<code>Std=0.0002</code> 时 <code>eRank</code> 仍有 <code>48.8</code>）、动态背景占据 <code>90%+</code> 方差、VLM 帧间隐状态抖动，以及 <code>Imagined RL</code> 在 3 步展开内利用模型误差刷分等问题。我把这一套从 <code>Simple</code> 到 <code>Hard</code> 的评测（<code>LatentBench</code>）、统一的训练评测接口以及相关的工程修复整理成了 <strong>LatentLab</strong>，方便自己后续继续研究，也欢迎对这个方向有兴趣的朋友一起维护。
           </blockquote>
           <blockquote class="note-callout" data-en>
-            <strong>Why I built this:</strong> I’m not trying to "solve" JEPA. Recent discussions around world models, pixel diffusion, and VLMs simply made me genuinely curious about two things: <strong>where JEPA’s real boundaries lie (<code>Why JEPA</code>)</strong>, and <strong>what concrete problems still break it (<code>What JEPA</code>)</strong>. When I trained action-conditioned JEPAs from scratch, I ran straight into silent collapse (<code>Std=0.0002</code> reading <code>eRank=48.8</code>), distractors hijacking <code>90%+</code> of latent variance, VLM hidden-state jitter, and imagined RL hacking world-model errors within 3 steps. Instead of cherry-picking one flashy demo, I organized everything—a simple-to-hard <code>LatentBench</code>, a unified train/eval interface, and every engineering patch—into <strong>LatentLab</strong>: a starter field guide for myself and anyone else curious about this less mainstream direction.
+            <strong>Motivation:</strong> I am not trying to "solve" JEPA. Recent discussions around world models, diffusion policies, and VLMs led me to test two concrete questions: where JEPA works best (<code>Why JEPA</code>), and what still breaks when training it for control (<code>What JEPA</code>). Training action-conditioned JEPAs from scratch surfaced constant collapse (<code>Std=0.0002</code> with <code>eRank=48.8</code>), distractors taking <code>90%+</code> of latent variance, VLM hidden-state jitter, and <code>Imagined RL</code> exploiting model error within 3 steps. I organized the simple-to-hard benchmark (<code>LatentBench</code>), a unified train/eval interface, and the engineering fixes into <strong>LatentLab</strong> as a reproducible reference for myself and anyone interested in this direction.
           </blockquote>
 
           <h2>
@@ -957,10 +957,10 @@
           </h2>
 
           <p data-zh>
-            一句话理解 <strong>JEPA（Joint-Embedding Predictive Architecture）</strong>：视频生成/扩散模型预测未来时，要把每一帧的<strong>每一个像素</strong>都画出来（哪怕是风吹树叶、光线抖动这些根本没法预测、也和决策无关的细节）；而 <strong>JEPA 不画像素，它先把画面压缩成紧凑的特征向量，只在这个「潜空间（Latent Space）」里预测未来会发生什么</strong>——丢掉无关噪声，算得极快，但也因此天生面临一个核心风险：如果不加约束，编码器很容易偷懒把所有画面都压成同一个常数（坍缩）。
+            <strong>JEPA（Joint-Embedding Predictive Architecture）</strong>的核心思路比较直接：视频生成或扩散模型预测未来时，需要重建每一帧的所有像素（包括光照变化、背景噪点等与决策无关的细节）；而 JEPA 不做像素重建，先把观测编码成紧凑的特征向量，只在潜空间（Latent Space）里预测下一时刻的状态表示。这样做计算量小得多，但也带来一个典型问题：如果缺少合适的约束，编码器容易把所有输入映射成相近的常数，也就是表示坍缩。
           </p>
           <p data-en>
-            In one sentence: while generative video or diffusion models predict the future <strong>pixel by pixel</strong> (spending massive compute on unpredictable clutter like waving leaves or lighting flicker), <strong>JEPA (Joint-Embedding Predictive Architecture) encodes observations into a compact latent space and predicts the future only there</strong>. Skipping pixel reconstruction makes multi-step prediction orders of magnitude faster—at the cost of a classic failure mode: without careful regularization, the encoder can cheat by collapsing every input to a constant.
+            The core idea of <strong>JEPA (Joint-Embedding Predictive Architecture)</strong> is straightforward: instead of predicting every pixel of future frames like video diffusion models (including unpredictable lighting or background clutter), JEPA encodes observations into a compact latent space and predicts future states only there. Skipping pixel reconstruction makes rollouts much faster, but introduces representation collapse if training is not properly regularized.
           </p>
 
           <div class="jepa-timeline">
@@ -1006,7 +1006,7 @@
           </div>
 
           <p data-zh>
-            现在做机器人控制和屏幕操作，大家手头已经有两把很好用的武器：看懂画面和网页靠多模态大模型（如 <code>Qwen3.5-2B</code>），直接出连续动作靠扩散策略（如 <code>1B DiT</code> 及少步加速版）。相比之下，JEPA（在压缩后的特征空间里预测未来，不画像素）虽然讨论很热，真拿来做控制时却总有两个疑问：<strong>第一，扩散和大模型已经这么强了，我们到底为什么还需要 JEPA（<code>Why JEPA</code>）？第二，为什么从头训 JEPA 动不动就学塌、或者被动态背景带偏，到底怎么调才能真正用起来（<code>What JEPA</code>）？</strong>
+            目前机器人控制和屏幕操作领域已有两类成熟路线：多模态大模型（如 <code>Qwen3.5-2B</code>）负责高层语义与界面理解，扩散或流匹配策略（如 <code>1B DiT</code> 及少步蒸馏版本）负责高频连续动作生成。将 JEPA 引入闭环控制时，实际会遇到两个基础问题：第一，在已有扩散模型和 VLM 的前提下，JEPA 的适用场景是什么（<code>Why JEPA</code>）；第二，从头训练动作条件 JEPA 时为什么容易坍缩或受背景干扰，哪些方法能稳定控制效果（<code>What JEPA</code>）。
           </p>
           <p data-en>
             For embodied decision-making and visual control today, two paradigms already work remarkably well: autoregressive VLMs (such as <code>Qwen3.5-2B</code>) handle high-level semantics, while diffusion and flow-matching policies (such as <code>1B DiT</code>) dominate reactive continuous control. Meanwhile, Joint-Embedding Predictive Architectures (JEPAs) attract intense research interest, yet open-source practitioners keep hitting two practical questions: <strong>First, where does JEPA offer irreplaceable value alongside VLMs and diffusion (<code>Why JEPA</code>)? Second, why do naive action-conditioned JEPAs so easily collapse or get hijacked by background distractors, and what recipe actually stabilizes closed-loop control (<code>What JEPA</code>)?</strong>
@@ -1020,9 +1020,9 @@
           </p>
 
           <ul class="prose-list" data-zh>
-            <li><strong><code>Toy</code>（训练期体检，不计入测试分）</strong>：嵌进训练循环的 5 秒小测试（<code>run_toy_training_probe</code>），专门用来早发现「特征学塌了」「表面没塌实际已失效」或「容量全被背景噪声吃掉」，避免白烧卡。</li>
-            <li><strong><code>Simple</code>（标准测试）</strong>：单阶段仿真任务（3D 机械臂抓取/擦拭、真实无头浏览器操作、3D 迷宫导航、少样本规则推理），用来跟扩散、VLM、RL 和传统控制公平比高低。</li>
-            <li><strong><code>Hard</code>（高难边界，欢迎社区共建）</strong>：多阶段 3D 门锁与双物块堆叠、三阶段弹窗网页、3D 迷宫巡逻与 5 层规则搜索。当前中小预算下很多还只有 <code>2%–8%</code>，专门留出来和大家一起往上打。</li>
+            <li><strong><code>Toy</code>（训练期监控，不计入测试分）</strong>：嵌入训练循环的轻量探针（<code>run_toy_training_probe</code>，耗时 <code>&lt;5s</code>），用于提前检测特征坍缩、Fake-<code>eRank</code> 与背景方差干扰，减少无效训练开销。</li>
+            <li><strong><code>Simple</code>（标准测试集）</strong>：单阶段仿真闭环任务（3D 机械臂抓取/擦拭、无头浏览器 DOM 操作、3D 导航、少样本规则推理），用于跨方法公平对比。</li>
+            <li><strong><code>Hard</code>（高难边界集）</strong>：多阶段 3D 门锁与双物块堆叠、三阶段弹窗网页、3D 迷宫巡逻与 5 层规则搜索。当前中小预算下部分任务成功率仅 <code>2%–8%</code>，作为后续扩展与社区共建目标。</li>
           </ul>
           <ul class="prose-list" data-en>
             <li><strong><code>Toy</code> Setting → Online Training Probe (excluded from test scores)</strong>: Fast (&lt;5s) probes (<code>run_toy_training_probe</code>) embedded directly inside training loops to catch constant collapse, Fake-<code>eRank</code>, and distractor variance hijacking (<code>Ctrl-Var</code>) before wasting compute.</li>
@@ -1049,21 +1049,21 @@
           </h2>
 
           <p data-zh>
-            先看最直接的质疑：把 <code>1.03B DiT</code> 加速到 2 步，或者给 <code>Qwen3.5-2B</code> 接个动作头，是不是就不需要 JEPA 了？实测下来，<code>2-Step Reflow</code> 确实能让扩散模型直接出动作提速 <code>7.9×</code>，总分从 10 步的 <code>49.6</code> 涨到 <code>51.5</code>（而强行压到 <code>1-Step</code> 会因为「左右绕障取平均，结果直撞中间」，掉到 <code>41.8</code>）。
+            先看一个常见问题：给 <code>1.03B DiT</code> 做少步蒸馏加速，或者给 <code>Qwen3.5-2B</code> 接一个连续动作头，是否就能替代 JEPA？实测中，<code>2-Step Reflow</code> 蒸馏确实能让直出扩散策略提速 <code>7.9×</code>，总分从 10 步的 <code>49.6</code> 提升到 <code>51.5</code>（朴素 <code>1-Step</code> 截断会因双峰动作取平均而掉到 <code>41.8</code>）。
           </p>
           <p data-en>
-            We start with an obvious challenge to JEPA: what happens if we accelerate a <code>1.03B DiT</code> policy with few-step consistency/Reflow distillation, or equip <code>Qwen3.5-2B</code> with a direct continuous action head? Evaluating across our closed-loop test and frontier suites (with <code>Toy</code> reserved strictly for training probes), <code>2-Step Reflow</code> distillation accelerates reactive DiT inference <code>7.9×</code> and lifts Overall from <code>49.6</code> (10-step) to <code>51.5</code>, avoiding the mode-averaging collapse of undistilled 1-step Euler (<code>41.8</code>).
+            First, can few-step distilled <code>1.03B DiT</code> or a continuous action head on <code>Qwen3.5-2B</code> replace JEPA? In our tests, <code>2-Step Reflow</code> speeds up reactive diffusion by <code>7.9×</code> and lifts Overall from <code>49.6</code> (10-step) to <code>51.5</code>, avoiding the mode-averaging drop of naive <code>1-Step</code> Euler (<code>41.8</code>).
           </p>
 
           <p data-zh>
-            但只要任务需要<strong>「动手前先在脑海里往前多想几步、提前避开死路」</strong>，差距就瞬间拉开了：扩散模型每往前想一步，都得把十亿参数大模型重新跑一遍——<strong>哪怕压到 <code>1-Step</code>，同时推演 512 个场景也要 <code>2.39 s</code>；而 JEPA 只看一眼画面编码一次，后面全在压缩后的小特征里飞快推演，同样 512 个场景只要 <code>53.8 ms</code>（快 <code>44×–441×</code>）</strong>。
+            但如果任务需要多步前瞻规划（MPC 或树搜索），两种架构的开销差异很明显。扩散模型每往前推演一步，都需要重新调用一次 <code>1B</code> 主干：即使降到 <code>1-Step</code>，并发规划 512 个场景单步仍需 <code>2.39 s</code>；而 JEPA 只需对当前帧编码一次，后续全部在轻量潜空间预测器中展开，同等条件下仅需 <strong><code>53.8 ms</code></strong>（快 <code>44×–441×</code>）。
           </p>
           <p data-en>
-            Yet the moment a task shifts from reactive single-step reflex to multi-step counterfactual lookahead (MPC or tree search), architectural scaling diverges sharply. A generative diffusion model must invoke its billion-parameter backbone at every imagined step—<strong>even a <code>1-Step 1.03B DiT</code> planner takes <code>2.39 s</code> per step across 512 worlds, whereas encoding the observation once and rolling out a compiled latent JEPA predictor takes <code>53.8 ms</code> (<code>44×–441×</code> faster)</strong>.
+            For multi-step lookahead (MPC or tree search), however, diffusion must still invoke its <code>1B</code> backbone at every imagined step. Even at <code>1-Step</code>, planning across 512 worlds takes <code>2.39 s/step</code>, whereas encoding once and rolling out a compiled latent JEPA takes <strong><code>53.8 ms</code></strong> (<code>44×–441×</code> faster).
           </p>
 
           <p data-zh>
-            更有意思的是把大模型和 JEPA 拼在一起（<code>Qwen3.5-2B + JEV</code>）。最开始我们直接让预测头去猜 Qwen 下一帧的内部特征，结果因为大模型帧与帧之间语义特征抖动太大，多推几步就全偏了；后来改成<strong>让 Qwen 只负责「理解当前发生了什么」，预测目标单独交给稳定的空间特征编码器</strong>，速度立刻比大模型逐字吐动作快 <code>9.8×</code>（<code>446 ms</code> vs <code>4.35 s</code>），总分从 <code>43.4</code>（接 MLP 头 <code>53.2</code>）一路涨到 <strong><code>63.9</code></strong>，高难集拿到全场最高的 <strong><code>30.6%</code></strong>。换句话说：JEPA 不是来取代大模型的，而是给慢思考的大模型配一个「毫秒级提前试错」的搭档。
+            另一方面，将 VLM 与 JEPA 结合（<code>Qwen3.5-2B + JEV</code>）的效果也值得关注。最初尝试让预测头直接预测 Qwen 下一帧的隐状态时，由于帧间高层语义特征存在高频抖动，多步展开误差放大明显；改为让 Qwen 仅提供语义条件、预测目标绑定到稳定的空间编码器后，推理比自回归生成动作 token 快 <code>9.8×</code>（<code>446 ms</code> vs <code>4.35 s</code>），总分从 <code>43.4</code>（直出 MLP 头 <code>53.2</code>）提升至 <strong><code>63.9</code></strong>，高难集达到 <strong><code>30.6%</code></strong>。从结果来看，JEPA 更适合与 VLM 分工协作，而不是相互替代。
           </p>
           <p data-en>
             Equally revealing is how JEPA pairs with a VLM (<code>Qwen3.5-2B + JEV Head</code>). Feeding raw 24-layer VLM hidden states directly into the prediction target <code>z<sub>t+1</sub></code> fails due to frame-to-frame semantic jitter during multi-step rollouts; decoupling spatial dynamics from Qwen's semantic conditioning runs <code>9.8×</code> faster than autoregressive action tokens (<code>446 ms</code> vs <code>4.35 s</code> across 512 worlds) and lifts <code>Qwen3.5-2B</code> from <code>43.4</code> (<code>53.2</code> with a direct MLP head) to <strong><code>63.9</code></strong>, reaching <strong><code>30.6%</code></strong> on the <code>Hard</code> frontier. JEPA is not a zero-sum competitor to VLMs—it is the fast counterfactual dynamics engine that slow-thinking VLMs lack.
@@ -1107,14 +1107,14 @@
           </h2>
 
           <p data-zh>
-            平均分容易掩盖方法边界。把代表性测试与边界任务逐项摊开后（图 2），规律非常干净：凡是需要<strong>超前几步识别不可逆死锁、绕开相邻高危陷阱或在三维局部观测下记忆关键状态</strong>的任务——例如三箱死锁推箱规划（<code>+75%</code>）、三维钥匙巡逻迷宫（<code>+56%</code>）、5 层跨调色板规则搜索（<code>+41%</code>）与必须先下压把手再拉门的三维弹簧门锁（<code>+24%</code>）——潜空间多步搜索都比反应式策略高出一大截。
+            平均分容易掩盖单项差异。将各任务逐项展开（图 2）可以看到：凡是需要提前多步规避死锁、避开相邻危险区或在 3D 局部观测下保持状态记忆的任务，例如三箱推箱子（<code>+75%</code>）、3D 钥匙迷宫（<code>+56%</code>）、5 层规则搜索（<code>+41%</code>）以及需先压把手再拉门的 3D 弹簧门锁（<code>+24%</code>），潜空间多步规划相对反应式策略均有明显增益。
           </p>
           <p data-en>
-            Aggregate scores hide structural trade-offs. Breaking performance down by probe mechanism (Figure 2) reveals a clean boundary: tasks demanding <strong>multi-step deadlock pruning, adjacent hazard avoidance, or partial-observability state tracking</strong>—such as 3-box 9×9 deadlocks (<code>+75 pts</code>), 3D key-lava POMDP mazes (<code>+56 pts</code>), depth-5 compositional rule search (<code>+41 pts</code>), and 3D spring-latch doors (<code>+24 pts</code>)—benefit dramatically from latent lookahead.
+            Breaking results down by task (Figure 2) shows a clear split: tasks requiring multi-step deadlock avoidance, hazard lookahead, or partial-observability memory—such as 3-box Sokoban (<code>+75 pts</code>), 3D key-lava mazes (<code>+56 pts</code>), depth-5 rule search (<code>+41 pts</code>), and 3D spring-latch doors (<code>+24 pts</code>)—gain substantially from latent planning.
           </p>
 
           <p data-zh>
-            反过来，我们也诚实记录了两类短板：在不需要长程前瞻、但动作呈明显双峰分布的单页滚动点击上，扩散采样依然占优（<code>67% vs 33%</code>）；而在<strong>双物块三维精细堆叠（<code>2.4%</code>）与三阶段暗黑弹窗网页流（<code>8.3%</code>）</strong>上，当前未大规模化的中小预算训练远未解决。这也正是我们将 <code>Hard</code> 设为社区联合探索边界的原因。
+            同时也有两类明显短板：在不依赖长程规划、动作呈双峰分布的单页滚动点击上，扩散采样依然更有优势（<code>67% vs 33%</code>）；而在 3D 双物块堆叠（<code>2.4%</code>）与三阶段弹窗网页流（<code>8.3%</code>）上，当前中小预算训练尚未收敛，留待后续规模化验证。
           </p>
           <p data-en>
             Conversely, we document two honest limitations: on single-page scroll-and-click tasks with bimodal action distributions, stochastic diffusion retains a clear edge (<code>67% vs 33%</code>); meanwhile, long-horizon <strong>3D two-cube stacking (<code>2.4%</code>) and 3-stage dark-pattern browser flows (<code>8.3%</code>)</strong> remain largely unsolved under unscaled budgets—anchoring our open <code>Hard</code> community frontier.
@@ -1152,16 +1152,16 @@
           </h2>
 
           <p data-zh>
-            明确了 <code>Why JEPA</code>，真正的硬骨头是 <code>What JEPA</code>：把非对比自监督搬到闭环控制世界模型时，到底怎么防坍缩？我们在完全一致的编码器-预测器骨干和两阶段公平预算下，复现并横评了 <strong>4 大流派共 15 组主流开源防坍缩与稳定化方案</strong>（覆盖 24 个官方开源仓库，全部在表末链接致谢），踩出了三个在纯图像分类里极难察觉的坑：
+            明确适用场景后，更实际的问题是如何在闭环控制中把 JEPA 训稳。我们在相同骨干和预算下复现并对比了 4 类共 15 种防坍缩与稳定化方法（对应 24 个开源仓库，见下表），观察到三个在静态图像自监督中不太容易暴露的问题：
           </p>
           <p data-en>
-            Knowing <em>why</em> to use JEPA leaves the harder engineering question—<em>what</em> stabilization recipe makes an action-conditioned JEPA actually controllable? Under a shared backbone and matched two-stage protocol, we benchmarked <strong>15 stabilization methods across 4 families</strong> (crediting 24 official open-source GitHub repositories) and uncovered three pitfalls rarely visible in static image SSL:
+            Under a shared backbone and budget, we benchmarked 15 anti-collapse methods across 4 families (crediting 24 open-source repos) and observed three failure modes rarely seen in static image SSL:
           </p>
 
           <ul class="prose-list" data-zh>
-            <li><strong>表面没塌、实际已失效（假高秩陷阱）</strong>：不加任何正则时，特征波动 <code>Std</code> 已经掉到 <code>0.0002</code>（几乎全是常数），但因为 <code>eRank</code> 对缩放不敏感，浮点噪声算出来竟然高达 <code>48.8</code>！另外，如果把空间网格特征直接拉平算方差，固定的位置编码会「假装特征很丰富」，哪怕编码器完全不看画面。我们的 <code>Toy</code> 体检探针 5 秒就能揪出这个问题。</li>
-            <li><strong>被动态背景带偏（容量全浪费在噪点上）</strong>：画面角落一旦出现闪烁干扰物，不管动作只管撑开方差的正则（比如 <code>VICReg</code>）会把 <strong><code>90.7%</code></strong> 的容量拿去记住背景怎么闪，真正和动作相关的特征只剩 <code>9.3%</code>；而硬白化（<code>W-MSE</code>）又会拉坏特征空间里的距离感。在不靠 EMA 的纯自监督方法里，<strong><code>SIGReg</code>（<code>29.2%</code>）</strong>表现最稳。</li>
-            <li><strong>预训练视觉和「动了会变」的特征正好互补</strong>：直接冻结 <strong><code>DINO-WM</code>（均分 <code>59.4%</code>）</strong>看大场景导航（<code>100%</code>）和网页布局（<code>87.5%</code>）很强，但在需要看清毫米级夹爪接触的 3D 抓取上直接掉到 <code>0%</code>；相反，从头加上动作可控约束的 <strong><code>EMA + SIGReg + HA-CALI</code></strong> 把有效特征占比拉到 <strong><code>71.0%</code></strong>，3D 抓取做到 <strong><code>45.8% ± 1.5%</code></strong>。下一步很自然就是把二者合体：<strong>预训练视觉主干 + 轻量可控微调（<code>HA-CALI LoRA</code>）</strong>。</li>
+            <li><strong>Fake-<code>eRank</code> 与位置编码伪方差</strong>：无正则基线的特征标准差 <code>Std</code> 已降至 <code>0.0002</code>，但由于 <code>eRank</code> 对尺度不敏感，浮点噪声算出的值仍有 <code>48.8</code>。此外，如果展平空间特征前不按 batch 去均值，固定位置编码会维持表面高秩，即使编码器已经忽略输入图像。</li>
+            <li><strong>动态背景导致的方差偏移</strong>：当画面角落存在闪烁干扰物时，与动作无关的协方差正则（如 <code>VICReg</code>）会将 <strong><code>90.7%</code></strong> 的特征方差分配给背景噪声（<code>Ctrl-Var</code> 仅剩 <code>9.3%</code>）；而硬白化（<code>W-MSE</code>）会破坏局部欧氏距离，影响 CEM 规划。在不依赖 EMA 的方法中，<code>SIGReg</code>（<code>29.2%</code>）表现相对最稳定。</li>
+            <li><strong>冻结预训练主干与可控子空间的互补</strong>：冻结 <code>DINO-WM</code>（均分 <code>59.4%</code>）在宏观 3D 导航（<code>100%</code>）和网页布局（<code>87.5%</code>）上表现突出，但在精细 3D 夹爪抓取上为 <code>0%</code>；从头加入动作可控约束的 <code>EMA + SIGReg + HA-CALI</code> 将 <code>Ctrl-Var</code> 提升至 <strong><code>71.0%</code></strong>，3D 抓取达到 <strong><code>45.8% ± 1.5%</code></strong>。因此，将预训练视觉主干与轻量 <code>HA-CALI LoRA</code> 结合是较合理的下一步方向。</li>
           </ul>
           <ul class="prose-list" data-en>
             <li><strong>The Fake-<code>eRank</code> Illusion &amp; Positional-Embedding Variance</strong>: An unregularized encoder collapses to <code>Std = 0.0002</code> (100% dead channels), yet scale-invariant spectral <code>eRank</code> still reads <code>48.8</code> on FP32 noise. Worse, flattening spatial tokens <code>(B, S, D)</code> before per-position batch centering lets static 2D positional embeddings fake full rank while ignoring the image—exactly what our <code>Toy</code> training probe catches within seconds.</li>
@@ -1610,17 +1610,17 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
           <h2><span data-zh>总结</span><span data-en>Summary</span></h2>
 
           <p data-zh>
-            <strong>给架构与多模态研究者（Why JEPA）</strong>：少步扩散蒸馏适合直出反应式控制，但一旦需要多步反事实前瞻，在紧凑潜空间推演的并行 JEPA 仍比 <code>1-Step 1B DiT</code> 快 <code>44×</code> 以上；同时，把 VLM 高层语义接到目标解耦的 <code>JEV</code> 潜空间规划头上（<code>Qwen3.5-2B</code> 总分 <code>43.4 → 63.9</code>），比让二者单打独斗更有前景。
+            <strong>关于 Why JEPA</strong>：少步蒸馏能明显加速单步扩散策略，但涉及多步前瞻规划时，在潜空间展开的并行 JEPA 仍比 <code>1-Step 1B DiT</code> 快 <code>44×</code> 以上。将 VLM 的高层语义与目标解耦的 <code>JEV</code> 潜空间规划头结合（<code>Qwen3.5-2B</code> 总分 <code>43.4 → 63.9</code>），比单独使用其中任何一种更有效。
           </p>
           <p data-en>
-            <strong>On Why JEPA</strong>: Few-step distillation accelerates reactive diffusion policies, yet multi-step counterfactual planning in latent space remains <code>44×–441×</code> faster than <code>1-Step 1B DiT</code> MPC. More importantly, coupling a slow-thinking VLM with a target-decoupled <code>JEV</code> latent planning head (<code>Qwen3.5-2B</code> Overall <code>43.4 → 63.9</code>) highlights strong complementarity rather than competition.
+            <strong>On Why JEPA</strong>: Few-step distillation speeds up reactive diffusion, but multi-step planning in latent space remains <code>44×–441×</code> faster than <code>1-Step 1B DiT</code>. Pairing a VLM with a target-decoupled <code>JEV</code> planning head (<code>Qwen3.5-2B</code> Overall <code>43.4 → 63.9</code>) works better than either paradigm alone.
           </p>
 
           <p data-zh>
-            <strong>给训练世界模型的实践者（What JEPA）</strong>：不要只看 <code>eRank</code> 判断是否坍缩，必须用 <code>Toy</code> 在线探针一起监控 <code>(Std, eRank, Ctrl-Var)</code>，并在展平空间 Token 前先做 <code>Batch Centering</code>；在预训练视觉主干上结合 <code>SIGReg + HA-CALI LoRA</code>，并用 <code>SFT KL + Pessimistic Ensemble</code> 稳住 <code>Latent-GRPO</code>，是目前最省心的起步配方。
+            <strong>关于 What JEPA</strong>：不能仅凭 <code>eRank</code> 判断是否坍缩，建议结合 <code>Toy</code> 在线探针同步监控 <code>(Std, eRank, Ctrl-Var)</code>，并在展平空间特征前做 <code>Batch Centering</code>。在预训练视觉主干上结合 <code>SIGReg + HA-CALI LoRA</code>，并用 <code>SFT KL + Pessimistic Ensemble</code> 约束 <code>Latent-GRPO</code>，是目前实测较为稳定的训练组合。
           </p>
           <p data-en>
-            <strong>On What JEPA</strong>: Never trust spectral <code>eRank</code> alone—monitor <code>Std</code> and controllable variance ratio (<code>Ctrl-Var</code>) online with <code>Toy</code> training probes, and center spatial tokens along the batch dimension before flattening. Pairing pretrained visual trunks with <code>SIGReg + HA-CALI LoRA</code> and anchoring Stage-3 <code>Latent-GRPO</code> with SFT KL + epistemic pessimism provides a practical foundation for scaling.
+            <strong>On What JEPA</strong>: Do not rely on <code>eRank</code> alone; monitor <code>(Std, eRank, Ctrl-Var)</code> online with <code>Toy</code> probes and apply <code>Batch Centering</code> before flattening spatial tokens. Combining pretrained visual trunks with <code>SIGReg + HA-CALI LoRA</code> and anchoring <code>Latent-GRPO</code> with <code>SFT KL + Pessimistic Ensemble</code> gives the steadiest results so far.
           </p>
 
           <p data-zh>
