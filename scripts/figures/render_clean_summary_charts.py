@@ -173,8 +173,8 @@ def build_logo_html() -> str:
   #logo-wrap {{
     display: inline-flex;
     align-items: center;
-    gap: 24px;
-    padding: 20px 32px;
+    gap: 20px;
+    padding: 16px 26px;
     background: #FFFFFF;
   }}
   #icon-wrap {{
@@ -186,20 +186,13 @@ def build_logo_html() -> str:
     background: #FFFFFF;
   }}
   .brand-title {{
-    font-size: 56px;
+    font-size: 62px;
     font-weight: 800;
     letter-spacing: -0.032em;
-    line-height: 1.02;
+    line-height: 1.0;
     color: #202124;
   }}
   .brand-title span {{ color: #1A73E8; }}
-  .brand-sub {{
-    margin-top: 7px;
-    font-size: 14.5px;
-    font-weight: 500;
-    color: #5F6368;
-    letter-spacing: -0.005em;
-  }}
 </style></head><body>
   <div id="logo-wrap">
     <svg id="mark-svg" width="98" height="92" viewBox="0 0 108 100" style="width:98px;height:92px;">
@@ -218,10 +211,7 @@ def build_logo_html() -> str:
       <circle cx="99" cy="36" r="4.0" fill="#1A73E8"/>
       <path d="M53,66 C69,67 80,62 88,56" fill="none" stroke="#C96442" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>
     </svg>
-    <div>
-      <div class="brand-title">Latent<span>Lab</span></div>
-      <div class="brand-sub">Why JEPA &amp; What JEPA · Open Empirical Testbed for Latent World Models</div>
-    </div>
+    <div class="brand-title">Latent<span>Lab</span></div>
   </div>
 
   <div id="icon-wrap">
