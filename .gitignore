@@ -11,4 +11,5 @@ wandb/
 *.safetensors
 *.pt
 *.mp4
+!assets/latentlab_10s_hero.mp4
 .DS_Store

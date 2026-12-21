@@ -4,7 +4,7 @@
   <p><b>An Open Empirical Testbed Probing Two Core Questions: Why JEPA, and What JEPA</b></p>
 
   <p>
-    <a href="demo/index.html"><b>Project Page &amp; Research Blog</b></a> ·
+    <a href="index.html"><b>Blog Homepage &amp; 10s Motion Demo</b></a> ·
     <a href="examples/07_jepa_pretrain_rl_moe_infra_todo.py"><b>Pretrain / RL / MoE &amp; Scaling TODOs</b></a> ·
     <a href="examples/README.md"><b>8 Single-File Examples</b></a> ·
     <a href="docs/ROADMAP.md"><b>Open Questions &amp; Roadmap</b></a> ·
@@ -13,7 +13,7 @@
 </div>
 
 <p align="center">
-  <img src="assets/latentbench_8x8_showcase.gif" alt="LatentLab 8x8 Parallel Latent Planning Rollouts" width="100%" />
+  <img src="assets/latentlab_10s_hero.gif" alt="LatentLab 10s Motion Demo: Single Case -> 64x64 Parallel Worlds -> LatentLab Logo" width="100%" />
 </p>
 
 ---
@@ -41,7 +41,7 @@ Rather than chasing closed-leaderboard SOTA on a single domain or packaging prod
 
 ## Part I · `Why JEPA?` — Cross-Paradigm Niche, Few-Step DiT &amp; `VLM + JEV` Complementarity
 
-> Detailed task breakdowns, hyperparameter sweeps, and failure analyses live in the **[Project Page &amp; Research Blog (`demo/index.html`)](demo/index.html)** and **[`docs/RESULTS.md`](docs/RESULTS.md)**.
+> Detailed task breakdowns, hyperparameter sweeps, and failure analyses live in the **[Blog Homepage (`index.html`)](index.html)** (mirrored at **[`demo/index.html`](demo/index.html)**) and **[`docs/RESULTS.md`](docs/RESULTS.md)**.
 
 <p align="center">
   <img src="assets/fig_1_when_to_use_jepa.png" alt="Part I: Why JEPA - Cross-Paradigm Baselines, Few-Step DiT, and Qwen + JEV" width="100%" />

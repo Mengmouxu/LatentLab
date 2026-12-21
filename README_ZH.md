@@ -4,7 +4,7 @@
   <p><b>围绕「Why JEPA」与「What JEPA」两个核心命题的潜空间世界模型开源实验台</b></p>
 
   <p>
-    <a href="demo/index.html"><b>Project Page &amp; 实验博客</b></a> ·
+    <a href="index.html"><b>Blog 版主页 &amp; 10s 高动视 Demo</b></a> ·
     <a href="examples/07_jepa_pretrain_rl_moe_infra_todo.py"><b>预训练 / RL / MoE 基建与大规模 TODO</b></a> ·
     <a href="examples/README.md"><b>8 个单文件示例</b></a> ·
     <a href="docs/ROADMAP.md"><b>开放问题与共建路线图</b></a> ·
@@ -13,7 +13,7 @@
 </div>
 
 <p align="center">
-  <img src="assets/latentbench_8x8_showcase.gif" alt="LatentLab 8x8 Parallel Latent Planning Rollouts" width="100%" />
+  <img src="assets/latentlab_10s_hero.gif" alt="LatentLab 10s Motion Demo: Single Case -> 64x64 Parallel Worlds -> LatentLab Logo" width="100%" />
 </p>
 
 ---
@@ -41,7 +41,7 @@
 
 ## Part I · `Why JEPA?` — 跨范式生态位、少步 DiT 边界与 `VLM + JEV` 互补
 
-> 完整任务细项、超参数配置与失败案例分析见 **[Project Page & 实验博客 (`demo/index.html`)](demo/index.html)** 与 **[`docs/RESULTS.md`](docs/RESULTS.md)**。
+> 完整任务细项、超参数配置与失败案例分析见 **[Blog 版主页 (`index.html`)](index.html)**（兼容 **[`demo/index.html`](demo/index.html)**）与 **[`docs/RESULTS.md`](docs/RESULTS.md)**。
 
 <p align="center">
   <img src="assets/fig_1_when_to_use_jepa.png" alt="Part I: Why JEPA - Cross-Paradigm Baselines, Few-Step DiT, and Qwen + JEV" width="100%" />
