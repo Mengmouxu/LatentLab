@@ -1577,46 +1577,6 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
             Once you separate where JEPA excels (millisecond multi-step lookahead, massive GPU parallelism) from where it doesn’t (pixel synthesis or sub-millisecond PID reflexes), four concrete real-world applications stand out:
           </p>
 
-          <!-- Outsider-Friendly 4-Capability Taxonomy & Verdict Table -->
-          <div class="data-table-wrap" style="margin: 18px 0 22px;">
-            <table class="clean-tb">
-              <thead>
-                <tr>
-                  <th><span data-zh>能力类别</span><span data-en>Capability</span></th>
-                  <th><span data-zh>通俗说：到底在考什么？</span><span data-en>In Plain Words: What It Tests</span></th>
-                  <th><span data-zh>实测谁赢了</span><span data-en>Who Wins</span></th>
-                  <th><span data-zh>一句大白话结论</span><span data-en>Plain Takeaway</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="white-space:nowrap;"><b>CUA</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>看懂屏幕界面</span><span data-en>Screen &amp; UI</span></span></td>
-                  <td><span data-zh>看网页、识破假弹窗、跨标签点对按钮（考<strong>语义理解</strong>）</span><span data-en>Read web UIs, dodge fake popups, click across tabs (<strong>semantics</strong>)</span></td>
-                  <td><b>VLM</b> (<code>37.0%</code>)<br><span style="color:#5F6368;font-size:12px;">JEPA <code>12.4%</code></span></td>
-                  <td><span data-zh><b>认字和懂意图靠 VLM</b>，JEPA 最适合做点击前的防误触护栏。</span><span data-en><b>VLMs own text &amp; intent</b>; JEPA works best as a pre-click safety shield.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b>Robo</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>3D 物理与机械臂</span><span data-en>3D Physics</span></span></td>
-                  <td><span data-zh>下压弹簧门锁、夹起方块、避免卡死（考<strong>物理接触控制</strong>）</span><span data-en>Press latches, lift cubes, avoid jams (<strong>contact physics</strong>)</span></td>
-                  <td><b>JEPA</b> (<code>30.7%</code>)<br><span style="color:#5F6368;font-size:12px;">DiT <code>22.4%</code> · VLM <code>4.0%</code></span></td>
-                  <td><span data-zh><b>碰物体不能靠文字猜</b>，潜空间物理前瞻比纯 VLM 强 <b>7.7×</b>。</span><span data-en><b>Words can’t feel contact</b>; latent lookahead beats pure VLM by <b>7.7×</b>.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b>Gaming</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>多步前瞻规划</span><span data-en>Lookahead</span></span></td>
-                  <td><span data-zh>推箱子防死路、3D 迷宫找钥匙躲哨兵（考<strong>提前想几步</strong>）</span><span data-en>Avoid Sokoban deadlocks &amp; 3D maze hazards (<strong>multi-step search</strong>)</span></td>
-                  <td><b>JEPA</b> (<code>70.6%</code>)<br><span style="color:#5F6368;font-size:12px;">DiT <code>27.5%</code> · VLM <code>13.0%</code></span></td>
-                  <td><span data-zh><b>一步走错满盘皆输时</b>，能在脑海里提前试错的 JEPA 优势最大。</span><span data-en><b>When one bad step is fatal</b>, fast latent search dominates reactive policies.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b>Grounding</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>空间几何感知</span><span data-en>Spatial Sense</span></span></td>
-                  <td><span data-zh>只看画面读出 3D 坐标、角度与规则（考<strong>看懂，不考动手</strong>）</span><span data-en>Read 3D pose, angles &amp; rules from pixels (<strong>seeing, not acting</strong>)</span></td>
-                  <td><b>Pretrain JEPA</b> (<code>44.4%</code>)<br><span style="color:#5F6368;font-size:12px;">DiT <code>42.7%</code> · SFT <code>40.5%</code></span></td>
-                  <td><span data-zh><b>「看懂世界」≠「会动手」</b>：纯看视频就能学好几何，但必须接上动作才能干活。</span><span data-en><b>Seeing ≠ Acting</b>: passive video learns geometry, but action SFT is needed to control.</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
           <div class="app-grid">
             <div class="app-card">
               <span class="app-kicker">01 · Robotics</span>
