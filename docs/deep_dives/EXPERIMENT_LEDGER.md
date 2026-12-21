@@ -1,6 +1,6 @@
 # LatentLab — 78-Experiment Reproducibility & JSON Ledger (`v1.7`)
 
-> **Maintenance Roadmap:** **[`docs/ROADMAP.md`](../ROADMAP.md)** · **Results & Collapsible Ablations:** **[`docs/RESULTS.md`](../RESULTS.md)** · **8 Single-File Examples:** **[`examples/`](../../examples/README.md)** · **Interactive Board:** **[`demo/collaborator_board.html`](../../demo/collaborator_board.html)**
+> **Maintenance Roadmap:** **[`docs/ROADMAP.md`](../ROADMAP.md)** · **Results & Collapsible Ablations:** **[`docs/RESULTS.md`](../RESULTS.md)** · **8 Single-File Examples:** **[`examples/`](../../examples/README.md)** · **Research Blog:** **[`index.html`](../../index.html)**
 >
 > All 78 raw JSON files in [`benchmarks/`](../../benchmarks/) are immutable preliminary verification logs produced under matched hardware & fixed modest training budgets (not yet scaled to foundation pretraining) with explicit provenance tags (`From-Scratch`, `Frozen Pretrained Backbone`, `Pretrained Zero-Shot / LoRA VLM`, and `Classical Control`).
 

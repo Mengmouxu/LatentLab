@@ -1,6 +1,6 @@
 # `LatentLab` 开放问题与社区共建路线图：围绕 `Why JEPA` 与 `What JEPA` 的下一步探索
 
-> 返回 **[中文首页](../README_ZH.md)** · **[预训练/RL/MoE 基建与扩展骨架 (`07_jepa_pretrain_rl_moe_infra_todo.py`)](../examples/07_jepa_pretrain_rl_moe_infra_todo.py)** · **[8 个单文件示例](../examples/README.md)** · **[初步实验结果手册](RESULTS.md)** · **[Project Page & 博客](../demo/index.html)**
+> 返回 **[中文首页](../README_ZH.md)** · **[预训练/RL/MoE 基建与扩展骨架 (`07_jepa_pretrain_rl_moe_infra_todo.py`)](../examples/07_jepa_pretrain_rl_moe_infra_todo.py)** · **[8 个单文件示例](../examples/README.md)** · **[初步实验结果手册](RESULTS.md)** · **[研究博客](../index.html)**
 
 `LatentLab` 当前的实验**尚未进行大规模化预训练，仅在有限的固定中小预算下作为抛砖引玉**，围绕 **`Why JEPA`（潜空间多步规划的生态位与 VLM 互补性）** 和 **`What JEPA`（防坍缩、三阶段训练与并行推理机制）** 给出可复现的**初步实验线索（Preliminary Findings）**。我们将三层实验环境按**训练、测试与边界探索**的真实研发流程明确分工：
 
