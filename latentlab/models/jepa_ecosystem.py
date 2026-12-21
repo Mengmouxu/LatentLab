@@ -397,6 +397,10 @@ class OpenJevConstraintJudge(nn.Module):
         return round(last_l, 5)
 
     @torch.no_grad()
+    def predict_descriptors(self, z_pooled: torch.Tensor) -> torch.Tensor:
+        return self.probe(z_pooled.to(self.probe[1].weight.dtype)).float()
+
+    @torch.no_grad()
     def violation_probability(
         self,
         z_pooled: torch.Tensor,

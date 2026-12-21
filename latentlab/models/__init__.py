@@ -1,3 +1,17 @@
+from latentlab.models.anti_collapse_zoo import (
+    ANTI_COLLAPSE_CREDITS_REGISTRY,
+    AntiCollapseControlledJEPA,
+    AntiCollapseZooConfig,
+    SimplicialProjection,
+    barlow_twins_loss,
+    diagnose_latent_collapse,
+    disreg_cswm_motion_loss,
+    hypersphere_align_uniform_loss,
+    mmcr_manifold_capacity_loss,
+    sadl_supply_demand_loss,
+    wmse_cholesky_whitening,
+    wmse_loss,
+)
 from latentlab.models.classical_and_rl import (
     BreakoutClassicalPD,
     ContinuousPPOAgent,
@@ -59,6 +73,9 @@ from latentlab.models.unified_baselines import (
 )
 
 __all__ = [
+    "ANTI_COLLAPSE_CREDITS_REGISTRY",
+    "AntiCollapseControlledJEPA",
+    "AntiCollapseZooConfig",
     "BASELINE_REGISTRY",
     "BaselineSpec",
     "BreakoutClassicalPD",
@@ -96,15 +113,24 @@ __all__ = [
     "QwenJEVConfig",
     "QwenJEVWorldActionHead",
     "SelfSupervisedCausalMetric",
+    "SimplicialProjection",
     "TwoRoomClassicalController",
+    "barlow_twins_loss",
     "build_baseline",
     "build_probe",
     "compute_do_interventional_loss",
+    "diagnose_latent_collapse",
+    "disreg_cswm_motion_loss",
     "domain_conditional_sigreg",
     "epps_pulley_sigreg",
+    "hypersphere_align_uniform_loss",
     "list_baselines",
     "list_probes",
     "measure_variance_hijacking",
+    "mmcr_manifold_capacity_loss",
     "plan_cem_placebo_and_trust",
+    "sadl_supply_demand_loss",
     "vicreg_spatial_loss",
+    "wmse_cholesky_whitening",
+    "wmse_loss",
 ]

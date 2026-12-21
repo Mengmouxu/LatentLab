@@ -717,10 +717,173 @@ def reheader_existing_rollout_visuals() -> None:
             tmp_gif.replace(pgif)
 
 
+def build_fig5_html(v16: Dict[str, Any]) -> str:
+    by_m = {r["method"]: r for r in v16["leaderboard"]}
+    per_task = v16["per_task"]
+
+    W, H = 872, 366
+    TOP, BASE = 58.0, 276.0
+    PW1, PW2, GAP = 492.0, 340.0, 40.0
+
+    def y_fn(v: float) -> float:
+        return BASE - (BASE - TOP) * (min(100.0, max(0.0, v)) / 100.0)
+
+    svg: List[str] = [f'<svg viewBox="0 0 {W} {H}">']
+
+    # --- Panel 1: 4-Task Closed-Loop Accuracy Across Anti-Collapse Families (Clean %) ---
+    x0 = 0.0
+    svg.append(
+        f'<text x="{x0}" y="16" font-size="14.5" font-weight="700" fill="#202124">'
+        "Closed-Loop Accuracy Across Anti-Collapse Families (%)</text>"
+    )
+    svg.append(
+        f'<text x="{x0}" y="34" font-size="12" fill="#5F6368">'
+        "Higher is better · 4-task average (3D MuJoCo, Browser DOM &amp; 3D Arena)</text>"
+    )
+    for tk in (20, 40, 60, 80):
+        yy = y_fn(tk)
+        svg.append(f'<line x1="{x0}" y1="{yy:.1f}" x2="{x0 + PW1}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg.append(f'<text x="{x0}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}%</text>')
+
+    items_l = [
+        ("Unreg", "No EMA/Reg", by_m["unregularized"]["clean_avg_pct"], "#D93025", False),
+        ("W-MSE", "Whitening", by_m["wmse_whitening"]["clean_avg_pct"], "#BDC1C6", False),
+        ("Barlow", "Cross-Corr", by_m["barlow_twins"]["clean_avg_pct"], "#BDC1C6", False),
+        ("EMA", "I-JEPA/VJ2", by_m["ema_ijepa"]["clean_avg_pct"], "#9AA0A6", False),
+        ("SimNorm", "TD-MPC2", by_m["simplicial_tdmpc2"]["clean_avg_pct"], "#9AA0A6", False),
+        ("VICReg", "EB-JEPA", by_m["vicreg_ebjepa"]["clean_avg_pct"], "#9AA0A6", False),
+        ("DISReg", "MotionJEPA", by_m["disreg_cswm"]["clean_avg_pct"], "#9AA0A6", False),
+        ("DINO", "Centering", by_m["dino_centering"]["clean_avg_pct"], "#202124", False),
+        ("SIGReg", "LeJEPA/LeWM", by_m["sigreg_lewm"]["clean_avg_pct"], "#C96442", True),
+        ("SimSiam", "Stop-Grad", by_m["simsiam"]["clean_avg_pct"], "#202124", False),
+        ("HA-CALI", "EMA+SIG+IDM", by_m["ema_sigreg_hacali"]["clean_avg_pct"], "#1A73E8", True),
+        ("DINO-WM", "Frozen ViT", by_m["dino_wm_frozen"]["clean_avg_pct"], "#1F9D55", True),
+    ]
+    pad1 = 26.0
+    slot1 = (PW1 - pad1) / len(items_l)
+    bw1 = 25.0
+    for i, (lbl, _sub, val, col, hi) in enumerate(items_l):
+        cx = x0 + pad1 + slot1 * (i + 0.5)
+        bx = cx - bw1 / 2.0
+        top = y_fn(val)
+        svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw1, 4.5)}" fill="{col}"/>')
+        v_col = col if (hi or col == "#D93025") else "#202124"
+        svg.append(
+            f'<text x="{cx:.1f}" y="{top - 5.5:.1f}" text-anchor="middle" font-size="11.0" '
+            f'font-weight="{"800" if hi else "700"}" fill="{v_col}">{val:.1f}</text>'
+        )
+        lx, ly = cx + 3.0, BASE + 15.0
+        svg.append(
+            f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="end" font-size="11.2" '
+            f'font-weight="{"700" if hi else "600"}" fill="{col if col == "#1A73E8" else "#202124"}" '
+            f'transform="rotate(-38 {lx:.1f} {ly:.1f})">{lbl}</text>'
+        )
+    svg.append(f'<line x1="{x0}" y1="{BASE:.1f}" x2="{x0 + PW1}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
+
+    # --- Panel 2: Controllable Variance (%) vs 3D Fine Contact Grasp (`PandaLift-3D` %) ---
+    x2 = PW1 + GAP
+    svg.append(
+        f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">'
+        "Controllable Variance &amp; 3D Grasp (%)</text>"
+    )
+    svg.append(
+        f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">'
+        "Exposes variance hijacking &amp; frozen-patch contact blindness</text>"
+    )
+    for tk in (25, 50, 75, 100):
+        yy = y_fn(tk)
+        svg.append(f'<line x1="{x2}" y1="{yy:.1f}" x2="{x2 + PW2}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg.append(f'<text x="{x2}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}%</text>')
+
+    groups_r = [
+        (
+            "Controllable Var (%)",
+            "Action vs Distractor",
+            [
+                (by_m["unregularized"]["diagnostics"]["ctrl_var_pct"], "#D93025"),
+                (by_m["vicreg_ebjepa"]["diagnostics"]["ctrl_var_pct"], "#9AA0A6"),
+                (by_m["sigreg_lewm"]["diagnostics"]["ctrl_var_pct"], "#C96442"),
+                (by_m["dino_wm_frozen"]["diagnostics"]["ctrl_var_pct"], "#1F9D55"),
+                (by_m["ema_sigreg_hacali"]["diagnostics"]["ctrl_var_pct"], "#1A73E8"),
+            ],
+            "71.0% vs 9.3% VICReg",
+            "#1A73E8",
+        ),
+        (
+            "3D Fine Grasp (Lift %)",
+            "Millimeter Jaw Contact",
+            [
+                (per_task["panda_lift_3d"]["methods"]["unregularized"]["clean_mean"], "#D93025"),
+                (per_task["panda_lift_3d"]["methods"]["vicreg_ebjepa"]["clean_mean"], "#9AA0A6"),
+                (per_task["panda_lift_3d"]["methods"]["sigreg_lewm"]["clean_mean"], "#C96442"),
+                (per_task["panda_lift_3d"]["methods"]["dino_wm_frozen"]["clean_mean"], "#1F9D55"),
+                (per_task["panda_lift_3d"]["methods"]["ema_sigreg_hacali"]["clean_mean"], "#1A73E8"),
+            ],
+            "45.8% vs 0% DINO-WM",
+            "#1A73E8",
+        ),
+    ]
+    pad2 = 28.0
+    gslot = (PW2 - pad2) / len(groups_r)
+    bw2 = 20.0
+    bgap = 5.0
+    for gi, (gtitle, gsub, bars, gnote, gncol) in enumerate(groups_r):
+        gcx = x2 + pad2 + gslot * (gi + 0.5)
+        tot_w = len(bars) * bw2 + (len(bars) - 1) * bgap
+        sx = gcx - tot_w / 2.0
+        for bi, (bv, bcol) in enumerate(bars):
+            bx = sx + bi * (bw2 + bgap)
+            bcx = bx + bw2 / 2.0
+            top = y_fn(bv)
+            svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw2, 4.0)}" fill="{bcol}"/>')
+            hi_b = bcol == "#1A73E8"
+            svg.append(
+                f'<text x="{bcx:.1f}" y="{top - 5.0:.1f}" text-anchor="middle" font-size="10.2" '
+                f'font-weight="{"800" if hi_b else "700"}" fill="{bcol if hi_b else "#202124"}">{bv:.1f}</text>'
+            )
+        svg.append(
+            f'<text x="{gcx:.1f}" y="{BASE + 20:.1f}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#202124">{gtitle}</text>'
+        )
+        svg.append(
+            f'<text x="{gcx:.1f}" y="{BASE + 35:.1f}" text-anchor="middle" font-size="10.3" fill="#5F6368">{gsub}</text>'
+        )
+        svg.append(
+            f'<text x="{gcx:.1f}" y="{BASE + 50:.1f}" text-anchor="middle" font-size="10.3" font-weight="700" fill="{gncol}">{gnote}</text>'
+        )
+    svg.append(f'<line x1="{x2}" y1="{BASE:.1f}" x2="{x2 + PW2}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
+    svg.append("</svg>")
+
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
+  <div class="viz-card" id="capture">
+    <div class="vh">
+      <h3>Anti-collapse tricks ablation: constant collapse, variance hijacking &amp; 3D contact</h3>
+      <span class="pill">15 Methods · 3 Seeds</span>
+    </div>
+    <div class="legend">
+      <span class="li"><span class="sw" style="background:#D93025"></span>Unregularized (Fake eRank 48.8)</span>
+      <span class="li"><span class="sw" style="background:#9AA0A6"></span>EMA / VICReg / SimNorm / DISReg</span>
+      <span class="li"><span class="sw" style="background:#C96442"></span>SIGReg (LeJEPA / LeWM)</span>
+      <span class="li"><span class="sw" style="background:#1F9D55"></span>DINO-WM (Frozen Pretrained ViT)</span>
+      <span class="li"><span class="sw" style="background:#1A73E8"></span>EMA + SIGReg + HA-CALI (LatentLab)</span>
+    </div>
+    {"".join(svg)}
+    <div class="src-row">
+      <b>LatentLab</b>
+      <span>benchmarks/v16_anti_collapse_zoo_ablation.json · 24 official open-source GitHub repositories credited</span>
+    </div>
+    <div class="cap">
+      Figure 5. Left: 4-task closed-loop accuracy under matched budgets. Right: Task-agnostic covariance regularizers (VICReg eRank=59.1) lose 90.7% of variance to animated distractors, while frozen DINOv2 excels on layout/navigation (59.4% avg) yet misses millimeter 3D jaw grasp (0% vs 45.8% HA-CALI).
+    </div>
+  </div>
+</body></html>"""
+
+
 def main() -> None:
     v14 = json.loads((ROOT / "benchmarks/v14_latentbench_3tier_sim_and_hard.json").read_text())
     v12 = json.loads((ROOT / "benchmarks/v12_nanolatent_fleet512_vs_1b_diff_2b_llm.json").read_text())
     v15 = json.loads((ROOT / "benchmarks/v15_fewstep_dit_and_qwen_jev_head.json").read_text())
+    v16 = json.loads((ROOT / "benchmarks/v16_anti_collapse_zoo_ablation.json").read_text())
     by_key = {row["key"]: row for row in v14["leaderboard_scored_summary"]}
     v15_by_key = {row["key"]: row for row in v15["scored_entries"]}
 
@@ -730,6 +893,7 @@ def main() -> None:
         (build_fig1_html(by_key, v15_by_key), "#capture", ASSETS / "fig_1_when_to_use_jepa.png"),
         (build_fig2_html(by_key, v12, v15), "#capture", ASSETS / "fig_2_why_naive_jepa_fails.png"),
         (build_fig3_html(v14), "#capture", ASSETS / "fig_3_is_world_model_thinking.png"),
+        (build_fig5_html(v16), "#capture", ASSETS / "fig_5_anti_collapse_ablation.png"),
     ]
 
     with sync_playwright() as p:

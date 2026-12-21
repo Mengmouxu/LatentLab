@@ -491,8 +491,8 @@
     <div class="byline">
       <img src="../assets/icon_latentlab.png" alt="LatentLab" />
       <span>
-        <span data-zh><b>LatentLab 研究组</b> · 76 份原始评测 JSON 全部开源可复现</span>
-        <span data-en><b>LatentLab Team</b> · All 76 raw benchmark JSONs archived in repository</span>
+        <span data-zh><b>LatentLab 研究组</b> · 77 份原始评测 JSON 全部开源可复现</span>
+        <span data-en><b>LatentLab Team</b> · All 77 raw benchmark JSONs archived in repository</span>
       </span>
     </div>
 
@@ -501,6 +501,7 @@
       <a href="#sec-scores"><span data-zh>跨范式对比</span><span data-en>Paradigm comparison</span></a>
       <a href="#sec-3stage"><span data-zh>Pretrain → SFT → RL 与并行</span><span data-en>3-Stage &amp; 512× speed</span></a>
       <a href="#sec-gains"><span data-zh>JEPA 赢在哪、卡在哪</span><span data-en>Where JEPA gains &amp; stalls</span></a>
+      <a href="#sec-collapse"><span data-zh>15 组防坍缩消融与致谢</span><span data-en>15-Method Anti-Collapse &amp; Credits</span></a>
       <a href="#sec-1b"><span data-zh>1.08B 三阶段参考 TODO</span><span data-en>1.08B 3-Stage TODO</span></a>
       <a href="#sec-fulltable"><span data-zh>完整实验细项表</span><span data-en>Full breakdown table</span></a>
     </nav>
@@ -657,10 +658,73 @@
       </figcaption>
     </figure>
 
+    <!-- FIGURE 5: 15-Method Anti-Collapse Zoo & Open-Source GitHub Credits -->
+    <h2 id="sec-collapse">
+      <span data-zh>4. 防坍缩与潜空间稳定化完整消融（15 组方法 · 24 个开源仓库致谢）</span>
+      <span data-en>4. Anti-Collapse &amp; Latent Stabilization Ablation (15 Methods · 24 Credited Repos)</span>
+    </h2>
+    <p data-zh>
+      在动作条件潜空间世界模型中，仅仅阻止<strong>常数坍缩</strong>（<code>Std → 0</code>，此时尺度不变的谱有效秩 <code>eRank</code> 仍会在浮点噪声上虚高达 <code>48.8</code>）远远不够——更隐蔽的杀手是<strong>背景干扰物方差劫持（假高秩坍缩）</strong>：当画面中存在高熵动态角标或闪烁干扰时，纯协方差去相关正则（如 <code>VICReg</code>，<code>eRank = 59.1</code>）会把 <code>90.7%</code> 的方差分配给无关背景，导致可控能量比 <code>Ctrl-Var</code> 跌至 <code>9.3%</code>、微小鼠标与三维夹爪控制失效。我们在相同骨干与预算下系统消融了 <strong>4 大流派共 15 组防坍缩方法</strong>，并链接全部官方 GitHub 仓库致谢：
+    </p>
+    <p data-en>
+      In action-conditioned latent world models, avoiding <strong>constant collapse</strong> (<code>Std → 0</code>, where scale-invariant spectral <code>eRank</code> still reads a misleading <code>48.8</code>) is only half the battle. The subtler failure mode is <strong>distractor variance hijacking ("false high-rank collapse")</strong>: task-agnostic covariance regularizers (e.g., <code>VICReg</code>, <code>eRank = 59.1</code>) allocate <code>90.7%</code> of latent variance to animated background widgets (<code>Ctrl-Var = 9.3%</code>), erasing 5px cursors and 3D jaw contact. Below we benchmark <strong>15 methods across 4 families</strong> with direct links to all 24 official open-source GitHub repositories:
+    </p>
+
+    <figure class="viz" id="fig-collapse">
+      <div class="vh">
+        <h4 id="f5-title">4-task closed-loop accuracy across 15 anti-collapse methods (%)</h4>
+        <div class="vh-controls">
+          <div class="seg-pill" id="f5-tabs">
+            <button type="button" data-cmetric="clean" class="on">Clean (%)</button>
+            <button type="button" data-cmetric="dist">Dist/OOD (%)</button>
+            <button type="button" data-cmetric="ctrl">Ctrl-Var (%)</button>
+            <button type="button" data-cmetric="grasp">3D Grasp (%)</button>
+            <button type="button" data-cmetric="erank">eRank</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>无正则坍缩 (Fake eRank 48.8)</span><span data-en>Unregularized (Fake eRank 48.8)</span></span>
+        <span class="li"><span class="sw" style="background:#202124"></span><span data-zh>非对称/动量 (SimSiam / EMA / DINO)</span><span data-en>Asymmetric / EMA / DINO</span></span>
+        <span class="li"><span class="sw" style="background:#9AA0A6"></span><span data-zh>协方差/单纯形 (VICReg / Barlow / SimNorm)</span><span data-en>Cov / Whitening / Simplex</span></span>
+        <span class="li"><span class="sw" style="background:#C96442"></span>SIGReg (LeJEPA / LeWM)</span>
+        <span class="li"><span class="sw" style="background:#1F9D55"></span>DINO-WM (Frozen ViT)</span>
+        <span class="li"><span class="sw" style="background:#1A73E8"></span>EMA + SIGReg + HA-CALI</span>
+      </div>
+      <div id="f5-svg-wrap"></div>
+      <div class="src-row">
+        <b>LatentLab</b>
+        <span>benchmarks/v16_anti_collapse_zoo_ablation.json · 3 seeds (42, 123, 2026) · 24 GitHub repos credited</span>
+      </div>
+      <figcaption>
+        <span data-zh>Figure 4. 点击右上角切换 Clean / Dist-OOD / Ctrl-Var / 3D Grasp / eRank：切到 eRank 可直观看到无正则基线（48.8）与 Barlow/VICReg 的高秩幻觉；切到 3D Grasp 可看到冻结预训练 DINO-WM（0%）与从头控制接地 HA-CALI（45.8%）的精准互补。</span>
+        <span data-en>Figure 4. Toggle Clean, Dist/OOD, Ctrl-Var, 3D Grasp, and eRank above: switching to eRank exposes the Fake-eRank illusion on collapsed/hijacked latents, while switching to 3D Grasp highlights the complementarity between frozen DINO-WM (0%) and control-grounded HA-CALI (45.8%).</span>
+      </figcaption>
+    </figure>
+
+    <div class="data-table-wrap" style="margin-bottom: 36px;">
+      <table class="clean-tb">
+        <thead>
+          <tr>
+            <th><span data-zh>防坍缩方法</span><span data-en>Anti-Collapse Method</span></th>
+            <th><span data-zh>类别</span><span data-en>Family</span></th>
+            <th class="num">Std</th>
+            <th class="num">eRank</th>
+            <th class="num">Ctrl-Var</th>
+            <th class="num">Clean (%)</th>
+            <th class="num">Dist/OOD</th>
+            <th class="num">3D Grasp</th>
+            <th><span data-zh>官方开源仓库致谢 (GitHub Credits)</span><span data-en>Official Open-Source GitHub Credits</span></th>
+          </tr>
+        </thead>
+        <tbody id="collapseCreditsBody"></tbody>
+      </table>
+    </div>
+
     <!-- FIGURE 4: Vertical Progression Timeline to 1.08B 3-Stage JEPA TODO (exact Wenhao Chai Figure 4 style!) -->
     <h2 id="sec-1b">
-      <span data-zh>4. 迈向 1.08B 规模三阶段 Action-JEPA：参考代码骨架与社区 TODO</span>
-      <span data-en>4. Scaling to 1.08B Three-Stage Action-JEPA: Reference Blueprint &amp; TODO</span>
+      <span data-zh>5. 迈向 1.08B 规模三阶段 Action-JEPA：参考代码骨架与社区 TODO</span>
+      <span data-en>5. Scaling to 1.08B Three-Stage Action-JEPA: Reference Blueprint &amp; TODO</span>
     </h2>
     <p data-zh>
       目前仓库中的实验结论已全部锁定在单机可快速复现的固定算力预算上。为了支撑社区进一步探索大规模预训练能否攻克上述 <code>Sim-Hard</code> 长程接触与多步交互瓶颈，我们在 <a href="../examples/05_scale_1b_jepa_3stage_todo.py"><code>examples/05_scale_1b_jepa_3stage_todo.py</code></a> 中编写了可直接运行的 <strong>1.08B 参数规模三阶段 Action-JEPA 参考代码骨架</strong>（<code>ViT-g 1408d×40L</code> 编码器 + <code>12L</code> 动作条件预测器 + <code>HA-CALI LoRA</code> + <code>KL Latent-GRPO</code>）：
@@ -693,8 +757,8 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
 
     <!-- Detailed Blog Breakdown Table (holds all detailed specs kept out of GitHub README!) -->
     <h2 id="sec-fulltable">
-      <span data-zh>5. 附录：21 组完整超参数、消融与五维细项数据表</span>
-      <span data-en>5. Appendix: Complete 21-Configuration Experimental Breakdown</span>
+      <span data-zh>6. 附录：21 组完整超参数、消融与五维细项数据表</span>
+      <span data-en>6. Appendix: Complete 21-Configuration Experimental Breakdown</span>
     </h2>
     <p data-zh>
       为保持 GitHub 首页简洁，我们将全部 21 组对比配置（含 Few-Step Reflow DiT、Qwen3.5-2B + JEV Head、学习率与 EMA 衰减率、KL 锚定系数 <code>β</code>、未编译 Python 循环以及无模块消融组）的完整跨难度与五维细项集中整理如下：
@@ -1060,10 +1124,97 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
         });
       }
 
+      const COLLAPSE_ROWS = [
+        { key: "unreg", short: "Unregularized", famEn: "Control", famZh: "对照组", col: "#D93025", std: 0.0002, erank: 48.8, ctrl: 0.0, clean: 3.1, sd: 2.6, dist: 4.2, grasp: 0.0, repos: [] },
+        { key: "simsiam", short: "SimSiam", famEn: "Asymmetric", famZh: "非对称/动量", col: "#202124", std: 0.7945, erank: 3.7, ctrl: 48.7, clean: 30.2, sd: 17.0, dist: 15.6, grasp: 0.0, repos: [["facebookresearch/simsiam", "https://github.com/facebookresearch/simsiam"]] },
+        { key: "ema", short: "EMA + Target LN", famEn: "Asymmetric", famZh: "非对称/动量", col: "#202124", std: 0.1333, erank: 24.8, ctrl: 54.5, clean: 17.7, sd: 2.9, dist: 14.6, grasp: 0.0, repos: [["facebookresearch/ijepa", "https://github.com/facebookresearch/ijepa"], ["vjepa2", "https://github.com/facebookresearch/vjepa2"], ["mila-iqia/spr", "https://github.com/mila-iqia/spr"]] },
+        { key: "dino", short: "DINO Centering", famEn: "Asymmetric", famZh: "非对称/动量", col: "#202124", std: 0.2036, erank: 22.5, ctrl: 50.8, clean: 25.0, sd: 9.2, dist: 14.6, grasp: 0.0, repos: [["facebookresearch/dino", "https://github.com/facebookresearch/dino"], ["dinov2", "https://github.com/facebookresearch/dinov2"]] },
+        { key: "barlow", short: "Barlow Twins", famEn: "Cov/Whiten", famZh: "协方差/白化", col: "#9AA0A6", std: 0.0392, erank: 147.8, ctrl: 32.7, clean: 12.5, sd: 2.6, dist: 14.6, grasp: 8.3, repos: [["facebookresearch/barlowtwins", "https://github.com/facebookresearch/barlowtwins"]] },
+        { key: "vicreg", short: "VICReg (EB-JEPA)", famEn: "Cov/Whiten", famZh: "协方差/白化", col: "#9AA0A6", std: 0.9278, erank: 59.1, ctrl: 9.3, clean: 20.8, sd: 2.9, dist: 17.7, grasp: 8.3, repos: [["facebookresearch/vicreg", "https://github.com/facebookresearch/vicreg"], ["eb_jepa", "https://github.com/facebookresearch/eb_jepa"], ["vicregl", "https://github.com/facebookresearch/vicregl"]] },
+        { key: "wmse", short: "W-MSE Whitening", famEn: "Cov/Whiten", famZh: "协方差/白化", col: "#BDC1C6", std: 0.2757, erank: 5.3, ctrl: 14.3, clean: 5.2, sd: 3.9, dist: 4.2, grasp: 4.2, repos: [["htdt/self-supervised", "https://github.com/htdt/self-supervised"], ["solo-learn", "https://github.com/vturrisi/solo-learn"]] },
+        { key: "mmcr", short: "MMCR Capacity", famEn: "Cov/Whiten", famZh: "协方差/白化", col: "#BDC1C6", std: 0.1958, erank: 28.7, ctrl: 10.6, clean: 3.1, sd: 4.4, dist: 4.2, grasp: 0.0, repos: [["ThomasYerxa/mmcr", "https://github.com/ThomasYerxa/mmcr"]] },
+        { key: "align", short: "Align & Uniform", famEn: "Dist/Simplex", famZh: "分布/单纯形", col: "#BDC1C6", std: 0.2367, erank: 80.1, ctrl: 2.8, clean: 6.2, sd: 8.8, dist: 11.5, grasp: 0.0, repos: [["ssnl/align_uniform", "https://github.com/ssnl/align_uniform"]] },
+        { key: "simnorm", short: "SimNorm (TD-MPC2)", famEn: "Dist/Simplex", famZh: "分布/单纯形", col: "#9AA0A6", std: 0.1764, erank: 32.1, ctrl: 52.0, clean: 18.8, sd: 11.7, dist: 10.4, grasp: 4.2, repos: [["nicklashansen/tdmpc2", "https://github.com/nicklashansen/tdmpc2"], ["simplicial-embeddings", "https://github.com/lavoiems/simplicial-embeddings"]] },
+        { key: "sigreg", short: "SIGReg (LeWM)", famEn: "Dist/Simplex", famZh: "分布/单纯形", col: "#C96442", std: 0.9134, erank: 19.5, ctrl: 16.8, clean: 29.2, sd: 6.4, dist: 19.8, grasp: 4.2, repos: [["galilai-group/lejepa", "https://github.com/galilai-group/lejepa"], ["lucas-maes/le-wm", "https://github.com/lucas-maes/le-wm"]] },
+        { key: "sadl", short: "SADL", famEn: "Dist/Simplex", famZh: "分布/单纯形", col: "#9AA0A6", std: 0.6133, erank: 35.3, ctrl: 19.8, clean: 20.8, sd: 6.4, dist: 5.2, grasp: 4.2, repos: [["zju3dv/SADL", "https://github.com/zju3dv/SADL"]] },
+        { key: "disreg", short: "DISReg + C-SWM", famEn: "Control-Aware", famZh: "动态/控制感知", col: "#9AA0A6", std: 0.7456, erank: 30.8, ctrl: 21.8, clean: 21.9, sd: 0.0, dist: 9.4, grasp: 0.0, repos: [["mkarmann/motion-jepa", "https://github.com/mkarmann/motion-jepa"], ["tkipf/c-swm", "https://github.com/tkipf/c-swm"], ["zju3dv/INTACT-JEPA", "https://github.com/zju3dv/INTACT-JEPA"]] },
+        { key: "dinowm", short: "DINO-WM (Frozen)", famEn: "Control-Aware", famZh: "动态/控制感知", col: "#1F9D55", std: 0.4130, erank: 18.9, ctrl: 23.1, clean: 59.4, sd: 8.8, dist: 36.5, grasp: 0.0, repos: [["gaoyuezhou/dino_wm", "https://github.com/gaoyuezhou/dino_wm"], ["facebookresearch/dinov2", "https://github.com/facebookresearch/dinov2"]] },
+        { key: "hacali", short: "EMA+SIGReg+HA-CALI", famEn: "Control-Aware", famZh: "动态/控制感知", col: "#1A73E8", std: 0.9495, erank: 10.2, ctrl: 71.0, clean: 52.1, sd: 1.5, dist: 32.3, grasp: 45.8, repos: [["facebookresearch/vjepa2", "https://github.com/facebookresearch/vjepa2"], ["lucas-maes/le-wm", "https://github.com/lucas-maes/le-wm"], ["danijar/dreamerv3", "https://github.com/danijar/dreamerv3"]] }
+      ];
+      let f5Metric = "clean";
+      function renderFig5() {
+        const wrap = document.getElementById("f5-svg-wrap");
+        const tbody = document.getElementById("collapseCreditsBody");
+        wrap.innerHTML = "";
+        tbody.innerHTML = "";
+        const items = COLLAPSE_ROWS.slice().sort((a, b) => b[f5Metric] - a[f5Metric]);
+        const maxV = f5Metric === "erank" ? 160 : 100;
+        const titles = {
+          clean: t("4-task closed-loop accuracy across 15 anti-collapse methods (%)", "15 组防坍缩方法的四任务闭环平均成功率（Clean %）"),
+          dist: t("Closed-loop accuracy under animated corner distractors & OOD (%)", "高熵动态角标干扰 + 视觉 OOD 下的闭环成功率（%）"),
+          ctrl: t("Action-controllable latent variance ratio vs distractors (%)", "动作可控潜空间能量占比 Ctrl-Var（%，越高越抗背景劫持）"),
+          grasp: t("3D MuJoCo rigid-body jaw grasp & lift accuracy (PandaLift-3D %)", "三维刚体毫米级夹爪闭合抓取成功率（PandaLift-3D %）"),
+          erank: t("Spectral effective rank eRank (exposes Fake-eRank on collapsed/hijacked latents)", "谱有效秩 eRank（揭示无正则 48.8 假高秩与协方差背景劫持幻觉）")
+        };
+        document.getElementById("f5-title").textContent = titles[f5Metric];
+        const W = 780, PL = 64, PR = 770, TOP = 26, BASE = 252, H = BASE + 108;
+        const yFn = (v) => BASE - (BASE - TOP) * (Math.min(maxV, v) / maxV);
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+        const ticks = f5Metric === "erank" ? [40, 80, 120, 160] : [25, 50, 75, 100];
+        ticks.forEach(v => {
+          svgEl("line", { x1: PL, y1: yFn(v), x2: PR, y2: yFn(v), stroke: "#E8EAED", "stroke-dasharray": "6 6" }, svg);
+          svgEl("text", { x: 2, y: yFn(v) - 4, "font-size": 11, fill: "#80868B", text: f5Metric === "erank" ? String(v) : v + "%" }, svg);
+        });
+        const slot = (PR - PL) / items.length, bw = Math.min(34, slot * 0.68);
+        items.forEach((d, i) => {
+          const val = d[f5Metric];
+          const cx = PL + slot * (i + 0.5), bx = cx - bw / 2, top = yFn(val);
+          const g = svgEl("g", {}, svg);
+          svgEl("path", { d: rBarPath(bx, BASE, top, bw, 5), fill: d.col }, g);
+          svgEl("text", {
+            x: cx, y: top - 5.5, "text-anchor": "middle", "font-size": 11.2,
+            "font-weight": (d.key === "hacali" || d.key === "dinowm" || d.key === "sigreg") ? 800 : 700,
+            fill: (d.col === "#BDC1C6" || d.col === "#9AA0A6") ? "#3C4043" : d.col,
+            text: val.toFixed(1)
+          }, g);
+          const lx = cx + 4, ly = BASE + 15;
+          svgEl("text", {
+            x: lx, y: ly, "text-anchor": "end", "font-size": 11.2,
+            "font-weight": (d.key === "hacali" || d.key === "dinowm") ? 700 : 600,
+            fill: d.key === "hacali" ? "#1A73E8" : "#202124",
+            transform: `rotate(-38 ${lx} ${ly})`,
+            text: d.short
+          }, g);
+          bindTip(g, () => `<b>${d.short}</b> (${isZh() ? d.famZh : d.famEn})<br>Clean: <b>${d.clean.toFixed(1)}% ±${d.sd.toFixed(1)}</b> · Dist/OOD: <b>${d.dist.toFixed(1)}%</b><br>Std: <b>${d.std.toFixed(4)}</b> · eRank: <b>${d.erank.toFixed(1)}</b> · Ctrl-Var: <b>${d.ctrl.toFixed(1)}%</b>`);
+        });
+        svgEl("line", { x1: PL, y1: BASE + 0.5, x2: PR, y2: BASE + 0.5, stroke: "#DADCE0" }, svg);
+
+        COLLAPSE_ROWS.forEach(r => {
+          const tr = document.createElement("tr");
+          if (r.key === "hacali" || r.key === "dinowm") tr.className = "hl-row";
+          const links = r.repos.length
+            ? r.repos.map(([lbl, url]) => `<a href="${url}" target="_blank" rel="noopener">${lbl}</a>`).join(" · ")
+            : `<span style="color:#80868B;">${t("Collapse control", "无正则对照")}</span>`;
+          tr.innerHTML = `
+            <td><b>${r.short}</b></td>
+            <td style="color:#5F6368;font-size:12.5px;">${isZh() ? r.famZh : r.famEn}</td>
+            <td class="num">${r.std.toFixed(4)}</td>
+            <td class="num">${r.erank.toFixed(1)}</td>
+            <td class="num"><b>${r.ctrl.toFixed(1)}%</b></td>
+            <td class="num"><b>${r.clean.toFixed(1)}</b> <span style="color:#80868B;">±${r.sd.toFixed(1)}</span></td>
+            <td class="num">${r.dist.toFixed(1)}</td>
+            <td class="num">${r.grasp.toFixed(1)}</td>
+            <td style="font-size:12.5px;">${links}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
       function renderAllCharts() {
         renderFig1();
         renderFig2();
         renderFig3();
+        renderFig5();
         renderFig4();
         renderFullTable();
       }
@@ -1088,6 +1239,15 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
           btn.classList.add("on");
           f1Metric = btn.dataset.metric;
           renderFig1();
+        });
+      });
+
+      document.querySelectorAll("#f5-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#f5-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          f5Metric = btn.dataset.cmetric;
+          renderFig5();
         });
       });
 
