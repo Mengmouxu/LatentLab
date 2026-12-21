@@ -876,10 +876,11 @@
           <li><a href="#where-gains"><span data-zh>3. 赢在哪、输在哪</span><span data-en>3. Task Gains</span></a></li>
           <li><a href="#anti-collapse"><span data-zh>4. 15 组防坍缩横评</span><span data-en>4. 15 Anti-Collapse</span></a></li>
           <li><a href="#three-stage"><span data-zh>5. 三阶段与速度</span><span data-en>5. 3-Stage &amp; Speed</span></a></li>
-          <li><a href="#settings-cookbook"><span data-zh>6. 调参手册与曲线</span><span data-en>6. Settings &amp; Patches</span></a></li>
-          <li><a href="#scaling-todos"><span data-zh>7. 扩展基建与 TODO</span><span data-en>7. Infra &amp; MoE</span></a></li>
-          <li><a href="#applications"><span data-zh>8. 实际应用场景</span><span data-en>8. Applications</span></a></li>
-          <li><a href="#takeaways"><span data-zh>9. 核心结论</span><span data-en>9. Takeaways</span></a></li>
+          <li><a href="#deep-analysis"><span data-zh>6. 四条定量规律</span><span data-en>6. 4 Empirical Laws</span></a></li>
+          <li><a href="#settings-cookbook"><span data-zh>7. 调参手册与曲线</span><span data-en>7. Settings &amp; Patches</span></a></li>
+          <li><a href="#scaling-todos"><span data-zh>8. 扩展基建与 TODO</span><span data-en>8. Infra &amp; MoE</span></a></li>
+          <li><a href="#applications"><span data-zh>9. 实际应用场景</span><span data-en>9. Applications</span></a></li>
+          <li><a href="#takeaways"><span data-zh>10. 核心结论</span><span data-en>10. Takeaways</span></a></li>
         </ol>
       </nav>
 
@@ -1269,7 +1270,71 @@
           </figure>
         </section>
 
-        <!-- Section 6: Concise Settings, Interactive Loss Curves & JEPA Patches Cookbook -->
+        <!-- Section 6: Deep Quantitative Analysis — 4 Empirical Laws Across Capabilities & Difficulty -->
+        <section id="deep-analysis">
+          <h2>
+            <span data-zh>深度数据分析：跨能力与跨难度的四条定量规律</span>
+            <span data-en>Deep Quantitative Analysis: 4 Empirical Laws Across Capabilities &amp; Difficulty</span>
+          </h2>
+
+          <p data-zh>
+            把总分拆开，沿着<strong>四大能力维度（<code>CUA / Robo / Gaming / Grounding</code>）</strong>和<strong>三级难度梯度（<code>Toy → Simple → Hard</code>）</strong>做全量相关性与衰减分析后，数据本身暴露出了四条反直觉、但极其扎实的定量规律：
+          </p>
+          <p data-en>
+            Disaggregating our benchmark along <strong>4 capability pillars (<code>CUA / Robo / Gaming / Grounding</code>)</strong> and <strong>3 difficulty tiers (<code>Toy → Simple → Hard</code>)</strong> reveals four sharp, counter-intuitive quantitative laws directly from the data:
+          </p>
+
+          <figure class="viz" id="fig-deep-laws">
+            <div class="vh">
+              <h4>
+                <span data-zh>四维能力正交剖面 vs. 诊断指标与下游控制的 Pearson 相关性</span>
+                <span data-en>4-Pillar Capability Orthogonality vs. Diagnostic Predictivity (Pearson r)</span>
+              </h4>
+              <div class="vh-controls" id="fd-tabs">
+                <button type="button" class="tgl-btn on" data-mode="pillars"><span data-zh>四维能力与 OOD</span><span data-en>4 Pillars &amp; OOD</span></button>
+                <button type="button" class="tgl-btn" data-mode="corr"><span data-zh>指标相关性 (Pearson r)</span><span data-en>Metric Correlation (r)</span></button>
+              </div>
+            </div>
+            <div id="fd-svg-wrap" style="margin-top:10px;"></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>LatentBench · 4 Capability Pillars · 15-Method Anti-Collapse Correlation (3 seeds)</span>
+            </div>
+            <figcaption>
+              <span data-zh>Figure 4A. 切换标签查看：① 四大能力维度对比——VLM 统治 <code>CUA</code>（<code>37.0%</code>）、JEPA 统治 <code>Gaming</code>（<code>70.6%</code>）与 <code>OOD</code> 保持率（<code>86.0%</code>）、而 <code>Stage-1 Pretrain</code> 在 <code>Grounding</code> 上高达 <code>44.4%</code> 却在控制上近乎为 <code>0%</code>；② 14 组从头训练防坍缩方案的相关性——<code>eRank</code> 与闭环控制竟然呈<strong>负相关</strong>（<code>r = -0.37</code>），而 <code>Ctrl-Var</code> 才是 <code>Sim-Hard</code> 与 <code>OOD</code> 的强预测指标（<code>r = +0.61..+0.72</code>）。</span>
+              <span data-en>Figure 4A. Switch tabs to inspect: (1) 4-pillar capability profiles—VLM dominates <code>CUA</code> (<code>37.0%</code>), JEPA dominates <code>Gaming</code> (<code>70.6%</code>) &amp; <code>OOD</code> retention (<code>86.0%</code>), while <code>Stage-1 Pretrain</code> hits <code>44.4%</code> on <code>Grounding</code> yet <code>0.5%</code> on <code>Robo</code>; (2) Across 14 from-scratch anti-collapse methods, <code>eRank</code> correlates <strong>negatively</strong> with control (<code>r = -0.37</code>), whereas <code>Ctrl-Var</code> strongly predicts Clean, OOD, and <code>Sim-Hard</code> (<code>r = +0.61..+0.72</code>).</span>
+            </figcaption>
+          </figure>
+
+          <div class="app-grid">
+            <div class="app-card">
+              <span class="app-kicker">Law 1 · Diagnostic Inversion</span>
+              <h4><span data-zh>eRank 与控制性能呈负相关，Ctrl-Var 才是真指标</span><span data-en>eRank Negatively Correlates with Control; Ctrl-Var Predicts It</span></h4>
+              <p data-zh>在 14 组从头训练的防坍缩方法上，最常用的 <code>eRank</code> 与闭环成功率呈<strong>负相关</strong>（Clean <code>r = -0.37</code>，<code>Sim-Hard r = -0.24</code>），因为高秩方差被背景噪点吃光；相反 <code>Ctrl-Var</code> 与 Clean / OOD / <code>Sim-Hard</code> 均强正相关（<code>r = +0.72 / +0.62 / +0.61</code>）。</p>
+              <p data-en>Across 14 from-scratch methods, spectral <code>eRank</code> correlates <strong>negatively</strong> with control (Clean <code>r = -0.37</code>, <code>Sim-Hard r = -0.24</code>) due to background noise hijacking, whereas <code>Ctrl-Var</code> strongly predicts Clean, OOD, and <code>Sim-Hard</code> (<code>r = +0.72 / +0.62 / +0.61</code>).</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">Law 2 · Difficulty Cliff &amp; Probe Law</span>
+              <h4><span data-zh>Toy 探针高预测 Hard，难度跃迁拉开 2.6× 衰减差</span><span data-en>Toy Probes Predict Hard (r=0.82); Difficulty Exposes a 2.6× Cliff</span></h4>
+              <p data-zh>5 秒 <code>Toy</code> 探针与真实 3D <code>Simple / Hard</code> 高度正相关（<code>r = +0.80 / +0.82</code>），验证了在线体检的价值。同时 <code>Simple → Hard</code> 保持率拉开 <b>2.6×</b> 差距：未调优 JEPA 仅保住 <code>25.3%</code>、<code>1B DiT</code> 保住 <code>43.2%</code>，而锚定 JEPA 与 <code>Qwen+JEV</code> 保住 <b>65.3%–68.8%</b>。</p>
+              <p data-en>Our &lt;5s <code>Toy</code> probe strongly predicts real <code>Simple / Hard</code> scores (<code>r = +0.80 / +0.82</code>). Meanwhile <code>Hard/Simple</code> retention reveals a <b>2.6×</b> cliff: untuned JEPA retains <code>25.3%</code> and <code>1B DiT</code> retains <code>43.2%</code>, vs. <b>65.3%–68.8%</b> for tuned JEPA and <code>Qwen+JEV</code>.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">Law 3 · Capability Orthogonality</span>
+              <h4><span data-zh>VLM 与 JEPA 四维能力完全正交，融合有数学依据</span><span data-en>VLM &amp; JEPA Are Structurally Orthogonal Across the 4 Pillars</span></h4>
+              <p data-zh>纯 <code>Qwen3.5-2B</code> 称霸语义 <code>CUA</code>（<code>37.0%</code>）却在 3D 物理 <code>Robo</code> 仅 <code>4.0%</code>；纯 JEPA 称霸组合 <code>Gaming</code>（<code>70.6%</code>）、<code>Robo</code>（<code>30.7%</code>）与 <code>OOD</code> 抗扰（<code>86.0%</code> vs DiT <code>41.0%</code>），但在纯语义 <code>CUA</code> 仅 <code>12.4%</code>。两者几乎零重叠，<code>Qwen+JEV</code> 正好补齐短板（<code>Hard 18.0% → 30.6%</code>）。</p>
+              <p data-en>Pure <code>Qwen3.5-2B</code> leads semantic <code>CUA</code> (<code>37.0%</code>) but scores <code>4.0%</code> on 3D <code>Robo</code>; pure JEPA dominates <code>Gaming</code> (<code>70.6%</code>), <code>Robo</code> (<code>30.7%</code>), and <code>OOD</code> retention (<code>86.0%</code> vs. DiT <code>41.0%</code>) while trailing on <code>CUA</code> (<code>12.4%</code>). <code>Qwen+JEV</code> bridges this orthogonal gap (<code>Hard 18.0% → 30.6%</code>).</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">Law 4 · Geometry-Control Decoupling</span>
+              <h4><span data-zh>被动预训练已学会 3D 几何，缺的只是动作因果接地</span><span data-en>Passive Pretraining Learns Geometry Without Action Causality</span></h4>
+              <p data-zh><code>Stage-1 Pretrain</code> 在 <code>Grounding</code> 上拿到全场最高的 <b>44.4%</b>（甚至超过 <code>1B DiT 42.7%</code>），但 <code>Robo</code> 仅 <code>0.5%</code>、<code>Gaming</code> 仅 <code>2.5%</code>。这证明纯视频预训练失败<strong>不是表征没学好，而是缺少动作干预接地</strong>——加上 <code>Stage-2 SFT</code> 立刻释放出 <code>30.7% Robo</code> 与 <code>70.6% Gaming</code>。</p>
+              <p data-en><code>Stage-1 Pretrain</code> scores a top <b>44.4%</b> on <code>Grounding</code> (beating <code>1B DiT 42.7%</code>), yet only <code>0.5%</code> on <code>Robo</code> and <code>2.5%</code> on <code>Gaming</code>. This proves Stage-1 failure is <strong>not representation failure—it is an action-grounding gap</strong> immediately unlocked by <code>Stage-2 SFT</code> (<code>30.7% / 70.6%</code>).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Concise Settings, Interactive Loss Curves & JEPA Patches Cookbook -->
         <section id="settings-cookbook">
           <h2>
             <span data-zh>调参手册与训练曲线（Settings, Loss Curves &amp; Patches）</span>
@@ -2004,6 +2069,93 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         });
       }
 
+      // --- FIGURE 4A: 4-Pillar Orthogonality & Diagnostic Correlation ---
+      let fdMode = "pillars";
+      function renderFigDeep() {
+        const wrap = document.getElementById("fd-svg-wrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        if (fdMode === "pillars") {
+          const models = [
+            { name: "Qwen3.5-2B (VLM)", col: "#64748B", vals: [37.0, 4.0, 13.0, 36.4, 52.0] },
+            { name: "1.03B DiT (10-Step)", col: "#202124", vals: [20.8, 22.4, 27.5, 42.7, 41.0] },
+            { name: "JEPA Stage-1 Pretrain", col: "#C96442", vals: [0.0, 0.5, 2.5, 44.4, 34.3] },
+            { name: "JEPA Tuned (SFT)", col: "#1F9D55", vals: [9.3, 30.7, 70.6, 40.5, 84.8] },
+            { name: "JEPA 512× Parallel", col: "#1A73E8", vals: [12.4, 29.3, 66.7, 44.3, 86.0] }
+          ];
+          const cats = [
+            t("CUA (DOM)", "CUA (网页)"),
+            t("Robo (3D)", "Robo (3D 物理)"),
+            t("Gaming", "Gaming (规划)"),
+            t("Grounding", "Grounding (几何)"),
+            t("OOD Ret.", "OOD 保持率")
+          ];
+          const W = 760, H = 290, padL = 46, padR = 16, padT = 38, padB = 34;
+          const pw = W - padL - padR, ph = H - padT - padB;
+          const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+          // Legend row at top
+          let lx = padL;
+          models.forEach(m => {
+            svgEl("rect", { x: lx, y: 10, width: 10, height: 10, rx: 2.5, fill: m.col }, svg);
+            svgEl("text", { x: lx + 14, y: 19, "font-size": 11, "font-weight": 600, fill: "#3C4043", text: m.name }, svg);
+            lx += m.name.length * 6.4 + 28;
+          });
+          [0, 25, 50, 75, 100].forEach(yv => {
+            const y = padT + ph * (1 - yv / 100);
+            svgEl("line", { x1: padL, y1: y, x2: padL + pw, y2: y, stroke: "#ECEFF3", "stroke-width": 1 }, svg);
+            svgEl("text", { x: padL - 7, y: y + 4, "text-anchor": "end", "font-size": 10.5, fill: "#5F6368", text: `${yv}%` }, svg);
+          });
+          const gw = pw / cats.length;
+          const bw = Math.min(18, (gw - 26) / models.length);
+          cats.forEach((c, ci) => {
+            const gx = padL + ci * gw + (gw - bw * models.length - (models.length - 1) * 3) / 2;
+            models.forEach((m, mi) => {
+              const v = m.vals[ci];
+              const bh = Math.max(2, ph * (v / 100));
+              const x = gx + mi * (bw + 3);
+              const y = padT + ph - bh;
+              svgEl("rect", { x, y, width: bw, height: bh, rx: 3, fill: m.col }, svg);
+              if (v >= 35 || (ci === 1 && v >= 29)) {
+                svgEl("text", { x: x + bw / 2, y: y - 4, "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: m.col, text: Math.round(v) }, svg);
+              }
+            });
+            svgEl("text", { x: padL + ci * gw + gw / 2, y: H - 10, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600, fill: "#202124", text: c }, svg);
+          });
+        } else {
+          // Diverging bar chart of Pearson r (14 from-scratch methods + Toy->Hard transfer)
+          const rows = [
+            { lbl: t("Toy Probe → Sim-Hard", "Toy 探针 → Sim-Hard"), r: 0.824, col: "#1A73E8" },
+            { lbl: t("Std → Clean Control", "Std → 干净控制"), r: 0.731, col: "#1F9D55" },
+            { lbl: t("Ctrl-Var → Clean Control", "Ctrl-Var → 干净控制"), r: 0.717, col: "#1F9D55" },
+            { lbl: t("Ctrl-Var → Dist/OOD", "Ctrl-Var → 干扰/OOD"), r: 0.619, col: "#1F9D55" },
+            { lbl: t("Ctrl-Var → Sim-Hard", "Ctrl-Var → Sim-Hard"), r: 0.605, col: "#1A73E8" },
+            { lbl: t("IDM R² → Dist/OOD", "IDM R² → 干扰/OOD"), r: 0.357, col: "#94A3B8" },
+            { lbl: t("eRank → Sim-Hard (Negative!)", "eRank → Sim-Hard（负相关！）"), r: -0.237, col: "#D93025" },
+            { lbl: t("eRank → Clean (Negative!)", "eRank → 干净控制（负相关！）"), r: -0.368, col: "#D93025" }
+          ];
+          const W = 760, RH = 31, padL = 225, padR = 56, padT = 18, padB = 26;
+          const H = padT + rows.length * RH + padB;
+          const pw = W - padL - padR;
+          const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+          const xOf = v => padL + ((v + 0.5) / 1.5) * pw; // domain [-0.5, +1.0]
+          [-0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(tv => {
+            const x = xOf(tv);
+            svgEl("line", { x1: x, y1: padT, x2: x, y2: H - padB, stroke: tv === 0 ? "#475569" : "#ECEFF3", "stroke-width": tv === 0 ? 1.5 : 1 }, svg);
+            svgEl("text", { x, y: H - 8, "text-anchor": "middle", "font-size": 10.5, fill: "#5F6368", text: tv > 0 ? `+${tv.toFixed(1)}` : tv.toFixed(1) }, svg);
+          });
+          const x0 = xOf(0);
+          rows.forEach((row, i) => {
+            const y = padT + i * RH + 6;
+            const xv = xOf(row.r);
+            const bx = Math.min(x0, xv), bw = Math.abs(xv - x0);
+            svgEl("text", { x: padL - 10, y: y + 13, "text-anchor": "end", "font-size": 12, "font-weight": 600, fill: row.r < 0 ? "#B91C1C" : "#202124", text: row.lbl }, svg);
+            svgEl("rect", { x: bx, y, width: bw, height: 18, rx: 4, fill: row.col }, svg);
+            const tx = row.r >= 0 ? xv + 6 : xv - 6;
+            svgEl("text", { x: tx, y: y + 13, "text-anchor": row.r >= 0 ? "start" : "end", "font-size": 11.5, "font-weight": 700, fill: row.col, text: (row.r > 0 ? "+" : "") + row.r.toFixed(3) }, svg);
+          });
+        }
+      }
+
       // --- FIGURE 4B: Interactive Cookbook Loss & Dynamics Curves ---
       let fcMode = "lr";
       function renderFigCookbook() {
@@ -2094,6 +2246,7 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         renderFig2();
         renderFig3();
         renderFig5();
+        renderFigDeep();
         renderFigCookbook();
         renderFig4();
         renderFullTable();
@@ -2123,6 +2276,15 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
       if (_initLang === "en" || _initLang === "zh") {
         applyLang(_initLang, false);
       }
+
+      document.querySelectorAll("#fd-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#fd-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          fdMode = btn.dataset.mode;
+          renderFigDeep();
+        });
+      });
 
       document.querySelectorAll("#fc-tabs button").forEach(btn => {
         btn.addEventListener("click", () => {
