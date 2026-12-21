@@ -81,299 +81,226 @@ def _spring_pop(x: float) -> float:
     return 1.0 - math.exp(-6.2 * x) * math.cos(9.5 * x)
 
 
-def _render_hero_center_frame(S: int, t_sec: float) -> np.ndarray:
-    """Renders 2x-supersampled text-free 1x1 hero world with rich 2-stage counterfactual tree search."""
+def _precompute_hard_3d_center_clip(n_steps: int = 56, sz: int = 560) -> List[np.ndarray]:
+    """Renders a native 560x560 HD rollout of real Sim-Hard 3D POMDP Key-Lava-Sentinel Dungeon (zero text)."""
+    from latentlab.envs.dungeon3d_sim import DungeonKeyLavaHard3DEnv
+
+    best_frames: List[np.ndarray] = []
+    for seed in (42, 7, 19):
+        env = DungeonKeyLavaHard3DEnv(obs_size=sz, enable_sentinel=True, seed=seed)
+        obs = env.reset(seed=seed)
+        frames = [obs.copy()]
+        for _ in range(n_steps - 1):
+            act = env.heuristic_expert_action()
+            res = env.step(act)
+            frames.append(env.render_rgb(sz).copy())
+            if res.done and not getattr(env, "died", False):
+                break
+        if len(frames) >= 24 and not getattr(env, "died", False):
+            best_frames = frames
+            break
+        if len(frames) > len(best_frames):
+            best_frames = frames
+    return best_frames
+
+
+def _render_hero_center_frame(clip_frames: List[np.ndarray], S: int, t_sec: float) -> np.ndarray:
+    """Composites native-HD real Sim-Hard 3D POMDP Dungeon frame with crisp 60Hz counterfactual planning beams."""
+    n_fr = len(clip_frames)
+    f_pos = min(float(n_fr - 1), t_sec * 16.0)
+    i0 = int(math.floor(f_pos))
+    i1 = min(n_fr - 1, i0 + 1)
+    frac = f_pos - i0
+    if i0 == i1 or frac < 1e-3:
+        base = clip_frames[i0]
+    else:
+        base = cv2.addWeighted(clip_frames[i0], 1.0 - frac, clip_frames[i1], frac, 0.0)
+
     SS = 2
     Z = S * SS
-    pil = Image.new("RGB", (Z, Z), (250, 252, 255))
+    pil = Image.fromarray(cv2.resize(base, (Z, Z), interpolation=cv2.INTER_CUBIC)).convert("RGB")
     dr = ImageDraw.Draw(pil, "RGBA")
 
-    # Subtle architectural grid
-    for g in range(1, 6):
-        gp = int(Z * g / 6)
-        dr.line((gp, 0, gp, Z), fill=(235, 239, 246, 255), width=max(1, SS))
-        dr.line((0, gp, Z, gp), fill=(235, 239, 246, 255), width=max(1, SS))
+    # Crisp 2-stage 60Hz counterfactual trajectory tree projected from ego perspective into 3D corridor!
+    ego_x, ego_y = 0.50 * Z, 0.90 * Z
+    fan_grow = _ease_out_cubic(min(1.0, t_sec / 0.55))
+    prune_fade = max(0.0, min(1.0, (2.20 - t_sec) / 0.65))
+    sway = math.sin(t_sec * 2.4) * 0.045 * Z
 
-    # Two structural room barriers
-    dr.rounded_rectangle(
-        (int(0.365 * Z), int(0.45 * Z), int(0.398 * Z), int(0.92 * Z)),
-        radius=6 * SS, fill=(40, 44, 52, 255),
-    )
-    dr.rounded_rectangle(
-        (int(0.615 * Z), int(0.08 * Z), int(0.648 * Z), int(0.46 * Z)),
-        radius=6 * SS, fill=(40, 44, 52, 255),
-    )
-
-    # Pulsing coral hazard zones + recoil shockwaves when pruned trajectories hit them!
-    hazards = [(0.455, 0.555, 0.112, 0.42), (0.605, 0.345, 0.095, 0.88)]
-    for hxi, hyi, hri, hit_t in hazards:
-        px, py, pr = int(hxi * Z), int(hyi * Z), int(hri * Z)
-        pulse_h = int(3.5 * SS * math.sin(t_sec * 4.8 + hxi * 8.0))
-        dr.ellipse((px - pr - pulse_h, py - pr - pulse_h, px + pr + pulse_h, py + pr + pulse_h), fill=(217, 48, 37, 26))
-        dr.ellipse((px - pr, py - pr, px + pr, py + pr), outline=(217, 48, 37, 135), width=2 * SS)
-        dr.ellipse((px - 5 * SS, py - 5 * SS, px + 5 * SS, py + 5 * SS), fill=(217, 48, 37, 220))
-        # Hazard rejection ring ripple when counterfactual branch probes & prunes it!
-        if hit_t < t_sec < hit_t + 0.75:
-            ru = (t_sec - hit_t) / 0.75
-            rr_h = int((8 + 38 * _ease_out_cubic(ru)) * SS)
-            ra_h = int(195 * (1.0 - ru))
-            dr.ellipse((px - rr_h, py - rr_h, px + rr_h, py + rr_h), outline=(217, 48, 37, ra_h), width=2 * SS)
-
-    # Emerald goal beacon (top-right)
-    gx, gy = 0.825, 0.195
-    gpx, gpy = int(gx * Z), int(gy * Z)
-    ring_r = int((24 + 8 * math.sin(t_sec * 5.4)) * SS)
-    dr.ellipse((gpx - ring_r, gpy - ring_r, gpx + ring_r, gpy + ring_r), fill=(31, 157, 85, 36))
-    dr.rounded_rectangle((gpx - 16 * SS, gpy - 16 * SS, gpx + 16 * SS, gpy + 16 * SS), radius=6 * SS, fill=(31, 157, 85, 255))
-
-    # Agent glides along optimal S-curve from t = 0.28s -> 1.85s (rich 2-stage progression!)
-    u_move = _quintic((t_sec - 0.22) / 1.62)
-
-    def curve_pt(u_val: float) -> Tuple[float, float]:
-        om = 1.0 - u_val
-        x = (om**3) * 0.165 + 3 * (om**2) * u_val * 0.21 + 3 * om * (u_val**2) * 0.725 + (u_val**3) * gx
-        y = (om**3) * 0.805 + 3 * (om**2) * u_val * 0.28 + 3 * om * (u_val**2) * 0.635 + (u_val**3) * gy
-        return x * Z, y * Z
-
-    apx, apy = curve_pt(u_move)
-
-    # Stage-1 & Stage-2 Counterfactual Tree Search Fan (growing & pruning dynamically!)
-    fan_grow = _ease_out_cubic(min(1.0, t_sec / 0.52))
-    prune_fade = max(0.0, min(1.0, (1.75 - t_sec) / 0.55))
+    # Coral pruned counterfactual branches (into left/right wall & lava/sentinel hazards)
     if prune_fade > 0.02 and fan_grow > 0.02:
-        pa_i = int(160 * prune_fade)
-        pa_x = int(230 * prune_fade)
+        pa_i = int(175 * prune_fade)
+        pa_x = int(240 * prune_fade)
         pruned_specs = [
-            (0.455, 0.555, 1.0),
-            (0.380, min(0.85, (apy / Z) + 0.11), 0.85),
-            (0.605, 0.345, max(0.0, min(1.0, (t_sec - 0.35) / 0.48))),
+            (0.24 * Z, 0.56 * Z, 0.30 * Z, 0.72 * Z, 1.0),
+            (0.77 * Z, 0.55 * Z, 0.71 * Z, 0.73 * Z, max(0.0, min(1.0, (t_sec - 0.18) / 0.48))),
+            (0.37 * Z + sway * 0.5, 0.49 * Z, 0.41 * Z, 0.68 * Z, max(0.0, min(1.0, (t_sec - 0.32) / 0.48))),
         ]
-        for bi, (tx_n, ty_n, br_grow) in enumerate(pruned_specs):
+        for tx, ty, mx, my, br_grow in pruned_specs:
             if br_grow <= 0.02:
                 continue
             eg = fan_grow * br_grow
-            tx, ty = tx_n * Z, ty_n * Z
-            wob = math.sin(t_sec * 6.2 + bi * 2.0) * 12.0 * SS
-            mx, my = 0.5 * (apx + tx) + wob, 0.5 * (apy + ty) - wob
             pts_b = [
-                ((1 - s) ** 2 * apx + 2 * (1 - s) * s * mx + s**2 * tx,
-                 (1 - s) ** 2 * apy + 2 * (1 - s) * s * my + s**2 * ty)
-                for s in np.linspace(0.0, eg, 14)
+                ((1 - s) ** 2 * ego_x + 2 * (1 - s) * s * mx + s**2 * tx,
+                 (1 - s) ** 2 * ego_y + 2 * (1 - s) * s * my + s**2 * ty)
+                for s in np.linspace(0.0, eg, 16)
             ]
             if len(pts_b) >= 2:
-                dr.line(pts_b, fill=(201, 100, 66, pa_i), width=3 * SS)
-                if eg > 0.88:
+                dr.line(pts_b, fill=(217, 72, 48, pa_i), width=4 * SS)
+                if eg > 0.86:
                     ex, ey = pts_b[-1]
-                    rx = 5 * SS
-                    dr.line((ex - rx, ey - rx, ex + rx, ey + rx), fill=(217, 48, 37, pa_x), width=3 * SS)
-                    dr.line((ex - rx, ey + rx, ex + rx, ey - rx), fill=(217, 48, 37, pa_x), width=3 * SS)
+                    rx = 6 * SS
+                    dr.ellipse((ex - 11 * SS, ey - 11 * SS, ex + 11 * SS, ey + 11 * SS), fill=(217, 48, 37, int(90 * prune_fade)))
+                    dr.line((ex - rx, ey - rx, ex + rx, ey + rx), fill=(255, 235, 232, pa_x), width=3 * SS)
+                    dr.line((ex - rx, ey + rx, ex + rx, ey - rx), fill=(255, 235, 232, pa_x), width=3 * SS)
 
-    # Candidate blue beams + winning emerald rollout beam sweeping forward
-    if u_move < 0.995:
-        beam_reach = _ease_out_cubic(min(1.0, t_sec / 0.68))
-        for off, col_b, w_b in [
-            (-32.0 * SS, (26, 115, 232, 125), 3 * SS),
-            (30.0 * SS, (26, 115, 232, 125), 3 * SS),
-            (-15.0 * SS, (26, 115, 232, 95), 2 * SS),
-            (0.0, (31, 157, 85, 245), 5 * SS),
-        ]:
-            pts_f = []
-            for s in np.linspace(0.0, beam_reach, 18):
-                uf = u_move + (1.0 - u_move) * float(s)
-                fx, fy = curve_pt(uf)
-                sp = math.sin(math.pi * float(s)) * off
-                pts_f.append((fx + sp * 0.55, fy - sp * 0.45))
-            if len(pts_f) >= 2:
-                dr.line(pts_f, fill=col_b, width=w_b)
-                ex, ey = pts_f[-1]
-                dr.ellipse((ex - 5 * SS, ey - 5 * SS, ex + 5 * SS, ey + 5 * SS), fill=col_b)
+    # Sapphire candidate arcs + winning luminous Emerald trajectory curving into corridor
+    beam_reach = _ease_out_cubic(min(1.0, t_sec / 0.65))
+    gx, gy = 0.52 * Z + sway, 0.45 * Z
+    for off, col_b, w_b in [
+        (-52.0 * SS, (56, 152, 255, 165), 3 * SS),
+        (54.0 * SS, (56, 152, 255, 165), 3 * SS),
+        (-24.0 * SS, (56, 152, 255, 125), 2 * SS),
+        (0.0, (38, 214, 118, 250), 6 * SS),
+    ]:
+        mx_c = 0.50 * Z + off * 0.72 + sway * 0.4
+        my_c = 0.68 * Z
+        pts_f = [
+            ((1 - s) ** 2 * ego_x + 2 * (1 - s) * s * mx_c + s**2 * (gx + off * 0.28),
+             (1 - s) ** 2 * ego_y + 2 * (1 - s) * s * my_c + s**2 * gy)
+            for s in np.linspace(0.0, beam_reach, 20)
+        ]
+        if len(pts_f) >= 2:
+            dr.line(pts_f, fill=col_b, width=w_b)
+            ex, ey = pts_f[-1]
+            nr = 7 * SS if off == 0.0 else 4 * SS
+            dr.ellipse((ex - nr, ey - nr, ex + nr, ey + nr), fill=col_b)
 
-    # Executed electric-blue trajectory trail
-    if u_move > 0.01:
-        t_pts = [curve_pt(u_move * float(s)) for s in np.linspace(0.0, 1.0, 30)]
-        dr.line(t_pts, fill=(26, 115, 232, 238), width=5 * SS)
+    # Subtle glowing ego origin node
+    dr.ellipse((ego_x - 14 * SS, ego_y - 14 * SS, ego_x + 14 * SS, ego_y + 14 * SS), fill=(26, 115, 232, 95))
+    dr.ellipse((ego_x - 8 * SS, ego_y - 8 * SS, ego_x + 8 * SS, ego_y + 8 * SS), fill=(56, 152, 255, 255), outline=(255, 255, 255, 255), width=2 * SS)
 
-    # Double concentric harmonic rings when agent locks onto goal (t >= 1.55s)
-    for delay_r in (1.55, 1.78):
-        if t_sec > delay_r:
-            ru = min(1.0, (t_sec - delay_r) / 0.75)
-            rr_px = int((16 + 54 * _ease_out_cubic(ru)) * SS)
-            ra = int(215 * (1.0 - ru))
-            if ra > 4:
-                dr.ellipse((gpx - rr_px, gpy - rr_px, gpx + rr_px, gpy + rr_px), outline=(31, 157, 85, ra), width=3 * SS)
-
-    # Crisp glowing agent node
-    dr.ellipse((apx - 16 * SS, apy - 16 * SS, apx + 16 * SS, apy + 16 * SS), fill=(26, 115, 232, 52))
-    dr.ellipse((apx - 11 * SS, apy - 11 * SS, apx + 11 * SS, apy + 11 * SS), fill=(26, 115, 232, 255), outline=(255, 255, 255, 255), width=3 * SS)
-
-    b_col = (31, 157, 85, 235) if u_move >= 0.94 else (214, 220, 228, 255)
-    b_w = 5 * SS if u_move >= 0.94 else 3 * SS
-    dr.rounded_rectangle((2 * SS, 2 * SS, Z - 3 * SS, Z - 3 * SS), radius=16 * SS, outline=b_col, width=b_w)
-
+    b_col = (31, 157, 85, 235) if t_sec >= 1.45 else (214, 220, 228, 255)
+    b_w = 5 * SS if t_sec >= 1.45 else 3 * SS
+    dr.rounded_rectangle((2 * SS, 2 * SS, Z - 3 * SS, Z - 3 * SS), radius=14 * SS, outline=b_col, width=b_w)
     return np.array(pil.resize((S, S), Image.Resampling.LANCZOS))
 
 
-def _generate_16_crisp_textfree_archetypes(n_cycle: int = 120, sz: int = 96) -> np.ndarray:
-    """Pre-renders 16 clean, luminous, 100% text-free 60Hz animated control archetypes (`16 x 120 x 96 x 96 x 3`)."""
-    bank = np.zeros((16, n_cycle, sz, sz, 3), dtype=np.uint8)
-    SS = 2
-    Z = sz * SS
+def _inpaint_strip_corner_badges(cell_rgb: np.ndarray) -> np.ndarray:
+    """Cleanly removes tiny bottom-left (`HARD`/`SIM`/`TOY`) and top-right status badges so tiles are 100% text-free."""
+    h, w = cell_rgb.shape[:2]
+    mask = np.zeros((h, w), dtype=np.uint8)
+    # Bottom-left badge box + top-right check circle in 104x104 showcase cells
+    mask[int(h * 0.80) :, : int(w * 0.44)] = 255
+    mask[: int(h * 0.22), int(w * 0.78) :] = 255
+    return cv2.inpaint(cell_rgb, mask, inpaintRadius=3, flags=cv2.INPAINT_TELEA)
 
-    for aid in range(16):
-        kind = aid // 2
-        variant = aid % 2
+
+def _load_real_hard_multi_domain_bank(n_cycle: int = 45, sz: int = 96) -> Tuple[np.ndarray, List[int]]:
+    """Loads 48 real, 100% text-free Sim-Hard & Sim-Simple multi-domain rollout clips (`48 x n_cycle x sz x sz x 3`).
+
+    Domains included:
+      - 0..9   : Real 3D MuJoCo 7-DoF Franka Panda (`PandaDoor-3D`, `PandaStack-3D`, `PandaPickPlace-3D`,
+                 `PandaLift-3D`, `PandaWipe-3D` with wrist-cam PiP, raw badge-free 128x128 clips!)
+      - 10..21 : Real Headless Chromium CUA Hard/Simple (dark-mode & light-mode 3-stage phishing modals,
+                 scroll traps, tab swaps, counterfactual beams — corner badges cleanly inpainted out!)
+      - 22..29 : Real 3D POMDP Key-Lava-Sentinel Dungeon & VoxelArena3D (badge-free!)
+      - 30..35 : Real 3-Box 9x9 Sokoban Hard deadlocks & 2048 (badge-free!)
+      - 36..47 : Real Depth-5 OOD Palette ARC-AGI Hard, ARC-Simple, & Occluded Driving (badge-free!)
+    """
+    clips: List[np.ndarray] = []
+
+    # 1) 10 raw badge-free 3D MuJoCo 7-DoF Franka Panda rollouts
+    mj_dir = Path("/tmp/latentbench_v14_3d_clips")
+    for fn in ("panda_door_3d", "panda_stack_3d", "panda_pickplace_3d", "panda_lift_3d", "panda_wipe_3d"):
+        p = mj_dir / f"{fn}_clips.npz"
+        if p.exists():
+            z = np.load(p)
+            for k in ("jepa_0", "jepa_1"):
+                if k in z:
+                    arr = z[k]  # (L, 128, 128, 3)
+                    L = len(arr)
+                    seq = np.zeros((n_cycle, sz, sz, 3), dtype=np.uint8)
+                    for ti in range(n_cycle):
+                        # Ping-pong smoothly so 45-frame loop never jumps
+                        ph = ti / float(n_cycle)
+                        u = 2.0 * ph if ph < 0.5 else 2.0 * (1.0 - ph)
+                        idx = min(L - 1, int(round(u * (L - 1))))
+                        seq[ti] = cv2.resize(arr[idx], (sz, sz), interpolation=cv2.INTER_AREA)
+                    clips.append(seq)
+
+    # 2) Extract real Chromium CUA, 3D Dungeon, 3-Box Sokoban, Depth-5 ARC & Driving from 8x8 showcase GIF
+    gif_p = ASSETS / "latentbench_8x8_showcase.gif"
+    gif_frames: List[np.ndarray] = []
+    with Image.open(gif_p) as im:
+        n_g = getattr(im, "n_frames", 1)
+        for fi in range(n_g):
+            im.seek(fi)
+            gif_frames.append(np.array(im.convert("RGB")))
+
+    gh, gw = gif_frames[0].shape[:2]
+    # Exact geometry from compose_8x8_quadrant_frame (original 906x1000 scaled to gw x gh)
+    cell_px0, gap0, q_gap0, q_head0, top_bar0, margin0 = 104, 4, 18, 28, 54, 16
+    quad_w0 = 4 * cell_px0 + 3 * gap0
+    quad_h0 = q_head0 + 4 * cell_px0 + 3 * gap0
+    W0 = margin0 * 2 + 2 * quad_w0 + q_gap0
+    H0 = top_bar0 + margin0 + 2 * quad_h0 + q_gap0
+    sx, sy = gw / float(W0), gh / float(H0)
+
+    def _extract_cell(qr: int, qc: int, r: int, c: int) -> np.ndarray:
+        ox = margin0 + qc * (quad_w0 + q_gap0)
+        oy = top_bar0 + qr * (quad_h0 + q_gap0)
+        x0 = int(round((ox + c * (cell_px0 + gap0)) * sx))
+        y0 = int(round((oy + q_head0 + r * (cell_px0 + gap0)) * sy))
+        x1 = int(round((ox + c * (cell_px0 + gap0) + cell_px0) * sx))
+        y1 = int(round((oy + q_head0 + r * (cell_px0 + gap0) + cell_px0) * sy))
+        # Trim 2px outer border to avoid neighboring gutter bleed
+        x0, y0, x1, y1 = x0 + 1, y0 + 1, x1 - 1, y1 - 1
+        L = len(gif_frames)
+        seq = np.zeros((n_cycle, sz, sz, 3), dtype=np.uint8)
         for ti in range(n_cycle):
-            ph = ti / float(n_cycle)
-            ang = 2.0 * math.pi * ph
-            u_osc = 0.5 - 0.5 * math.cos(ang)
+            fi_g = min(L - 1, int(round((ti / float(max(1, n_cycle - 1))) * (L - 1))))
+            crop = gif_frames[fi_g][y0:y1, x0:x1]
+            clean = _inpaint_strip_corner_badges(crop)
+            seq[ti] = cv2.resize(clean, (sz, sz), interpolation=cv2.INTER_CUBIC)
+        return seq
 
-            if kind in (0, 1):
-                bg = (245, 249, 255) if (aid % 2 == 0) else (244, 251, 247)
-                im = Image.new("RGB", (Z, Z), bg)
-                d = ImageDraw.Draw(im, "RGBA")
-                hx = (0.48 if variant == 0 else 0.54) * Z
-                hy = (0.52 if kind == 0 else 0.44) * Z
-                hr = int(0.16 * Z)
-                d.ellipse((hx - hr, hy - hr, hx + hr, hy + hr), fill=(217, 48, 37, 42), outline=(217, 48, 37, 150), width=3)
-                gx, gy = (0.80 * Z, 0.20 * Z) if variant == 0 else (0.20 * Z, 0.20 * Z)
-                sx, sy = (0.20 * Z, 0.80 * Z) if variant == 0 else (0.80 * Z, 0.80 * Z)
-                d.rounded_rectangle((gx - 12, gy - 12, gx + 12, gy + 12), radius=5, fill=(31, 157, 85, 255))
-                d.line([(sx, sy), (hx, hy)], fill=(201, 100, 66, 150), width=3)
-                cx_m = 0.18 * Z if variant == 0 else 0.82 * Z
-                pts = [
-                    ((1 - s) ** 2 * sx + 2 * (1 - s) * s * cx_m + s**2 * gx,
-                     (1 - s) ** 2 * sy + 2 * (1 - s) * s * (0.22 * Z) + s**2 * gy)
-                    for s in np.linspace(0.0, 1.0, 14)
-                ]
-                d.line(pts, fill=(31, 157, 85, 220), width=5)
-                ax = (1 - u_osc) ** 2 * sx + 2 * (1 - u_osc) * u_osc * cx_m + u_osc**2 * gx
-                ay = (1 - u_osc) ** 2 * sy + 2 * (1 - u_osc) * u_osc * (0.22 * Z) + u_osc**2 * gy
-                d.ellipse((ax - 11, ay - 11, ax + 11, ay + 11), fill=(26, 115, 232, 255), outline=(255, 255, 255, 255), width=3)
+    # Pick diverse real Hard & Simple cells across CUA (0,0), Gaming (1,0), Grounding (1,1)
+    picks = [
+        # 12 Chromium CUA Hard (light + dark 3-stage consoles) & Simple
+        (0, 0, 0, 0), (0, 0, 0, 1), (0, 0, 0, 2), (0, 0, 0, 3),
+        (0, 0, 1, 0), (0, 0, 1, 1), (0, 0, 1, 2), (0, 0, 1, 3),
+        (0, 0, 2, 0), (0, 0, 2, 2), (0, 0, 3, 0), (0, 0, 3, 2),
+        # 8 3D POMDP Dungeon & VoxelArena3D
+        (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 0, 2), (1, 0, 0, 3),
+        (1, 0, 1, 0), (1, 0, 1, 1), (1, 0, 1, 2), (1, 0, 1, 3),
+        # 6 3-Box 9x9 Sokoban Hard & 2048
+        (1, 0, 2, 2), (1, 0, 2, 3), (1, 0, 3, 0), (1, 0, 3, 1), (1, 0, 3, 2), (1, 0, 3, 3),
+        # 12 Depth-5 OOD Palette ARC-AGI Hard, ARC-Simple & Occluded Driving
+        (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 0, 2), (1, 1, 0, 3),
+        (1, 1, 1, 0), (1, 1, 1, 2), (1, 1, 2, 0), (1, 1, 2, 1),
+        (1, 1, 2, 2), (1, 1, 2, 3), (1, 1, 3, 0), (1, 1, 3, 2),
+    ]
+    for qr, qc, r, c in picks:
+        clips.append(_extract_cell(qr, qc, r, c))
 
-            elif kind == 2:
-                im = Image.new("RGB", (Z, Z), (251, 249, 246))
-                d = ImageDraw.Draw(im, "RGBA")
-                d.rectangle((0, int(0.76 * Z), Z, Z), fill=(236, 233, 228, 255))
-                bx, by = int(0.26 * Z), int(0.76 * Z)
-                tx = int((0.68 if variant == 0 else 0.58) * Z)
-                lift = max(0.0, (u_osc - 0.50) / 0.50) * 0.28 * Z
-                cy_cube = int(0.70 * Z - lift)
-                d.line([(tx, int(0.70 * Z)), (tx, int(0.38 * Z))], fill=(31, 157, 85, 160), width=4)
-                c_col = (201, 100, 66, 255) if variant == 0 else (26, 115, 232, 255)
-                d.rounded_rectangle((tx - 14, cy_cube - 14, tx + 14, cy_cube + 14), radius=4, fill=c_col)
-                e_x = int(0.42 * Z + 0.06 * Z * u_osc)
-                e_y = int(0.34 * Z - 0.08 * Z * lift / (0.28 * Z + 1e-5))
-                ee_x = int((1 - min(1.0, u_osc * 1.6)) * (0.48 * Z) + min(1.0, u_osc * 1.6) * tx)
-                ee_y = int((1 - min(1.0, u_osc * 1.6)) * (0.36 * Z) + min(1.0, u_osc * 1.6) * (cy_cube - 10))
-                d.line([(bx, by), (e_x, e_y), (ee_x, ee_y)], fill=(45, 49, 56, 255), width=9, joint="curve")
-                d.ellipse((e_x - 7, e_y - 7, e_x + 7, e_y + 7), fill=(26, 115, 232, 255))
-                jaw = int(13 - 5 * min(1.0, u_osc * 1.8))
-                d.line([(ee_x - jaw, ee_y), (ee_x - jaw, ee_y + 13)], fill=(32, 33, 36, 255), width=4)
-                d.line([(ee_x + jaw, ee_y), (ee_x + jaw, ee_y + 13)], fill=(32, 33, 36, 255), width=4)
+    # Add subtle 1px crisp editorial frame around every tile
+    bank = np.stack(clips, axis=0)  # (N_clips, n_cycle, sz, sz, 3)
+    bank[:, :, 0, :, :] = 224
+    bank[:, :, -1, :, :] = 224
+    bank[:, :, :, 0, :] = 224
+    bank[:, :, :, -1, :] = 224
 
-            elif kind == 3:
-                im = Image.new("RGB", (Z, Z), (247, 250, 253))
-                d = ImageDraw.Draw(im, "RGBA")
-                cx_d, cy_d = int(0.32 * Z), int(0.50 * Z)
-                rot_h = min(1.0, u_osc * 1.9) * 1.05
-                swing = max(0.0, (u_osc - 0.45) / 0.55) * 0.65
-                door_len = 0.46 * Z
-                dx_e = cx_d + math.cos(-swing) * door_len
-                dy_e = cy_d + math.sin(-swing) * door_len
-                d.arc((cx_d - int(door_len), cy_d - int(door_len), cx_d + int(door_len), cy_d + int(door_len)), -42, 4, fill=(31, 157, 85, 170), width=4)
-                d.line([(cx_d, cy_d), (dx_e, dy_e)], fill=(52, 56, 64, 255), width=11)
-                d.ellipse((cx_d - 8, cy_d - 8, cx_d + 8, cy_d + 8), fill=(32, 33, 36, 255))
-                h_ang = -swing + rot_h + 0.5 * math.pi
-                hx_e = dx_e + math.cos(h_ang) * (0.16 * Z)
-                hy_e = dy_e + math.sin(h_ang) * (0.16 * Z)
-                h_col = (31, 157, 85, 255) if rot_h > 0.85 else (201, 100, 66, 255)
-                d.line([(dx_e, dy_e), (hx_e, hy_e)], fill=h_col, width=7)
-                d.ellipse((dx_e - 6, dy_e - 6, dx_e + 6, dy_e + 6), fill=h_col)
-
-            elif kind == 4:
-                im = Image.new("RGB", (Z, Z), (248, 250, 254))
-                d = ImageDraw.Draw(im, "RGBA")
-                d.rounded_rectangle((14, 14, Z - 14, Z - 14), radius=10, fill=(255, 255, 255, 255), outline=(222, 227, 235, 255), width=3)
-                d.rectangle((16, 16, Z - 16, 36), fill=(238, 243, 252, 255))
-                d.rounded_rectangle((28, int(0.34 * Z), Z - 28, int(0.51 * Z)), radius=8, fill=(253, 236, 234, 255), outline=(217, 48, 37, 180), width=3)
-                cta_fill = (31, 157, 85, 255) if u_osc > 0.72 else (230, 244, 234, 255)
-                d.rounded_rectangle((28, int(0.61 * Z), Z - 28, int(0.79 * Z)), radius=8, fill=cta_fill, outline=(31, 157, 85, 220), width=3)
-                sx_c, sy_c = 0.24 * Z, 0.24 * Z
-                gx_c, gy_c = 0.56 * Z, 0.70 * Z
-                mx_c, my_c = (0.14 * Z if variant == 0 else 0.86 * Z), 0.52 * Z
-                pts_c = [
-                    ((1 - s) ** 2 * sx_c + 2 * (1 - s) * s * mx_c + s**2 * gx_c,
-                     (1 - s) ** 2 * sy_c + 2 * (1 - s) * s * my_c + s**2 * gy_c)
-                    for s in np.linspace(0.0, 1.0, 12)
-                ]
-                d.line(pts_c, fill=(26, 115, 232, 180), width=4)
-                cx_p = (1 - u_osc) ** 2 * sx_c + 2 * (1 - u_osc) * u_osc * mx_c + u_osc**2 * gx_c
-                cy_p = (1 - u_osc) ** 2 * sy_c + 2 * (1 - u_osc) * u_osc * my_c + u_osc**2 * gy_c
-                d.ellipse((cx_p - 9, cy_p - 9, cx_p + 9, cy_p + 9), fill=(26, 115, 232, 255), outline=(255, 255, 255, 255), width=3)
-
-            elif kind == 5:
-                im = Image.new("RGB", (Z, Z), (235, 241, 250))
-                d = ImageDraw.Draw(im, "RGBA")
-                vx = int((0.50 + 0.10 * math.sin(ang)) * Z)
-                vy = int(0.42 * Z)
-                hw = int((0.15 + 0.05 * u_osc) * Z)
-                d.polygon([(0, 0), (Z, 0), (vx + hw, vy - hw), (vx - hw, vy - hw)], fill=(216, 226, 242, 255))
-                d.polygon([(0, Z), (Z, Z), (vx + hw, vy + hw), (vx - hw, vy + hw)], fill=(244, 247, 252, 255))
-                d.polygon([(0, 0), (vx - hw, vy - hw), (vx - hw, vy + hw), (0, Z)], fill=(192, 207, 230, 255))
-                d.polygon([(Z, 0), (vx + hw, vy - hw), (vx + hw, vy + hw), (Z, Z)], fill=(178, 195, 222, 255))
-                d.rectangle((vx - hw, vy - hw, vx + hw, vy + hw), fill=(52, 64, 86, 255))
-                d.line([(int(0.5 * Z), int(0.92 * Z)), (vx, vy + int(0.3 * hw))], fill=(31, 157, 85, 230), width=6)
-                b_col = (26, 115, 232, 255) if variant == 0 else (201, 100, 66, 255)
-                br = int(8 + 5 * u_osc)
-                d.ellipse((vx - br, vy - br, vx + br, vy + br), fill=b_col)
-
-            elif kind == 6:
-                im = Image.new("RGB", (Z, Z), (249, 250, 252))
-                d = ImageDraw.Draw(im, "RGBA")
-                pal = [(236, 240, 246), (26, 115, 232), (31, 157, 85), (201, 100, 66), (42, 46, 54)]
-                pat = np.array([
-                    [0, 1, 1, 0],
-                    [2, 3, 0, 1],
-                    [0, 2, 3, 0],
-                    [4, 0, 2, 0],
-                ])
-                if u_osc > 0.33:
-                    pat = np.rot90(pat, 1 if variant == 0 else 3)
-                if u_osc > 0.66:
-                    pat = np.where(pat == 1, 2, pat)
-                pad_a = 18
-                cs = (Z - 2 * pad_a) // 4
-                for r_a in range(4):
-                    for c_a in range(4):
-                        x0a = pad_a + c_a * cs + 3
-                        y0a = pad_a + r_a * cs + 3
-                        d.rounded_rectangle((x0a, y0a, x0a + cs - 6, y0a + cs - 6), radius=6, fill=pal[int(pat[r_a, c_a])] + (255,))
-
-            else:
-                im = Image.new("RGB", (Z, Z), (247, 249, 252))
-                d = ImageDraw.Draw(im, "RGBA")
-                pad_s = 20
-                cs = (Z - 2 * pad_s) // 3
-                for r_s in range(3):
-                    for c_s in range(3):
-                        x0s = pad_s + c_s * cs + 3
-                        y0s = pad_s + r_s * cs + 3
-                        d.rounded_rectangle((x0s, y0s, x0s + cs - 6, y0s + cs - 6), radius=7, fill=(235, 239, 246, 255))
-                gx0 = pad_s + 2 * cs + 3
-                gy0 = pad_s + 0 * cs + 3
-                d.rounded_rectangle((gx0, gy0, gx0 + cs - 6, gy0 + cs - 6), radius=7, outline=(31, 157, 85, 230), width=4)
-                cy_cr = pad_s + (1.0 - u_osc) * cs + 5
-                cy_ag = pad_s + (2.0 - u_osc) * cs + 8
-                d.rounded_rectangle((gx0 + 2, int(cy_cr), gx0 + cs - 8, int(cy_cr + cs - 10)), radius=6, fill=(201, 100, 66, 255))
-                acx = gx0 + (cs - 6) * 0.5
-                acy = cy_ag + (cs - 16) * 0.5
-                d.ellipse((acx - 12, acy - 12, acx + 12, acy + 12), fill=(26, 115, 232, 255))
-
-            b_c = (31, 157, 85, 210) if u_osc > 0.86 else (220, 225, 233, 255)
-            d.rounded_rectangle((2, 2, Z - 3, Z - 3), radius=12, outline=b_c, width=3)
-            bank[aid, ti] = np.array(im.resize((sz, sz), Image.Resampling.LANCZOS))
-
-    return bank
+    # Curated priority Hard indices for the immediate 5x5 hero neighborhood (MuJoCo 3D + Dark/Light Chromium + Sokoban + ARC + Driving)
+    hero_ring_ids = [
+        0, 14, 2, 36, 4,   # PandaDoor-3D, ChromiumDark-Hard, PandaStack-3D, ARC-Hard5, PandaPickPlace-3D
+        10, 30, 6, 44, 15, # ChromiumLight-Hard, Sokoban-3Box, PandaLift-3D, Driving-Sim, ChromiumDark-Hard2
+        1, 22, 3, 37, 11,  # PandaDoor-3D-2, Dungeon3D-Hard, PandaStack-3D-2, ARC-Hard5-2, ChromiumLight-Hard2
+        31, 5, 16, 45, 8,  # Sokoban-3Box-2, PandaPickPlace-3D-2, ChromiumDeploy, Driving-Sim2, PandaWipe-3D
+        23, 38, 12, 32, 7, # Dungeon3D-Hard2, ARC-Hard5-3, ChromiumLight-Hard3, 2048, PandaLift-3D-2
+    ]
+    hero_ring_ids = [idx % len(clips) for idx in hero_ring_ids]
+    return bank, hero_ring_ids
 
 
 def _build_smooth_manifold_tint(rr: np.ndarray, cc: np.ndarray) -> np.ndarray:
@@ -605,19 +532,29 @@ def main() -> None:
     FPS = 60
     N_FRAMES = 600  # Full 10.00s @ 60.0 FPS!
 
-    print("[1/4] Generating 16 crisp 60Hz text-free control archetypes (120-frame cycle)...")
-    N_CYCLE = 120
+    print("[1/4] Loading real Sim-Hard & Sim-Simple multi-domain rollouts (MuJoCo 3D + Chromium + 3D POMDP + Sokoban + ARC)...")
+    N_CYCLE = 45
     SZ = 96
-    bank_np = _generate_16_crisp_textfree_archetypes(n_cycle=N_CYCLE, sz=SZ)
+    hero_clip_560 = _precompute_hard_3d_center_clip(n_steps=56, sz=560)
+    bank_np, hero_ring_ids = _load_real_hard_multi_domain_bank(n_cycle=N_CYCLE, sz=SZ)
+    n_clips = bank_np.shape[0]
     bank_gpu = torch.from_numpy(bank_np).to(device=device, dtype=torch.float32).permute(0, 1, 4, 2, 3)
 
     rng = np.random.default_rng(2026)
     rr, cc = np.meshgrid(np.arange(64), np.arange(64), indexing="ij")
-    arch_assign = ((rr * 5 + cc * 3 + rng.integers(0, 16, size=(64, 64))) % 16).astype(np.int64)
-    phase_assign = ((rr * 2 + cc * 3 + rng.integers(0, 30, size=(64, 64))) % N_CYCLE).astype(np.int64)
+    arch_assign = ((rr * 7 + cc * 5 + rng.integers(0, n_clips, size=(64, 64))) % n_clips).astype(np.int64)
+    # Curate the immediate 5x5 neighborhood around center (31, 31) with our richest Sim-Hard scenes!
+    k_ring = 0
+    for dr_i in range(-2, 3):
+        for dc_i in range(-2, 3):
+            if dr_i == 0 and dc_i == 0:
+                continue
+            arch_assign[31 + dr_i, 31 + dc_i] = hero_ring_ids[k_ring % len(hero_ring_ids)]
+            k_ring += 1
+    phase_assign = ((rr * 3 + cc * 5 + rng.integers(0, N_CYCLE, size=(64, 64))) % N_CYCLE).astype(np.float32)
 
     arch_t = torch.from_numpy(arch_assign).to(device=device, dtype=torch.long)
-    phase_t = torch.from_numpy(phase_assign).to(device=device, dtype=torch.long)
+    phase_f = torch.from_numpy(phase_assign).to(device=device, dtype=torch.float32)
 
     rad_grid = np.hypot(rr - 31.5, cc - 31.5).astype(np.float32)  # 0 .. ~44.5
     rad_grid_g = torch.from_numpy(rad_grid).to(device)
@@ -723,8 +660,12 @@ def main() -> None:
                 else:
                     pitch_scr = END_PITCH
 
-                t_idx = (phase_t + fi) % N_CYCLE
-                live_tiles = bank_gpu[arch_t, t_idx]  # (64, 64, 3, 96, 96)
+                # Smooth 60Hz temporal linear interpolation across real 45-frame Hard/Simple rollouts (~15 FPS natural cadence)
+                t_pos = torch.remainder(phase_f + fi * (15.0 / float(FPS)), float(N_CYCLE))
+                t0 = t_pos.long() % N_CYCLE
+                t1 = (t0 + 1) % N_CYCLE
+                tw = (t_pos - t0.float()).view(64, 64, 1, 1, 1)
+                live_tiles = bank_gpu[arch_t, t0] * (1.0 - tw) + bank_gpu[arch_t, t1] * tw  # (64, 64, 3, 96, 96)
 
                 # Rich Variation During Zoom-Out (3.40s - 6.05s):
                 # Dual concentric Latent-Search Radar Wavefronts (Sapphire wave + Emerald wave)
@@ -790,7 +731,7 @@ def main() -> None:
                 hero_px = int(round(pitch_scr * (96.0 / 104.0)))
                 if hero_px >= 26:
                     render_sz = min(560, max(96, hero_px))
-                    h_im = _render_hero_center_frame(render_sz, t_sec)
+                    h_im = _render_hero_center_frame(hero_clip_560, render_sz, t_sec)
                     if render_sz != hero_px:
                         h_im = cv2.resize(h_im, (hero_px, hero_px), interpolation=cv2.INTER_AREA)
                     if lod_blend > 0.01:

@@ -18,24 +18,22 @@
 
 ---
 
-## 我们的生态位：`Why JEPA` 与 `What JEPA`
+## 核心命题：`Why JEPA` 与 `What JEPA`
 
-`LatentLab` 不追求在单一任务上刷封闭榜单，也不包装成大而全的产品外壳，而是专注于用**公平预算、干净代码与诚实基线**回答开源社区最关心的两个基础问题：
+`LatentLab` 围绕两个基础问题提供公平预算下的对比基线、代码实现与开放扩展蓝图（当前实验基于中小预算，尚未大规模化，仅作抛砖引玉）：
 
-- **`Part I · Why JEPA?`（为什么做 JEPA？它的真实生态位在哪？）**：在扩散策略（`1B DiT` 及少步蒸馏）、自回归多模态大模型（`Qwen3.5-2B`）与传统控制/RL 已经十分成熟的今天，潜空间多步反事实推演不可替代的价值究竟是什么？它与慢思考大模型（VLM/LLM）应当如何分工互补？
-- **`Part II · What JEPA?`（什么样的 JEPA 才能真正跑通控制？）**：为什么直接套用无动作视觉预训练 JEPA 在控制上容易退化？面对常数坍缩与背景方差劫持（假高秩坍缩）、类 LLM 三阶段训练（`Pretrain → SFT → RL`）以及大规模并行搜索，哪些机制真正有效、哪些仍是未解瓶颈？
-
-> **关于实验边界的诚实说明（尚未大规模化 · 仅作抛砖引玉）**：本仓库目前的实验**尚未进行大规模化预训练**，所有结果均在**同等硬件与有限中小预算**（统一更新步数、`3` 个独立随机种子 `42, 123, 2026`）下测得，旨在**抛砖引玉**——为开源社区提供干净的机制探针与初步基线（Preliminary Findings），而非大规模基础模型下的终局定论。我们将实验环境按**训练期探针 → 标准闭环测试 → 社区边界探索**三层职能严格分工，并配套开源了面向后续扩展的 **JEPA 预训练基建、潜空间 RL 基建、稀疏 MoE-JEPA 初步探索及 `1.1B–3.8B` 大规模训练 TODO**。
+- **`Part I · Why JEPA?`**：在 `1B DiT`（含少步蒸馏）、`Qwen3.5-2B` 与传统控制/RL 之外，潜空间多步反事实推演的真实生态位是什么？它如何与 VLM 互补？
+- **`Part II · What JEPA?`**：在闭环控制中如何防止常数坍缩与背景方差劫持（假高秩）？类 LLM 三阶段训练（`Pretrain → SFT → RL`）与并行推演有哪些有效机制与未解瓶颈？
 
 <p align="center">
   <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Roles: Toy (Train Probe) -> Simple (Test) -> Hard (Frontier)" width="88%" />
 </p>
 
-| 环境层级 | 核心职能定位 | 具体用途与代表性场景（仅作设计参考） |
+| 环境层级 | 职能定位 | 用途与代表场景 |
 | :--- | :---: | :--- |
-| **Toy** | **训练探针**<br>*(Training Probe)* | **用于训练期实时在线监控**（[`run_toy_training_probe`](latentbench/scoreboard.py)，不计入测试分）：在训练循环中秒级监测常数坍缩、假高秩（Fake-`eRank`）、背景干扰物方差劫持（`Ctrl-Var`）与动作因果响应，快速筛除坏超参与坏正则。 |
-| **Simple** | **标准测试**<br>*(Standard Test)* | **用于公平闭环基准测试**：在单阶段标准仿真任务（3D 刚体抓取/擦拭、无头浏览器单页操作、三维石柱导航、少样本规则归纳）上标准化检验各基线与训练配方的闭环有效性与通过线。 |
-| **Hard** | **联合社区探索边界**<br>*(Open Frontier)* | **用于联合开源社区探索能力上限**：聚焦多阶段三维接触与堆叠、跨标签弹窗网页、三维 POMDP 迷宫与深层组合搜索；我们提供首批种子难题与诚实的未饱和摸底结果，与社区共同扩充任务与规模化攻关。 |
+| **Toy** | **训练探针**<br>*(Training Probe)* | 嵌入训练循环（[`run_toy_training_probe`](latentbench/scoreboard.py)，不计入测试分），`<5s` 监测常数坍缩、假高秩（Fake-`eRank`）与背景方差劫持（`Ctrl-Var`）。 |
+| **Simple** | **标准测试**<br>*(Standard Test)* | 单阶段仿真闭环测试集（3D 刚体抓取/擦拭、无头浏览器 DOM、三维石柱导航、少样本规则归纳），用于跨流派通过线评估。 |
+| **Hard** | **联合社区探索边界**<br>*(Open Frontier)* | 多阶段三维门锁/堆叠、三阶段弹窗网页、三维 POMDP 迷宫与 Depth-5 规则搜索；提供首批种子任务，联合社区共同探索上限。 |
 
 ---
 
@@ -114,9 +112,9 @@
 
 ---
 
-## 面向大规模化的基建初步探索与开放 TODO（Pretrain · Latent-GRPO · Sparse MoE）
+## 大规模化基建与开放 TODO（Pretrain · Latent-GRPO · Sparse MoE）
 
-虽然当前实验尚未大规模化，但要让 JEPA 真正走向基础世界模型，工程上亟需解决**无动作视频与动作数据混训、潜空间想象 RL 防刷分、多物理工况容量扩展**等专属基建问题。我们在 [`latentlab/infra/`](latentlab/infra/) 中设计并开源了可运行的参考基建与轻量微探针（**无需完整大规模训练即可在几秒内跑通验证**，探针数据见 [`benchmarks/v17_infra_and_moe_preliminary_probe.json`](benchmarks/v17_infra_and_moe_preliminary_probe.json)），作为开放 TODO 供社区接力扩展：
+我们在 [`latentlab/infra/`](latentlab/infra/) 提供了针对 JEPA 扩展痛点的可运行参考基建与微探针日志（[`v17_infra_and_moe_preliminary_probe.json`](benchmarks/v17_infra_and_moe_preliminary_probe.json)），作为开放 TODO 供社区接力：
 
 | 开放方向 | 参考实现模块 | 初步机制探索设计（已可运行自检） | 初步微探针线索 &amp; 社区大规模化 TODO |
 | :--- | :--- | :--- | :--- |

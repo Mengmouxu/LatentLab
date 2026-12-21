@@ -18,24 +18,22 @@
 
 ---
 
-## Our Niche: `Why JEPA` and `What JEPA`
+## Core Questions: `Why JEPA` and `What JEPA`
 
-Rather than chasing closed-leaderboard SOTA on a single domain or packaging product wrappers, `LatentLab` focuses on answering two foundational questions for the open-source community with **matched compute budgets, clean code, and honest preliminary baselines**:
+`LatentLab` provides matched-budget baselines, runnable code, and open scaling blueprints around two questions (current runs use modest budgets as a starting point for community scaling):
 
-- **`Part I · Why JEPA?` (Ecological Niche & Complementarity)**: With mature diffusion policies (`1B DiT` and few-step distillation), autoregressive VLMs (`Qwen3.5-2B`), and classical/RL controllers already available, where does multi-step counterfactual planning in latent space actually earn its keep — and how should it pair with slow-thinking VLMs/LLMs?
-- **`Part II · What JEPA?` (Stabilization, Training & Scaling Recipe)**: Why do off-the-shelf passive visual JEPAs often stall on closed-loop control? Across constant collapse vs. distractor variance hijacking, LLM-style three-stage training (`Pretrain → SFT → RL`), and batched parallel execution, what works so far and what remains unsolved?
-
-> **Scope Note (Not Yet Scaled Up · Preliminary Catalyst)**: Current experiments in `LatentLab` **have not yet been scaled to large-scale foundation pretraining**. All runs use matched hardware and a modest fixed training budget (`3` seeds `42, 123, 2026`) as an **honest preliminary starting point (`抛砖引玉`)** to spark community investigation rather than claim final scaling laws. Rather than conflating toy checks with benchmark testing, our environments follow a strict **three-tier functional division (`Toy` = Training Probe · `Simple` = Standard Test · `Hard` = Community Frontier)**, paired with runnable blueprints &amp; open TODOs for **JEPA Pretrain Infra, Latent-GRPO RL Infra, preliminary Sparse MoE-JEPA, and `1.1B–3.8B` distributed scaling**.
+- **`Part I · Why JEPA?`**: Alongside `1B DiT` (incl. few-step distillation), `Qwen3.5-2B`, and classical/RL controllers, where does multi-step counterfactual rollout in latent space shine, and how does it pair with VLMs?
+- **`Part II · What JEPA?`**: How do we prevent constant collapse and distractor variance hijacking in closed-loop control, and what works across LLM-style three-stage training (`Pretrain → SFT → RL`) and parallel execution?
 
 <p align="center">
   <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Roles: Toy (Train Probe) -> Simple (Test) -> Hard (Frontier)" width="88%" />
 </p>
 
-| Setting | Functional Role | Purpose &amp; Representative Environments |
+| Setting | Role | Purpose &amp; Representative Environments |
 | :--- | :---: | :--- |
-| **Toy** | **Training Probe**<br>*(训练探针)* | **Online training-time health monitor** ([`run_toy_training_probe`](latentbench/scoreboard.py), excluded from test scores): `<5s` probes run *during training* to catch constant collapse, Fake-`eRank`, distractor variance hijacking (`Ctrl-Var`), and action-deafness early. |
-| **Simple** | **Standard Test**<br>*(标准测试)* | **Closed-loop benchmark test suite**: single-stage simulation tasks (3D rigid-body lift/wipe, headless Chromium actions, 3D arena navigation, few-shot rule induction) used to test and compare trained models against cross-paradigm pass lines. |
-| **Hard** | **Community Frontier**<br>*(联合社区探索边界)* | **Co-explored open capability frontier**: unsaturated multi-stage 3D contact/stacking, 3-stage popup web flows, 3D POMDP mazes, and Depth-5 OOD search — seeded with honest preliminary baselines to explore JEPA's upper boundary together with the community. |
+| **Toy** | **Training Probe** | Online `<5s` training monitor ([`run_toy_training_probe`](latentbench/scoreboard.py), excluded from test scores) checking constant collapse, Fake-`eRank`, and distractor variance hijacking (`Ctrl-Var`). |
+| **Simple** | **Standard Test** | Single-stage closed-loop simulation test suite (3D rigid-body lift/wipe, headless Chromium DOM, 3D arena navigation, few-shot rule induction) benchmarked against cross-paradigm pass lines. |
+| **Hard** | **Community Frontier** | Multi-stage 3D latches/stacking, 3-stage popup web flows, 3D POMDP mazes, and Depth-5 OOD search — seeded with initial baselines to co-explore JEPA's limits with the community. |
 
 ---
 
@@ -114,9 +112,9 @@ In action-conditioned world models, preventing **constant collapse** (`Std → 0
 
 ---
 
-## Preliminary Infra Exploration &amp; Open Scaling TODOs (Pretrain · Latent-GRPO · Sparse MoE)
+## Scaling Infrastructure &amp; Open TODOs (Pretrain · Latent-GRPO · Sparse MoE)
 
-Scaling JEPA from controlled probes to foundation world models requires JEPA-specific training and rollout infrastructure: mixing massive unlabeled video with scarce action labels, preventing imagined-RL reward hacking without fragile value critics, and expanding dynamics capacity across discontinuous physical regimes. Under [`latentlab/infra/`](latentlab/infra/), we ship runnable PyTorch reference modules and preliminary micro-probes (**no full large-scale training required to verify**; raw log [`benchmarks/v17_infra_and_moe_preliminary_probe.json`](benchmarks/v17_infra_and_moe_preliminary_probe.json)) as open community TODOs:
+Under [`latentlab/infra/`](latentlab/infra/), we ship runnable PyTorch reference modules and micro-probe logs ([`v17_infra_and_moe_preliminary_probe.json`](benchmarks/v17_infra_and_moe_preliminary_probe.json)) as open scaling TODOs:
 
 | Open Track | Reference Module | Preliminary Mechanism Design (Runnable Today) | Micro-Probe Signal &amp; Community Scaling TODO |
 | :--- | :--- | :--- | :--- |

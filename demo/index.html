@@ -721,8 +721,8 @@
         </div>
 
         <div class="ar-eyebrow">
-          <span data-zh>2026 年 12 月 21 日 · 初步研究预览（抛砖引玉）</span>
-          <span data-en>Dec 21, 2026 · Open Research Preview</span>
+          <span data-zh>2026 年 12 月 21 日</span>
+          <span data-en>Dec 21, 2026</span>
           <div class="ar-lang" role="group" aria-label="Language">
             <button type="button" id="btnZh" class="on">中文</button>
             <button type="button" id="btnEn">EN</button>
@@ -733,16 +733,16 @@
         <h1 data-en>Why JEPA, What JEPA: Probing the Niche and Training Recipe of Latent World Models</h1>
 
         <p class="ar-standfirst" data-zh>
-          我们开源 LatentLab 实验台与大规模扩展骨架：将 Toy 用作训练期在线探针、Simple 用作标准闭环测试、Hard 用作社区边界共建，在公平中小预算下诚实回答「为什么需要 JEPA」与「什么样的 JEPA 才能真正跑通控制」。
+          我们开源 LatentLab：用 Toy 做训练探针、Simple 做标准测试、Hard 联合社区探索边界，在公平预算下实证回答「Why JEPA」与「What JEPA」。
         </p>
         <p class="ar-standfirst" data-en>
-          We release LatentLab, an open empirical testbed that separates Toy training probes, Simple closed-loop tests, and Hard community frontiers to investigate two foundational questions under matched budgets: Why JEPA, and What JEPA.
+          We release LatentLab: separating Toy training probes, Simple closed-loop tests, and Hard community frontiers to investigate Why JEPA and What JEPA under matched budgets.
         </p>
 
         <div class="ar-authors">
           <span class="av"><img src="../assets/icon_latentlab.png" alt="LatentLab" /></span>
-          <span data-zh><b>LatentLab 研究组</b> · 尚未大规模化（78 份原始评测 JSON 归档）</span>
-          <span data-en><b>By LatentLab Team</b> · Preliminary unscaled baselines (78 raw JSON logs)</span>
+          <span data-zh><b>LatentLab 研究组</b> · 78 份原始评测 JSON 归档</span>
+          <span data-en><b>By LatentLab Team</b> · 78 raw benchmark JSON logs</span>
           <span class="ar-links-inline">
             <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">Code &amp; Benchmarks ↗</a>
             <a href="../examples/07_jepa_pretrain_rl_moe_infra_todo.py">Pretrain / RL / MoE Infra ↗</a>
@@ -831,10 +831,10 @@
           </p>
 
           <p data-zh>
-            为了不刷封闭榜单、也不拿二维小球上的虚高分数自欺欺人，我们构建并开源了 <a href="https://github.com/WayneJin0918/LatentLab">LatentLab</a>。需要坦诚说明的是，<strong>我们目前的实验尚未进行大规模化基础预训练，所有对比均在同等硬件与有限的固定中小预算（统一更新步数、<code>3</code> 个独立随机种子 <code>42, 123, 2026</code>）下完成，定位纯粹是「抛砖引玉」</strong>。在实验方法上，我们把环境按真实研发流程拆成三个职责完全不同的层级：
+            我们开源了 <a href="https://github.com/WayneJin0918/LatentLab">LatentLab</a>（所有结果基于同等硬件与固定中小预算、<code>3</code> 个随机种子 <code>42, 123, 2026</code>，尚未大规模化，仅作抛砖引玉）。环境按真实研发流程分为三层：
           </p>
           <p data-en>
-            Rather than chasing closed-leaderboard SOTA or inflating numbers on 2D toy balls, we built <a href="https://github.com/WayneJin0918/LatentLab">LatentLab</a>. Importantly, <strong>our current experiments have not yet been scaled up to large-scale foundation pretraining</strong>; every run uses matched hardware and a fixed modest training budget (<code>3</code> seeds <code>42, 123, 2026</code>) as an honest preliminary catalyst (<em>抛砖引玉</em>). Methodologically, we separate environments into three distinct functional roles:
+            We built <a href="https://github.com/WayneJin0918/LatentLab">LatentLab</a> (all runs use matched modest budgets across <code>3</code> seeds <code>42, 123, 2026</code> as a starting point for community scaling) with three distinct environment roles:
           </p>
 
           <ul class="prose-list" data-zh>
@@ -1096,10 +1096,10 @@
           </h2>
 
           <p data-zh>
-            如果把本文目前的中小预算实验比作一张探路草图，那么把 JEPA 真正推向十亿参数以上的基础世界模型，最缺的其实不是调几个超参，而是四块专门针对潜空间世界模型痛点的底层基建。为了让社区接力扩展时不必从零造轮子，我们在 <a href="../latentlab/infra/"><code>latentlab/infra/</code></a> 中实现了可一键 <code>--dry-run</code> 自检的参考原型，并跑了一轮轻量机制微探针（无需完整大规模训练，原始日志归档于 <code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>）：
+            为了让社区向十亿参数以上扩展时有现成的工程起点，我们在 <a href="../latentlab/infra/"><code>latentlab/infra/</code></a> 中实现了四块可一键 <code>--dry-run</code> 自检的 JEPA 基建原型，并记录了轻量机制微探针（<code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>）：
           </p>
           <p data-en>
-            If our modest-budget experiments serve as an initial map, scaling JEPA into a true foundation world model demands four pieces of JEPA-specific training and rollout infrastructure. To give open-source contributors a concrete starting point rather than blank wishlists, we implemented runnable PyTorch prototypes under <a href="../latentlab/infra/"><code>latentlab/infra/</code></a> and ran fast preliminary micro-probes (logged in <code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>, requiring no full large-scale pretraining):
+            To provide concrete building blocks for scaling JEPA past 1B parameters, we ship four runnable PyTorch infrastructure modules under <a href="../latentlab/infra/"><code>latentlab/infra/</code></a> alongside fast micro-probe logs (<code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>):
           </p>
 
           <div class="data-table-wrap" style="margin: 20px 0 26px;">
@@ -1192,10 +1192,10 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
           </p>
 
           <p data-zh>
-            <strong>给开源共建者（Open Frontier）</strong>：我们目前的实验尚未大规模化，仅作抛砖引玉。欢迎大家通过 <code>register_benchmark_task(..., tier="tier3_sim_hard")</code> 扩充 <code>Hard</code> 边界任务，或认领 <code>Pretrain Infra</code>、<code>Latent-GRPO</code> 与 <code>3.8B-A1.1B Sparse MoE-JEPA</code> 扩展课题。
+            <strong>给开源共建者（Open Frontier）</strong>：欢迎通过 <code>register_benchmark_task(..., tier="tier3_sim_hard")</code> 扩充 <code>Hard</code> 边界任务，或认领 <code>Pretrain Infra</code>、<code>Latent-GRPO</code> 与 <code>3.8B-A1.1B Sparse MoE-JEPA</code> 扩展课题。
           </p>
           <p data-en>
-            <strong>On What Remains Open</strong>: Our modest-budget runs are a preliminary catalyst rather than final scaling laws. We invite contributors to expand the unsaturated <code>Hard</code> frontier via <code>register_benchmark_task(..., tier="tier3_sim_hard")</code> and help scale our open Pretrain, <code>Latent-GRPO</code>, and <code>3.8B-A1.1B Sparse MoE-JEPA</code> blueprints.
+            <strong>For Contributors</strong>: Expand the unsaturated <code>Hard</code> frontier via <code>register_benchmark_task(..., tier="tier3_sim_hard")</code>, or pick up our open Pretrain, <code>Latent-GRPO</code>, and <code>3.8B-A1.1B Sparse MoE-JEPA</code> scaling blueprints.
           </p>
         </section>
 

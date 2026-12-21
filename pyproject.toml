@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "latentbench"
 version = "1.7.0"
-description = "LatentBench: Full-pipeline multi-domain (CUA, Robo, Gaming, Grounding) and multi-metric (Acc, Speed, Efficiency, Robustness, Overall) open benchmark for JEPA world models."
+description = "LatentLab: An open empirical testbed & scaling blueprint probing Why JEPA and What JEPA for latent world models."
+keywords = ["jepa", "world-model", "ssl", "self-supervised-learning", "representation-learning", "reinforcement-learning", "mpc", "embodied-ai", "robotics", "moe", "pytorch"]
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
