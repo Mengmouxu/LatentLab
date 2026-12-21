@@ -1686,19 +1686,26 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         renderFullTable();
       }
 
-      // Language Switch
-      document.getElementById("btnZh").addEventListener("click", () => {
-        root.setAttribute("data-lang", "zh");
-        document.getElementById("btnZh").classList.add("on");
-        document.getElementById("btnEn").classList.remove("on");
+      // Language Switch (+ URL ?lang=en / ?lang=zh deep-link support)
+      function applyLang(lang, updateUrl) {
+        const isEn = lang === "en";
+        root.setAttribute("data-lang", isEn ? "en" : "zh");
+        root.setAttribute("lang", isEn ? "en" : "zh-CN");
+        document.getElementById("btnEn").classList.toggle("on", isEn);
+        document.getElementById("btnZh").classList.toggle("on", !isEn);
+        if (updateUrl && window.history && window.history.replaceState) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("lang", isEn ? "en" : "zh");
+          window.history.replaceState({}, "", u.toString());
+        }
         renderAllCharts();
-      });
-      document.getElementById("btnEn").addEventListener("click", () => {
-        root.setAttribute("data-lang", "en");
-        document.getElementById("btnEn").classList.add("on");
-        document.getElementById("btnZh").classList.remove("on");
-        renderAllCharts();
-      });
+      }
+      document.getElementById("btnZh").addEventListener("click", () => applyLang("zh", true));
+      document.getElementById("btnEn").addEventListener("click", () => applyLang("en", true));
+      const _initLang = new URLSearchParams(window.location.search).get("lang");
+      if (_initLang === "en" || _initLang === "zh") {
+        applyLang(_initLang, false);
+      }
 
       document.querySelectorAll("#f1-tabs button").forEach(btn => {
         btn.addEventListener("click", () => {

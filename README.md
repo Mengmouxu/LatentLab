@@ -5,7 +5,7 @@
 <h3>Why JEPA, What JEPA: an open, reproducible benchmark &amp; toolbox for JEPA</h3>
 
 <p>
-  <a href="https://waynejin0918.github.io/LatentLab/"><img src="https://img.shields.io/badge/Blog%20%26%20Demo-Live-1A73E8?style=flat-square&logo=googlechrome&logoColor=white" alt="Blog & Demo" /></a>
+  <a href="https://waynejin0918.github.io/LatentLab/?lang=en"><img src="https://img.shields.io/badge/Blog%20%26%20Demo-Live-1A73E8?style=flat-square&logo=googlechrome&logoColor=white" alt="Blog & Demo" /></a>
   <a href="docs/RESULTS.md"><img src="https://img.shields.io/badge/Results-21%20Runs%20×%203%20Seeds-1F9D55?style=flat-square" alt="Results" /></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Roadmap-Open%20TODOs-C96442?style=flat-square" alt="Roadmap" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-202124?style=flat-square" alt="License" /></a>

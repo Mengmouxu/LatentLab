@@ -5,7 +5,7 @@
 <h3>Why JEPA, What JEPA：开源可复现的 JEPA 评测基准与工具箱</h3>
 
 <p>
-  <a href="https://waynejin0918.github.io/LatentLab/"><img src="https://img.shields.io/badge/Blog%20%26%20Demo-在线预览-1A73E8?style=flat-square&logo=googlechrome&logoColor=white" alt="Blog & Demo" /></a>
+  <a href="https://waynejin0918.github.io/LatentLab/?lang=zh"><img src="https://img.shields.io/badge/Blog%20%26%20Demo-在线预览-1A73E8?style=flat-square&logo=googlechrome&logoColor=white" alt="Blog & Demo" /></a>
   <a href="docs/RESULTS.md"><img src="https://img.shields.io/badge/实验记录-21%20Runs%20×%203%20Seeds-1F9D55?style=flat-square" alt="Results" /></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Roadmap-开放%20TODO-C96442?style=flat-square" alt="Roadmap" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-202124?style=flat-square" alt="License" /></a>
