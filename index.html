@@ -714,6 +714,135 @@
     .app-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
     .app-card p { margin: 0; font-size: 13.8px; line-height: 1.56; color: var(--ink-2); }
 
+    /* --- Wenhao-Chai-Style Reader Hooks (KPI Strip, Latency Race, Collapse Lab, Picker) --- */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 22px;
+    }
+    @media (max-width: 680px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi-card {
+      display: block;
+      text-decoration: none !important;
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      padding: 13px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.024);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .kpi-card:hover { border-color: #BFDBFE; transform: translateY(-1px); }
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .kpi-num.blue { color: #1A73E8; }
+    .kpi-num.green { color: #1F9D55; }
+    .kpi-num.red { color: #D93025; }
+    .kpi-sub { font-size: 12.6px; color: #5F6368; margin-top: 4px; line-height: 1.4; }
+
+    .widget-box {
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 22px 0 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.028);
+    }
+    .widget-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .widget-head h4 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .run-btn {
+      border: 0;
+      background: #1A73E8;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .run-btn:hover { background: #1557B0; }
+    .race-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 78px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .race-row:last-child { margin-bottom: 0; }
+    .race-lbl { font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+    .race-track { height: 14px; background: #F1F5F9; border-radius: 999px; overflow: hidden; }
+    .race-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 40ms linear; }
+    .race-val { font-family: var(--font-mono); font-size: 12.2px; font-weight: 700; text-align: right; color: var(--ink-2); }
+
+    .clab-body {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 680px) { .clab-body { grid-template-columns: 1fr; } }
+    .clab-canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      display: block;
+    }
+    .clab-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .clab-stat {
+      background: #F8FAFC;
+      border: 1px solid #E6E9EF;
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .clab-stat .k { font-size: 11.5px; color: #64748B; font-weight: 600; }
+    .clab-stat .v { font-family: var(--font-mono); font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .clab-note { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.55; }
+
+    .picker-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pick-tgl {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .pick-tgl.on { background: #1A73E8; color: #FFFFFF; border-color: #1A73E8; }
+    .picker-out {
+      background: #F5F9FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+    .picker-rec { font-size: 15.5px; font-weight: 800; color: #174EA6; margin-bottom: 4px; }
+    .picker-why { font-size: 13.8px; color: var(--ink-2); margin: 0; }
+
     details.editorial-details {
       margin: 22px 0 32px;
       border: 1px solid var(--rule-2);
@@ -885,6 +1014,22 @@
       </nav>
 
       <div class="ar-main">
+        <!-- Above-the-Fold 3-KPI Summary Strip -->
+        <div class="kpi-strip">
+          <a class="kpi-card" href="#why-jepa">
+            <div class="kpi-num blue">53.8 ms</div>
+            <div class="kpi-sub"><span data-zh>512 并发世界单步规划（比 1-Step 1B DiT 快 44×）</span><span data-en>512-world latent step (44× faster than 1-Step 1B DiT)</span></div>
+          </a>
+          <a class="kpi-card" href="#why-jepa">
+            <div class="kpi-num green">43.4 → 63.9</div>
+            <div class="kpi-sub"><span data-zh>Qwen3.5-2B 接 JEV 规划头后总分提升（快 9.8×）</span><span data-en>Qwen3.5-2B + JEV head gain (9.8× faster than AR)</span></div>
+          </a>
+          <a class="kpi-card" href="#deep-analysis">
+            <div class="kpi-num red">r = -0.37 vs +0.72</div>
+            <div class="kpi-sub"><span data-zh>eRank 与控制弱负相关，Ctrl-Var 才具预测性</span><span data-en>eRank tracks control negatively; Ctrl-Var predicts it</span></div>
+          </a>
+        </div>
+
         <!-- Hero 10s High-Motion Director Video (1x1 -> 64x64 = 4,096 Worlds -> Collapse into Logo) -->
         <figure class="ar-video" id="overview">
           <div class="director-bar">
@@ -1069,6 +1214,40 @@
             Equally revealing is how JEPA pairs with a VLM (<code>Qwen3.5-2B + JEV Head</code>). Feeding raw 24-layer VLM hidden states directly into the prediction target <code>z<sub>t+1</sub></code> fails due to frame-to-frame semantic jitter during multi-step rollouts; decoupling spatial dynamics from Qwen's semantic conditioning runs <code>9.8×</code> faster than autoregressive action tokens (<code>446 ms</code> vs <code>4.35 s</code> across 512 worlds) and lifts <code>Qwen3.5-2B</code> from <code>43.4</code> (<code>53.2</code> with a direct MLP head) to <strong><code>63.9</code></strong>, reaching <strong><code>30.6%</code></strong> on the <code>Hard</code> frontier. JEPA is not a zero-sum competitor to VLMs—it is the fast counterfactual dynamics engine that slow-thinking VLMs lack.
           </p>
 
+          <!-- Interactive Real-Time 512-World Latency Race -->
+          <div class="widget-box" id="latencyRaceWidget">
+            <div class="widget-head">
+              <h4>
+                <span data-zh>实时体感：并发推演 512 个世界单步耗时对比（1:1 真实时间）</span>
+                <span data-en>Live 1:1 Latency Race: 1 Planning Step Across 512 Worlds</span>
+              </h4>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span id="raceClock" style="font-family:var(--font-mono);font-size:12.5px;color:#5F6368;">0.00 s</span>
+                <button type="button" class="run-btn" id="runRaceBtn"><span data-zh>▶ 运行一次</span><span data-en>▶ Run Race</span></button>
+              </div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">512× Parallel JEPA</div>
+              <div class="race-track"><div class="race-fill" id="rf-jepa" style="background:#1A73E8;"></div></div>
+              <div class="race-val" id="rv-jepa">53.8 ms</div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">Qwen3.5-2B + JEV</div>
+              <div class="race-track"><div class="race-fill" id="rf-jev" style="background:#1F9D55;"></div></div>
+              <div class="race-val" id="rv-jev">446 ms</div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">1-Step 1.03B DiT MPC</div>
+              <div class="race-track"><div class="race-fill" id="rf-dit" style="background:#475569;"></div></div>
+              <div class="race-val" id="rv-dit">2.39 s</div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">Qwen3.5-2B (AR)</div>
+              <div class="race-track"><div class="race-fill" id="rf-ar" style="background:#94A3B8;"></div></div>
+              <div class="race-val" id="rv-ar">4.35 s</div>
+            </div>
+          </div>
+
           <figure class="viz" id="fig-ranking">
             <div class="vh">
               <h4 id="f1-title">Overall scores across control and world-model paradigms</h4>
@@ -1168,6 +1347,33 @@
             <li><strong>Distractor Variance Hijacking</strong>: Under animated corner distractors, task-agnostic covariance regularizers (e.g., <code>VICReg</code>, <code>eRank = 59.1</code>) spend <strong><code>90.7%</code></strong> of latent variance modeling background noise (<code>Ctrl-Var = 9.3%</code>), while hard Cholesky whitening (<code>W-MSE</code>) distorts local CEM Euclidean metrics. Among EMA-free SSL objectives, isotropic Gaussian sketching via <strong><code>SIGReg</code> (<code>29.2%</code>)</strong> is the steadiest.</li>
             <li><strong>Complementarity Between Frozen Pretrained ViTs &amp; Controllable Subspaces</strong>: <strong>Frozen <code>DINO-WM</code> (<code>59.4%</code> mean)</strong> dominates macro 3D navigation (<code>100%</code>) and DOM layout (<code>87.5%</code>) yet scores <code>0.0%</code> on millimeter 3D jaw grasping, whereas from-scratch <strong><code>EMA + SIGReg + HA-CALI</code></strong> lifts controllable variance to <strong><code>71.0%</code></strong> and 3D grasping to <strong><code>45.8% ± 1.5%</code></strong>—directly motivating pretrained visual trunks paired with lightweight <code>HA-CALI LoRA</code>.</li>
           </ul>
+
+          <!-- Interactive 3-Mode Anti-Collapse Visual Explorer -->
+          <div class="widget-box" id="collapseLabWidget">
+            <div class="widget-head">
+              <h4>
+                <span data-zh>交互演示：对比三种潜空间状态（点击切换）</span>
+                <span data-en>Interactive Comparison: Three Latent Regimes</span>
+              </h4>
+              <div class="seg-pill" id="clab-tabs">
+                <button type="button" data-cmode="unreg"><span data-zh>Unregularized 坍缩</span><span data-en>Unregularized</span></button>
+                <button type="button" data-cmode="vicreg"><span data-zh>VICReg 背景偏移</span><span data-en>VICReg Clutter</span></button>
+                <button type="button" data-cmode="hacali" class="on">EMA + SIGReg + HA-CALI</button>
+              </div>
+            </div>
+            <div class="clab-body">
+              <canvas id="clabCanvas" class="clab-canvas" width="260" height="170"></canvas>
+              <div>
+                <div class="clab-metrics">
+                  <div class="clab-stat"><div class="k">Std</div><div class="v" id="cm-std">0.9495</div></div>
+                  <div class="clab-stat"><div class="k">eRank</div><div class="v" id="cm-erank">10.2</div></div>
+                  <div class="clab-stat"><div class="k">Ctrl-Var</div><div class="v" id="cm-ctrl" style="color:#1A73E8;">71.0%</div></div>
+                  <div class="clab-stat"><div class="k"><span data-zh>3D 抓取</span><span data-en>3D Grasp</span></div><div class="v" id="cm-grasp" style="color:#1F9D55;">45.8%</div></div>
+                </div>
+                <p class="clab-note" id="cm-note"></p>
+              </div>
+            </div>
+          </div>
 
           <figure class="viz" id="fig-collapse">
             <div class="vh">
@@ -1601,6 +1807,25 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
               <h4><span data-zh>组合搜索与 VLM 状态验证器</span><span data-en>Combinatorial Search &amp; Verifier</span></h4>
               <p data-zh>推箱子死锁剪枝、三维 <code>POMDP</code> 迷宫记忆导航，并在 <code>ARC</code> 等推理任务上充当 VLM 候选方案的毫秒级验证器（<code>32.5% → 92.5%</code>）。</p>
               <p data-en>Deadlock pruning, 3D <code>POMDP</code> memory navigation, and millisecond latent verification of VLM candidate plans on <code>ARC</code> (<code>32.5% → 92.5%</code>).</p>
+            </div>
+          </div>
+
+          <!-- Interactive Architecture Picker -->
+          <div class="widget-box" id="archPickerWidget">
+            <div class="widget-head">
+              <h4>
+                <span data-zh>快速选型参考：根据任务约束选择方案</span>
+                <span data-en>Quick Architecture Selector</span>
+              </h4>
+            </div>
+            <div class="picker-controls">
+              <button type="button" class="pick-tgl on" id="pk-lookahead"><span data-zh>✓ 需要多步前瞻规划</span><span data-en>✓ Multi-step lookahead</span></button>
+              <button type="button" class="pick-tgl" id="pk-semantic"><span data-zh>依赖文字 / 网页语义</span><span data-en>Text / UI semantics</span></button>
+              <button type="button" class="pick-tgl" id="pk-clean"><span data-zh>已知精确物理状态（无杂乱背景）</span><span data-en>Clean known state (&lt;1ms)</span></button>
+            </div>
+            <div class="picker-out">
+              <div class="picker-rec" id="pk-rec"></div>
+              <p class="picker-why" id="pk-why"></p>
             </div>
           </div>
         </section>
@@ -2281,6 +2506,168 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         });
       }
 
+      // --- INTERACTIVE WIDGETS (Latency Race, Collapse Lab, Architecture Picker) ---
+      let raceAnim = null;
+      function startLatencyRace() {
+        if (raceAnim) cancelAnimationFrame(raceAnim);
+        const items = [
+          { id: "jepa", ms: 53.8, txt: "53.8 ms" },
+          { id: "jev",  ms: 446,  txt: "446 ms" },
+          { id: "dit",  ms: 2390, txt: "2.39 s" },
+          { id: "ar",   ms: 4350, txt: "4.35 s" }
+        ];
+        const t0 = performance.now();
+        const maxMs = 4350;
+        function tick(now) {
+          const el = now - t0;
+          const clk = document.getElementById("raceClock");
+          if (clk) clk.textContent = `${Math.min(el / 1000, maxMs / 1000).toFixed(2)} s`;
+          items.forEach(it => {
+            const p = Math.min(1, el / it.ms);
+            const f = document.getElementById(`rf-${it.id}`);
+            const v = document.getElementById(`rv-${it.id}`);
+            if (f) f.style.width = `${(p * 100).toFixed(1)}%`;
+            if (v) v.textContent = p >= 1 ? `${it.txt} ✓` : `${Math.round(el)} ms`;
+          });
+          if (el < maxMs) raceAnim = requestAnimationFrame(tick);
+        }
+        raceAnim = requestAnimationFrame(tick);
+      }
+      const runRaceBtn = document.getElementById("runRaceBtn");
+      if (runRaceBtn) {
+        runRaceBtn.addEventListener("click", startLatencyRace);
+        // Set clean initial preview bars
+        [["jepa", 100], ["jev", 100], ["dit", 100], ["ar", 100]].forEach(([id, pct]) => {
+          const f = document.getElementById(`rf-${id}`);
+          if (f) f.style.width = `${pct}%`;
+        });
+      }
+
+      let clabMode = "hacali";
+      let clabTick = 0;
+      function updateCollapseLabMeta() {
+        const specs = {
+          unreg: {
+            std: "0.0002", erank: "48.8 (Fake)", ctrl: "0.0%", grasp: "0.0%",
+            zh: "无正则时所有通道塌缩至常数（Std=0.0002），但浮点噪声使 eRank 仍读出 48.8，规划完全失效。",
+            en: "All channels collapse to a constant (Std=0.0002), yet FP32 noise still produces Fake eRank=48.8."
+          },
+          vicreg: {
+            std: "0.9278", erank: "59.1", ctrl: "9.3%", grasp: "8.3%",
+            zh: "未发生常数坍缩，但 90.7% 的特征方差被右上角闪烁背景占据，动作相关的可控轨迹几乎丢失。",
+            en: "Non-collapsed, but 90.7% of latent variance is spent on corner background flicker instead of controllable motion."
+          },
+          hacali: {
+            std: "0.9495", erank: "10.2", ctrl: "71.0%", grasp: "45.8%",
+            zh: "抑制闪烁干扰物方差，将 71.0% 的特征容量集中在动作可控状态上，3D 抓取与多步规划稳定收敛。",
+            en: "Suppresses distractor variance and concentrates 71.0% of capacity on action-controllable dynamics."
+          }
+        };
+        const sp = specs[clabMode];
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set("cm-std", sp.std); set("cm-erank", sp.erank); set("cm-ctrl", sp.ctrl); set("cm-grasp", sp.grasp);
+        set("cm-note", isZh() ? sp.zh : sp.en);
+      }
+      function drawCollapseLab() {
+        const cv = document.getElementById("clabCanvas");
+        if (cv) {
+          const ctx = cv.getContext("2d");
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#F8FAFC";
+          ctx.fillRect(0, 0, W, H);
+          clabTick += 0.04;
+          // Animated corner distractor block (top-right)
+          const flicker = 0.5 + 0.5 * Math.sin(clabTick * 4.5);
+          ctx.fillStyle = clabMode === "vicreg" ? `rgba(217,48,37,${0.35 + 0.55 * flicker})` : `rgba(148,163,184,${0.18 + 0.25 * flicker})`;
+          ctx.fillRect(W - 56, 12, 42, 42);
+          // Latent points / trajectory representation
+          if (clabMode === "unreg") {
+            // Collapsed tight dot at center
+            for (let i = 0; i < 24; i++) {
+              const jx = Math.sin(clabTick + i * 3) * 2.5;
+              const jy = Math.cos(clabTick + i * 2) * 2.5;
+              ctx.fillStyle = "rgba(217,48,37,0.75)";
+              ctx.beginPath(); ctx.arc(W * 0.45 + jx, H * 0.55 + jy, 3, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (clabMode === "vicreg") {
+            // 90% variance scattered around distractor box
+            for (let i = 0; i < 28; i++) {
+              const ang = clabTick * 0.8 + i * 0.9;
+              const rad = 10 + (i % 5) * 9;
+              const px = (i < 24 ? W - 35 : 55) + Math.cos(ang) * rad;
+              const py = (i < 24 ? 33 : H * 0.65) + Math.sin(ang) * rad;
+              ctx.fillStyle = i < 24 ? "rgba(201,100,66,0.72)" : "rgba(26,115,232,0.55)";
+              ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+            }
+          } else {
+            // Clean controllable trajectory from agent to goal
+            ctx.strokeStyle = "#1F9D55"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(34, H - 30); ctx.quadraticCurveTo(95, 42, W - 78, 36); ctx.stroke();
+            const u = 0.5 - 0.5 * Math.cos(clabTick * 0.9);
+            const ax = (1 - u) * (1 - u) * 34 + 2 * (1 - u) * u * 95 + u * u * (W - 78);
+            const ay = (1 - u) * (1 - u) * (H - 30) + 2 * (1 - u) * u * 42 + u * u * 36;
+            ctx.fillStyle = "#1F9D55"; ctx.fillRect(W - 84, 30, 12, 12);
+            ctx.fillStyle = "#1A73E8"; ctx.beginPath(); ctx.arc(ax, ay, 6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        requestAnimationFrame(drawCollapseLab);
+      }
+      document.querySelectorAll("#clab-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#clab-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          clabMode = btn.dataset.cmode;
+          updateCollapseLabMeta();
+        });
+      });
+
+      const pkState = { lookahead: true, semantic: false, clean: false };
+      function updateArchPicker() {
+        const rec = document.getElementById("pk-rec");
+        const why = document.getElementById("pk-why");
+        if (!rec || !why) return;
+        let title, desc;
+        if (pkState.clean && !pkState.semantic) {
+          title = "Classical MPC / PID";
+          desc = isZh()
+            ? "状态已知且背景干净时，传统控制耗时仅 0.09–3.7 ms，无需引入潜空间世界模型。"
+            : "When clean ground-truth state is available, classical MPC/PD runs in 0.09–3.7 ms without needing a world model.";
+        } else if (pkState.semantic && pkState.lookahead) {
+          title = "Qwen3.5-2B + JEV Head (VLM × JEPA)";
+          desc = isZh()
+            ? "VLM 处理网页与指令语义，目标解耦的 JEV 规划头负责毫秒级前瞻（比自回归快 9.8×，Hard 30.6%）。"
+            : "VLM handles text/UI semantics while the decoupled JEV head runs fast latent lookahead (9.8× faster than AR, 30.6% Hard).";
+        } else if (pkState.semantic && !pkState.lookahead) {
+          title = "VLM (Qwen3.5-2B) / +MLP Head";
+          desc = isZh()
+            ? "以单步语义理解和界面点击为主时，直接用 VLM 即可覆盖主要需求。"
+            : "For single-step semantic UI understanding without multi-step lookahead, a VLM with a lightweight head suffices.";
+        } else if (pkState.lookahead) {
+          title = "Compiled Parallel JEPA (EMA + SIGReg + HA-CALI)";
+          desc = isZh()
+            ? "需要多步前瞻规划与抗干扰物控制时，512 世界单步仅 53.8 ms，OOD 保持率 86.0%。"
+            : "For multi-step physical/combinatorial lookahead under clutter, compiled JEPA steps 512 worlds in 53.8 ms with 86.0% OOD retention.";
+        } else {
+          title = "2-Step Reflow DiT";
+          desc = isZh()
+            ? "单步双峰连续动作反应任务中，2-Step Reflow 扩散策略兼顾多峰采样与 7.9× 加速。"
+            : "For single-step reactive control with bimodal actions, 2-Step Reflow DiT preserves multimodal sampling at 7.9× speedup.";
+        }
+        rec.textContent = (isZh() ? "推荐方案：" : "Recommended: ") + title;
+        why.textContent = desc;
+      }
+      [["pk-lookahead", "lookahead"], ["pk-semantic", "semantic"], ["pk-clean", "clean"]].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("click", () => {
+            pkState[key] = !pkState[key];
+            el.classList.toggle("on", pkState[key]);
+            updateArchPicker();
+          });
+        }
+      });
+
       function renderAllCharts() {
         renderFig1();
         renderFig2();
@@ -2290,6 +2677,8 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         renderFigCookbook();
         renderFig4();
         renderFullTable();
+        updateCollapseLabMeta();
+        updateArchPicker();
       }
 
       // Language Switch (+ URL ?lang=en / ?lang=zh deep-link support)
@@ -2589,6 +2978,7 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
 
       renderAllCharts();
       requestAnimationFrame(stepSandbox);
+      requestAnimationFrame(drawCollapseLab);
     })();
   </script>
 </body>
