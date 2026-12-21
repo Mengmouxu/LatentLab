@@ -799,13 +799,13 @@
 
             <div class="beat-strip" id="beatStrip">
               <button type="button" class="beat-btn active" data-seek="0.0">
-                <span data-zh>① 单例反事实推演</span><span data-en>1 · Single Case</span>
+                <span data-zh>① 单例双阶推演</span><span data-en>1 · Single Case</span>
               </button>
-              <button type="button" class="beat-btn" data-seek="1.6">
-                <span data-zh>② 拉远至 64×64 (4,096 世界)</span><span data-en>2 · 64×64 Pullback</span>
+              <button type="button" class="beat-btn" data-seek="1.35">
+                <span data-zh>② 丝滑拉远至 64×64</span><span data-en>2 · 64×64 Pullback</span>
               </button>
-              <button type="button" class="beat-btn" data-seek="6.3">
-                <span data-zh>③ 潜流形坍缩 → Logo</span><span data-en>3 · Collapse → Logo</span>
+              <button type="button" class="beat-btn" data-seek="6.15">
+                <span data-zh>③ 六轴折叠与棱镜出束 → Logo</span><span data-en>3 · Prism Fold → Logo</span>
               </button>
               <div class="beat-track" id="beatTrack" title="Scrub timeline">
                 <div class="beat-fill" id="beatFill"></div>
@@ -1830,7 +1830,7 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         const dur = heroVid.duration || 10.0;
         beatFill.style.width = ((cur / dur) * 100).toFixed(1) + "%";
         beatTime.textContent = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
-        const activeIdx = cur < 1.45 ? 0 : (cur < 6.25 ? 1 : 2);
+        const activeIdx = cur < 1.30 ? 0 : (cur < 6.15 ? 1 : 2);
         beatBtns.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
       });
 
