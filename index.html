@@ -753,14 +753,15 @@
       <!-- Sticky Section Contents Bar -->
       <nav class="ar-toc" aria-label="Contents">
         <ol id="tocList">
-          <li><a href="#intro" class="active"><span data-zh>1. 缘起与分工</span><span data-en>1. Setup</span></a></li>
+          <li><a href="#intro" class="active"><span data-zh>1. 什么是 JEPA 与历史</span><span data-en>1. What is JEPA</span></a></li>
           <li><a href="#why-jepa"><span data-zh>2. 为什么用 JEPA</span><span data-en>2. Why JEPA</span></a></li>
           <li><a href="#where-gains"><span data-zh>3. 赢在哪、输在哪</span><span data-en>3. Task Gains</span></a></li>
           <li><a href="#anti-collapse"><span data-zh>4. 15 组防坍缩横评</span><span data-en>4. 15 Anti-Collapse</span></a></li>
           <li><a href="#three-stage"><span data-zh>5. 三阶段与速度</span><span data-en>5. 3-Stage &amp; Speed</span></a></li>
           <li><a href="#settings-cookbook"><span data-zh>6. 调参手册与曲线</span><span data-en>6. Settings &amp; Patches</span></a></li>
           <li><a href="#scaling-todos"><span data-zh>7. 扩展基建与 TODO</span><span data-en>7. Infra &amp; MoE</span></a></li>
-          <li><a href="#takeaways"><span data-zh>8. 核心结论</span><span data-en>8. Takeaways</span></a></li>
+          <li><a href="#applications"><span data-zh>8. 实际应用场景</span><span data-en>8. Applications</span></a></li>
+          <li><a href="#takeaways"><span data-zh>9. 核心结论</span><span data-en>9. Takeaways</span></a></li>
         </ol>
       </nav>
 
@@ -830,6 +831,52 @@
           <blockquote class="note-callout" data-en>
             <strong>Why I built this:</strong> I’m not trying to "solve" JEPA. Recent discussions around world models, pixel diffusion, and VLMs simply made me genuinely curious about two things: <strong>where JEPA’s real boundaries lie (<code>Why JEPA</code>)</strong>, and <strong>what concrete problems still break it (<code>What JEPA</code>)</strong>. When I trained action-conditioned JEPAs from scratch, I ran straight into silent collapse (<code>Std=0.0002</code> reading <code>eRank=48.8</code>), distractors hijacking <code>90%+</code> of latent variance, VLM hidden-state jitter, and imagined RL hacking world-model errors within 3 steps. Instead of cherry-picking one flashy demo, I organized everything—a simple-to-hard <code>LatentBench</code>, a unified train/eval interface, and every engineering patch—into <strong>LatentLab</strong>: a starter field guide for myself and anyone else curious about this less mainstream direction.
           </blockquote>
+
+          <h2>
+            <span data-zh>先给个直观印象：什么是 JEPA？它的发展脉络</span>
+            <span data-en>First, What Is JEPA? A Brief History</span>
+          </h2>
+
+          <p data-zh>
+            一句话理解 <strong>JEPA（Joint-Embedding Predictive Architecture）</strong>：视频生成/扩散模型预测未来时，要把每一帧的<strong>每一个像素</strong>都画出来（哪怕是风吹树叶、光线抖动这些根本没法预测、也和决策无关的细节）；而 <strong>JEPA 不画像素，它先把画面压缩成紧凑的特征向量，只在这个「潜空间（Latent Space）」里预测未来会发生什么</strong>——丢掉无关噪声，算得极快，但也因此天生面临一个核心风险：如果不加约束，编码器很容易偷懒把所有画面都压成同一个常数（坍缩）。
+          </p>
+          <p data-en>
+            In one sentence: while generative video or diffusion models predict the future <strong>pixel by pixel</strong> (spending massive compute on unpredictable clutter like waving leaves or lighting flicker), <strong>JEPA (Joint-Embedding Predictive Architecture) encodes observations into a compact latent space and predicts the future only there</strong>. Skipping pixel reconstruction makes multi-step prediction orders of magnitude faster—at the cost of a classic failure mode: without careful regularization, the encoder can cheat by collapsing every input to a constant.
+          </p>
+
+          <div class="data-table-wrap" style="margin: 16px 0 24px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>阶段</span><span data-en>Era</span></th>
+                  <th><span data-zh>代表工作</span><span data-en>Milestones</span></th>
+                  <th><span data-zh>核心推进</span><span data-en>What Changed</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space:nowrap;"><b>2022</b></td>
+                  <td><code>A Path Towards AMI</code> (LeCun)</td>
+                  <td><span data-zh>提出 JEPA 蓝图：用「潜空间预测 + 能量规划」取代像素生成，作为世界模型与自主规划的核心底座。</span><span data-en>Proposed JEPA as the core world-model blueprint: predict abstract representations rather than pixels, and plan via energy minimization.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>2023–2024</b></td>
+                  <td><code>I-JEPA</code> · <code>V-JEPA</code> (Meta FAIR)</td>
+                  <td><span data-zh>证明纯潜空间掩码预测 + <code>EMA</code> 目标编码器在图像和视频上完全能训出强表征，预训练速度远超像素重建（MAE）。</span><span data-en>Proved masked latent prediction + <code>EMA</code> target encoders scale cleanly on images and video, outpacing pixel-reconstruction MAE.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>2024–2025</b></td>
+                  <td><code>DINO-WM</code> · <code>V-JEPA 2</code> · <code>LeWM</code> · <code>EB-JEPA</code></td>
+                  <td><span data-zh>从被动看视频迈向<strong>动作条件世界模型</strong>：引入动作输入与潜空间 <code>CEM / MPC</code> 规划，并探索无 EMA 的 <code>SIGReg / VICReg</code> 正则。</span><span data-en>Moved from passive video to <strong>action-conditioned world models</strong>: latent <code>CEM / MPC</code> planning for robotics/control and EMA-free regularizers (<code>SIGReg</code>, <code>VICReg</code>).</span></td>
+                </tr>
+                <tr class="hl-row">
+                  <td style="white-space:nowrap;"><b>2026</b></td>
+                  <td><b>LatentLab</b> <span data-zh>（本文）</span><span data-en>(This Post)</span></td>
+                  <td><span data-zh>跳出零散 Toy Demo，用统一的 <code>Toy / Simple / Hard</code> 评测与训练接口，实测 <code>Why JEPA</code> 边界、15 组防坍缩与 <code>Pretrain / Imagined RL / MoE</code> 扩展基建。</span><span data-en>Moves beyond isolated toy demos with a unified <code>Toy / Simple / Hard</code> testbed probing <code>Why JEPA</code>, 15 anti-collapse methods, and <code>Pretrain / Imagined RL / MoE</code> scaling infra.</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <p data-zh>
             现在做机器人控制和屏幕操作，大家手头已经有两把很好用的武器：看懂画面和网页靠多模态大模型（如 <code>Qwen3.5-2B</code>），直接出连续动作靠扩散策略（如 <code>1B DiT</code> 及少步加速版）。相比之下，JEPA（在压缩后的特征空间里预测未来，不画像素）虽然讨论很热，真拿来做控制时却总有两个疑问：<strong>第一，扩散和大模型已经这么强了，我们到底为什么还需要 JEPA（<code>Why JEPA</code>）？第二，为什么从头训 JEPA 动不动就学塌、或者被动态背景带偏，到底怎么调才能真正用起来（<code>What JEPA</code>）？</strong>
@@ -1285,7 +1332,56 @@ python examples/07_jepa_pretrain_rl_moe_infra_todo.py --dry-run
 python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         </section>
 
-        <!-- Section 7: Takeaways, Acknowledgements, Citation & Collapsible Appendix (Wenhao Chai Blog Ending) -->
+        <!-- Section 8: Practical Applications -->
+        <section id="applications">
+          <h2>
+            <span data-zh>JEPA 实际能用在哪？（Where JEPA Fits in Practice）</span>
+            <span data-en>Where JEPA Fits in Practice (Applications)</span>
+          </h2>
+
+          <p data-zh>
+            搞清楚 JEPA 的长处（毫秒级多步前瞻、极高 GPU 并发吞吐）和短板（不适合替代像素生成，也不必拿来抢 <code>&lt;1 ms</code> 传统 PID 的活）后，它最落地的四个应用方向非常清晰：
+          </p>
+          <p data-en>
+            Once you separate where JEPA excels (millisecond multi-step lookahead, massive GPU parallelism) from where it doesn’t (pixel synthesis or sub-millisecond PID reflexes), four concrete real-world applications stand out:
+          </p>
+
+          <div class="data-table-wrap" style="margin: 16px 0 26px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>应用方向</span><span data-en>Application</span></th>
+                  <th><span data-zh>JEPA 扮演的角色</span><span data-en>Role of JEPA</span></th>
+                  <th><span data-zh>典型落地场景</span><span data-en>Concrete Use Cases</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space:nowrap;"><b><span data-zh>1. 具身机器人规划</span><span data-en>1. Embodied Robotics</span></b></td>
+                  <td><span data-zh>高频「System 1.5」接触前瞻控制器</span><span data-en>High-rate "System 1.5" lookahead controller</span></td>
+                  <td><span data-zh>机械臂开门锁、多物体分拣、避障抓取：VLM 负责拆解高层指令，JEPA 以 <code>2.9–53.8 ms</code> 提前推演物理卡死与碰撞。</span><span data-en>Articulated latches, pick-and-place, collision-aware grasping: VLMs plan high-level goals while JEPA runs <code>2.9–53.8 ms</code> physical lookahead.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b><span data-zh>2. GUI / OS 安全护栏</span><span data-en>2. GUI / CUA Safety</span></b></td>
+                  <td><span data-zh>点击前的毫秒级风险预演</span><span data-en>Pre-click millisecond hazard lookahead</span></td>
+                  <td><span data-zh>网页/桌面 Agent 遇到误删按钮、诱导弹窗与跨标签操作时，先在潜空间模拟点击后果，配合 <code>VLM + JEV</code> 做到 <code>0</code> 真实误触。</span><span data-en>Browser &amp; OS agents facing destructive buttons or modal traps simulate clicks in latent space first via <code>VLM + JEV</code> for zero real-world misclicks.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b><span data-zh>3. 离线并行策略进化</span><span data-en>3. Fleet Imagined RL</span></b></td>
+                  <td><span data-zh>GPU 驻留的超高速虚拟训练场</span><span data-en>GPU-resident high-throughput simulator</span></td>
+                  <td><span data-zh>以 <code>871k steps/s</code> 在显存里并发跑数千个虚拟世界，配合 <code>SFT KL + Pessimistic Latent-GRPO</code> 在零真机损耗下打磨策略。</span><span data-en>Step thousands of GPU-resident worlds at <code>871k steps/s</code> with <code>SFT KL + Pessimistic Latent-GRPO</code> for zero-crash offline policy improvement.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b><span data-zh>4. 组合搜索与验证器</span><span data-en>4. Search &amp; Verifier</span></b></td>
+                  <td><span data-zh>大模型身旁的潜空间状态验证器</span><span data-en>Fast latent state verifier for LLMs/VLMs</span></td>
+                  <td><span data-zh>推箱子死锁剪枝、三维 <code>POMDP</code> 迷宫记忆导航、以及在 <code>ARC</code> 等推理任务上充当 VLM 候选方案的毫秒级验证器（<code>32.5% → 92.5%</code>）。</span><span data-en>Deadlock pruning, 3D <code>POMDP</code> navigation, and millisecond latent verification of VLM candidate plans on reasoning tasks like <code>ARC</code> (<code>32.5% → 92.5%</code>).</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 9: Takeaways, Acknowledgements, Citation & Collapsible Appendix -->
         <section id="takeaways">
           <h2><span data-zh>核心结论（Takeaways）</span><span data-en>Takeaways</span></h2>
 
