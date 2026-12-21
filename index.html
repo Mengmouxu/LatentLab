@@ -566,35 +566,153 @@
 
     /* --- Clean Tables & Collapsible Appendix --- */
     .data-table-wrap { overflow-x: auto; margin-top: 10px; }
+    .data-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.028);
+    }
     table.clean-tb {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.2px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      line-height: 1.5;
     }
     table.clean-tb th {
       text-align: left;
       font-weight: 700;
-      color: var(--ink-3);
-      border-bottom: 1.5px solid var(--ink);
-      padding: 8px 8px;
+      font-size: 12.2px;
+      color: #475569;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 10px 13px;
       white-space: nowrap;
     }
     table.clean-tb td {
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--rule-2);
+      padding: 11px 13px;
+      border-bottom: 1px solid #F1F5F9;
       color: var(--ink-2);
       vertical-align: top;
+      transition: background .12s ease;
     }
+    table.clean-tb tbody tr:last-child td { border-bottom: 0; }
+    table.clean-tb tbody tr:hover td { background: #F8FBFF; }
     table.clean-tb th.num, table.clean-tb td.num {
       text-align: right;
       font-family: var(--font-mono);
       font-size: 12.5px;
     }
     table.clean-tb tr.hl-row td {
-      background: #F7FAFF;
+      background: #F2F7FF;
       color: var(--ink);
     }
+
+    /* --- Editorial JEPA History Timeline & 2x2 Application Cards --- */
+    .jepa-timeline {
+      position: relative;
+      margin: 20px 0 28px;
+      padding-left: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .jepa-timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      background: linear-gradient(180deg, #CBD5E1 0%, #93C5FD 55%, #1A73E8 100%);
+      border-radius: 2px;
+    }
+    .tl-item {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      padding: 13px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .tl-item:hover { border-color: #BFDBFE; transform: translateX(2px); }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 19px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #64748B;
+    }
+    .tl-item.is-now {
+      background: linear-gradient(135deg, #F5F9FF 0%, #FFFFFF 100%);
+      border-color: #BFDBFE;
+    }
+    .tl-item.is-now::before {
+      background: #1A73E8;
+      border-color: #1A73E8;
+      box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.16);
+    }
+    .tl-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .tl-year {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .tl-item.is-now .tl-year { background: #1A73E8; color: #FFFFFF; }
+    .tl-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: var(--ink);
+    }
+    .tl-item p { margin: 0; font-size: 14px; line-height: 1.58; color: var(--ink-2); }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 28px;
+    }
+    @media (max-width: 680px) { .app-grid { grid-template-columns: 1fr; } }
+    .app-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
+    }
+    .app-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #EEF4FF;
+      color: #174EA6;
+      margin-bottom: 8px;
+    }
+    .app-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .app-card p { margin: 0; font-size: 13.8px; line-height: 1.56; color: var(--ink-2); }
 
     details.editorial-details {
       margin: 22px 0 32px;
@@ -844,38 +962,46 @@
             In one sentence: while generative video or diffusion models predict the future <strong>pixel by pixel</strong> (spending massive compute on unpredictable clutter like waving leaves or lighting flicker), <strong>JEPA (Joint-Embedding Predictive Architecture) encodes observations into a compact latent space and predicts the future only there</strong>. Skipping pixel reconstruction makes multi-step prediction orders of magnitude faster—at the cost of a classic failure mode: without careful regularization, the encoder can cheat by collapsing every input to a constant.
           </p>
 
-          <div class="data-table-wrap" style="margin: 16px 0 24px;">
-            <table class="clean-tb">
-              <thead>
-                <tr>
-                  <th><span data-zh>阶段</span><span data-en>Era</span></th>
-                  <th><span data-zh>代表工作</span><span data-en>Milestones</span></th>
-                  <th><span data-zh>核心推进</span><span data-en>What Changed</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="white-space:nowrap;"><b>2022</b></td>
-                  <td><code>A Path Towards AMI</code> (LeCun)</td>
-                  <td><span data-zh>提出 JEPA 蓝图：用「潜空间预测 + 能量规划」取代像素生成，作为世界模型与自主规划的核心底座。</span><span data-en>Proposed JEPA as the core world-model blueprint: predict abstract representations rather than pixels, and plan via energy minimization.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b>2023–2024</b></td>
-                  <td><code>I-JEPA</code> · <code>V-JEPA</code> (Meta FAIR)</td>
-                  <td><span data-zh>证明纯潜空间掩码预测 + <code>EMA</code> 目标编码器在图像和视频上完全能训出强表征，预训练速度远超像素重建（MAE）。</span><span data-en>Proved masked latent prediction + <code>EMA</code> target encoders scale cleanly on images and video, outpacing pixel-reconstruction MAE.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b>2024–2025</b></td>
-                  <td><code>DINO-WM</code> · <code>V-JEPA 2</code> · <code>LeWM</code> · <code>EB-JEPA</code></td>
-                  <td><span data-zh>从被动看视频迈向<strong>动作条件世界模型</strong>：引入动作输入与潜空间 <code>CEM / MPC</code> 规划，并探索无 EMA 的 <code>SIGReg / VICReg</code> 正则。</span><span data-en>Moved from passive video to <strong>action-conditioned world models</strong>: latent <code>CEM / MPC</code> planning for robotics/control and EMA-free regularizers (<code>SIGReg</code>, <code>VICReg</code>).</span></td>
-                </tr>
-                <tr class="hl-row">
-                  <td style="white-space:nowrap;"><b>2026</b></td>
-                  <td><b>LatentLab</b> <span data-zh>（本文）</span><span data-en>(This Post)</span></td>
-                  <td><span data-zh>跳出零散 Toy Demo，用统一的 <code>Toy / Simple / Hard</code> 评测与训练接口，实测 <code>Why JEPA</code> 边界、15 组防坍缩与 <code>Pretrain / Imagined RL / MoE</code> 扩展基建。</span><span data-en>Moves beyond isolated toy demos with a unified <code>Toy / Simple / Hard</code> testbed probing <code>Why JEPA</code>, 15 anti-collapse methods, and <code>Pretrain / Imagined RL / MoE</code> scaling infra.</span></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="jepa-timeline">
+            <div class="tl-item">
+              <div class="tl-head">
+                <span class="tl-year">2022</span>
+                <span class="tl-tag">A Path Towards AMI</span>
+                <span style="font-size:12.5px;color:#64748B;">Yann LeCun</span>
+              </div>
+              <p data-zh>提出 JEPA 蓝图：用「潜空间预测 + 能量规划」取代逐像素生成，把不可预测的画面细节剥离出去，让世界模型专注于结构与规划。</p>
+              <p data-en>Proposed JEPA as a world-model blueprint: predict abstract representations instead of raw pixels, and plan actions via energy minimization.</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-head">
+                <span class="tl-year">2023 – 2024</span>
+                <span class="tl-tag">I-JEPA</span>
+                <span class="tl-tag">V-JEPA</span>
+                <span style="font-size:12.5px;color:#64748B;">Meta FAIR</span>
+              </div>
+              <p data-zh>证明纯潜空间掩码预测 + <code>EMA</code> 目标编码器在图像和视频上完全能训出强表征，预训练速度大幅领先像素重建路线（MAE）。</p>
+              <p data-en>Proved masked latent prediction + <code>EMA</code> target encoders scale cleanly on images and video, outpacing pixel-reconstruction MAE.</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-head">
+                <span class="tl-year">2024 – 2025</span>
+                <span class="tl-tag">DINO-WM</span>
+                <span class="tl-tag">V-JEPA 2</span>
+                <span class="tl-tag">LeWM</span>
+                <span class="tl-tag">EB-JEPA</span>
+              </div>
+              <p data-zh>从被动看视频迈向<strong>动作条件世界模型</strong>：引入动作输入与潜空间 <code>CEM / MPC</code> 规划，并探索不依赖 EMA 的 <code>SIGReg / VICReg</code> 正则。</p>
+              <p data-en>Moved from passive video to <strong>action-conditioned world models</strong>: latent <code>CEM / MPC</code> planning for robotics/control and EMA-free regularizers (<code>SIGReg</code>, <code>VICReg</code>).</p>
+            </div>
+            <div class="tl-item is-now">
+              <div class="tl-head">
+                <span class="tl-year">2026</span>
+                <span class="tl-tag" style="background:#E8F0FE;border-color:#BFDBFE;color:#174EA6;">LatentLab</span>
+                <span style="font-size:12.5px;color:#174EA6;font-weight:600;"><span data-zh>本文工作</span><span data-en>This Post</span></span>
+              </div>
+              <p data-zh>跳出零散 Toy Demo，用统一的 <code>Toy / Simple / Hard</code> 评测与训练接口，实测 <code>Why JEPA</code> 边界、15 组防坍缩与 <code>Pretrain / Imagined RL / MoE</code> 扩展基建。</p>
+              <p data-en>Moves beyond isolated toy demos with a unified <code>Toy / Simple / Hard</code> testbed probing <code>Why JEPA</code>, 15 anti-collapse methods, and <code>Pretrain / Imagined RL / MoE</code> scaling infra.</p>
+            </div>
           </div>
 
           <p data-zh>
@@ -1346,38 +1472,31 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
             Once you separate where JEPA excels (millisecond multi-step lookahead, massive GPU parallelism) from where it doesn’t (pixel synthesis or sub-millisecond PID reflexes), four concrete real-world applications stand out:
           </p>
 
-          <div class="data-table-wrap" style="margin: 16px 0 26px;">
-            <table class="clean-tb">
-              <thead>
-                <tr>
-                  <th><span data-zh>应用方向</span><span data-en>Application</span></th>
-                  <th><span data-zh>JEPA 扮演的角色</span><span data-en>Role of JEPA</span></th>
-                  <th><span data-zh>典型落地场景</span><span data-en>Concrete Use Cases</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>1. 具身机器人规划</span><span data-en>1. Embodied Robotics</span></b></td>
-                  <td><span data-zh>高频「System 1.5」接触前瞻控制器</span><span data-en>High-rate "System 1.5" lookahead controller</span></td>
-                  <td><span data-zh>机械臂开门锁、多物体分拣、避障抓取：VLM 负责拆解高层指令，JEPA 以 <code>2.9–53.8 ms</code> 提前推演物理卡死与碰撞。</span><span data-en>Articulated latches, pick-and-place, collision-aware grasping: VLMs plan high-level goals while JEPA runs <code>2.9–53.8 ms</code> physical lookahead.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>2. GUI / OS 安全护栏</span><span data-en>2. GUI / CUA Safety</span></b></td>
-                  <td><span data-zh>点击前的毫秒级风险预演</span><span data-en>Pre-click millisecond hazard lookahead</span></td>
-                  <td><span data-zh>网页/桌面 Agent 遇到误删按钮、诱导弹窗与跨标签操作时，先在潜空间模拟点击后果，配合 <code>VLM + JEV</code> 做到 <code>0</code> 真实误触。</span><span data-en>Browser &amp; OS agents facing destructive buttons or modal traps simulate clicks in latent space first via <code>VLM + JEV</code> for zero real-world misclicks.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>3. 离线并行策略进化</span><span data-en>3. Fleet Imagined RL</span></b></td>
-                  <td><span data-zh>GPU 驻留的超高速虚拟训练场</span><span data-en>GPU-resident high-throughput simulator</span></td>
-                  <td><span data-zh>以 <code>871k steps/s</code> 在显存里并发跑数千个虚拟世界，配合 <code>SFT KL + Pessimistic Latent-GRPO</code> 在零真机损耗下打磨策略。</span><span data-en>Step thousands of GPU-resident worlds at <code>871k steps/s</code> with <code>SFT KL + Pessimistic Latent-GRPO</code> for zero-crash offline policy improvement.</span></td>
-                </tr>
-                <tr>
-                  <td style="white-space:nowrap;"><b><span data-zh>4. 组合搜索与验证器</span><span data-en>4. Search &amp; Verifier</span></b></td>
-                  <td><span data-zh>大模型身旁的潜空间状态验证器</span><span data-en>Fast latent state verifier for LLMs/VLMs</span></td>
-                  <td><span data-zh>推箱子死锁剪枝、三维 <code>POMDP</code> 迷宫记忆导航、以及在 <code>ARC</code> 等推理任务上充当 VLM 候选方案的毫秒级验证器（<code>32.5% → 92.5%</code>）。</span><span data-en>Deadlock pruning, 3D <code>POMDP</code> navigation, and millisecond latent verification of VLM candidate plans on reasoning tasks like <code>ARC</code> (<code>32.5% → 92.5%</code>).</span></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="app-grid">
+            <div class="app-card">
+              <span class="app-kicker">01 · Robotics</span>
+              <h4><span data-zh>具身机器人高频前瞻规划</span><span data-en>Embodied Robotics Lookahead</span></h4>
+              <p data-zh>作为 VLM 身旁的「System 1.5」接触控制器：机械臂开门锁、分拣与避障抓取时，以 <code>2.9–53.8 ms</code> 提前推演物理卡死与碰撞。</p>
+              <p data-en>High-rate "System 1.5" controller beside VLMs: runs <code>2.9–53.8 ms</code> physical lookahead to avoid jams and collisions on latches and grasping.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">02 · GUI / CUA Safety</span>
+              <h4><span data-zh>网页与 OS Agent 点击前护栏</span><span data-en>Pre-Click GUI / OS Safety Shield</span></h4>
+              <p data-zh>遇到误删按钮、诱导弹窗与跨标签跳转前，先在潜空间模拟点击后果，配合 <code>VLM + JEV</code> 做到 <code>0</code> 真实误触。</p>
+              <p data-en>Simulates destructive clicks and modal traps in latent space before executing, pairing <code>VLM + JEV</code> for zero real-world misclicks.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">03 · Fleet Imagined RL</span>
+              <h4><span data-zh>GPU 驻留离线并行策略进化</span><span data-en>GPU-Resident Fleet Imagination</span></h4>
+              <p data-zh>以 <code>871k steps/s</code> 在显存里并发跑数千个虚拟世界，用 <code>SFT KL + Pessimistic Latent-GRPO</code> 在零真机损耗下打磨策略。</p>
+              <p data-en>Steps thousands of GPU-resident worlds at <code>871k steps/s</code> with <code>SFT KL + Pessimistic Latent-GRPO</code> for zero-crash offline policy optimization.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">04 · Search &amp; Verifier</span>
+              <h4><span data-zh>组合搜索与 VLM 状态验证器</span><span data-en>Combinatorial Search &amp; Verifier</span></h4>
+              <p data-zh>推箱子死锁剪枝、三维 <code>POMDP</code> 迷宫记忆导航，并在 <code>ARC</code> 等推理任务上充当 VLM 候选方案的毫秒级验证器（<code>32.5% → 92.5%</code>）。</p>
+              <p data-en>Deadlock pruning, 3D <code>POMDP</code> memory navigation, and millisecond latent verification of VLM candidate plans on <code>ARC</code> (<code>32.5% → 92.5%</code>).</p>
+            </div>
           </div>
         </section>
 
