@@ -715,8 +715,8 @@
       <!-- Editorial Blog Header -->
       <div class="ar-head">
         <div class="ar-crumb">
-          <b>Blog</b><span>›</span>
-          <span data-zh>Why JEPA, What JEPA：潜空间世界模型的初步实证探索</span>
+          <b><span data-zh>研究博客</span><span data-en>Blog</span></b><span>›</span>
+          <span data-zh>Why JEPA, What JEPA：JEPA 到底适合干嘛，以及它卡在哪</span>
           <span data-en>Why JEPA, What JEPA: Probing Latent World Models</span>
         </div>
 
@@ -729,11 +729,11 @@
           </div>
         </div>
 
-        <h1 data-zh>Why JEPA, What JEPA：潜空间世界模型生态位与训练方法的初步探索</h1>
+        <h1 data-zh>Why JEPA, What JEPA：JEPA 到底适合干嘛，以及怎么把它训稳</h1>
         <h1 data-en>Why JEPA, What JEPA: Probing the Niche and Training Recipe of Latent World Models</h1>
 
         <p class="ar-standfirst" data-zh>
-          我们开源 LatentLab：用 Toy 做训练探针、Simple 做标准测试、Hard 联合社区探索边界，在公平预算下实证回答「Why JEPA」与「What JEPA」。
+          我们开源了 LatentLab：用 Toy 做训练期快速体检，Simple 做标准测试，Hard 留给社区一起挑战，在同等预算下把「为什么用 JEPA」和「JEPA 怎么训不崩」讲清楚。
         </p>
         <p class="ar-standfirst" data-en>
           We release LatentLab: separating Toy training probes, Simple closed-loop tests, and Hard community frontiers to investigate Why JEPA and What JEPA under matched budgets.
@@ -744,8 +744,8 @@
           <span data-zh><b>LatentLab 研究组</b> · 78 份原始评测 JSON 归档</span>
           <span data-en><b>By LatentLab Team</b> · 78 raw benchmark JSON logs</span>
           <span class="ar-links-inline">
-            <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">Code &amp; Benchmarks ↗</a>
-            <a href="examples/07_jepa_pretrain_rl_moe_infra_todo.py">Pretrain / RL / MoE Infra ↗</a>
+            <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener"><span data-zh>代码与评测 ↗</span><span data-en>Code &amp; Benchmarks ↗</span></a>
+            <a href="examples/07_jepa_pretrain_rl_moe_infra_todo.py"><span data-zh>预训练 / RL / MoE 基建 ↗</span><span data-en>Pretrain / RL / MoE Infra ↗</span></a>
           </span>
         </div>
       </div>
@@ -754,12 +754,12 @@
       <nav class="ar-toc" aria-label="Contents">
         <ol id="tocList">
           <li><a href="#intro" class="active"><span data-zh>1. 缘起与分工</span><span data-en>1. Setup</span></a></li>
-          <li><a href="#why-jepa"><span data-zh>2. Why JEPA</span><span data-en>2. Why JEPA</span></a></li>
-          <li><a href="#where-gains"><span data-zh>3. 任务得失</span><span data-en>3. Task Gains</span></a></li>
-          <li><a href="#anti-collapse"><span data-zh>4. 15 组防坍缩</span><span data-en>4. 15 Anti-Collapse</span></a></li>
-          <li><a href="#three-stage"><span data-zh>5. 三阶段与 512×</span><span data-en>5. 3-Stage &amp; Speed</span></a></li>
-          <li><a href="#settings-cookbook"><span data-zh>6. 设置与调参补丁</span><span data-en>6. Settings &amp; Patches</span></a></li>
-          <li><a href="#scaling-todos"><span data-zh>7. 基建与 MoE TODO</span><span data-en>7. Infra &amp; MoE</span></a></li>
+          <li><a href="#why-jepa"><span data-zh>2. 为什么用 JEPA</span><span data-en>2. Why JEPA</span></a></li>
+          <li><a href="#where-gains"><span data-zh>3. 赢在哪、输在哪</span><span data-en>3. Task Gains</span></a></li>
+          <li><a href="#anti-collapse"><span data-zh>4. 15 组防坍缩横评</span><span data-en>4. 15 Anti-Collapse</span></a></li>
+          <li><a href="#three-stage"><span data-zh>5. 三阶段与速度</span><span data-en>5. 3-Stage &amp; Speed</span></a></li>
+          <li><a href="#settings-cookbook"><span data-zh>6. 调参手册与曲线</span><span data-en>6. Settings &amp; Patches</span></a></li>
+          <li><a href="#scaling-todos"><span data-zh>7. 扩展基建与 TODO</span><span data-en>7. Infra &amp; MoE</span></a></li>
           <li><a href="#takeaways"><span data-zh>8. 核心结论</span><span data-en>8. Takeaways</span></a></li>
         </ol>
       </nav>
@@ -832,7 +832,7 @@
           </blockquote>
 
           <p data-zh>
-            做连续控制和具身决策的人，今天大多已经在用两套非常成熟的方案：高层语义和网页理解交给多模态大模型（如 <code>Qwen3.5-2B</code>），高频反应式动作生成交给扩散或流匹配策略（如 <code>1B DiT</code> 及少步蒸馏）。相比之下，尽管以 <code>I-JEPA</code>、<code>V-JEPA 2</code>、<code>DINO-WM</code>、<code>LeWM</code> 为代表的潜空间世界模型（JEPA）在表征学习上备受关注，开源社区落到实际控制时却常常面临两个挥之不去的疑问：<strong>第一，扩散和 VLM 已经这么强了，我们到底为什么还需要 JEPA（<code>Why JEPA</code>）？第二，为什么自己从头训一个带动作的 JEPA 极易坍缩或被背景噪声劫持，究竟什么样的配方才能稳住闭环控制（<code>What JEPA</code>）？</strong>
+            现在做机器人控制和屏幕操作，大家手头已经有两把很好用的武器：看懂画面和网页靠多模态大模型（如 <code>Qwen3.5-2B</code>），直接出连续动作靠扩散策略（如 <code>1B DiT</code> 及少步加速版）。相比之下，JEPA（在压缩后的特征空间里预测未来，不画像素）虽然讨论很热，真拿来做控制时却总有两个疑问：<strong>第一，扩散和大模型已经这么强了，我们到底为什么还需要 JEPA（<code>Why JEPA</code>）？第二，为什么从头训 JEPA 动不动就学塌、或者被动态背景带偏，到底怎么调才能真正用起来（<code>What JEPA</code>）？</strong>
           </p>
           <p data-en>
             For embodied decision-making and visual control today, two paradigms already work remarkably well: autoregressive VLMs (such as <code>Qwen3.5-2B</code>) handle high-level semantics, while diffusion and flow-matching policies (such as <code>1B DiT</code>) dominate reactive continuous control. Meanwhile, Joint-Embedding Predictive Architectures (JEPAs) attract intense research interest, yet open-source practitioners keep hitting two practical questions: <strong>First, where does JEPA offer irreplaceable value alongside VLMs and diffusion (<code>Why JEPA</code>)? Second, why do naive action-conditioned JEPAs so easily collapse or get hijacked by background distractors, and what recipe actually stabilizes closed-loop control (<code>What JEPA</code>)?</strong>
@@ -846,9 +846,9 @@
           </p>
 
           <ul class="prose-list" data-zh>
-            <li><strong><code>Toy</code> 环境 → 用来做训练期在线 Probe（不计入闭环测试分）</strong>：把轻量二维几何与高熵背景干扰探针（<code>run_toy_training_probe</code>）直接嵌进训练循环，每隔几百步花不到 5 秒实时监测常数坍缩、假高秩（Fake-<code>eRank</code>）与可控方差比（<code>Ctrl-Var</code>），在浪费算力前筛掉坏正则和坏学习率。</li>
-            <li><strong><code>Simple</code> 环境 → 用来做标准闭环测试</strong>：在真实 3D 物理引擎单阶段抓取/擦拭、无头浏览器单页 DOM 操作、三维石柱导航与少样本规则归纳上，对训练好的模型做公平闭环测试并对标非 JEPA 通过线。</li>
-            <li><strong><code>Hard</code> 环境 → 用来联合开源社区探索边界</strong>：聚焦多阶段三维弹簧门锁与双物块堆叠、三阶段暗黑弹窗网页、三维局部观测巡逻迷宫（POMDP）与深层跨调色板规则搜索。我们给出首批种子难题与诚实的未饱和摸底结果（部分长程任务仅 <code>2%–8%</code>），把真正的边界留给社区与大规模扩展一起攻关。</li>
+            <li><strong><code>Toy</code>（训练期体检，不计入测试分）</strong>：嵌进训练循环的 5 秒小测试（<code>run_toy_training_probe</code>），专门用来早发现「特征学塌了」「表面没塌实际已失效」或「容量全被背景噪声吃掉」，避免白烧卡。</li>
+            <li><strong><code>Simple</code>（标准测试）</strong>：单阶段仿真任务（3D 机械臂抓取/擦拭、真实无头浏览器操作、3D 迷宫导航、少样本规则推理），用来跟扩散、VLM、RL 和传统控制公平比高低。</li>
+            <li><strong><code>Hard</code>（高难边界，欢迎社区共建）</strong>：多阶段 3D 门锁与双物块堆叠、三阶段弹窗网页、3D 迷宫巡逻与 5 层规则搜索。当前中小预算下很多还只有 <code>2%–8%</code>，专门留出来和大家一起往上打。</li>
           </ul>
           <ul class="prose-list" data-en>
             <li><strong><code>Toy</code> Setting → Online Training Probe (excluded from test scores)</strong>: Fast (&lt;5s) probes (<code>run_toy_training_probe</code>) embedded directly inside training loops to catch constant collapse, Fake-<code>eRank</code>, and distractor variance hijacking (<code>Ctrl-Var</code>) before wasting compute.</li>
@@ -870,26 +870,26 @@
         <!-- Section 2: Part I - Why JEPA? -->
         <section id="why-jepa">
           <h2>
-            <span data-zh>Why JEPA：毫秒级反事实推演生态位与 VLM + JEV 慢快互补</span>
+            <span data-zh>Why JEPA：在脑海里快速试错，再和大模型搭档</span>
             <span data-en>Why JEPA: Fast Counterfactual Rollouts and VLM + JEV Complementarity</span>
           </h2>
 
           <p data-zh>
-            我们先看第一个问题：如果给 <code>1.03B DiT</code> 做少步蒸馏加速，或者给 <code>Qwen3.5-2B</code> 换上连续动作头，它们能不能替代 JEPA？我们在统一剥离了 <code>Toy</code> 探针的闭环评测集上跑完了全部对照实验。<code>2-Step Reflow</code> 一致性蒸馏确实能把直出扩散策略的速度提升 <code>7.9×</code>，并将总分从 10 步的 <code>49.6</code> 推高到 <code>51.5</code>（避免了朴素单步欧拉截断 <code>41.8</code> 的多模态均值坍塌）。
+            先看最直接的质疑：把 <code>1.03B DiT</code> 加速到 2 步，或者给 <code>Qwen3.5-2B</code> 接个动作头，是不是就不需要 JEPA 了？实测下来，<code>2-Step Reflow</code> 确实能让扩散模型直接出动作提速 <code>7.9×</code>，总分从 10 步的 <code>49.6</code> 涨到 <code>51.5</code>（而强行压到 <code>1-Step</code> 会因为「左右绕障取平均，结果直撞中间」，掉到 <code>41.8</code>）。
           </p>
           <p data-en>
             We start with an obvious challenge to JEPA: what happens if we accelerate a <code>1.03B DiT</code> policy with few-step consistency/Reflow distillation, or equip <code>Qwen3.5-2B</code> with a direct continuous action head? Evaluating across our closed-loop test and frontier suites (with <code>Toy</code> reserved strictly for training probes), <code>2-Step Reflow</code> distillation accelerates reactive DiT inference <code>7.9×</code> and lifts Overall from <code>49.6</code> (10-step) to <code>51.5</code>, avoiding the mode-averaging collapse of undistilled 1-step Euler (<code>41.8</code>).
           </p>
 
           <p data-zh>
-            但一旦任务从「单步直觉反应」变成「需要在脑海里往前推演多步反事实后果（MPC / 树搜索）」，架构差异就立刻显现了：扩散模型每往前想象一步，都必须重新运行一遍十亿参数主干——<strong>即便降到极限的 <code>1-Step 1.03B DiT</code>，在 512 个并发世界上推演单步规划仍需 <code>2.39 s</code>；而只对当前帧编码一次、随后在紧凑潜空间里展开轻量预测器的编译并行 JEPA 只需 <code>53.8 ms</code>（快 <code>44×–441×</code>）</strong>。
+            但只要任务需要<strong>「动手前先在脑海里往前多想几步、提前避开死路」</strong>，差距就瞬间拉开了：扩散模型每往前想一步，都得把十亿参数大模型重新跑一遍——<strong>哪怕压到 <code>1-Step</code>，同时推演 512 个场景也要 <code>2.39 s</code>；而 JEPA 只看一眼画面编码一次，后面全在压缩后的小特征里飞快推演，同样 512 个场景只要 <code>53.8 ms</code>（快 <code>44×–441×</code>）</strong>。
           </p>
           <p data-en>
             Yet the moment a task shifts from reactive single-step reflex to multi-step counterfactual lookahead (MPC or tree search), architectural scaling diverges sharply. A generative diffusion model must invoke its billion-parameter backbone at every imagined step—<strong>even a <code>1-Step 1.03B DiT</code> planner takes <code>2.39 s</code> per step across 512 worlds, whereas encoding the observation once and rolling out a compiled latent JEPA predictor takes <code>53.8 ms</code> (<code>44×–441×</code> faster)</strong>.
           </p>
 
           <p data-zh>
-            更令人兴奋的初步线索来自多模态大模型与 JEPA 的结合（<code>Qwen3.5-2B + JEV Head</code>）。当我们尝试把 <code>Qwen3.5-2B</code> 的 24 层原始隐状态直接塞进世界模型的预测目标 <code>z<sub>t+1</sub></code> 时，相邻帧高层语义 token 的高频抖动会严重破坏多步展开（网页部署成功率直接腰斩）；而<strong>将空间动力学状态流形与 Qwen 的高层语义条件解耦（<code>JEV Head</code>）</strong>后，不仅推理比自回归吐动作 token 快 <code>9.8×</code>（512 世界 <code>446 ms</code> vs <code>4.35 s</code>），更把 <code>Qwen3.5-2B</code> 的综合分从 <code>43.4</code>（直出 MLP 头 <code>53.2</code>）一路推上 <strong><code>63.9</code></strong>，并在 <code>Hard</code> 探索集上拿到全场最高的 <strong><code>30.6%</code></strong>。这说明 JEPA 的真实生态位从来不是取代 VLM，而是充当慢思考大模型身旁毫秒级试错的「System 1.5 动力学求解器」。
+            更有意思的是把大模型和 JEPA 拼在一起（<code>Qwen3.5-2B + JEV</code>）。最开始我们直接让预测头去猜 Qwen 下一帧的内部特征，结果因为大模型帧与帧之间语义特征抖动太大，多推几步就全偏了；后来改成<strong>让 Qwen 只负责「理解当前发生了什么」，预测目标单独交给稳定的空间特征编码器</strong>，速度立刻比大模型逐字吐动作快 <code>9.8×</code>（<code>446 ms</code> vs <code>4.35 s</code>），总分从 <code>43.4</code>（接 MLP 头 <code>53.2</code>）一路涨到 <strong><code>63.9</code></strong>，高难集拿到全场最高的 <strong><code>30.6%</code></strong>。换句话说：JEPA 不是来取代大模型的，而是给慢思考的大模型配一个「毫秒级提前试错」的搭档。
           </p>
           <p data-en>
             Equally revealing is how JEPA pairs with a VLM (<code>Qwen3.5-2B + JEV Head</code>). Feeding raw 24-layer VLM hidden states directly into the prediction target <code>z<sub>t+1</sub></code> fails due to frame-to-frame semantic jitter during multi-step rollouts; decoupling spatial dynamics from Qwen's semantic conditioning runs <code>9.8×</code> faster than autoregressive action tokens (<code>446 ms</code> vs <code>4.35 s</code> across 512 worlds) and lifts <code>Qwen3.5-2B</code> from <code>43.4</code> (<code>53.2</code> with a direct MLP head) to <strong><code>63.9</code></strong>, reaching <strong><code>30.6%</code></strong> on the <code>Hard</code> frontier. JEPA is not a zero-sum competitor to VLMs—it is the fast counterfactual dynamics engine that slow-thinking VLMs lack.
@@ -900,12 +900,12 @@
               <h4 id="f1-title">Overall scores across control and world-model paradigms</h4>
               <div class="vh-controls">
                 <div class="seg-pill" id="f1-tabs">
-                  <button type="button" data-metric="ov" class="on">Overall</button>
-                  <button type="button" data-metric="sims">Simple (Test)</button>
-                  <button type="button" data-metric="simh">Hard (Frontier)</button>
-                  <button type="button" data-metric="toy">Toy (Probe)</button>
+                  <button type="button" data-metric="ov" class="on"><span data-zh>综合分</span><span data-en>Overall</span></button>
+                  <button type="button" data-metric="sims"><span data-zh>简单测试</span><span data-en>Simple (Test)</span></button>
+                  <button type="button" data-metric="simh"><span data-zh>高难边界</span><span data-en>Hard (Frontier)</span></button>
+                  <button type="button" data-metric="toy"><span data-zh>训练探针</span><span data-en>Toy (Probe)</span></button>
                 </div>
-                <button type="button" class="tgl-btn" id="f1-tgl">Table</button>
+                <button type="button" class="tgl-btn" id="f1-tgl"><span data-zh>表格</span><span data-en>Table</span></button>
               </div>
             </div>
             <div class="legend">
@@ -985,9 +985,9 @@
           </p>
 
           <ul class="prose-list" data-zh>
-            <li><strong>假高秩幻觉（Fake-<code>eRank</code>）与空间位置编码伪方差</strong>：无正则基线的特征标准差跌到 <code>0.0002</code>（100% 死通道），但由于奇异值熵对尺度不变，浮点底噪算出的 <code>eRank</code> 竟高达 <code>48.8</code>！更隐蔽的是，在空间网格 ViT 中如果不先沿 Batch 维逐位置中心化就直接把 <code>(B, S, D)</code> 展平算协方差，固定位置编码会在编码器彻底无视输入图像时伪造出满秩假象——这正是我们的 <code>Toy</code> 在线训练探针能在前 5 秒抓出的典型病灶。</li>
-            <li><strong>背景干扰物方差劫持（Variance Hijacking）</strong>：当画面角落出现高熵动态噪点时，任务无关的协方差白化/排斥正则（如 <code>VICReg</code>，<code>eRank = 59.1</code>）会把 <strong><code>90.7%</code></strong> 的潜空间方差拿去拟合背景闪烁（动作可控方差比 <code>Ctrl-Var</code> 仅剩 <code>9.3%</code>），而硬白化 <code>W-MSE</code> 则会扭曲局部欧氏距离导致 CEM 规划失灵。在无 EMA 纯自监督组中，保住局部高斯各向同性的 <strong><code>SIGReg</code>（<code>29.2%</code>）</strong>表现最稳。</li>
-            <li><strong>冻结预训练特征与可控子空间的精准互补</strong>：<strong>冻结 <code>DINO-WM</code>（均分 <code>59.4%</code>）</strong>在三维宏观导航（<code>100%</code>）与网页布局理解（<code>87.5%</code>）上展现出压倒性的预训练优势，却对毫米级三维夹爪闭合完全失明（<code>PandaLift-3D = 0.0%</code>）；相反，从头加入动作/接触感知接地的 <strong><code>EMA + SIGReg + HA-CALI</code></strong> 将可控方差比拉升至 <strong><code>71.0%</code></strong>，把三维刚体抓取推上 <strong><code>45.8% ± 1.5%</code></strong>。这一对照直接启发了下一阶段的融合方向：<strong>在大规模预训练视觉主干上挂载轻量 <code>HA-CALI LoRA</code></strong>。</li>
+            <li><strong>表面没塌、实际已失效（假高秩陷阱）</strong>：不加任何正则时，特征波动 <code>Std</code> 已经掉到 <code>0.0002</code>（几乎全是常数），但因为 <code>eRank</code> 对缩放不敏感，浮点噪声算出来竟然高达 <code>48.8</code>！另外，如果把空间网格特征直接拉平算方差，固定的位置编码会「假装特征很丰富」，哪怕编码器完全不看画面。我们的 <code>Toy</code> 体检探针 5 秒就能揪出这个问题。</li>
+            <li><strong>被动态背景带偏（容量全浪费在噪点上）</strong>：画面角落一旦出现闪烁干扰物，不管动作只管撑开方差的正则（比如 <code>VICReg</code>）会把 <strong><code>90.7%</code></strong> 的容量拿去记住背景怎么闪，真正和动作相关的特征只剩 <code>9.3%</code>；而硬白化（<code>W-MSE</code>）又会拉坏特征空间里的距离感。在不靠 EMA 的纯自监督方法里，<strong><code>SIGReg</code>（<code>29.2%</code>）</strong>表现最稳。</li>
+            <li><strong>预训练视觉和「动了会变」的特征正好互补</strong>：直接冻结 <strong><code>DINO-WM</code>（均分 <code>59.4%</code>）</strong>看大场景导航（<code>100%</code>）和网页布局（<code>87.5%</code>）很强，但在需要看清毫米级夹爪接触的 3D 抓取上直接掉到 <code>0%</code>；相反，从头加上动作可控约束的 <strong><code>EMA + SIGReg + HA-CALI</code></strong> 把有效特征占比拉到 <strong><code>71.0%</code></strong>，3D 抓取做到 <strong><code>45.8% ± 1.5%</code></strong>。下一步很自然就是把二者合体：<strong>预训练视觉主干 + 轻量可控微调（<code>HA-CALI LoRA</code>）</strong>。</li>
           </ul>
           <ul class="prose-list" data-en>
             <li><strong>The Fake-<code>eRank</code> Illusion &amp; Positional-Embedding Variance</strong>: An unregularized encoder collapses to <code>Std = 0.0002</code> (100% dead channels), yet scale-invariant spectral <code>eRank</code> still reads <code>48.8</code> on FP32 noise. Worse, flattening spatial tokens <code>(B, S, D)</code> before per-position batch centering lets static 2D positional embeddings fake full rank while ignoring the image—exactly what our <code>Toy</code> training probe catches within seconds.</li>
@@ -1000,11 +1000,11 @@
               <h4 id="f5-title">4-task closed-loop accuracy across 15 anti-collapse methods (%)</h4>
               <div class="vh-controls">
                 <div class="seg-pill" id="f5-tabs">
-                  <button type="button" data-cmetric="clean" class="on">Clean (%)</button>
-                  <button type="button" data-cmetric="dist">Dist/OOD (%)</button>
-                  <button type="button" data-cmetric="ctrl">Ctrl-Var (%)</button>
-                  <button type="button" data-cmetric="grasp">3D Grasp (%)</button>
-                  <button type="button" data-cmetric="erank">eRank</button>
+                  <button type="button" data-cmetric="clean" class="on"><span data-zh>干净环境 (%)</span><span data-en>Clean (%)</span></button>
+                  <button type="button" data-cmetric="dist"><span data-zh>带干扰物 (%)</span><span data-en>Dist/OOD (%)</span></button>
+                  <button type="button" data-cmetric="ctrl"><span data-zh>可控特征 (%)</span><span data-en>Ctrl-Var (%)</span></button>
+                  <button type="button" data-cmetric="grasp"><span data-zh>3D 抓取 (%)</span><span data-en>3D Grasp (%)</span></button>
+                  <button type="button" data-cmetric="erank"><span data-zh>有效秩</span><span data-en>eRank</span></button>
                 </div>
               </div>
             </div>
@@ -1033,13 +1033,13 @@
                 <tr>
                   <th><span data-zh>防坍缩方法</span><span data-en>Method</span></th>
                   <th><span data-zh>类别</span><span data-en>Family</span></th>
-                  <th class="num">Std</th>
-                  <th class="num">eRank</th>
-                  <th class="num">Ctrl-Var</th>
-                  <th class="num">Clean (%)</th>
-                  <th class="num">Dist/OOD</th>
-                  <th class="num">3D Grasp</th>
-                  <th><span data-zh>开源仓库致谢 (Credits)</span><span data-en>Open-Source Credits</span></th>
+                  <th class="num"><span data-zh>特征波动</span><span data-en>Std</span></th>
+                  <th class="num"><span data-zh>有效秩</span><span data-en>eRank</span></th>
+                  <th class="num"><span data-zh>可控特征</span><span data-en>Ctrl-Var</span></th>
+                  <th class="num"><span data-zh>干净 (%)</span><span data-en>Clean (%)</span></th>
+                  <th class="num"><span data-zh>干扰/OOD</span><span data-en>Dist/OOD</span></th>
+                  <th class="num"><span data-zh>3D 抓取</span><span data-en>3D Grasp</span></th>
+                  <th><span data-zh>开源仓库致谢</span><span data-en>Open-Source Credits</span></th>
                 </tr>
               </thead>
               <tbody id="collapseCreditsBody"></tbody>
@@ -1074,13 +1074,13 @@
                 <span data-zh>三阶段训练综合分演进与同等硬件下 512 世界单步规划延迟</span>
                 <span data-en>Three-stage training progression and 512-world step latency</span>
               </h4>
-              <button type="button" class="tgl-btn" id="f2-tgl">Table</button>
+              <button type="button" class="tgl-btn" id="f2-tgl"><span data-zh>表格</span><span data-en>Table</span></button>
             </div>
             <div class="legend">
               <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>纯预训练 / AR VLM</span><span data-en>Pretrain / AR VLM</span></span>
-              <span class="li"><span class="sw" style="background:#C96442"></span>Stage 2 (+SFT)</span>
-              <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>无锚定 RL（刷分坍缩）</span><span data-en>Unanchored RL (Hack)</span></span>
-              <span class="li"><span class="sw" style="background:#1F9D55"></span>+KL RL / Qwen+JEV</span>
+              <span class="li"><span class="sw" style="background:#C96442"></span><span data-zh>第二阶段 (+SFT)</span><span data-en>Stage 2 (+SFT)</span></span>
+              <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>无约束 RL（钻漏洞崩掉）</span><span data-en>Unanchored RL (Hack)</span></span>
+              <span class="li"><span class="sw" style="background:#1F9D55"></span><span data-zh>加约束 RL / Qwen+JEV</span><span data-en>+KL RL / Qwen+JEV</span></span>
               <span class="li"><span class="sw" style="background:#1A73E8"></span><span data-zh>512× 编译并行 JEPA</span><span data-en>512× Compiled JEPA</span></span>
             </div>
             <div id="f2-svg-wrap"></div>
@@ -1104,7 +1104,7 @@
           </h2>
 
           <p data-zh>
-            从头调通闭环 JEPA 最容易撞上四道墙：<strong>学习率/热身不足、假高秩坍缩、背景方差劫持、想象 RL 刷分</strong>。下面用 3 组交互式训练曲线 + 极简速查表汇总全部实测设置与 6 个补丁（原始日志见 <code>benchmarks/sweep_S00*.json</code>、<code>v14–v17*.json</code>）。
+            从头训 JEPA 最容易踩四个坑：<strong>学习率/热身没调好、表面没塌实际已失效、容量全被背景噪声吃掉、想象 RL 钻漏洞刷分</strong>。下面用 3 组可切换曲线 + 7 行大白话补丁表，把我们踩过的坑和修法一次讲清（原始日志都在 <code>benchmarks/</code>）。
           </p>
           <p data-en>
             Training closed-loop JEPA from scratch hits four recurring traps: <strong>suboptimal LR/warmup, fake-rank collapse, distractor variance hijacking, and imagined RL hacking</strong>. Below are 3 interactive training-curve comparisons and our compact 6-patch cheat sheet (raw logs in <code>benchmarks/sweep_S00*.json</code>, <code>v14–v17*.json</code>).
@@ -1146,39 +1146,39 @@
               </thead>
               <tbody>
                 <tr>
-                  <td style="white-space:nowrap;"><b>LR &amp; Warmup</b></td>
-                  <td><span data-zh><code>1e-4</code> 欠收敛；无热身易抖</span><span data-en><code>1e-4</code> underfits; no warmup jitters</span></td>
-                  <td><span data-zh>Micro: <code>lr=8e-4, wu=10%, wd=1e-2, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>；Macro: <code>3.6e-4, wd=0.05</code>（<code>0</code> NaN）。</span><span data-en>Micro: <code>lr=8e-4, wu=10%, wd=1e-2, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>; Macro: <code>3.6e-4, wd=0.05</code> (<code>0</code> NaN).</span></td>
+                  <td style="white-space:nowrap;"><b><span data-zh>学习率与热身</span><span data-en>LR &amp; Warmup</span></b></td>
+                  <td><span data-zh><code>1e-4</code> 学太慢；不热身会震荡</span><span data-en><code>1e-4</code> underfits; no warmup jitters</span></td>
+                  <td><span data-zh>小模型用 <code>lr=8e-4, 热身 10%, EMA=0.992</code> → <b>搜索精确率 71.2% → 96.2%</b>；大模型用 <code>3.6e-4, wd=0.05</code>（0 发散）。</span><span data-en>Micro: <code>lr=8e-4, wu=10%, wd=1e-2, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>; Macro: <code>3.6e-4, wd=0.05</code> (<code>0</code> NaN).</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b>P1 · Batch Center</b></td>
-                  <td><span data-zh><code>Std=0.0002</code> 却报假高秩 <code>48.8</code></span><span data-en>Fake <code>eRank=48.8</code> at <code>Std=0.0002</code></span></td>
-                  <td><span data-zh>空间 Token 展平前先沿 Batch 维逐位置中心化 + <code>Toy</code> 监控 <code>(Std, eRank, Ctrl-Var)</code>。</span><span data-en>Center spatial tokens along batch dim before flattening + monitor <code>(Std, eRank, Ctrl-Var)</code> online.</span></td>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 1 · 先去均值</span><span data-en>P1 · Batch Center</span></b></td>
+                  <td><span data-zh>特征快成常数还报假高秩 <code>48.8</code></span><span data-en>Fake <code>eRank=48.8</code> at <code>Std=0.0002</code></span></td>
+                  <td><span data-zh>拉平网格特征前先按 batch 去均值，再一起盯紧 <code>(Std, eRank, 可控特征占比)</code> 三个数。</span><span data-en>Center spatial tokens along batch dim before flattening + monitor <code>(Std, eRank, Ctrl-Var)</code> online.</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b>P2 · HA-CALI</b></td>
-                  <td><span data-zh><code>VICReg</code> <code>90.7%</code> 方差被背景劫持</span><span data-en><code>VICReg</code> loses <code>90.7%</code> var to clutter</span></td>
-                  <td><span data-zh>动作可控子空间 + 逆动力学（<code>λ_cali=0.5, SIGReg 0.15–0.30</code>）→ <b>Ctrl-Var 9.3% → 71.0%</b>，3D 抓取 <b>45.8%</b>。</span><span data-en>Action-controllable subspace + IDM (<code>λ_cali=0.5, SIGReg 0.15–0.30</code>) → <b>Ctrl-Var 71.0%</b>, 3D grasp <b>45.8%</b>.</span></td>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 2 · 可控特征</span><span data-en>P2 · HA-CALI</span></b></td>
+                  <td><span data-zh><code>VICReg</code> <code>90.7%</code> 容量被背景吃掉</span><span data-en><code>VICReg</code> loses <code>90.7%</code> var to clutter</span></td>
+                  <td><span data-zh>强制把容量留给「动了会变」的区域（<code>HA-CALI + SIGReg</code>）→ <b>有效特征 9.3% → 71.0%</b>，3D 抓取 <b>45.8%</b>。</span><span data-en>Action-controllable subspace + IDM (<code>λ_cali=0.5, SIGReg 0.15–0.30</code>) → <b>Ctrl-Var 71.0%</b>, 3D grasp <b>45.8%</b>.</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b>P3 · Decoupled JEV</b></td>
-                  <td><span data-zh>直接预测 VLM 隐状态帧间抖动</span><span data-en>Raw VLM hidden states jitter over steps</span></td>
-                  <td><span data-zh>VLM 仅作条件，<code>z_{t+1}</code> 绑定稳定空间编码器 → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b>（快 <b>9.8×</b>）。</span><span data-en>Condition on VLM, predict stable spatial targets → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b> (<b>9.8×</b> faster).</span></td>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 3 · 拆开 VLM 目标</span><span data-en>P3 · Decoupled JEV</span></b></td>
+                  <td><span data-zh>直接猜 VLM 内部特征抖动太大</span><span data-en>Raw VLM hidden states jitter over steps</span></td>
+                  <td><span data-zh>让 VLM 只负责理解，预测目标交给稳定空间编码器 → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b>（快 <b>9.8×</b>）。</span><span data-en>Condition on VLM, predict stable spatial targets → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b> (<b>9.8×</b> faster).</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b>P4 · KL + Pessimism</b></td>
-                  <td><span data-zh>想象 RL 3 步内钻误差刷分</span><span data-en>Imagined RL hacks model error in 3 steps</span></td>
-                  <td><span data-zh>SFT 先验 KL + <code>&lt;3%</code> 正交集成悲观惩罚 → 刷分 <b>97.7% → 0.0%</b>，真实回报 <b>+31.8%</b>。</span><span data-en>SFT KL anchor + <code>&lt;3%</code> orthogonal ensemble pessimism → trap hacking <b>97.7% → 0.0%</b>, real return <b>+31.8%</b>.</span></td>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 4 · 防 RL 钻漏洞</span><span data-en>P4 · KL + Pessimism</span></b></td>
+                  <td><span data-zh>想象 RL 3 步内就钻模型误差刷分</span><span data-en>Imagined RL hacks model error in 3 steps</span></td>
+                  <td><span data-zh>限制策略别离专家太远 + 模型拿不准时主动扣分 → 刷分 <b>97.7% → 0.0%</b>，真实回报 <b>+31.8%</b>。</span><span data-en>SFT KL anchor + <code>&lt;3%</code> orthogonal ensemble pessimism → trap hacking <b>97.7% → 0.0%</b>, real return <b>+31.8%</b>.</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b>P5 · 2-Step Reflow</b></td>
-                  <td><span data-zh><code>1-Step DiT</code> 双峰均值撞障 <code>41.8</code></span><span data-en><code>1-Step DiT</code> mode-averages (<code>41.8</code>)</span></td>
-                  <td><span data-zh><code>2-Step Reflow</code> 恢复多峰并提速 <b>7.9×</b>（<code>51.5</code>），但多步 MPC 仍慢并行 JEPA <b>44×+</b>。</span><span data-en><code>2-Step Reflow</code> restores modes &amp; <b>7.9×</b> reactive speed (<code>51.5</code>), yet MPC remains <b>44×+</b> slower than JEPA.</span></td>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 5 · 2 步扩散</span><span data-en>P5 · 2-Step Reflow</span></b></td>
+                  <td><span data-zh><code>1-Step DiT</code> 左右取平均直撞障碍</span><span data-en><code>1-Step DiT</code> mode-averages (<code>41.8</code>)</span></td>
+                  <td><span data-zh><code>2-Step Reflow</code> 恢复绕障并提速 <b>7.9×</b>（<code>51.5</code>），但多步前瞻仍慢并行 JEPA <b>44×+</b>。</span><span data-en><code>2-Step Reflow</code> restores modes &amp; <b>7.9×</b> reactive speed (<code>51.5</code>), yet MPC remains <b>44×+</b> slower than JEPA.</span></td>
                 </tr>
                 <tr>
-                  <td style="white-space:nowrap;"><b>P6 · Keypoint + LTT</b></td>
-                  <td><span data-zh>GAP 丢朝向；离散搜索重复循环</span><span data-en>GAP loses angle; tree search loops</span></td>
-                  <td><span data-zh><code>16×16</code> 关键点+二阶矩（Push-T <code>R² -0.37 → +0.32</code>）；<code>LTT</code> 潜空间去重（Sokoban <b>78.0%</b>）。</span><span data-en><code>16×16</code> keypoints + 2nd moment (Push-T <code>R² -0.37 → +0.32</code>); <code>LTT</code> dedup (Sokoban <b>78.0%</b>).</span></td>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 6 · 朝向与去重</span><span data-en>P6 · Keypoint + LTT</span></b></td>
+                  <td><span data-zh>全局平均丢朝向；树搜索走回头路</span><span data-en>GAP loses angle; tree search loops</span></td>
+                  <td><span data-zh>换 <code>16×16</code> 空间关键点（Push-T 朝向 <code>R² -0.37 → +0.32</code>）；搜索自动跳过重复状态（Sokoban <b>78.0%</b>）。</span><span data-en><code>16×16</code> keypoints + 2nd moment (Push-T <code>R² -0.37 → +0.32</code>); <code>LTT</code> dedup (Sokoban <b>78.0%</b>).</span></td>
                 </tr>
               </tbody>
             </table>
@@ -1322,9 +1322,9 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         </section>
 
         <section id="cite">
-          <h2>Citation</h2>
+          <h2><span data-zh>引用格式</span><span data-en>Citation</span></h2>
           <div class="cite-wrap">
-            <button type="button" class="copy-cite-btn" id="copyCiteBtn">Copy BibTeX</button>
+            <button type="button" class="copy-cite-btn" id="copyCiteBtn"><span data-zh>复制 BibTeX</span><span data-en>Copy BibTeX</span></button>
             <pre><code id="citeBlock">@misc{latentlab2026whywhatjepa,
   title  = {LatentLab: Probing Why JEPA and What JEPA for Latent World Models},
   author = {LatentLab Contributors},
@@ -1355,14 +1355,14 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
               <thead>
                 <tr>
                   <th><span data-zh>实验配置与超参数</span><span data-en>Configuration &amp; Hyperparameters</span></th>
-                  <th class="num">Toy (Probe)</th>
-                  <th class="num">Simple (Test)</th>
-                  <th class="num">Hard (Frontier)</th>
-                  <th class="num">Acc</th>
-                  <th class="num">Speed</th>
-                  <th class="num">Eff</th>
-                  <th class="num">Robust</th>
-                  <th class="num">Overall (±SD)</th>
+                  <th class="num"><span data-zh>训练探针</span><span data-en>Toy (Probe)</span></th>
+                  <th class="num"><span data-zh>简单测试</span><span data-en>Simple (Test)</span></th>
+                  <th class="num"><span data-zh>高难边界</span><span data-en>Hard (Frontier)</span></th>
+                  <th class="num"><span data-zh>准确率</span><span data-en>Acc</span></th>
+                  <th class="num"><span data-zh>速度</span><span data-en>Speed</span></th>
+                  <th class="num"><span data-zh>效率</span><span data-en>Eff</span></th>
+                  <th class="num"><span data-zh>鲁棒性</span><span data-en>Robust</span></th>
+                  <th class="num"><span data-zh>综合分 (±波动)</span><span data-en>Overall (±SD)</span></th>
                 </tr>
               </thead>
               <tbody id="fullBoardBody"></tbody>
