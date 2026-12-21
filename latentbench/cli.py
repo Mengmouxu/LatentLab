@@ -8,6 +8,7 @@ import json
 from latent_journey.cli import print_catalog, print_summary, run_smoke_probe
 from latentbench.scoreboard import (
     COMMUNITY_HARD_CALL_TASKS,
+    TIER_ROLES,
     TIER_TASK_CATALOG,
     load_official_leaderboard,
 )
@@ -15,18 +16,20 @@ from latentlab.models.unified_baselines import PROBE_REGISTRY
 
 
 def print_tiers_and_hard_calls() -> None:
-    print("\n================ LATENTBENCH v1.4 THREE-TIER TASK TAXONOMY ================")
+    print("\n================ LATENTBENCH THREE-TIER FUNCTIONAL ROLES ================")
     tier_titles = {
-        "tier1_toy": "TIER 1 · DIAGNOSTIC / TOY PROBES (Isolated <5s Mechanism Checks — Excluded from Primary Sim Score)",
-        "tier2_sim_simple": "TIER 2 · SIM-SIMPLE (Real 3D MuJoCo Panda, Live Headless Chromium & 3D Raycast Standard Tasks)",
-        "tier3_sim_hard": "TIER 3 · SIM-HARD (Shipped Multi-Stage 3D Contact, Multi-Tab Browser, 3D POMDP & Depth-5 OOD ARC)",
+        "tier1_toy": "TIER 1 · TOY -> TRAINING PROBE (Online <5s Training Health & Anti-Collapse Monitor)",
+        "tier2_sim_simple": "TIER 2 · SIMPLE -> STANDARD TEST SUITE (Closed-Loop Benchmark Evaluation vs Pass Lines)",
+        "tier3_sim_hard": "TIER 3 · HARD -> COMMUNITY FRONTIER (Unsaturated Open Frontier Co-Explored with Community)",
     }
     for t_key, title in tier_titles.items():
+        role_meta = TIER_ROLES[t_key]
         print(f"\n[{title}]")
+        print(f"  Role: {role_meta['short_zh']} ({role_meta['short_en']}) — {role_meta['summary_en']}")
         for pillar, tasks in TIER_TASK_CATALOG[t_key].items():
             print(f"  - {pillar.upper():9s}: " + "  |  ".join(tasks))
 
-    print("\n================ 12 OPEN COMMUNITY HARD-TRACK EXPANSION CALLS ================")
+    print("\n================ 12 OPEN COMMUNITY HARD-FRONTIER EXPANSION CALLS ================")
     for item in COMMUNITY_HARD_CALL_TASKS:
         print(f"  [{item['id']:11s}] ({item['pillar'].upper():9s} · {item['engine']:24s}) -> {item['name']}: {item['challenge']}")
 

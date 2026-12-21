@@ -1,9 +1,11 @@
-"""Example 04: LatentBench v1.4 3-Tier (Toy / Sim-Simple / Sim-Hard) Leaderboard & Hard-Track Plug-In API.
+"""Example 04: LatentBench 3-Tier Workflow — Toy (Training Probe) -> Simple (Test) -> Hard (Community Frontier).
 
-Shows how LatentBench v1.4 separates diagnostic Toy probes (`tier1_toy`) from real simulation
-benchmarks (`tier2_sim_simple` & `tier3_sim_hard` across 3D MuJoCo 7-DoF Franka Panda, Live
-Headless Chromium Web Apps, 3D Perspective POMDP Dungeons, and Depth-5 OOD ARC-AGI), and how
-community contributors can claim one of the 12 Open Hard-Track tasks in ~10 lines of code.
+Demonstrates the clear functional division across LatentBench's three tiers:
+  1. `Toy`    (`tier1_toy`)        : Fast online **Training Probe** (`run_toy_training_probe`) run *during* training
+                                     to monitor collapse, Fake-`eRank`, and distractor variance hijacking;
+  2. `Simple` (`tier2_sim_simple`) : **Standard Closed-Loop Test Suite** for fair evaluation against pass lines;
+  3. `Hard`   (`tier3_sim_hard`)   : **Community Frontier Exploration** (`register_benchmark_task`) co-built with
+                                     open-source contributors to probe and push JEPA's unsaturated limits.
 
 Run:
   python examples/04_latentbench_leaderboard.py
@@ -21,6 +23,7 @@ from latentbench import (
     CUSTOM_SOLVER_REGISTRY,
     CUSTOM_TASK_REGISTRY,
     CUSTOM_TASK_TIERS,
+    TIER_ROLES,
     TIER_TASK_CATALOG,
     HazardAwareHJEPA,
     HazardAwareHJEPAConfig,
@@ -28,6 +31,7 @@ from latentbench import (
     load_official_leaderboard,
     register_benchmark_task,
     register_jepa_solver,
+    run_toy_training_probe,
 )
 from latentlab.envs import DungeonKeyLavaHard3DEnv
 
@@ -37,8 +41,10 @@ def main() -> None:
     pass_lines = [e for e in entries if e.category == "pass_line"]
     pass_gate_overall = max(e.overall for e in pass_lines)
 
-    print("=== LatentBench v1.4 Official 3-Tier x 4-Pillar x 5-Metric Leaderboard ===")
-    print(f"Primary Acc = Anti-Toy Simulation (45% Sim-Simple + 55% Sim-Hard) | Pass Gate = {pass_gate_overall:.1f} / 100\n")
+    print("=== LatentBench 3-Tier Functional Roles: Toy (Train Probe) -> Simple (Test) -> Hard (Frontier) ===")
+    for tk, meta in TIER_ROLES.items():
+        print(f"  * {tk:18s} [{meta['short_zh']} / {meta['short_en']}]: {meta['summary_en']}")
+    print(f"\nStandard Pass-Line Gate = {pass_gate_overall:.1f} / 100 (Toy strictly reserved as training-time probe)\n")
     for e in entries:
         gate_tag = "PASS" if (e.category != "pass_line" and e.overall > pass_gate_overall) else "REF "
         print(
@@ -84,7 +90,11 @@ def main() -> None:
         tier2_sim_simple_acc=81.5,
         tier3_sim_hard_acc=64.2,
     )
-    print(f"\nRegistered tasks: {CUSTOM_TASK_TIERS} | solvers: {list(CUSTOM_SOLVER_REGISTRY)}")
+    # Quick demo of Tier-1 `Toy` used as an online training probe on a fresh model
+    demo_model = HazardAwareHJEPA(HazardAwareHJEPAConfig(action_dim=4, latent_dim=192, n_layers=2, n_heads=6))
+    probe_stats = run_toy_training_probe(demo_model.encode, demo_model.predict_next, batch_size=16, action_dim=4)
+    print(f"\n[Tier-1 Toy Training Probe] {probe_stats}")
+    print(f"Registered Hard-Frontier tasks: {CUSTOM_TASK_TIERS} | solvers: {list(CUSTOM_SOLVER_REGISTRY)}")
     print(f"Sample community submission Overall: {submission.overall:.1f} / 100 (Beats Gate: {submission.overall > pass_gate_overall})")
     assert "gaming/dungeon_double_sentinel_hard_v1" in CUSTOM_TASK_REGISTRY
 

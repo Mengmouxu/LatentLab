@@ -2,17 +2,18 @@
 
 > 返回 **[中文首页](../README_ZH.md)** · **[预训练/RL/MoE 基建与扩展骨架 (`07_jepa_pretrain_rl_moe_infra_todo.py`)](../examples/07_jepa_pretrain_rl_moe_infra_todo.py)** · **[8 个单文件示例](../examples/README.md)** · **[初步实验结果手册](RESULTS.md)** · **[Project Page & 博客](../demo/index.html)**
 
-`LatentLab` 当前的实验**尚未进行大规模化预训练，仅在有限的固定中小预算下作为抛砖引玉**，围绕 **`Why JEPA`（潜空间多步规划的生态位与 VLM 互补性）** 和 **`What JEPA`（防坍缩、三阶段训练与并行推理机制）** 给出可复现的**初步实验线索（Preliminary Findings）**。为避免用 2D 小球或少样本 Toy 夸大结论，我们将测试环境按难度划分为三级阶梯，并在主评分中**完全剥离 `Tier 1 (Toy)`**（主分 `Acc = 45% × Tier 2 Sim-Simple + 55% × Tier 3 Sim-Hard`）：
+`LatentLab` 当前的实验**尚未进行大规模化预训练，仅在有限的固定中小预算下作为抛砖引玉**，围绕 **`Why JEPA`（潜空间多步规划的生态位与 VLM 互补性）** 和 **`What JEPA`（防坍缩、三阶段训练与并行推理机制）** 给出可复现的**初步实验线索（Preliminary Findings）**。我们将三层实验环境按**训练、测试与边界探索**的真实研发流程明确分工：
 
-1. **`Tier 1 · Diagnostic / Toy`（单独隔离的秒级诊断探针，不计入主榜能力分）**
-   - `2D Push-T`、`TwoRoomWall`、`2D Latch`、`2D Canvas GUI`、`7×7 单箱推箱子`、`2048` 等纯几何探针，仅用于 **5 秒内快速定位假高秩坍塌（Fake-`eRank`）与同色干扰物方差劫持机制**。
-2. **`Tier 2 · Sim-Simple`（真实物理引擎 / 真实无头浏览器 / 三维透视渲染 · 标准单阶段任务，已全量开源）**
+1. **`Toy` Setting → 训练探针（`Training Probe`，[`run_toy_training_probe`](../latentbench/scoreboard.py)）**
+   - **用来做训练期在线监控**（不计入闭环测试总分）：`2D Push-T`、`TwoRoomWall`、`2D Latch`、`2D Canvas GUI` 等轻量几何探针，专门嵌入训练循环中，在 `<5s` 内实时监测常数坍缩、假高秩（Fake-`eRank`）、同色干扰物方差劫持（`Ctrl-Var`）与动作因果响应，在浪费算力前快速定位训练病灶。
+2. **`Simple` Setting → 标准测试集（`Standard Test Suite`，已全量开源）**
+   - **用来做训练后的公平闭环测试**：在真实物理引擎、真实无头浏览器与三维透视渲染的标准单阶段任务上对标各跨流派参考通过线：
    - **`Robo`**：`PandaLift-3D`、`PandaWipe-3D`（真实 `MuJoCo 3.2+ / Robosuite` 7-DoF Franka Panda 三维刚体抓取与桌面接触力擦拭）；
    - **`CUA`**：`ChromiumDeploy-Sim`、`ChromiumFilter-Sim`（真实 `Playwright Headless Chromium` HTML5/CSS3 DOM 滚动、Cookie 遮罩与相邻高危按钮避让）；
    - **`Gaming`**：`VoxelArena3D-Sim`（三维透视石柱神殿导航）、`Sokoban-2Box-8×8`（双箱死锁规划）；
    - **`Grounding`**：`MuJoCo3DPose-Simple`（三维机械臂末端与物块 `SE(3)` 空间接地 `R²`）、`ARC-3Pair-Depth3`（官方验证集少样本归纳）。
-3. **`Tier 3 · Sim-Hard`（高难多阶段三维接触装配 / 多标签暗黑弹窗网页 / 三维钥匙门巡逻迷宫 POMDP / 深层组合泛化）**
-   - **我们已先行造出并跑通 8 个核心 Hard 任务**（证明即使最强的模块化并行 JEPA 在 `Tier 3 Sim-Hard` 上也仅 `~56%–65%`，远未饱和，四条非 JEPA 通过线更跌至 `8%–31%`），并列出 **12 项标准化 Hard-Track 社区扩充任务** 加上 **8 项算法与系统前沿 Todo**，召集全社区共同攻关！
+3. **`Hard` Setting → 联合社区探索边界（`Community Frontier Exploration`）**
+   - **用来联合开源社区共同探索 JEPA 的能力边界**：聚焦多阶段三维铰接接触与双物块堆叠、多标签暗黑弹窗网页、三维钥匙门巡逻迷宫 POMDP 与深层组合泛化。**我们已先行构建并开源 8 个核心种子难题与诚实的未饱和摸底基线**（例如三维堆叠当前仅 `2.4%`、多阶段网页仅 `8.3%`，远未饱和），同时开放 **12 项待认领 Hard 扩展场景** 与 **Pretrain / RL / MoE / 大规模训练 TODO**，邀请全社区共同探索与推进边界！
 
 ---
 

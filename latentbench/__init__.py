@@ -8,11 +8,13 @@ from latentbench.scoreboard import (
     METRIC_WEIGHTS,
     PILLAR_NAMES,
     TIER_NAMES,
+    TIER_ROLES,
     TIER_TASK_CATALOG,
     LatentBenchEntry,
     load_official_leaderboard,
     register_benchmark_task,
     register_jepa_solver,
+    run_toy_training_probe,
 )
 from latentlab import __version__
 from nanolatent import (
@@ -46,6 +48,7 @@ __all__ = [
     "__version__",
     "PILLAR_NAMES",
     "TIER_NAMES",
+    "TIER_ROLES",
     "TIER_TASK_CATALOG",
     "COMMUNITY_HARD_CALL_TASKS",
     "METRIC_WEIGHTS",
@@ -53,6 +56,7 @@ __all__ = [
     "load_official_leaderboard",
     "register_benchmark_task",
     "register_jepa_solver",
+    "run_toy_training_probe",
     "CUSTOM_TASK_REGISTRY",
     "CUSTOM_TASK_TIERS",
     "CUSTOM_SOLVER_REGISTRY",

@@ -25,17 +25,17 @@ Rather than chasing closed-leaderboard SOTA on a single domain or packaging prod
 - **`Part I · Why JEPA?` (Ecological Niche & Complementarity)**: With mature diffusion policies (`1B DiT` and few-step distillation), autoregressive VLMs (`Qwen3.5-2B`), and classical/RL controllers already available, where does multi-step counterfactual planning in latent space actually earn its keep — and how should it pair with slow-thinking VLMs/LLMs?
 - **`Part II · What JEPA?` (Stabilization, Training & Scaling Recipe)**: Why do off-the-shelf passive visual JEPAs often stall on closed-loop control? Across constant collapse vs. distractor variance hijacking, LLM-style three-stage training (`Pretrain → SFT → RL`), and batched parallel execution, what works so far and what remains unsolved?
 
-> **Scope Note (Not Yet Scaled Up · Preliminary Catalyst)**: Current experiments in `LatentLab` **have not yet been scaled to large-scale foundation pretraining**. All runs use matched hardware and a modest fixed training budget (`3` seeds `42, 123, 2026`) as an **honest preliminary starting point (`抛砖引玉`)** to spark community investigation rather than claim final scaling laws. To avoid 2D toy optimism, `Toy` probes carry `0%` primary weight (`Primary Acc = 45% × Simple + 55% × Hard`), and we pair our baselines with runnable reference blueprints &amp; open TODOs for **JEPA Pretrain Infra, Latent-GRPO RL Infra, preliminary Sparse MoE-JEPA, and `1.1B–3.8B` distributed scaling**.
+> **Scope Note (Not Yet Scaled Up · Preliminary Catalyst)**: Current experiments in `LatentLab` **have not yet been scaled to large-scale foundation pretraining**. All runs use matched hardware and a modest fixed training budget (`3` seeds `42, 123, 2026`) as an **honest preliminary starting point (`抛砖引玉`)** to spark community investigation rather than claim final scaling laws. Rather than conflating toy checks with benchmark testing, our environments follow a strict **three-tier functional division (`Toy` = Training Probe · `Simple` = Standard Test · `Hard` = Community Frontier)**, paired with runnable blueprints &amp; open TODOs for **JEPA Pretrain Infra, Latent-GRPO RL Infra, preliminary Sparse MoE-JEPA, and `1.1B–3.8B` distributed scaling**.
 
 <p align="center">
-  <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Evaluation Ladder" width="88%" />
+  <img src="assets/fig_4_3tier_progression.png" alt="LatentLab 3-Tier Roles: Toy (Train Probe) -> Simple (Test) -> Hard (Frontier)" width="88%" />
 </p>
 
-| Tier | Primary Weight | Purpose &amp; Representative Probe Environments |
+| Setting | Functional Role | Purpose &amp; Representative Environments |
 | :--- | :---: | :--- |
-| **Toy** | 0% *(Isolated)* | `<5s` diagnostic probes isolating fake-`eRank` collapse and background variance hijacking. |
-| **Sim-Simple** | 45% | Single-stage simulation probes (3D MuJoCo 7-DoF rigid-body lift/wipe, headless Chromium actions, 3D arena navigation, few-shot rule induction). |
-| **Sim-Hard** | 55% | Multi-stage contact &amp; partial-observability probes (3D spring-latch door opening, two-cube stacking, 3-stage popup web flows, 3D key-lava POMDP maze, Depth-5 OOD rule search). |
+| **Toy** | **Training Probe**<br>*(训练探针)* | **Online training-time health monitor** ([`run_toy_training_probe`](latentbench/scoreboard.py), excluded from test scores): `<5s` probes run *during training* to catch constant collapse, Fake-`eRank`, distractor variance hijacking (`Ctrl-Var`), and action-deafness early. |
+| **Simple** | **Standard Test**<br>*(标准测试)* | **Closed-loop benchmark test suite**: single-stage simulation tasks (3D rigid-body lift/wipe, headless Chromium actions, 3D arena navigation, few-shot rule induction) used to test and compare trained models against cross-paradigm pass lines. |
+| **Hard** | **Community Frontier**<br>*(联合社区探索边界)* | **Co-explored open capability frontier**: unsaturated multi-stage 3D contact/stacking, 3-stage popup web flows, 3D POMDP mazes, and Depth-5 OOD search — seeded with honest preliminary baselines to explore JEPA's upper boundary together with the community. |
 
 ---
 

@@ -255,8 +255,8 @@ def build_fig1_html(by_key: Dict[str, Any], v15_by_key: Dict[str, Any]) -> str:
 
     # --- Panel 1: Overall Score Across Paradigms (incl. 2-Step DiT & Qwen+JEV) ---
     x0 = 0.0
-    svg.append(f'<text x="{x0}" y="16" font-size="14.5" font-weight="700" fill="#202124">Overall Score (Sim-Simple + Hard)</text>')
-    svg.append(f'<text x="{x0}" y="34" font-size="12" fill="#5F6368">Higher is better · Toy tier excluded</text>')
+    svg.append(f'<text x="{x0}" y="16" font-size="14.5" font-weight="700" fill="#202124">Overall Score (Simple Test + Hard Frontier)</text>')
+    svg.append(f'<text x="{x0}" y="34" font-size="12" fill="#5F6368">Higher is better · Toy used only as training probe</text>')
     for tk in (25, 50, 75, 100):
         yy = y_fn(tk)
         svg.append(f'<line x1="{x0}" y1="{yy:.1f}" x2="{x0 + PW1}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
@@ -329,9 +329,9 @@ def build_fig1_html(by_key: Dict[str, Any], v15_by_key: Dict[str, Any]) -> str:
             ],
         ),
         (
-            "Sim-Hard (%)",
+            "Hard Frontier (%)",
             "2-Step DiT / +JEV / JEPA",
-            "30.6% peak Hard",
+            "30.6% · open frontier",
             [
                 (v15_by_key["dit_reflow_2step"]["tier3_sim_hard_acc"], "#202124"),
                 (v15_by_key["qwen35_jev_head"]["tier3_sim_hard_acc"], "#1F9D55"),
@@ -384,7 +384,7 @@ def build_fig1_html(by_key: Dict[str, Any], v15_by_key: Dict[str, Any]) -> str:
       <b>LatentLab</b>
       <span>benchmarks/v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 3 seeds (42, 123, 2026)</span>
     </div>
-    <p class="cap">Figure 1 (Preliminary, Fixed Budget). Left: Composite Overall score (excluding diagnostic toys). Right: 2-step Reflow distillation lifts reactive 1.03B DiT to 51.5, while attaching a target-decoupled JEV latent planning head to Qwen3.5-2B lifts Overall from 43.4 → 63.9 (30.6% Sim-Hard), illustrating VLM × JEPA complementarity.</p>
+    <p class="cap">Figure 1 (Preliminary, Fixed Budget). Toy settings serve strictly as &lt;5s online training probes; closed-loop evaluation runs on the Simple test suite and unsaturated Hard community frontier. Right: 2-step Reflow lifts reactive 1.03B DiT to 51.5, while coupling Qwen3.5-2B with a decoupled JEV head lifts Overall from 43.4 → 63.9 (30.6% Hard frontier).</p>
   </div>
 </body></html>"""
 
@@ -617,7 +617,6 @@ def _load_pil_font(path: Path, size: int) -> ImageFont.FreeTypeFont:
 def reheader_existing_rollout_visuals() -> None:
     """Cleanly update top & quadrant headers on fig_4, fig_0, and 8x8 showcase GIF to `LatentLab`."""
     f_bold_lg = _load_pil_font(FONTS / "HankenGrotesk.ttf", 22)
-    f_bold_md = _load_pil_font(FONTS / "HankenGrotesk.ttf", 19)
     f_bold_q = _load_pil_font(FONTS / "HankenGrotesk.ttf", 14)
     f_bold_row = _load_pil_font(FONTS / "HankenGrotesk.ttf", 13)
     f_mono = ImageFont.truetype(str(FONTS / "JetBrainsMono.ttf"), size=12)
@@ -626,19 +625,24 @@ def reheader_existing_rollout_visuals() -> None:
     p4 = ASSETS / "fig_4_3tier_progression.png"
     if p4.exists():
         im4 = Image.open(p4).convert("RGB")
+        # Copy grey TOY badge from row 0 col 0 onto row 3 col 0 so all 4 Toy cells match cleanly
+        t_px = 136
+        toy_badge = im4.crop((92 + 3, 78 + t_px - 22, 92 + 38, 78 + t_px - 3))
+        im4.paste(toy_badge, (92 + 3, 78 + 3 * (t_px + 10) + t_px - 22))
         d4 = ImageDraw.Draw(im4)
         W4, H4 = im4.size
         d4.rectangle((0, 0, W4, 74), fill=(255, 255, 255))
         d4.rectangle((0, 74, 88, H4), fill=(255, 255, 255))
-        d4.text((18, 14), "LatentLab  ·  3-Tier Evaluation Ladder", fill=(32, 33, 36), font=f_bold_md)
+        f_title4 = _load_pil_font(FONTS / "HankenGrotesk.ttf", 17)
+        f_col4 = _load_pil_font(FONTS / "HankenGrotesk.ttf", 13)
+        d4.text((16, 15), "LatentLab · Toy (Probe) → Simple (Test) → Hard (Frontier)", fill=(32, 33, 36), font=f_title4)
         col_headers = [
-            ("Tier 1 · Toy (Isolated)", (112, 117, 122)),
-            ("Tier 2 · Sim-Simple", (26, 115, 232)),
-            ("Tier 3 · Sim-Hard", (201, 100, 66)),
+            ("Toy · Train Probe", (112, 117, 122)),
+            ("Simple · Test Suite", (26, 115, 232)),
+            ("Hard · Open Frontier", (201, 100, 66)),
         ]
-        t_px = 136
         for ci, (txt, col) in enumerate(col_headers):
-            d4.text((92 + ci * (t_px + 14), 50), txt, fill=col, font=f_bold_q)
+            d4.text((92 + ci * (t_px + 14), 51), txt, fill=col, font=f_col4)
         row_labels = ["3D Contact", "Browser UI", "3D Maze", "Rule Search"]
         for ri, rlbl in enumerate(row_labels):
             ry = 78 + ri * (t_px + 10) + t_px // 2 - 8
@@ -919,6 +923,38 @@ def main() -> None:
             im_q.save(out_path, optimize=True)
             print(f"Rendered {out_path.relative_to(ROOT)} ({out_path.stat().st_size / 1024:.1f} KB)")
         browser.close()
+
+    # Keep fig_4_3tier_progression.png headers aligned with Toy (Probe) | Simple (Test) | Hard (Frontier)
+    p4 = ASSETS / "fig_4_3tier_progression.png"
+    if p4.exists():
+        im4 = Image.open(p4).convert("RGB")
+        t_px = 136
+        # Copy exact grey TOY pill from row 2 col 0 (tight 26x15 bounding box, no white border) over row 3 col 0's old badge
+        ry3 = 78 + 3 * (t_px + 10)
+        bg_sample = im4.getpixel((92 + 4, ry3 + t_px - 30))
+        d4 = ImageDraw.Draw(im4)
+        d4.rectangle((92 + 2, ry3 + t_px - 23, 92 + 40, ry3 + t_px - 2), fill=bg_sample)
+        f_badge = _load_pil_font(FONTS / "HankenGrotesk.ttf", 10)
+        d4.rounded_rectangle((92 + 4, ry3 + t_px - 19, 92 + 31, ry3 + t_px - 4), radius=2, fill=(104, 110, 118))
+        d4.text((92 + 8, ry3 + t_px - 18), "TOY", fill=(255, 255, 255), font=f_badge)
+        W4, H4 = im4.size
+        d4.rectangle((0, 0, W4, 74), fill=(255, 255, 255))
+        d4.rectangle((0, 74, 88, H4), fill=(255, 255, 255))
+        f_title4 = _load_pil_font(FONTS / "HankenGrotesk.ttf", 16)
+        f_col4 = _load_pil_font(FONTS / "HankenGrotesk.ttf", 13)
+        f_row4 = _load_pil_font(FONTS / "HankenGrotesk.ttf", 13)
+        d4.text((16, 16), "LatentLab  ·  Toy (Probe)  |  Simple (Test)  |  Hard (Frontier)", fill=(32, 33, 36), font=f_title4)
+        for ci, (txt, col) in enumerate([
+            ("Toy · Train Probe", (112, 117, 122)),
+            ("Simple · Test Suite", (26, 115, 232)),
+            ("Hard · Open Frontier", (201, 100, 66)),
+        ]):
+            d4.text((92 + ci * (t_px + 14), 51), txt, fill=col, font=f_col4)
+        for ri, rlbl in enumerate(["3D Contact", "Browser UI", "3D Maze", "Rule Search"]):
+            ry = 78 + ri * (t_px + 10) + t_px // 2 - 8
+            d4.text((12, ry), rlbl, fill=(32, 33, 36), font=f_row4)
+        im4.save(p4, optimize=True)
+        print(f"Updated {p4.relative_to(ROOT)} ({p4.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

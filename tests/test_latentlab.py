@@ -523,6 +523,12 @@ def test_v13_latentbench_scoreboard_and_registry() -> None:
     assert latentbench.__project_name__ == "LatentBench"
     assert latentbench.__version__ == "1.7.0"
     assert latentbench.TIER_NAMES == ("tier1_toy", "tier2_sim_simple", "tier3_sim_hard")
+    assert latentbench.TIER_ROLES["tier1_toy"]["role"] == "training_probe"
+    assert latentbench.TIER_ROLES["tier2_sim_simple"]["role"] == "standard_test"
+    assert latentbench.TIER_ROLES["tier3_sim_hard"]["role"] == "community_frontier"
+    probe_out = latentbench.run_toy_training_probe(lambda x: x.mean(dim=(2, 3)), batch_size=8, image_size=64)
+    assert probe_out["tier_role"] == "tier1_toy:training_probe"
+    assert "ctrl_var_pct" in probe_out and "fake_erank_collapse" in probe_out
     assert len(latentbench.COMMUNITY_HARD_CALL_TASKS) == 12
     for t_name in latentbench.TIER_NAMES:
         assert set(latentbench.TIER_TASK_CATALOG[t_name].keys()) == {"cua", "robo", "gaming", "grounding"}

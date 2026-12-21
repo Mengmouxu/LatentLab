@@ -614,8 +614,8 @@
     </div>
 
     <div class="scope-note">
-      <span data-zh><b>关于实验边界的诚实声明（尚未大规模化 · 抛砖引玉）</b>：本文目前的实验<b>尚未进行大规模化基础训练</b>，所有数据均基于同等硬件与固定中小预算（统一训练步数与 <code>3</code> 随机种子 <code>42, 123, 2026</code>），旨在<b>抛砖引玉</b>提供干净机制探针与初步线索（Preliminary Findings）。我们将 2D <code>Toy</code> 探针严格剥离出主评分（<code>0%</code> 权重），并在第 5 节配套开源了 <b>JEPA 预训练基建、悲观 <code>Latent-GRPO</code> 强化学习基建、稀疏 <code>MoE-JEPA</code> 初步探索与 <code>1.1B–3.8B</code> 大规模训练 TODO</b>。</span>
-      <span data-en><b>Scope Note (Not Yet Scaled Up · Preliminary Catalyst)</b>: Our current experiments <b>have not yet been scaled to large-scale foundation pretraining</b>. All results use matched hardware and fixed modest budgets (<code>3</code> seeds <code>42, 123, 2026</code>) as an honest preliminary starting point: 2D <code>Toy</code> diagnostics carry <code>0%</code> primary weight, and Section 5 provides runnable blueprints &amp; open TODOs for <b>JEPA Pretrain Infra, Pessimistic <code>Latent-GRPO</code> RL Infra, preliminary Sparse <code>MoE-JEPA</code>, and <code>1.1B–3.8B</code> scaling</b>.</span>
+      <span data-zh><b>关于实验边界与三级环境分工的说明（尚未大规模化 · 抛砖引玉）</b>：本文目前的实验<b>尚未进行大规模化基础训练</b>，所有数据均基于同等硬件与固定中小预算（<code>3</code> 随机种子 <code>42, 123, 2026</code>），旨在<b>抛砖引玉</b>提供干净初步线索。我们将三类环境按职能严格分工：<b>① <code>Toy</code> 用于训练期在线 Probe</b>（秒级监控假高秩坍缩与背景方差劫持，不计入测试分）→ <b>② <code>Simple</code> 用于标准闭环测试</b>（公平对标跨流派通过线）→ <b>③ <code>Hard</code> 用于联合开源社区探索边界</b>（聚焦远未饱和的多阶段接触、多标签网页与三维 POMDP，配套第 5 节预训练/RL/MoE 与 <code>1.1B–3.8B</code> 开放 TODO 共同攻关）。</span>
+      <span data-en><b>Scope Note &amp; Three-Tier Role Design (Not Yet Scaled Up · Preliminary Catalyst)</b>: Our current experiments <b>have not yet been scaled to foundation pretraining</b> and use matched modest budgets (<code>3</code> seeds <code>42, 123, 2026</code>) as an honest starting point. Environments follow three distinct roles: <b>(1) <code>Toy</code> = Online Training Probe</b> (&lt;5s collapse &amp; variance-hijacking monitor during training, excluded from test scores) → <b>(2) <code>Simple</code> = Standard Test Suite</b> (fair closed-loop pass-line testing) → <b>(3) <code>Hard</code> = Community Frontier</b> (co-exploring unsaturated multi-stage 3D contact, web &amp; POMDP boundaries alongside Section 5's Pretrain/RL/MoE &amp; <code>1.1B–3.8B</code> TODOs).</span>
     </div>
 
     <!-- PART I · FIGURE 1: Interactive Paradigm Ranking Bar Chart -->
@@ -637,9 +637,9 @@
         <div class="vh-controls">
           <div class="seg-pill" id="f1-tabs">
             <button type="button" data-metric="ov" class="on">Overall</button>
-            <button type="button" data-metric="sims">Simple</button>
-            <button type="button" data-metric="simh">Hard</button>
-            <button type="button" data-metric="toy">Toy</button>
+            <button type="button" data-metric="sims">Simple (Test)</button>
+            <button type="button" data-metric="simh">Hard (Frontier)</button>
+            <button type="button" data-metric="toy">Toy (Probe)</button>
           </div>
           <button type="button" class="tgl-btn" id="f1-tgl">Table</button>
         </div>
@@ -1002,15 +1002,15 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         wrap.innerHTML = "";
         const items = ROWS.filter(r => r.main).slice().sort((a, b) => b[f1Metric] - a[f1Metric]);
         const titles = {
-          ov: t("Overall scores across control and world-model paradigms", "跨流派综合总分排行（Sim-Simple + Sim-Hard，不含 Toy）"),
-          sims: t("Tier 2 Sim-Simple accuracy across paradigms (%)", "Tier 2 标准单阶段仿真准确率排行（%）"),
-          simh: t("Tier 3 Sim-Hard accuracy on multi-stage & POMDP tasks (%)", "Tier 3 高难多阶段接触与 POMDP 迷宫准确率排行（%）"),
-          toy: t("Tier 1 Diagnostic Toy accuracy (isolated, 0% primary weight)", "Tier 1 诊断级 Toy 准确率（单独隔离，不计入主榜总分）")
+          ov: t("Overall scores across control and world-model paradigms (Simple Test + Hard Frontier)", "跨流派综合表现（基于 Simple 标准测试 + Hard 边界探索，不含 Toy 训练探针）"),
+          sims: t("Simple Setting — Standard Closed-Loop Test Suite accuracy (%)", "Simple 环境（标准闭环测试集）准确率排行（%）"),
+          simh: t("Hard Setting — Unsaturated Community Frontier accuracy (%)", "Hard 环境（联合社区探索边界 · 远未饱和）初步准确率（%）"),
+          toy: t("Toy Setting — Online Training-Time Probe score (not used for test scoring)", "Toy 环境（仅用作训练期在线健康 Probe，不计入闭环测试分）")
         };
         document.getElementById("f1-title").textContent = titles[f1Metric];
         document.getElementById("f1-cap").textContent = t(
-          "Figure 1. Solid rounded bars compare 12 representative configurations under matched budgets (sorted high to low). Click Simple, Hard, or Toy in the top-right pill bar to see how 2D toy scores overstate real 3D simulation performance.",
-          "Figure 1. 固定预算下 12 组代表性方法的排序柱状图（从高到低排列）。点击右上角 Simple / Hard / Toy 胶囊按钮可直观看到剥离 2D Toy 后各方法在真实三维接触与高难任务上的真实落差。"
+          "Figure 1. Solid rounded bars compare 12 representative configurations under matched modest budgets. Click Simple (Test), Hard (Frontier), or Toy (Probe) in the top-right pill bar to inspect each setting's distinct role.",
+          "Figure 1. 固定中小预算下 12 组代表性方法的排序柱状图。点击右上角胶囊按钮可分别查看 Simple（标准测试）、Hard（联合社区探索边界）与 Toy（仅作训练期在线探针）上的表现差异。"
         );
 
         const W = 780, PL = 28, PR = 768, TOP = 26, BASE = 262, H = BASE + 96;
@@ -1195,8 +1195,8 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         wrap.innerHTML = "";
         const steps = [
           {
-            title: t("Isolate Tier-1 Toys from Real Simulation", "剥离 2D Toy 虚高分数，建立三级评测探针"),
-            desc: t("Exclude <5s 2D diagnostic toys from primary scoring; evaluate 45% Sim-Simple + 55% Sim-Hard across 3 seeds.", "将 2D 几何探针严格隔离为 <5s 坍塌诊断工具（0% 主榜权重），主榜完全基于三维接触与真实浏览器仿真。"),
+            title: t("Role-Separated Settings: Toy (Probe) → Simple (Test) → Hard (Frontier)", "三级环境职能解耦：Toy 做训练探针 → Simple 做标准测试 → Hard 联合社区探索边界"),
+            desc: t("Use <5s Toy probes online during training, run fair closed-loop tests on Simple, and co-explore unsaturated limits on Hard.", "训练中用 Toy 秒级监测坍缩与方差劫持，训练后用 Simple 公平测试，并在未饱和的 Hard 上联合社区探索上限。"),
             end: true
           },
           {

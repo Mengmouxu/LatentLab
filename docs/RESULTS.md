@@ -2,7 +2,7 @@
 
 > 返回 **[中文首页](../README_ZH.md)** · **[8 个百行单文件示例](../examples/README.md)** · **[开放问题与共建路线图](ROADMAP.md)** · **[78 份原始 JSON 账本](deep_dives/EXPERIMENT_LEDGER.md)**
 
-本手册汇总了 `LatentLab` 在同等硬件与固定中小预算（统一更新步数、`3` 个独立随机种子 `42, 123, 2026`）下的**初步受控实验结果（Preliminary Findings，目前尚未大规模化，仅作抛砖引玉）**。所有 2D 几何探针已被严格隔离至 **`Tier 1 · Diagnostic / Toy`（不计入主评分）**，主榜评测覆盖真实 3D MuJoCo `7-DoF Franka Panda`（硬件 EGL + 腕部双摄）、无头 Chromium 浏览器 DOM、三维透视迷宫与 `Depth-5` 随机调色板规则搜索（原始数据归档于 [`benchmarks/v14_latentbench_3tier_sim_and_hard.json`](../benchmarks/v14_latentbench_3tier_sim_and_hard.json)、[`v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json)、[`v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json) 与 [`v17_infra_and_moe_preliminary_probe.json`](../benchmarks/v17_infra_and_moe_preliminary_probe.json)）。
+本手册汇总了 `LatentLab` 在同等硬件与固定中小预算（统一更新步数、`3` 个独立随机种子 `42, 123, 2026`）下的**初步受控实验结果（Preliminary Findings，目前尚未大规模化，仅作抛砖引玉）**。三层环境按研发职能清晰解耦：**`Toy` 专门用作训练期在线健康探针（Training Probe，不计入测试分）**，**`Simple` 用作训练完成后的标准闭环测试集（Standard Test Suite）**，**`Hard` 用作联合开源社区共同探索能力上限的开放边界（Community Frontier）**。评测覆盖真实 3D MuJoCo `7-DoF Franka Panda`（硬件 EGL + 腕部双摄）、无头 Chromium 浏览器 DOM、三维透视迷宫与 `Depth-5` 随机调色板规则搜索（原始数据归档于 [`benchmarks/v14_latentbench_3tier_sim_and_hard.json`](../benchmarks/v14_latentbench_3tier_sim_and_hard.json)、[`v15_fewstep_dit_and_qwen_jev_head.json`](../benchmarks/v15_fewstep_dit_and_qwen_jev_head.json)、[`v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json) 与 [`v17_infra_and_moe_preliminary_probe.json`](../benchmarks/v17_infra_and_moe_preliminary_probe.json)）。
 
 ---
 

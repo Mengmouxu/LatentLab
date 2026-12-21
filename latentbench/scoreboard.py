@@ -1,14 +1,16 @@
-"""LatentBench v1.4 Unified 3-Tier x 4-Pillar x 5-Metric Evaluation Protocol & Pass-Line Registry.
+"""LatentBench Unified 3-Tier (Training Probe / Standard Test / Community Frontier) Evaluation Protocol.
 
-Separates diagnostic unit probes from real physics/browser/3D simulation & open Hard challenges:
-  - 3 Tiers:
-      * `tier1_toy`        : Diagnostic 2D / synthetic unit probes (isolated for <5s collapse/hijack debugging;
-                             excluded from primary LatentBench v1.4 simulation capability score!)
-      * `tier2_sim_simple` : Real Physics / Headless Chromium / 3D Raycast Single-Stage Standard Tasks
-      * `tier3_sim_hard`   : Multi-Stage 3D Articulated Contact & Stacking (MuJoCo Franka Panda),
-                             3-Stage Dark-Pattern Multi-Tab Chromium Console, 3D Key-Gate-Lava-Sentinel
-                             POMDP Dungeon, 3-Box 9x9 Deadlocks, Multi-Body 3D Grounding & Depth-5 OOD ARC
-                             (Core Hard subset shipped; 12 expansion Hard tasks open for Community PRs!)
+Assigns a clear functional role to each tier rather than mixing toy diagnostics with closed-loop testing:
+  - 3 Functional Tiers:
+      * `tier1_toy`        -> **Training Probe (`训练探针`)**: Fast (<5s) online probes run *during training* to
+                              monitor constant collapse, Fake-`eRank`, distractor variance hijacking (`Ctrl-Var %`),
+                              and `do(a)` action causality (strictly excluded from closed-loop test scoring).
+      * `tier2_sim_simple` -> **Standard Test Suite (`标准测试集`)**: Standardized single-stage closed-loop test tasks
+                              on real 3D physics, live headless Chromium DOM, 3D raycast navigation, and few-shot
+                              rule induction for fair cross-paradigm pass-line evaluation.
+      * `tier3_sim_hard`   -> **Community Frontier (`联合社区探索边界`)**: Unsaturated multi-stage 3D contact & stacking,
+                              3-stage dark-pattern multi-tab web flows, 3D POMDP dungeons, and depth-5 OOD search —
+                              seeded with honest preliminary baselines and co-explored with the open-source community.
   - 4 Pillars : `cua`, `robo`, `gaming`, `grounding`
   - 5 Metrics : `acc` (0-100), `speed` (0-100), `efficiency` (0-100), `robust` (0-100), `overall` (0-100)
   - 4 Official Non-JEPA Pass Lines:
@@ -29,6 +31,30 @@ from typing import Callable, Dict, List, Optional
 
 PILLAR_NAMES = ("cua", "robo", "gaming", "grounding")
 TIER_NAMES = ("tier1_toy", "tier2_sim_simple", "tier3_sim_hard")
+
+TIER_ROLES: Dict[str, Dict[str, str]] = {
+    "tier1_toy": {
+        "role": "training_probe",
+        "short_en": "Training Probe",
+        "short_zh": "训练探针",
+        "summary_en": "Online <5s training-time probe for collapse, Fake-eRank, variance hijacking & action causality (not part of test score).",
+        "summary_zh": "用于训练期实时在线监控常数坍缩、假高秩、背景方差劫持与动作因果响应（不计入闭环测试分）。",
+    },
+    "tier2_sim_simple": {
+        "role": "standard_test",
+        "short_en": "Standard Test Suite",
+        "short_zh": "标准测试集",
+        "summary_en": "Standardized single-stage closed-loop test suite for fair cross-paradigm evaluation against pass lines.",
+        "summary_zh": "用于训练完成后的公平闭环基准测试，在标准仿真任务上对标各跨流派参考通过线。",
+    },
+    "tier3_sim_hard": {
+        "role": "community_frontier",
+        "short_en": "Community Frontier",
+        "short_zh": "联合社区探索边界",
+        "summary_en": "Unsaturated multi-stage contact, multi-tab web, 3D POMDP & OOD tasks co-explored with the community to map JEPA's limits.",
+        "summary_zh": "远未饱和的多阶段接触、跨标签网页、三维 POMDP 与深层搜索开放任务，联合开源社区共同探索能力边界。",
+    },
+}
 
 METRIC_WEIGHTS: Dict[str, float] = {
     "acc": 0.35,
@@ -189,6 +215,84 @@ def register_benchmark_task(
 def register_jepa_solver(name: str, builder: Callable) -> None:
     """Register a community JEPA training/planning trick or solver for LatentBench evaluation."""
     CUSTOM_SOLVER_REGISTRY[name] = builder
+
+
+def run_toy_training_probe(
+    encode_fn: Callable,
+    predict_fn: Optional[Callable] = None,
+    batch_size: int = 32,
+    action_dim: int = 4,
+    image_size: int = 64,
+    device: str = "cpu",
+) -> Dict[str, object]:
+    """Fast (<50ms) Tier-1 `Toy` online training probe to attach inside JEPA training loops.
+
+    Synthesizes paired 2D agent-vs-distractor probe frames:
+      - Batch A varies controllable agent position while holding high-entropy corner distractors fixed;
+      - Batch B varies high-entropy corner distractors while holding controllable agent position fixed.
+    Reports latent `std`, centered spectral `erank`, `fake_erank_collapse` flag, `ctrl_var_pct`
+    (controllable variance ratio vs distractor hijacking), optional `action_sensitivity` (`do(a)`),
+    and overall `healthy` boolean.
+    """
+    import torch
+
+    with torch.no_grad():
+        g = torch.Generator(device="cpu").manual_seed(2026)
+        base_noise = torch.rand(1, 3, 14, 14, generator=g, dtype=torch.float32)
+
+        # Pair 1: Sweep controllable foreground sprite, freeze corner distractor
+        x_ctrl = torch.zeros(batch_size, 3, image_size, image_size, dtype=torch.float32)
+        x_ctrl[:, :, :14, :14] = base_noise
+        for i in range(batch_size):
+            px = 18 + (i * 7) % (image_size - 28)
+            py = 18 + (i * 11) % (image_size - 28)
+            x_ctrl[i, 1:, py : py + 8, px : px + 8] = 0.92
+
+        # Pair 2: Freeze foreground sprite, sweep high-entropy corner distractor
+        x_dist = torch.zeros(batch_size, 3, image_size, image_size, dtype=torch.float32)
+        x_dist[:, 1:, 28:36, 28:36] = 0.92
+        x_dist[:, :, :14, :14] = torch.rand(batch_size, 3, 14, 14, generator=g, dtype=torch.float32)
+
+        z_ctrl = encode_fn(x_ctrl.to(device)).detach().float()
+        z_dist = encode_fn(x_dist.to(device)).detach().float()
+
+        # Center along batch dim=0 BEFORE flattening spatial tokens to avoid positional-embedding fake variance
+        zc = (z_ctrl - z_ctrl.mean(dim=0, keepdim=True)).reshape(-1, z_ctrl.shape[-1])
+        zd = (z_dist - z_dist.mean(dim=0, keepdim=True)).reshape(-1, z_dist.shape[-1])
+
+        std_val = float(zc.std(dim=0).mean().item())
+        var_ctrl = float(zc.var(dim=0).sum().item())
+        var_dist = float(zd.var(dim=0).sum().item())
+        ctrl_var_pct = 100.0 * var_ctrl / max(1e-9, var_ctrl + var_dist)
+
+        svals = torch.linalg.svdvals(zc)
+        p = svals.pow(2)
+        p = p / p.sum().clamp_min(1e-12)
+        erank = float(torch.exp(-(p * (p + 1e-12).log()).sum()).item())
+        fake_erank = bool(std_val < 1e-2 and erank > 8.0)
+
+        act_sens = None
+        if predict_fn is not None:
+            a_pos = torch.ones(batch_size, action_dim, device=device) * 0.6
+            a_neg = -a_pos
+            z_p1 = predict_fn(z_ctrl.to(device), a_pos)
+            z_p2 = predict_fn(z_ctrl.to(device), a_neg)
+            if isinstance(z_p1, tuple):
+                z_p1 = z_p1[0]
+            if isinstance(z_p2, tuple):
+                z_p2 = z_p2[0]
+            act_sens = round(float((z_p1.float() - z_p2.float()).norm(dim=-1).mean().item()), 4)
+
+        healthy = bool(std_val >= 0.05 and not fake_erank and ctrl_var_pct >= 15.0)
+        return {
+            "tier_role": "tier1_toy:training_probe",
+            "std": round(std_val, 4),
+            "erank": round(erank, 2),
+            "fake_erank_collapse": fake_erank,
+            "ctrl_var_pct": round(ctrl_var_pct, 2),
+            "action_sensitivity": act_sens,
+            "healthy": healthy,
+        }
 
 
 def load_official_leaderboard(repo_root: Optional[Path] = None) -> List[LatentBenchEntry]:
