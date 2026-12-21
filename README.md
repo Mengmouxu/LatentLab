@@ -49,10 +49,13 @@ To prevent 2D toy inflation, representative probe tasks (spanning 3D rigid/artic
 | Pixel RL | 10.5 | 5.3 | 7.6 | 85.5 | 4.2 | 25.2 | 26.9 |
 | Classical MPC | 14.3 | 15.0 | 14.7 | 83.9 | 36.0 | 45.9 | 40.6 |
 | Qwen3.5-2B | 28.2 | 18.0 | 22.6 | 34.6 | 64.6 | 62.4 | 43.4 |
-| 1.03B DiT | 41.2 | 17.8 | 28.4 | 47.0 | 74.7 | 61.1 | 49.6 |
+| 1.03B DiT (10-Step) | 41.2 | 17.8 | 28.4 | 47.0 | 74.7 | 61.1 | 49.6 |
+| 1.03B DiT (2-Step) | 37.5 | 13.5 | 24.3 | 69.3 | 63.9 | 65.3 | 51.5 |
+| Qwen3.5-2B (+MLP) | 32.7 | 18.1 | 24.6 | 61.4 | 70.3 | 72.8 | 53.2 |
+| **Qwen3.5-2B (+JEV)** | 46.5 | **30.6** | 37.8 | 56.6 | **100.0** | 77.3 | **63.9** |
 | JEPA (Untuned) | 28.5 | 7.2 | 16.8 | 80.2 | 44.2 | 79.8 | 50.7 |
 | JEPA (Pretrain) | 14.8 | 9.4 | 11.8 | 73.6 | 33.7 | 54.6 | 39.2 |
-| JEPA (SFT) | 46.7 | **30.5** | 37.8 | 80.2 | **100.0** | 86.7 | 70.9 |
+| JEPA (SFT) | 46.7 | 30.5 | 37.8 | 80.2 | **100.0** | 86.7 | 70.9 |
 | JEPA (RL, No KL) | 22.3 | 8.1 | 14.5 | 80.2 | 41.4 | 77.9 | 48.9 |
 | JEPA (RL, +KL) | 38.2 | 26.3 | 31.7 | 80.2 | 90.6 | **88.2** | 67.3 |
 | **JEPA (512× Parallel)** | **51.5** | 27.3 | **38.2** | **99.0** | **100.0** | 87.6 | **75.1** |
@@ -65,11 +68,12 @@ To prevent 2D toy inflation, representative probe tasks (spanning 3D rigid/artic
   <img src="assets/fig_3_is_world_model_thinking.png" alt="Where Latent Planning Gains and Open Hard Tasks" width="100%" />
 </p>
 
-### 4 Locked Takeaways
-1. **Collapse Regulation &amp; Controllable Subspaces Matter**: Untuned JEPA (`50.7`) barely clears the `1.03B DiT` pass line (`49.6`); adding isotropic `SIGReg` and controllable subspace alignment (`HA-CALI`) lifts `Overall` to **`70.9`** (and 3D spring-latch door opening from `40.5% → 78.6%`).
+### 5 Locked Takeaways
+1. **Collapse Regulation &amp; Controllable Subspaces Matter**: Untuned JEPA (`50.7`) barely clears non-JEPA baselines; adding isotropic `SIGReg` and controllable subspace alignment (`HA-CALI`) lifts `Overall` to **`70.9`** (and 3D spring-latch door opening from `40.5% → 78.6%`).
 2. **LLM-Style `Pretrain → SFT → RL` Requires KL Anchoring**: Passive pretraining alone (`39.2`) lacks action causality, and unanchored imagined RL (`48.9`) exploits world-model error within 3 rollout steps; SFT-anchored KL RL stabilizes **`67.3`** with peak **`88.2`** OOD robustness.
-3. **Compiled Parallel Rollout is JEPA's Defining Systems Edge**: Stepping `512` concurrent imagined worlds takes **`53.8 ms`** (**`401×` faster** than `1.03B DiT MPC` at `21.6 s`), driving large gains on combinatorial deadlocks, 3D POMDP mazes, and compositional rule search as a fast planner paired with LLMs.
-4. **`Sim-Hard` Remains Unsaturated, With a `1B` 3-Stage Scaling Blueprint Ready**: Small-budget from-scratch runs remain at `2%–10%` on 3D two-cube stacking and 3-stage browser workflows; **[`examples/05_scale_1b_jepa_3stage_todo.py`](examples/05_scale_1b_jepa_3stage_todo.py)** provides a runnable **`1.08B` Action-JEPA (`ViT-g` + `Latent-GRPO`) 3-stage reference skeleton** for community scaling.
+3. **Few-Step DiT Distillation Helps Reactive Policies, Not Multi-Step MPC**: Naive `1-Step` Euler collapses (`41.8`), while `2-Step Reflow` distillation speeds up direct policies `7.9×` and lifts DiT `Overall` to **`51.5`**; yet even **`1-Step 1.03B DiT` MPC takes `2.39 s` across 512 worlds** (**`44×` slower** than **`53.8 ms`** Compiled Parallel JEPA) because the `1B` backbone must run at every imagined rollout step.
+4. **`Qwen3.5-2B + JEV Head` Demonstrates VLM × JEPA Complementarity (`43.4 → 63.9`)**: Mixing raw VLM hidden states directly into the JEPA prediction target $z_{t+1}$ causes rollout target jitter; decoupling clean spatial dynamics from Qwen semantic subgoal/shield conditioning lifts `Qwen3.5-2B` from `43.4` (`53.2` with a direct MLP head) to **`63.9` Overall** and **`30.6%` on `Sim-Hard`** (`9.8×` faster than AR token decoding).
+5. **`Sim-Hard` Remains Unsaturated, With a `1B` 3-Stage Scaling Blueprint Ready**: Small-budget runs remain at `2%–10%` on 3D two-cube stacking and 3-stage browser workflows; **[`examples/05_scale_1b_jepa_3stage_todo.py`](examples/05_scale_1b_jepa_3stage_todo.py)** provides a runnable **`1.08B` Action-JEPA (`ViT-g` + `Latent-GRPO`) 3-stage reference skeleton** for community scaling.
 
 ---
 

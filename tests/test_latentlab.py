@@ -340,7 +340,7 @@ def test_latent_journey_package_alias() -> None:
     assert hasattr(latent_journey, "HazardAwareHJEPA")
     assert hasattr(latent_journey, "OpenJevConstraintJudge")
     assert hasattr(latent_journey, "CollapseGuard")
-    assert len(latent_journey.list_baselines()) == 24
+    assert len(latent_journey.list_baselines()) == 27
     assert len(latent_journey.list_baselines("why_jepa")) >= 11
     assert len(latent_journey.list_baselines("what_jepa")) >= 7
     assert len(latent_journey.list_probes()) == 14

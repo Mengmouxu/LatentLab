@@ -27,6 +27,12 @@ from latentlab.models.classical_and_rl import (
     TwoRoomClassicalController,
 )
 from latentlab.models.continuous_jepa import ContinuousActionJEPA, ContinuousJEPAConfig
+from latentlab.models.fewstep_and_qwen_jev import (
+    FewStepReflowDiT,
+    QwenDirectActionMLP,
+    QwenJEVConfig,
+    QwenJEVWorldActionHead,
+)
 from latentlab.models.fleet_parallel import BatchedFleetJEPAPlanner, DiT1BDiffusionConfig, DiT1BDiffusionModel
 from latentlab.models.foundational_laws import (
     DualStreamJEPAConfig,
@@ -177,6 +183,33 @@ BASELINE_REGISTRY: Dict[str, BaselineSpec] = {
         typical_latency="205-3,058 ms (0.3-4.9 Hz)",
         summary="Qwen/Qwen3.5-2B VLM (0% alone on 3-Pair ARC @ 3.06s & 5-7.5% LoRA on ARC/Sokoban, but lifts H=3 to 88% when paired with JEPA).",
         builder=lambda model_id="Qwen/Qwen3.5-2B": {"model_id": model_id, "runner": "scripts/repro/run_qwen35_lora_sft.py"},
+    ),
+    "fewstep_reflow_dit": BaselineSpec(
+        key="fewstep_reflow_dit",
+        family="4_generative_and_vlm",
+        question="why_jepa",
+        provenance="reflow_consistency_distilled_dit",
+        typical_latency="43-170 ms / 512 worlds (policy), 2.7-5.4 s (MPC)",
+        summary="Reflow & Consistency-Distilled Few-Step DiT (1/2/4-step NFE vs 10-step Teacher Flow).",
+        builder=lambda action_dim=4, chunk_h=4: FewStepReflowDiT(action_dim=action_dim, chunk_h=chunk_h),
+    ),
+    "qwen35_2b_direct_mlp": BaselineSpec(
+        key="qwen35_2b_direct_mlp",
+        family="4_generative_and_vlm",
+        question="both",
+        provenance="pretrained_vlm_plus_bc_mlp_head",
+        typical_latency="18-22 ms (1x prefill, no latent rollout)",
+        summary="Qwen3.5-2B single-pass hidden states + direct continuous VLA MLP head (no JEV predictive dynamics).",
+        builder=lambda vlm_dim=2048, action_dim=4: QwenDirectActionMLP(vlm_dim=vlm_dim, action_dim=action_dim),
+    ),
+    "qwen35_2b_jev_head": BaselineSpec(
+        key="qwen35_2b_jev_head",
+        family="6_next_gen_jepa",
+        question="both",
+        provenance="pretrained_vlm_plus_jev_latent_world_head",
+        typical_latency="19-24 ms (1x Qwen prefill + <2ms N=48xH=5 JEV rollout)",
+        summary="Qwen3.5-2B + JEV Head (Joint-Embedding Predictive dynamics + HA-CALI + Jump-Gate + OpenJev rollout).",
+        builder=lambda vlm_dim=2048, action_dim=4: QwenJEVWorldActionHead(QwenJEVConfig(vlm_dim=vlm_dim, action_dim=action_dim)),
     ),
     # --- Question 2: WHAT JEPA? (Open-Source JEPA Variants & Next-Gen Fixes) ---
     "lewm_minimal": BaselineSpec(

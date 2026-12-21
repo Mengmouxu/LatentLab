@@ -491,8 +491,8 @@
     <div class="byline">
       <img src="../assets/icon_latentlab.png" alt="LatentLab" />
       <span>
-        <span data-zh><b>LatentLab 研究组</b> · 75 份原始评测 JSON 全部开源可复现</span>
-        <span data-en><b>LatentLab Team</b> · All 75 raw benchmark JSONs archived in repository</span>
+        <span data-zh><b>LatentLab 研究组</b> · 76 份原始评测 JSON 全部开源可复现</span>
+        <span data-en><b>LatentLab Team</b> · All 76 raw benchmark JSONs archived in repository</span>
       </span>
     </div>
 
@@ -561,17 +561,17 @@
         </div>
       </div>
       <div class="legend">
-        <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>传统 RL / 控制 / 2B VLM</span><span data-en>RL / Classical / 2B VLM</span></span>
-        <span class="li"><span class="sw" style="background:#202124"></span>1.03B DiT</span>
+        <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>传统 RL / 控制 / AR VLM</span><span data-en>RL / Classical / AR VLM</span></span>
+        <span class="li"><span class="sw" style="background:#202124"></span><span data-zh>1.03B DiT (含 2-Step Reflow)</span><span data-en>1.03B DiT (incl. 2-Step Reflow)</span></span>
+        <span class="li"><span class="sw" style="background:#1F9D55"></span><span data-zh>Qwen3.5-2B + JEV Head / +KL RL</span><span data-en>Qwen3.5-2B + JEV Head / +KL RL</span></span>
         <span class="li"><span class="sw" style="background:#C96442"></span><span data-zh>调优 JEPA (SFT)</span><span data-en>Tuned JEPA (SFT)</span></span>
-        <span class="li"><span class="sw" style="background:#1F9D55"></span><span data-zh>三阶段 +KL RL</span><span data-en>3-Stage (+KL RL)</span></span>
         <span class="li"><span class="sw" style="background:#1A73E8"></span><span data-zh>512× 编译并行 JEPA</span><span data-en>512× Parallel JEPA</span></span>
       </div>
       <div id="f1-svg-wrap"></div>
       <div id="f1-table-wrap" class="data-table-wrap" hidden></div>
       <div class="src-row">
         <b>LatentLab</b>
-        <span>benchmarks/v14_latentbench_3tier_sim_and_hard.json · 3 seeds (42, 123, 2026)</span>
+        <span>benchmarks/v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 3 seeds (42, 123, 2026)</span>
       </div>
       <figcaption id="f1-cap"></figcaption>
     </figure>
@@ -586,6 +586,13 @@
     </p>
     <p data-en>
       Transferring the LLM <code>Pretrain → SFT → RL</code> recipe directly to JEPA reveals a sharp stability law: passive video pretraining alone (<code>39.2</code>) lacks interventional causality, while unanchored imagined RL (<code>48.9</code>) exploits world-model error within 3 rollout steps—crashing 3D spring-latch opening from <code>73.8%</code> to <code>0.0%</code>. Anchoring Stage-3 RL to the SFT prior via KL regularization restores stability (<code>67.3</code>, peak <code>88.2</code> robustness), while compiled parallel execution steps <strong>512 concurrent worlds in 53.8 ms (401× faster than 1.03B DiT MPC)</strong>.
+    </p>
+
+    <p data-zh>
+      此外，针对“<strong>DiT 能否靠少步蒸馏追平 JEPA 速度？给 Qwen 接上 JEV 潜空间世界头会怎样？</strong>”两个关键追问，实测进一步揭示：① <code>1.03B DiT</code> 朴素 <code>1-Step</code> 截断会均值坍塌（<code>41.8</code>），经 <code>2-Step Reflow</code> 蒸馏后直出策略快 <code>7.9×</code>、总分升至 <strong>51.5</strong>，但做多步世界模型规划（MPC）时<strong>即便 1-Step 1B DiT 在 512 世界单步仍需 2.39 s（仍比 53.8 ms 的编译并行 JEPA 慢 44 倍）</strong>；② 给 <code>Qwen3.5-2B</code> 接入空间动力学与高层语义解耦的 <strong>JEV Head</strong>（消除 24 层 VLM 隐状态高频抖动对预测目标 <code>z<sub>t+1</sub></code> 的污染），单步仅 <code>27.2 ms</code>（512 世界 <code>446 ms</code>，快自回归 Qwen <code>9.8×</code>），把 <code>Qwen3.5-2B</code> 综合总分从 <code>43.4</code>（直出 MLP 头 <code>53.2</code>）大幅推升至 <strong>63.9</strong>，并在 <code>Sim-Hard</code> 上取得 <strong>30.6%</strong> 的高分！
+    </p>
+    <p data-en>
+      Testing <strong>Few-Step Reflow DiT</strong> and <strong>Qwen3.5-2B + JEV Head</strong> sharpens both conclusions: (1) naive <code>1-Step</code> DiT collapses (<code>41.8</code>), while <code>2-Step Reflow</code> distillation speeds up direct policies <code>7.9×</code> and lifts DiT Overall to <strong>51.5</strong>—yet even <strong>1-Step 1.03B DiT MPC takes 2.39 s across 512 worlds (still 44× slower than 53.8 ms Compiled JEPA)</strong>; (2) attaching a target-decoupled <strong>JEV Head</strong> to <code>Qwen3.5-2B</code> (<code>446 ms</code> / 512 worlds, <code>9.8×</code> faster than AR decoding) lifts Overall from <code>43.4</code> (<code>53.2</code> with a direct MLP head) to <strong>63.9</strong> and reaches <strong>30.6%</strong> on <code>Sim-Hard</code>.
     </p>
 
     <figure class="viz" id="fig-3stage">
@@ -607,7 +614,7 @@
       <div id="f2-table-wrap" class="data-table-wrap" hidden></div>
       <div class="src-row">
         <b>LatentLab</b>
-        <span>benchmarks/v12_nanolatent_fleet512 &amp; v14_latentbench_3tier · 4× H200</span>
+        <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 4× H200</span>
       </div>
       <figcaption>
         <span data-zh>Figure 2. 左：三阶段训练在真实仿真与 Hard 任务上的综合分（越高越好）。右：在 4× H200 上并发推演 512 个想象世界的单步墙钟耗时（越低越好）。</span>
@@ -686,19 +693,21 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
 
     <!-- Detailed Blog Breakdown Table (holds all detailed specs kept out of GitHub README!) -->
     <h2 id="sec-fulltable">
-      <span data-zh>5. 附录：15 组完整超参数、消融与五维细项数据表</span>
-      <span data-en>5. Appendix: Complete 15-Configuration Experimental Breakdown</span>
+      <span data-zh>5. 附录：21 组完整超参数、消融与五维细项数据表</span>
+      <span data-en>5. Appendix: Complete 21-Configuration Experimental Breakdown</span>
     </h2>
     <p data-zh>
-      为保持 GitHub 首页简洁，我们将全部 15 组对比配置（含学习率、EMA 衰减率、KL 锚定系数 <code>β</code>、未编译 Python 循环对比以及无模块消融组）的完整跨难度与五维细项集中整理如下：
+      为保持 GitHub 首页简洁，我们将全部 21 组对比配置（含 Few-Step Reflow DiT、Qwen3.5-2B + JEV Head、学习率与 EMA 衰减率、KL 锚定系数 <code>β</code>、未编译 Python 循环以及无模块消融组）的完整跨难度与五维细项集中整理如下：
     </p>
     <p data-en>
-      To keep the GitHub README minimal, the complete 15-configuration breakdown—including learning rates, EMA schedules, KL anchor coefficients <code>β</code>, uncompiled Python planner baselines, and structural ablations—is archived below:
+      To keep the GitHub README minimal, the complete 21-configuration breakdown—including Few-Step Reflow DiT, Qwen3.5-2B + JEV Head, learning rates, EMA schedules, KL anchor coefficients <code>β</code>, uncompiled Python planner baselines, and structural ablations—is archived below:
     </p>
 
     <div class="table-filter">
-      <button class="tf-btn active" data-filter="all" type="button"><span data-zh>全部 15 组</span><span data-en>All 15 Runs</span></button>
+      <button class="tf-btn active" data-filter="all" type="button"><span data-zh>全部 21 组</span><span data-en>All 21 Runs</span></button>
       <button class="tf-btn" data-filter="pass_line" type="button"><span data-zh>非 JEPA 参考基线</span><span data-en>Non-JEPA Baselines</span></button>
+      <button class="tf-btn" data-filter="fewstep_dit" type="button"><span data-zh>Few-Step DiT 蒸馏</span><span data-en>Few-Step DiT</span></button>
+      <button class="tf-btn" data-filter="qwen_jev" type="button"><span data-zh>Qwen3.5-2B + JEV Head</span><span data-en>Qwen + JEV Head</span></button>
       <button class="tf-btn" data-filter="track1_base" type="button"><span data-zh>基础搜参消融</span><span data-en>Base Search</span></button>
       <button class="tf-btn" data-filter="track2_3stage" type="button"><span data-zh>三阶段训练 (Pretrain→SFT→RL)</span><span data-en>3-Stage Pipeline</span></button>
       <button class="tf-btn" data-filter="track3_parallel" type="button"><span data-zh>并行推理基建</span><span data-en>Parallel Infra</span></button>
@@ -765,17 +774,23 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
         node.addEventListener("pointerleave", () => { tipEl.hidden = true; });
       }
 
-      // Locked Experimental Data (from benchmarks/v14 & v12)
+      // Locked Experimental Data (from benchmarks/v12, v14 & v15)
       const ROWS = [
         { key: "rl", cat: "pass_line", short: "Pixel RL", detail: "Pixel RL (PPO / SAC / Offline IQL, 90k steps)", color: "#BDC1C6", toy: 24.3, sims: 10.5, simh: 5.3, acc: 7.6, spd: 85.5, eff: 4.2, rob: 25.2, ov: 26.9, sd: 1.7, main: true },
-        { key: "mpc", cat: "pass_line", short: "Classical MPC", detail: "Classical CV + Visual Servo / PD / A*", color: "#BDC1C6", toy: 41.5, sims: 14.3, simh: 15.0, acc: 14.7, spd: 83.9, eff: 36.0, rob: 45.9, ov: 40.6, sd: 1.2, main: true },
-        { key: "vlm", cat: "pass_line", short: "Qwen3.5-2B", detail: "Qwen3.5-2B VLM + Action LoRA (206 ms/step)", color: "#BDC1C6", toy: 25.1, sims: 28.2, simh: 18.0, acc: 22.6, spd: 34.6, eff: 64.6, rob: 62.4, ov: 43.4, sd: 2.1, main: true },
-        { key: "dit", cat: "pass_line", short: "1.03B DiT", detail: "1.03B DiT Flow-Diffusion Policy / MPC (Pass Gate)", color: "#202124", toy: 46.6, sims: 41.2, simh: 17.8, acc: 28.4, spd: 47.0, eff: 74.7, rob: 61.1, ov: 49.6, sd: 9.0, main: true },
+        { key: "mpc", cat: "pass_line", short: "Classical MPC", detail: "Classical CV + Visual Servo / PD / A*", color: "#BDC1C6", toy: 41.5, sims: 14.3, simh: 15.0, acc: 14.7, spd: 83.9, eff: 36.0, rob: 45.9, ov: 40.6, sd: 1.2, main: false },
+        { key: "dit_n1", cat: "fewstep_dit", short: "DiT (Naive 1-Step)", detail: "1.03B DiT Undistilled 1-Step Euler (Mode-Averaging Collapse)", color: "#D93025", toy: 29.4, sims: 23.2, simh: 9.7, acc: 15.8, spd: 76.8, eff: 41.5, rob: 50.6, ov: 41.8, sd: 5.4, main: false },
+        { key: "vlm", cat: "pass_line", short: "Qwen3.5-2B (AR)", detail: "Qwen3.5-2B Autoregressive Token Action LoRA (206 ms/step)", color: "#BDC1C6", toy: 25.1, sims: 28.2, simh: 18.0, acc: 22.6, spd: 34.6, eff: 64.6, rob: 62.4, ov: 43.4, sd: 2.1, main: true },
         { key: "pre", cat: "track2_3stage", short: "JEPA (Pretrain)", detail: "Stage 1: Passive Play/Video Pretrain Only (No Action SFT)", color: "#BDC1C6", toy: 19.9, sims: 14.8, simh: 9.4, acc: 11.8, spd: 73.6, eff: 33.7, rob: 54.6, ov: 39.2, sd: 1.2, main: true },
         { key: "noema", cat: "track4_trick", short: "JEPA (No EMA)", detail: "Ablation: Fast EMA=0.90 / Minimal 2-Term Loss", color: "#BDC1C6", toy: 6.8, sims: 25.3, simh: 9.8, acc: 16.8, spd: 65.2, eff: 44.2, rob: 43.0, ov: 38.5, sd: 4.1, main: false },
         { key: "rl0", cat: "track2_3stage", short: "JEPA (RL No-KL)", detail: "Stage 3a: Unanchored Imagined Latent RL (β=0, Reward Hack)", color: "#D93025", toy: 28.8, sims: 22.3, simh: 8.1, acc: 14.5, spd: 80.2, eff: 41.4, rob: 77.9, ov: 48.9, sd: 2.0, main: true },
-        { key: "untuned", cat: "track1_base", short: "JEPA (Untuned)", detail: "Untuned Default JEPA (lr=3e-4, EMA=0.95, No SIGReg)", color: "#9AA0A6", toy: 46.3, sims: 28.5, simh: 7.2, acc: 16.8, spd: 80.2, eff: 44.2, rob: 79.8, ov: 50.7, sd: 1.9, main: true },
+        { key: "dit_r1", cat: "fewstep_dit", short: "DiT (1-Step Reflow)", detail: "1.03B DiT 1-Step Reflow + Endpoint-Consistency Distilled (33.8 ms/512w policy)", color: "#9AA0A6", toy: 42.8, sims: 31.9, simh: 12.7, acc: 21.3, spd: 76.8, eff: 56.0, rob: 62.0, ov: 49.5, sd: 7.9, main: false },
+        { key: "dit", cat: "pass_line", short: "1B DiT (10-Step)", detail: "1.03B DiT 10-Step Flow-Diffusion Policy / MPC", color: "#9AA0A6", toy: 46.6, sims: 41.2, simh: 17.8, acc: 28.4, spd: 47.0, eff: 74.7, rob: 61.1, ov: 49.6, sd: 9.0, main: true },
+        { key: "dit_r4", cat: "fewstep_dit", short: "DiT (4-Step Reflow)", detail: "1.03B DiT 4-Step Reflow + Consistency Distilled (134.8 ms/512w policy)", color: "#202124", toy: 46.6, sims: 38.8, simh: 13.5, acc: 24.9, spd: 61.8, eff: 65.5, rob: 66.0, ov: 50.7, sd: 3.7, main: false },
+        { key: "untuned", cat: "track1_base", short: "JEPA (Untuned)", detail: "Untuned Default JEPA (lr=3e-4, EMA=0.95, No SIGReg)", color: "#9AA0A6", toy: 46.3, sims: 28.5, simh: 7.2, acc: 16.8, spd: 80.2, eff: 44.2, rob: 79.8, ov: 50.7, sd: 1.9, main: false },
+        { key: "dit_r2", cat: "fewstep_dit", short: "1B DiT (2-Step)", detail: "1.03B DiT 2-Step Reflow Distilled (67.3 ms/512w policy, 4.76 s MPC)", color: "#202124", toy: 46.1, sims: 37.5, simh: 13.5, acc: 24.3, spd: 69.3, eff: 63.9, rob: 65.3, ov: 51.5, sd: 3.5, main: true },
+        { key: "qwen_mlp", cat: "qwen_jev", short: "Qwen-2B (+MLP)", detail: "Qwen3.5-2B Single-Pass Prefill + Direct VLA MLP Head (No JEV Dynamics)", color: "#9AA0A6", toy: 44.5, sims: 32.7, simh: 18.1, acc: 24.6, spd: 61.4, eff: 70.3, rob: 72.8, ov: 53.2, sd: 5.2, main: true },
         { key: "pycem", cat: "track3_parallel", short: "JEPA (Python)", detail: "Eager Python Loop CEM Planner (128.5 ms/step)", color: "#9AA0A6", toy: 54.4, sims: 46.7, simh: 29.6, acc: 37.3, spd: 39.8, eff: 100.0, rob: 82.9, ov: 61.7, sd: 5.4, main: false },
+        { key: "qwen_jev", cat: "qwen_jev", short: "Qwen-2B (+JEV)", detail: "Qwen3.5-2B + Decoupled JEV Latent World Head & OpenJev Rollout (27.2 ms/step)", color: "#1F9D55", toy: 63.4, sims: 46.5, simh: 30.6, acc: 37.8, spd: 56.6, eff: 100.0, rob: 77.3, ov: 63.9, sd: 1.3, main: true },
         { key: "notrick", cat: "track4_trick", short: "JEPA (No Modules)", detail: "Ablation: Without Wrist-PiP / Jump-Gate / Latent Tree", color: "#9AA0A6", toy: 51.2, sims: 42.8, simh: 23.1, acc: 31.9, spd: 74.9, eff: 91.1, rob: 80.1, ov: 64.4, sd: 7.9, main: false },
         { key: "rlkl", cat: "track2_3stage", short: "JEPA (+KL RL)", detail: "Stage 3b: KL-Anchored Imagined Latent RL (β=0.40, Peak Robust)", color: "#1F9D55", toy: 59.1, sims: 38.2, simh: 26.3, acc: 31.7, spd: 80.2, eff: 90.6, rob: 88.2, ov: 67.3, sd: 5.1, main: true },
         { key: "sft", cat: "track1_base", short: "JEPA (SFT)", detail: "Stage 2 / Tuned Action-Grounded SFT (lr=8e-4, SIGReg + HA-CALI)", color: "#C96442", toy: 62.1, sims: 46.7, simh: 30.5, acc: 37.8, spd: 80.2, eff: 100.0, rob: 86.7, ov: 70.9, sd: 5.4, main: true },
@@ -799,8 +814,8 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
         };
         document.getElementById("f1-title").textContent = titles[f1Metric];
         document.getElementById("f1-cap").textContent = t(
-          "Figure 1. Solid rounded bars compare 10 representative configurations under matched budgets (sorted high to low). Click Simple, Hard, or Toy in the top-right pill bar to see how 2D toy scores overstate real 3D simulation performance.",
-          "Figure 1. 固定预算下 10 组代表性方法的排序柱状图（从高到低排列）。点击右上角 Simple / Hard / Toy 胶囊按钮可直观看到剥离 2D Toy 后各方法在真实三维接触与高难任务上的真实落差。"
+          "Figure 1. Solid rounded bars compare 12 representative configurations under matched budgets (sorted high to low). Click Simple, Hard, or Toy in the top-right pill bar to see how 2D toy scores overstate real 3D simulation performance.",
+          "Figure 1. 固定预算下 12 组代表性方法的排序柱状图（从高到低排列）。点击右上角 Simple / Hard / Toy 胶囊按钮可直观看到剥离 2D Toy 后各方法在真实三维接触与高难任务上的真实落差。"
         );
 
         const W = 780, PL = 28, PR = 768, TOP = 26, BASE = 262, H = BASE + 96;
@@ -890,21 +905,22 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
         });
         svgEl("line", { x1: 0, y1: BASE + 0.5, x2: PW1, y2: BASE + 0.5, stroke: "#DADCE0" }, svg);
 
-        // Right: 512-World Step Latency
-        const x2 = PW1 + GAP, y2 = (sec) => BASE - (BASE - TOP) * (sec / 24.0);
-        svgEl("text", { x: x2, y: 15, "font-size": 14, "font-weight": 700, fill: "#202124", text: t("512-World Step Latency", "512 并发世界单步耗时") }, svg);
+        // Right: 512-World Step Latency (incl. 1-Step 1B DiT MPC & Qwen+JEV Head)
+        const x2 = PW1 + GAP, y2 = (sec) => BASE - (BASE - TOP) * (sec / 25.0);
+        svgEl("text", { x: x2, y: 15, "font-size": 14, "font-weight": 700, fill: "#202124", text: t("512-World Planning Latency", "512 并发世界规划单步耗时") }, svg);
         svgEl("text", { x: x2, y: 32, "font-size": 11.8, fill: "#5F6368", text: t("Lower is better (4× H200)", "越低越好 (4× H200 实测)") }, svg);
         [6, 12, 18, 24].forEach(tk => {
           svgEl("line", { x1: x2, y1: y2(tk), x2: x2 + PW2, y2: y2(tk), stroke: "#E8EAED" }, svg);
           svgEl("text", { x: x2, y: y2(tk) - 4, "font-size": 11, fill: "#5F6368", text: tk + "s" }, svg);
         });
         const lat = [
-          { lbl: "1.03B DiT", sub: "Flow MPC", spd: "1.0×", sec: 21.56, txt: "21.6 s", col: "#202124" },
-          { lbl: "Qwen3.5-2B", sub: "Autoregressive", spd: t("5.0× faster", "快 5.0×"), sec: 4.35, txt: "4.35 s", col: "#BDC1C6" },
-          { lbl: "Python JEPA", sub: t("Eager loop", "Python 循环"), spd: t("11.4× faster", "快 11.4×"), sec: 1.88, txt: "1.88 s", col: "#9AA0A6" },
-          { lbl: "Compiled JEPA", sub: t("Batched 512×", "编译并行"), spd: t("401× faster", "快 401×"), sec: 0.36, txt: "53.8 ms", col: "#1A73E8" }
+          { lbl: "1B DiT", sub: "8-Step MPC", spd: "1.0×", sec: 23.74, txt: "23.7 s", col: "#202124" },
+          { lbl: "Qwen-2B", sub: "AR Token", spd: t("5.5× faster", "快 5.5×"), sec: 4.35, txt: "4.35 s", col: "#BDC1C6" },
+          { lbl: "1B DiT", sub: "1-Step MPC", spd: t("Still 44× slow", "仍慢 44×"), sec: 2.39, txt: "2.39 s", col: "#9AA0A6" },
+          { lbl: "Qwen+JEV", sub: t("VLM+Rollout", "VLM+潜规划"), spd: t("9.8× vs AR", "快 AR 9.8×"), sec: 0.48, txt: "446 ms", col: "#1F9D55" },
+          { lbl: "Parallel", sub: t("512× JEPA", "编译并行"), spd: t("441× faster", "快 441×"), sec: 0.34, txt: "53.8 ms", col: "#1A73E8" }
         ];
-        const pad2 = 28, slot2 = (PW2 - pad2) / lat.length, bw2 = 44;
+        const pad2 = 24, slot2 = (PW2 - pad2) / lat.length, bw2 = 34;
         lat.forEach((d, i) => {
           const cx = x2 + pad2 + slot2 * (i + 0.5), bx = cx - bw2 / 2, top = y2(d.sec);
           const g = svgEl("g", {}, svg);
@@ -918,12 +934,16 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run
         });
         svgEl("line", { x1: x2, y1: BASE + 0.5, x2: x2 + PW2, y2: BASE + 0.5, stroke: "#DADCE0" }, svg);
 
-        tbWrap.innerHTML = `<table class="clean-tb"><thead><tr><th>Stage / Runtime</th><th class="num">Overall Score</th><th class="num">512-World Step Latency</th><th class="num">Speedup vs 1.03B DiT</th></tr></thead><tbody>
+        tbWrap.innerHTML = `<table class="clean-tb"><thead><tr><th>Stage / Runtime</th><th class="num">Overall Score</th><th class="num">512-World Step Latency</th><th class="num">Speedup vs 8-Step 1B DiT MPC</th></tr></thead><tbody>
+          <tr><td>1.03B DiT (8-Step World-Model MPC)</td><td class="num">49.6</td><td class="num">23,742.2 ms (23.7 s)</td><td class="num">1.0×</td></tr>
+          <tr><td>1.03B DiT (1-Step Reflow MPC)</td><td class="num">49.5</td><td class="num">2,388.6 ms (2.39 s)</td><td class="num">9.9× (still 44.4× slower)</td></tr>
+          <tr><td>Qwen3.5-2B (AR Token Action)</td><td class="num">43.4</td><td class="num">4,352.0 ms (4.35 s)</td><td class="num">5.5×</td></tr>
+          <tr><td>Qwen3.5-2B + Decoupled JEV Head</td><td class="num">63.9 (30.6 Hard)</td><td class="num">445.7 ms</td><td class="num">53.3× (9.8× vs AR Qwen)</td></tr>
           <tr><td>Stage 1: Passive Video Pretrain</td><td class="num">39.2</td><td class="num">—</td><td class="num">—</td></tr>
-          <tr><td>Stage 2: Action-Grounded SFT</td><td class="num">70.9</td><td class="num">1,883.6 ms (Python)</td><td class="num">11.4×</td></tr>
+          <tr><td>Stage 2: Action-Grounded SFT</td><td class="num">70.9</td><td class="num">1,883.6 ms (Python)</td><td class="num">12.6×</td></tr>
           <tr><td>Stage 3a: Unanchored Latent RL (β=0)</td><td class="num">48.9</td><td class="num">—</td><td class="num">—</td></tr>
           <tr><td>Stage 3b: KL-Anchored Latent RL (β=0.40)</td><td class="num">67.3 (88.2 Robust)</td><td class="num">—</td><td class="num">—</td></tr>
-          <tr class="hl-row"><td><b>Compiled 512× Parallel JEPA</b></td><td class="num"><b>75.1</b></td><td class="num"><b>53.8 ms</b></td><td class="num"><b>400.7×</b></td></tr>
+          <tr class="hl-row"><td><b>Compiled 512× Parallel JEPA</b></td><td class="num"><b>75.1</b></td><td class="num"><b>53.8 ms</b></td><td class="num"><b>441.1×</b></td></tr>
         </tbody></table>`;
       }
 

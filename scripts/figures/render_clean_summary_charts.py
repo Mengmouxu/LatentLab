@@ -234,17 +234,17 @@ def build_logo_html() -> str:
 </body></html>"""
 
 
-def build_fig1_html(by_key: Dict[str, Any]) -> str:
-    W, H = 872, 348
+def build_fig1_html(by_key: Dict[str, Any], v15_by_key: Dict[str, Any]) -> str:
+    W, H = 872, 352
     TOP, BASE = 58.0, 278.0
-    PW1, PW2, GAP = 424.0, 404.0, 44.0
+    PW1, PW2, GAP = 432.0, 396.0, 44.0
 
     def y_fn(v: float) -> float:
         return BASE - (BASE - TOP) * (v / 100.0)
 
     svg: List[str] = [f'<svg viewBox="0 0 {W} {H}">']
 
-    # --- Panel 1: Overall Score ---
+    # --- Panel 1: Overall Score Across Paradigms (incl. 2-Step DiT & Qwen+JEV) ---
     x0 = 0.0
     svg.append(f'<text x="{x0}" y="16" font-size="14.5" font-weight="700" fill="#202124">Overall Score (Sim-Simple + Hard)</text>')
     svg.append(f'<text x="{x0}" y="34" font-size="12" fill="#5F6368">Higher is better · Toy tier excluded</text>')
@@ -253,22 +253,22 @@ def build_fig1_html(by_key: Dict[str, Any]) -> str:
         svg.append(f'<line x1="{x0}" y1="{yy:.1f}" x2="{x0 + PW1}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
         svg.append(f'<text x="{x0}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}</text>')
 
-    pass_gate = by_key["passline_dit_1b"]["overall"]
+    pass_gate = v15_by_key["dit_reflow_2step"]["overall"]
     yg = y_fn(pass_gate)
-    svg.append(f'<line x1="{x0 + 34}" y1="{yg:.1f}" x2="{x0 + PW1}" y2="{yg:.1f}" stroke="#9AA0A6" stroke-width="1.1" stroke-dasharray="4 4"/>')
+    svg.append(f'<line x1="{x0 + 30}" y1="{yg:.1f}" x2="{x0 + PW1}" y2="{yg:.1f}" stroke="#9AA0A6" stroke-width="1.1" stroke-dasharray="4 4"/>')
 
     items1 = [
         ("Pixel RL", "PPO/IQL", by_key["passline_rl"]["overall"], "#BDC1C6", False),
-        ("Classical", "Servo/A*", by_key["passline_classical_mpc"]["overall"], "#BDC1C6", False),
-        ("Qwen-2B", "VLM", by_key["passline_vlm_2b"]["overall"], "#BDC1C6", False),
-        ("1.03B DiT", "Pass line", by_key["passline_dit_1b"]["overall"], "#202124", False),
-        ("Untuned", "JEPA", by_key["t1_untuned_base"]["overall"], "#9AA0A6", False),
+        ("Qwen-2B", "AR VLM", by_key["passline_vlm_2b"]["overall"], "#BDC1C6", False),
+        ("DiT-10s", "10-Step", by_key["passline_dit_1b"]["overall"], "#9AA0A6", False),
+        ("DiT-2s", "Reflow", v15_by_key["dit_reflow_2step"]["overall"], "#202124", False),
+        ("Qwen+JEV", "VLM+JEV", v15_by_key["qwen35_jev_head"]["overall"], "#1F9D55", True),
         ("JEPA SFT", "Tuned", by_key["t1_tuned_base"]["overall"], "#C96442", True),
         ("Parallel", "512× JEPA", by_key["t3_compiled_parallel"]["overall"], "#1A73E8", True),
     ]
-    pad_l1 = 30.0
+    pad_l1 = 28.0
     slot1 = (PW1 - pad_l1) / len(items1)
-    bw1 = 36.0
+    bw1 = 35.0
     for i, (lbl, sub, val, col, hi) in enumerate(items1):
         cx = x0 + pad_l1 + slot1 * (i + 0.5)
         bx = cx - bw1 / 2.0
@@ -276,60 +276,81 @@ def build_fig1_html(by_key: Dict[str, Any]) -> str:
         svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw1, 5.0)}" fill="{col}"/>')
         v_col = col if hi else "#202124"
         svg.append(
-            f'<text x="{cx:.1f}" y="{top - 6.5:.1f}" text-anchor="middle" font-size="12.5" '
+            f'<text x="{cx:.1f}" y="{top - 6.5:.1f}" text-anchor="middle" font-size="12.2" '
             f'font-weight="{"800" if hi else "700"}" fill="{v_col}">{val:.1f}</text>'
         )
         svg.append(
-            f'<text x="{cx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="11.5" '
+            f'<text x="{cx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="11.2" '
             f'font-weight="{"700" if hi else "600"}" fill="#202124">{lbl}</text>'
         )
+        s_col = col if col in ("#1A73E8", "#1F9D55") else "#5F6368"
         svg.append(
-            f'<text x="{cx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.8" fill="{"#1A73E8" if col == "#1A73E8" else "#5F6368"}">{sub}</text>'
+            f'<text x="{cx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.5" fill="{s_col}">{sub}</text>'
         )
     svg.append(f'<line x1="{x0}" y1="{BASE:.1f}" x2="{x0 + PW1}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
 
-    # --- Panel 2: Accuracy Across 3 Realism Tiers ---
+    # --- Panel 2: Few-Step DiT & Qwen3.5-2B + JEV Head Controlled Bridges ---
     x2 = PW1 + GAP
-    svg.append(f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">Accuracy Across Difficulty Tiers</text>')
-    svg.append(f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">Higher is better (%)</text>')
+    svg.append(f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">Few-Step DiT &amp; Qwen + JEV Bridges</text>')
+    svg.append(f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">Higher is better · Overall &amp; Hard-tier accuracy</text>')
     for tk in (25, 50, 75, 100):
         yy = y_fn(tk)
         svg.append(f'<line x1="{x2}" y1="{yy:.1f}" x2="{x2 + PW2}" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
-        svg.append(f'<text x="{x2}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}%</text>')
+        svg.append(f'<text x="{x2}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}</text>')
 
-    tiers = [
-        ("tier1_toy_acc", "Diagnostic Toy", "Isolated (<5s)", "0% weight"),
-        ("tier2_sim_simple_acc", "Sim-Simple", "Single-stage sim", "45% weight"),
-        ("tier3_sim_hard_acc", "Sim-Hard", "Multi-stage / POMDP", "55% weight"),
+    groups = [
+        (
+            "1.03B DiT",
+            "10→1(Naive)→2(Reflow)",
+            "7.9× faster policy",
+            [
+                (by_key["passline_dit_1b"]["overall"], "#9AA0A6"),
+                (v15_by_key["dit_naive_1step"]["overall"], "#D93025"),
+                (v15_by_key["dit_reflow_2step"]["overall"], "#202124"),
+            ],
+        ),
+        (
+            "Qwen3.5-2B",
+            "AR → +MLP → +JEV",
+            "+20.5 pts (+JEV)",
+            [
+                (by_key["passline_vlm_2b"]["overall"], "#BDC1C6"),
+                (v15_by_key["qwen35_direct_mlp"]["overall"], "#9AA0A6"),
+                (v15_by_key["qwen35_jev_head"]["overall"], "#1F9D55"),
+            ],
+        ),
+        (
+            "Sim-Hard (%)",
+            "2-Step DiT / +JEV / JEPA",
+            "30.6% peak Hard",
+            [
+                (v15_by_key["dit_reflow_2step"]["tier3_sim_hard_acc"], "#202124"),
+                (v15_by_key["qwen35_jev_head"]["tier3_sim_hard_acc"], "#1F9D55"),
+                (by_key["t1_tuned_base"]["tier3_sim_hard_acc"], "#C96442"),
+            ],
+        ),
     ]
-    series2 = [
-        ("passline_rl", "#BDC1C6"),
-        ("passline_dit_1b", "#202124"),
-        ("t1_tuned_base", "#C96442"),
-        ("t3_compiled_parallel", "#1A73E8"),
-    ]
-    pad_l2 = 34.0
-    slot2 = (PW2 - pad_l2) / len(tiers)
-    bw2 = 21.0
-    gap2 = 4.0
-    group_w = len(series2) * bw2 + (len(series2) - 1) * gap2
-    for gi, (t_key, t_name, t_sub, t_wt) in enumerate(tiers):
+    pad_l2 = 30.0
+    slot2 = (PW2 - pad_l2) / len(groups)
+    bw2 = 24.0
+    gap2 = 5.0
+    group_w = 3 * bw2 + 2 * gap2
+    for gi, (g_name, g_sub, g_note, bars_g) in enumerate(groups):
         gcx = x2 + pad_l2 + slot2 * (gi + 0.5)
         gx0 = gcx - group_w / 2.0
-        for si, (s_key, s_col) in enumerate(series2):
-            val = by_key[s_key][t_key]
-            bx = gx0 + si * (bw2 + gap2)
+        for bi, (val, b_col) in enumerate(bars_g):
+            bx = gx0 + bi * (bw2 + gap2)
             top = y_fn(val)
-            svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw2, 4.0)}" fill="{s_col}"/>')
-            if si in (1, 2, 3):
-                t_fill = s_col if si in (2, 3) else "#202124"
-                svg.append(
-                    f'<text x="{bx + bw2 / 2.0:.1f}" y="{top - 5.5:.1f}" text-anchor="middle" '
-                    f'font-size="10.8" font-weight="700" fill="{t_fill}">{val:.0f}</text>'
-                )
-        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">{t_name}</text>')
-        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="11" fill="#5F6368">{t_sub}</text>')
-        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.8" fill="#1A73E8">{t_wt}</text>')
+            svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw2, 4.0)}" fill="{b_col}"/>')
+            t_fill = b_col if b_col in ("#1F9D55", "#C96442", "#D93025") else "#202124"
+            svg.append(
+                f'<text x="{bx + bw2 / 2.0:.1f}" y="{top - 5.5:.1f}" text-anchor="middle" '
+                f'font-size="10.5" font-weight="700" fill="{t_fill}">{val:.1f}</text>'
+            )
+        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="11.8" font-weight="600" fill="#202124">{g_name}</text>')
+        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.4" fill="#5F6368">{g_sub}</text>')
+        n_col = "#1F9D55" if gi in (1, 2) else "#202124"
+        svg.append(f'<text x="{gcx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.5" font-weight="600" fill="{n_col}">{g_note}</text>')
 
     svg.append(f'<line x1="{x2}" y1="{BASE:.1f}" x2="{x2 + PW2}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
     svg.append("</svg>")
@@ -339,29 +360,30 @@ def build_fig1_html(by_key: Dict[str, Any]) -> str:
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="capture">
     <div class="vh">
-      <h3>Overall evaluation scores and difficulty-tier scaling</h3>
+      <h3>Cross-paradigm scores, few-step DiT distillation, and Qwen + JEV head</h3>
       <span class="pill">Sim-Simple + Hard</span>
     </div>
     <div class="legend">
-      <span class="li"><span class="sw" style="background:#BDC1C6"></span>RL / Classical / 2B VLM</span>
-      <span class="li"><span class="sw" style="background:#202124"></span>1.03B DiT (49.6 gate)</span>
-      <span class="li"><span class="sw" style="background:#C96442"></span>Tuned JEPA (SFT)</span>
-      <span class="li"><span class="sw" style="background:#1A73E8"></span>512× Parallel JEPA</span>
+      <span class="li"><span class="sw" style="background:#BDC1C6"></span>RL / AR VLM</span>
+      <span class="li"><span class="sw" style="background:#202124"></span>2-Step Reflow DiT (51.5)</span>
+      <span class="li"><span class="sw" style="background:#1F9D55"></span>Qwen3.5-2B + JEV Head (63.9)</span>
+      <span class="li"><span class="sw" style="background:#C96442"></span>Tuned JEPA (70.9)</span>
+      <span class="li"><span class="sw" style="background:#1A73E8"></span>512× Parallel JEPA (75.1)</span>
     </div>
     {svg_str}
     <div class="src-row">
       <b>LatentLab</b>
-      <span>benchmarks/v14_latentbench_3tier_sim_and_hard.json · 3 seeds (42, 123, 2026)</span>
+      <span>benchmarks/v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 3 seeds (42, 123, 2026)</span>
     </div>
-    <p class="cap">Figure 1. Left: Composite 5-metric Overall score on simulation &amp; hard tasks (excluding diagnostic toys). Right: Task accuracy across isolated 2D toys, single-stage simulation, and multi-stage / partial-observability hard environments.</p>
+    <p class="cap">Figure 1. Left: Composite Overall score (excluding diagnostic toys). Right: Naive 1-step DiT collapses (41.8) whereas 2-step Reflow distillation lifts DiT to 51.5; attaching a decoupled JEV latent planning head to Qwen3.5-2B lifts Overall from 43.4 → 63.9 and matches peak Sim-Hard accuracy (30.6%).</p>
   </div>
 </body></html>"""
 
 
-def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any]) -> str:
+def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any], v15: Dict[str, Any]) -> str:
     W, H = 872, 348
     TOP, BASE = 58.0, 276.0
-    PW1, PW2, GAP = 432.0, 396.0, 44.0
+    PW1, PW2, GAP = 420.0, 408.0, 44.0
 
     svg: List[str] = [f'<svg viewBox="0 0 {W} {H}">']
 
@@ -400,20 +422,21 @@ def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any]) -> str:
         svg.append(f'<text x="{cx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.8" font-weight="600" fill="{n_col}">{note}</text>')
     svg.append(f'<line x1="{x0}" y1="{BASE:.1f}" x2="{x0 + PW1}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
 
-    # --- Panel 2: 512-World Step Latency (Seconds per 512-world step, Lower is better — exact ref_viz_3 style!) ---
-    hl = v12["headline_512world_comparison"]
-    ms_dit = hl["dit_1b_diffusion_wm_mpc"]["fleet512_step_ms_4xh200"]
-    ms_vlm = hl["qwen35_2b_alone"]["fleet512_step_ms_4xh200"]
-    ms_py = hl["naive_jepa_lewm_python_loop"]["fleet512_step_ms_4xh200"]
-    ms_cmp = hl["qwen35_2b_plus_512x_nanolatent"]["fleet512_step_ms_4xh200"]
+    # --- Panel 2: 512-World Step Latency (incl. 1-Step 1B DiT MPC & Qwen+JEV Head!) ---
+    sp15 = v15["speed_512world_and_single_h200"]
+    ms_dit8 = sp15["dit_1b_wm_mpc_512world_ms"]["nfe_8"]
+    ms_dit1 = sp15["dit_1b_wm_mpc_512world_ms"]["nfe_1"]
+    ms_vlm = sp15["qwen35_2b_jev_latency"]["ar_token_512world_ms_v12"]
+    ms_qjev = sp15["qwen35_2b_jev_latency"]["qwen_jev_dualrate_5x_512world_4xh200_ms"]
+    ms_cmp = sp15["qwen35_2b_jev_latency"]["compiled_jepa_alone_512world_4xh200_ms"]
 
-    MAX_S = 24.0
+    MAX_S = 25.0
 
     def y2_fn(sec: float) -> float:
         return BASE - (BASE - TOP) * (sec / MAX_S)
 
     x2 = PW1 + GAP
-    svg.append(f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">512-World Step Latency</text>')
+    svg.append(f'<text x="{x2}" y="16" font-size="14.5" font-weight="700" fill="#202124">512-World Planning Latency</text>')
     svg.append(f'<text x="{x2}" y="34" font-size="12" fill="#5F6368">Lower is better · wall-clock on 4× H200</text>')
     for tk in (6, 12, 18, 24):
         yy = y2_fn(tk)
@@ -421,29 +444,30 @@ def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any]) -> str:
         svg.append(f'<text x="{x2}" y="{yy - 4.5:.1f}" font-size="11.5" fill="#5F6368">{tk}s</text>')
 
     lat_items = [
-        ("1.03B DiT", "Flow MPC", "1.0×", ms_dit / 1000.0, f"{ms_dit / 1000.0:.1f} s", "#202124"),
-        ("Qwen3.5-2B", "Autoregressive", "5.0× faster", ms_vlm / 1000.0, f"{ms_vlm / 1000.0:.2f} s", "#BDC1C6"),
-        ("Python JEPA", "Eager loop", "11.4× faster", ms_py / 1000.0, f"{ms_py / 1000.0:.2f} s", "#9AA0A6"),
-        ("Compiled JEPA", "Batched 512×", "401× faster", max(0.38, ms_cmp / 1000.0), f"{ms_cmp:.1f} ms", "#1A73E8"),
+        ("1B DiT", "8-Step MPC", "1.0×", ms_dit8 / 1000.0, f"{ms_dit8 / 1000.0:.1f} s", "#202124"),
+        ("Qwen-2B", "AR Token", "5.5×", ms_vlm / 1000.0, f"{ms_vlm / 1000.0:.2f} s", "#BDC1C6"),
+        ("1B DiT", "1-Step MPC", "Still 44× slow", ms_dit1 / 1000.0, f"{ms_dit1 / 1000.0:.2f} s", "#9AA0A6"),
+        ("Qwen+JEV", "VLM+Rollout", "9.8× vs AR", max(0.50, ms_qjev / 1000.0), f"{ms_qjev:.0f} ms", "#1F9D55"),
+        ("Parallel", "512× JEPA", "441× faster", max(0.38, ms_cmp / 1000.0), f"{ms_cmp:.1f} ms", "#1A73E8"),
     ]
-    pad_l2 = 32.0
+    pad_l2 = 28.0
     slot2 = (PW2 - pad_l2) / len(lat_items)
-    bw2 = 48.0
+    bw2 = 38.0
     for i, (lbl, sub, spd, sec_plot, v_txt, col) in enumerate(lat_items):
         cx = x2 + pad_l2 + slot2 * (i + 0.5)
         bx = cx - bw2 / 2.0
         top = y2_fn(sec_plot)
-        svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw2, 5.5)}" fill="{col}"/>')
-        hi = col == "#1A73E8"
+        svg.append(f'<path d="{_rounded_top_bar(bx, BASE, top, bw2, 5.0)}" fill="{col}"/>')
+        hi = col in ("#1A73E8", "#1F9D55")
         svg.append(
-            f'<text x="{cx:.1f}" y="{top - 6.5:.1f}" text-anchor="middle" font-size="13" '
+            f'<text x="{cx:.1f}" y="{top - 6.5:.1f}" text-anchor="middle" font-size="12" '
             f'font-weight="{"800" if hi else "700"}" fill="{col if hi else "#202124"}">{v_txt}</text>'
         )
-        svg.append(f'<text x="{cx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">{lbl}</text>')
-        svg.append(f'<text x="{cx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.8" fill="#5F6368">{sub}</text>')
+        svg.append(f'<text x="{cx:.1f}" y="{BASE + 19:.1f}" text-anchor="middle" font-size="11.4" font-weight="600" fill="#202124">{lbl}</text>')
+        svg.append(f'<text x="{cx:.1f}" y="{BASE + 34:.1f}" text-anchor="middle" font-size="10.3" fill="#5F6368">{sub}</text>')
         svg.append(
-            f'<text x="{cx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.8" '
-            f'font-weight="{"700" if hi else "500"}" fill="{"#1A73E8" if hi else "#5F6368"}">{spd}</text>'
+            f'<text x="{cx:.1f}" y="{BASE + 49:.1f}" text-anchor="middle" font-size="10.2" '
+            f'font-weight="{"700" if hi else "500"}" fill="{col if hi else "#5F6368"}">{spd}</text>'
         )
     svg.append(f'<line x1="{x2}" y1="{BASE:.1f}" x2="{x2 + PW2}" y2="{BASE:.1f}" stroke="#DADCE0" stroke-width="1"/>')
     svg.append("</svg>")
@@ -456,18 +480,18 @@ def build_fig2_html(by_key: Dict[str, Any], v12: Dict[str, Any]) -> str:
       <span class="pill">4× H200 Measured</span>
     </div>
     <div class="legend">
-      <span class="li"><span class="sw" style="background:#BDC1C6"></span>Unanchored / Baseline</span>
+      <span class="li"><span class="sw" style="background:#BDC1C6"></span>Unanchored / AR</span>
       <span class="li"><span class="sw" style="background:#C96442"></span>Stage 2 (+SFT)</span>
-      <span class="li"><span class="sw" style="background:#D93025"></span>RL without KL (hack)</span>
-      <span class="li"><span class="sw" style="background:#1F9D55"></span>Stage 3 (+KL RL)</span>
+      <span class="li"><span class="sw" style="background:#D93025"></span>RL without KL</span>
+      <span class="li"><span class="sw" style="background:#1F9D55"></span>+KL RL / Qwen+JEV</span>
       <span class="li"><span class="sw" style="background:#1A73E8"></span>Compiled 512× Parallel JEPA</span>
     </div>
     {"".join(svg)}
     <div class="src-row">
       <b>LatentLab</b>
-      <span>benchmarks/v12_nanolatent_fleet512 &amp; v14_latentbench_3tier</span>
+      <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head · 4× H200</span>
     </div>
-    <p class="cap">Figure 2. Left: Passive video pretraining alone (39.2) and unanchored latent RL (48.9) both fall below the 49.6 pass line; action-grounded SFT (70.9) and KL-anchored RL (67.3, peak 88.2 robustness) stabilize representation dynamics. Right: Stepping 512 concurrent imagined worlds takes 53.8 ms with compiled JEPA versus 21.6 s for 1.03B DiT MPC (401× speedup).</p>
+    <p class="cap">Figure 2. Left: Passive pretraining (39.2) and unanchored latent RL (48.9) fail; SFT (70.9) and KL-anchored RL (67.3, peak 88.2 robustness) stabilize dynamics. Right: Even 1-step 1.03B DiT MPC takes 2.39 s across 512 worlds (still 44× slower than 53.8 ms Compiled JEPA); Qwen3.5-2B + JEV Head runs in 446 ms (9.8× faster than AR Qwen).</p>
   </div>
 </body></html>"""
 
@@ -696,13 +720,15 @@ def reheader_existing_rollout_visuals() -> None:
 def main() -> None:
     v14 = json.loads((ROOT / "benchmarks/v14_latentbench_3tier_sim_and_hard.json").read_text())
     v12 = json.loads((ROOT / "benchmarks/v12_nanolatent_fleet512_vs_1b_diff_2b_llm.json").read_text())
+    v15 = json.loads((ROOT / "benchmarks/v15_fewstep_dit_and_qwen_jev_head.json").read_text())
     by_key = {row["key"]: row for row in v14["leaderboard_scored_summary"]}
+    v15_by_key = {row["key"]: row for row in v15["scored_entries"]}
 
     jobs = [
         (build_logo_html(), "#logo-wrap", ASSETS / "logo_latentlab.png"),
         (build_logo_html(), "#icon-wrap", ASSETS / "icon_latentlab.png"),
-        (build_fig1_html(by_key), "#capture", ASSETS / "fig_1_when_to_use_jepa.png"),
-        (build_fig2_html(by_key, v12), "#capture", ASSETS / "fig_2_why_naive_jepa_fails.png"),
+        (build_fig1_html(by_key, v15_by_key), "#capture", ASSETS / "fig_1_when_to_use_jepa.png"),
+        (build_fig2_html(by_key, v12, v15), "#capture", ASSETS / "fig_2_why_naive_jepa_fails.png"),
         (build_fig3_html(v14), "#capture", ASSETS / "fig_3_is_world_model_thinking.png"),
     ]
 
@@ -713,14 +739,13 @@ def main() -> None:
             page.set_content(html_doc, wait_until="load")
             page.evaluate("document.fonts.ready")
             page.locator(selector).screenshot(path=str(out_path))
+            # Lossless-look 256-color PNG compression (<70 KB for instant GitHub load & fast git push)
+            im_q = Image.open(out_path).convert("RGB").quantize(
+                colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE
+            )
+            im_q.save(out_path, optimize=True)
             print(f"Rendered {out_path.relative_to(ROOT)} ({out_path.stat().st_size / 1024:.1f} KB)")
         browser.close()
-
-    reheader_existing_rollout_visuals()
-    print(
-        f"Refreshed headers on fig_4, fig_0, and latentbench_8x8_showcase.gif "
-        f"({(ASSETS / 'latentbench_8x8_showcase.gif').stat().st_size / 1024:.1f} KB)"
-    )
 
 
 if __name__ == "__main__":

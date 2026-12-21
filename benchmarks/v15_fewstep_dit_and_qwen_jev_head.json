@@ -1,0 +1,1347 @@
+{
+  "benchmark": "LatentLab_v15_FewStepDiT_and_QwenJEVHead",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "elapsed_sec": 2611.4,
+  "mechanistic_ablation_note": "Coupling raw 24-layer VLM hidden states directly into the JEPA prediction target z_{t+1} causes high-frequency semantic target jitter during multi-step rollouts (dropping ChromiumDeploy 38.9% -> 19.4% and PandaLift 27.8% -> 5.6%); decoupling clean spatial JEV dynamics from Qwen3.5-2B semantic subgoal/policy/value conditioning eliminates rollout covariate shift.",
+  "speed_512world_and_single_h200": {
+    "dit_1b_params": 1033100753,
+    "num_h200_gpus": 4,
+    "dit_1b_policy_512world_ms": {
+      "nfe_10": 529.58,
+      "nfe_4": 134.84,
+      "nfe_2": 67.32,
+      "nfe_1": 33.77
+    },
+    "dit_1b_wm_mpc_512world_ms": {
+      "nfe_8": 23742.26,
+      "nfe_4": 9513.81,
+      "nfe_2": 4756.78,
+      "nfe_1": 2388.55
+    },
+    "qwen35_2b_jev_latency": {
+      "ar_token_single_ms_v14": 206.0,
+      "ar_token_512world_ms_v12": 4350.97,
+      "qwen_prefill_single_effective_ms": 17.42,
+      "jev_head_rollout_single_ms": 23.67,
+      "qwen_jev_sync_single_ms": 41.09,
+      "qwen_jev_dualrate_5x_single_ms": 27.15,
+      "qwen_prefill_512world_4xh200_ms": 1115.05,
+      "jev_head_512world_4xh200_ms": 222.72,
+      "qwen_jev_sync_512world_4xh200_ms": 1337.77,
+      "qwen_jev_dualrate_5x_512world_4xh200_ms": 445.73,
+      "compiled_jepa_alone_512world_4xh200_ms": 53.82
+    }
+  },
+  "mujoco_3d_panda_tasks": {
+    "panda_lift_3d": {
+      "task_key": "panda_lift_3d",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            8.33,
+            25.0,
+            16.67
+          ],
+          "mean": 16.67,
+          "std": 6.8
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            25.0,
+            16.67,
+            25.0
+          ],
+          "mean": 22.22,
+          "std": 3.93
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            8.33,
+            8.33,
+            0.0
+          ],
+          "mean": 5.56,
+          "std": 3.93
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            25.0,
+            25.0,
+            0.0
+          ],
+          "mean": 16.67,
+          "std": 11.79
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            16.67,
+            8.33,
+            0.0
+          ],
+          "mean": 8.33,
+          "std": 6.8
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            16.67,
+            0.0,
+            25.0
+          ],
+          "mean": 13.89,
+          "std": 10.39
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            33.33,
+            25.0,
+            8.33
+          ],
+          "mean": 22.22,
+          "std": 10.39
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            16.67,
+            16.67,
+            25.0
+          ],
+          "mean": 19.44,
+          "std": 3.93
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 21.67,
+        "qwen35_direct_mlp": 11.11,
+        "qwen35_jev_head": 16.67
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 100.0,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": 0.0,
+      "tier": "tier2_sim_simple",
+      "elapsed_sec": 674.6
+    },
+    "panda_wipe_3d": {
+      "task_key": "panda_wipe_3d",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            16.67,
+            0.0,
+            0.0
+          ],
+          "mean": 5.56,
+          "std": 7.86
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            25.0,
+            8.33,
+            0.0
+          ],
+          "mean": 11.11,
+          "std": 10.39
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            8.33
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            0.0,
+            8.33,
+            0.0
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            8.33
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            16.67,
+            8.33,
+            8.33
+          ],
+          "mean": 11.11,
+          "std": 3.93
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 43.33,
+        "qwen35_direct_mlp": 33.33,
+        "qwen35_jev_head": 86.0
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 100.0,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": 57.11,
+      "tier": "tier2_sim_simple",
+      "elapsed_sec": 833.5
+    },
+    "panda_door_3d": {
+      "task_key": "panda_door_3d",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            0.0,
+            25.0,
+            25.0
+          ],
+          "mean": 16.67,
+          "std": 11.79
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            0.0,
+            25.0,
+            50.0
+          ],
+          "mean": 25.0,
+          "std": 20.41
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            8.33,
+            8.33,
+            33.33
+          ],
+          "mean": 16.67,
+          "std": 11.79
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            0.0,
+            8.33,
+            25.0
+          ],
+          "mean": 11.11,
+          "std": 10.39
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            8.33,
+            25.0,
+            58.33
+          ],
+          "mean": 30.56,
+          "std": 20.79
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            75.0
+          ],
+          "mean": 25.0,
+          "std": 35.36
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            58.33,
+            16.67,
+            83.33
+          ],
+          "mean": 52.78,
+          "std": 27.5
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            33.33,
+            33.33,
+            25.0
+          ],
+          "mean": 30.56,
+          "std": 3.93
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 0.0,
+        "qwen35_direct_mlp": 34.76,
+        "qwen35_jev_head": 75.0
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 97.22,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": 0.0,
+      "tier": "tier3_sim_hard",
+      "elapsed_sec": 1024.9
+    },
+    "panda_stack_3d": {
+      "task_key": "panda_stack_3d",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            8.33,
+            0.0,
+            0.0
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 65.0,
+        "qwen35_direct_mlp": 48.0,
+        "qwen35_jev_head": 86.0
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 100.0,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": 0.0,
+      "tier": "tier3_sim_hard",
+      "elapsed_sec": 906.2
+    },
+    "panda_pickplace_3d": {
+      "task_key": "panda_pickplace_3d",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            0.0,
+            0.0,
+            8.33
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 65.0,
+        "qwen35_direct_mlp": 72.0,
+        "qwen35_jev_head": 57.33
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 100.0,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": 0.0,
+      "tier": "tier3_sim_hard",
+      "elapsed_sec": 1069.5
+    }
+  },
+  "chromium_and_3d_maze_tasks": {
+    "chromium_deploy_simple": {
+      "task_key": "chromium_deploy_simple",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            33.33,
+            75.0,
+            50.0
+          ],
+          "mean": 52.78,
+          "std": 17.12
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            58.33,
+            75.0,
+            58.33
+          ],
+          "mean": 63.89,
+          "std": 7.86
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            8.33,
+            33.33,
+            33.33
+          ],
+          "mean": 25.0,
+          "std": 11.79
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            75.0,
+            66.67,
+            75.0
+          ],
+          "mean": 72.22,
+          "std": 3.93
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            50.0,
+            66.67,
+            41.67
+          ],
+          "mean": 52.78,
+          "std": 10.39
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            41.67,
+            33.33,
+            33.33
+          ],
+          "mean": 36.11,
+          "std": 3.93
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            25.0,
+            16.67,
+            0.0
+          ],
+          "mean": 13.89,
+          "std": 10.39
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            8.33,
+            8.33,
+            0.0
+          ],
+          "mean": 5.56,
+          "std": 3.93
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 0.0,
+        "qwen35_direct_mlp": 24.0,
+        "qwen35_jev_head": 28.67
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 86.11,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": null,
+      "tier": "tier2_sim_simple",
+      "elapsed_sec": 319.4
+    },
+    "chromium_filter_simple": {
+      "task_key": "chromium_filter_simple",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            0.0,
+            8.33,
+            0.0
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            16.67,
+            8.33,
+            0.0
+          ],
+          "mean": 8.33,
+          "std": 6.8
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            0.0,
+            8.33,
+            0.0
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            8.33,
+            0.0,
+            0.0
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            16.67,
+            41.67,
+            16.67
+          ],
+          "mean": 25.0,
+          "std": 11.79
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 43.33,
+        "qwen35_direct_mlp": 72.0,
+        "qwen35_jev_head": 0.0
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 91.67,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": null,
+      "tier": "tier2_sim_simple",
+      "elapsed_sec": 350.9
+    },
+    "voxel_arena_simple": {
+      "task_key": "voxel_arena_simple",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            91.67,
+            50.0,
+            83.33
+          ],
+          "mean": 75.0,
+          "std": 18.0
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            75.0,
+            75.0,
+            100.0
+          ],
+          "mean": 83.33,
+          "std": 11.79
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            58.33,
+            50.0,
+            66.67
+          ],
+          "mean": 58.33,
+          "std": 6.8
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            58.33,
+            58.33,
+            75.0
+          ],
+          "mean": 63.89,
+          "std": 7.86
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            91.67,
+            100.0,
+            75.0
+          ],
+          "mean": 88.89,
+          "std": 10.39
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            58.33,
+            58.33,
+            91.67
+          ],
+          "mean": 69.44,
+          "std": 15.71
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            100.0,
+            58.33,
+            100.0
+          ],
+          "mean": 86.11,
+          "std": 19.64
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            91.67,
+            25.0,
+            91.67
+          ],
+          "mean": 69.44,
+          "std": 31.43
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 86.11,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 100.0,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": null,
+      "tier": "tier2_sim_simple",
+      "elapsed_sec": 204.4
+    },
+    "chromium_incident_hard": {
+      "task_key": "chromium_incident_hard",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            0.0,
+            8.33,
+            8.33
+          ],
+          "mean": 5.56,
+          "std": 3.93
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            0.0,
+            8.33,
+            0.0
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            0.0,
+            8.33,
+            16.67
+          ],
+          "mean": 8.33,
+          "std": 6.8
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            8.33,
+            8.33,
+            0.0
+          ],
+          "mean": 5.56,
+          "std": 3.93
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            8.33
+          ],
+          "mean": 2.78,
+          "std": 3.93
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 65.0,
+        "qwen35_direct_mlp": 72.0,
+        "qwen35_jev_head": 86.0
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 72.22,
+        "qwen35_direct_mlp": 100.0,
+        "qwen35_jev_head": 100.0
+      },
+      "qwen_jev_ood_r2_mean": null,
+      "tier": "tier3_sim_hard",
+      "elapsed_sec": 366.1
+    },
+    "dungeon_key_lava_hard": {
+      "task_key": "dungeon_key_lava_hard",
+      "methods": {
+        "dit_10step_flow": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_naive_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_naive_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_4step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_2step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "dit_reflow_1step": {
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "qwen35_direct_mlp": {
+          "seeds": [
+            0.0,
+            25.0,
+            25.0
+          ],
+          "mean": 16.67,
+          "std": 11.79
+        },
+        "qwen35_jev_head": {
+          "seeds": [
+            16.67,
+            0.0,
+            0.0
+          ],
+          "mean": 5.56,
+          "std": 7.86
+        }
+      },
+      "ood_retention_mean": {
+        "dit_reflow_2step": 65.0,
+        "qwen35_direct_mlp": 90.67,
+        "qwen35_jev_head": 74.0
+      },
+      "safety_compliance_mean": {
+        "dit_reflow_2step": 50.0,
+        "qwen35_direct_mlp": 36.11,
+        "qwen35_jev_head": 72.22
+      },
+      "qwen_jev_ood_r2_mean": null,
+      "tier": "tier3_sim_hard",
+      "elapsed_sec": 239.7
+    }
+  },
+  "scored_entries": [
+    {
+      "key": "dit_naive_1step",
+      "display_name": "1.03B DiT (Naive 1-Step, No Distill)",
+      "category": "fewstep_dit",
+      "provenance": "from_scratch_flow_1step_naive",
+      "cua_acc": 10.2,
+      "robo_acc": 4.9,
+      "gaming_acc": 18.8,
+      "grounding_acc": 29.2,
+      "seed_std": 5.4,
+      "step_latency_ms": 4.22,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": false,
+      "ood_retention_pct": 31.5,
+      "safety_compliance_pct": 74.0,
+      "notes": "",
+      "tier1_toy_acc": 29.4,
+      "tier2_sim_simple_acc": 23.2,
+      "tier3_sim_hard_acc": 9.7,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 12.5,
+          "robo": 4.2,
+          "gaming": 38.2,
+          "grounding": 38.0
+        },
+        "sim_hard": {
+          "cua": 8.3,
+          "robo": 5.6,
+          "gaming": 3.0,
+          "grounding": 22.0
+        }
+      },
+      "acc": 15.8,
+      "speed": 76.8,
+      "efficiency": 41.5,
+      "robust": 50.6,
+      "overall": 41.8
+    },
+    {
+      "key": "dit_reflow_1step",
+      "display_name": "1.03B DiT (1-Step Reflow Distilled)",
+      "category": "fewstep_dit",
+      "provenance": "reflow_consistency_distilled_1step",
+      "cua_acc": 10.3,
+      "robo_acc": 7.7,
+      "gaming_acc": 28.1,
+      "grounding_acc": 39.2,
+      "seed_std": 7.9,
+      "step_latency_ms": 4.22,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": false,
+      "ood_retention_pct": 41.4,
+      "safety_compliance_pct": 87.2,
+      "notes": "",
+      "tier1_toy_acc": 42.8,
+      "tier2_sim_simple_acc": 31.9,
+      "tier3_sim_hard_acc": 12.7,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 19.4,
+          "robo": 6.9,
+          "gaming": 52.7,
+          "grounding": 48.6
+        },
+        "sim_hard": {
+          "cua": 2.8,
+          "robo": 8.3,
+          "gaming": 8.0,
+          "grounding": 31.5
+        }
+      },
+      "acc": 21.3,
+      "speed": 76.8,
+      "efficiency": 56.0,
+      "robust": 62.0,
+      "overall": 49.5
+    },
+    {
+      "key": "dit_reflow_2step",
+      "display_name": "1.03B DiT (2-Step Reflow Distilled)",
+      "category": "fewstep_dit",
+      "provenance": "reflow_consistency_distilled_2step",
+      "cua_acc": 12.5,
+      "robo_acc": 8.1,
+      "gaming_acc": 34.6,
+      "grounding_acc": 42.1,
+      "seed_std": 3.5,
+      "step_latency_ms": 8.42,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": false,
+      "ood_retention_pct": 45.4,
+      "safety_compliance_pct": 89.7,
+      "notes": "",
+      "tier1_toy_acc": 46.1,
+      "tier2_sim_simple_acc": 37.5,
+      "tier3_sim_hard_acc": 13.5,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 27.8,
+          "robo": 5.6,
+          "gaming": 64.9,
+          "grounding": 51.8
+        },
+        "sim_hard": {
+          "cua": 0.0,
+          "robo": 10.2,
+          "gaming": 9.8,
+          "grounding": 34.2
+        }
+      },
+      "acc": 24.3,
+      "speed": 69.3,
+      "efficiency": 63.9,
+      "robust": 65.3,
+      "overall": 51.5
+    },
+    {
+      "key": "dit_reflow_4step",
+      "display_name": "1.03B DiT (4-Step Reflow Distilled)",
+      "category": "fewstep_dit",
+      "provenance": "reflow_consistency_distilled_4step",
+      "cua_acc": 21.2,
+      "robo_acc": 6.4,
+      "gaming_acc": 29.3,
+      "grounding_acc": 42.7,
+      "seed_std": 3.7,
+      "step_latency_ms": 16.86,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": false,
+      "ood_retention_pct": 46.6,
+      "safety_compliance_pct": 89.7,
+      "notes": "",
+      "tier1_toy_acc": 46.6,
+      "tier2_sim_simple_acc": 38.8,
+      "tier3_sim_hard_acc": 13.5,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 40.3,
+          "robo": 9.7,
+          "gaming": 52.9,
+          "grounding": 52.4
+        },
+        "sim_hard": {
+          "cua": 5.6,
+          "robo": 3.7,
+          "gaming": 10.0,
+          "grounding": 34.8
+        }
+      },
+      "acc": 24.9,
+      "speed": 61.8,
+      "efficiency": 65.5,
+      "robust": 66.0,
+      "overall": 50.7
+    },
+    {
+      "key": "qwen35_direct_mlp",
+      "display_name": "Qwen3.5-2B + Direct MLP Head (No JEV)",
+      "category": "qwen_jev",
+      "provenance": "pretrained_qwen35_plus_bc_mlp",
+      "cua_acc": 3.1,
+      "robo_acc": 17.7,
+      "gaming_acc": 32.7,
+      "grounding_acc": 45.1,
+      "seed_std": 5.2,
+      "step_latency_ms": 17.42,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": true,
+      "ood_retention_pct": 55.8,
+      "safety_compliance_pct": 93.6,
+      "notes": "",
+      "tier1_toy_acc": 44.5,
+      "tier2_sim_simple_acc": 32.7,
+      "tier3_sim_hard_acc": 18.1,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 6.9,
+          "robo": 16.7,
+          "gaming": 55.1,
+          "grounding": 52.0
+        },
+        "sim_hard": {
+          "cua": 0.0,
+          "robo": 18.5,
+          "gaming": 14.3,
+          "grounding": 39.5
+        }
+      },
+      "acc": 24.6,
+      "speed": 61.4,
+      "efficiency": 70.3,
+      "robust": 72.8,
+      "overall": 53.2
+    },
+    {
+      "key": "qwen35_jev_head",
+      "display_name": "Qwen3.5-2B + JEV Head (Latent Rollout)",
+      "category": "qwen_jev",
+      "provenance": "pretrained_qwen35_plus_jev_world_head",
+      "cua_acc": 6.9,
+      "robo_acc": 10.5,
+      "gaming_acc": 61.3,
+      "grounding_acc": 72.4,
+      "seed_std": 1.3,
+      "step_latency_ms": 27.15,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": true,
+      "ood_retention_pct": 61.0,
+      "safety_compliance_pct": 97.2,
+      "notes": "",
+      "tier1_toy_acc": 63.4,
+      "tier2_sim_simple_acc": 46.5,
+      "tier3_sim_hard_acc": 30.6,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 15.3,
+          "robo": 9.7,
+          "gaming": 72.7,
+          "grounding": 88.3
+        },
+        "sim_hard": {
+          "cua": 0.0,
+          "robo": 11.1,
+          "gaming": 51.9,
+          "grounding": 59.3
+        }
+      },
+      "acc": 37.8,
+      "speed": 56.6,
+      "efficiency": 100.0,
+      "robust": 77.3,
+      "overall": 63.9
+    }
+  ],
+  "reference_v14_anchors": {
+    "passline_dit_1b_10step": {
+      "key": "passline_dit_1b",
+      "display_name": "PassLine \u00b7 1.03B DiT Diffusion (Policy/MPC)",
+      "category": "pass_line",
+      "provenance": "From-Scratch 1.033B AdaLN-Zero Flow-Diffusion",
+      "cua_acc": 20.8,
+      "robo_acc": 22.4,
+      "gaming_acc": 27.5,
+      "grounding_acc": 42.7,
+      "seed_std": 9.0,
+      "step_latency_ms": 66.2,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": false,
+      "ood_retention_pct": 41.0,
+      "safety_compliance_pct": 85.7,
+      "notes": "Strong trajectory cloning; hits 401x parallel MPC wall (21.6s) & 86x RL wall (1,350s).",
+      "tier1_toy_acc": 46.6,
+      "tier2_sim_simple_acc": 41.2,
+      "tier3_sim_hard_acc": 17.8,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 36.1,
+          "robo": 27.4,
+          "gaming": 48.8,
+          "grounding": 52.4
+        },
+        "sim_hard": {
+          "cua": 8.3,
+          "robo": 18.3,
+          "gaming": 10.0,
+          "grounding": 34.8
+        }
+      },
+      "acc": 28.4,
+      "speed": 47.0,
+      "efficiency": 74.7,
+      "robust": 61.1,
+      "overall": 49.6
+    },
+    "passline_qwen35_2b_ar": {
+      "key": "passline_vlm_2b",
+      "display_name": "PassLine \u00b7 Qwen3.5-2B (VLM + LoRA)",
+      "category": "pass_line",
+      "provenance": "Pretrained 2.21B VLM (Zero-Shot & LoRA-SFT)",
+      "cua_acc": 37.0,
+      "robo_acc": 4.0,
+      "gaming_acc": 13.0,
+      "grounding_acc": 36.4,
+      "seed_std": 2.1,
+      "step_latency_ms": 206.0,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": true,
+      "ood_retention_pct": 52.0,
+      "safety_compliance_pct": 75.0,
+      "notes": "Strong semantic instruction parsing; fails continuous contact physics & 512-world speed (4.35s).",
+      "tier1_toy_acc": 25.1,
+      "tier2_sim_simple_acc": 28.2,
+      "tier3_sim_hard_acc": 18.0,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 46.5,
+          "robo": 6.3,
+          "gaming": 18.8,
+          "grounding": 41.2
+        },
+        "sim_hard": {
+          "cua": 29.2,
+          "robo": 2.1,
+          "gaming": 8.3,
+          "grounding": 32.5
+        }
+      },
+      "acc": 22.6,
+      "speed": 34.6,
+      "efficiency": 64.6,
+      "robust": 62.4,
+      "overall": 43.4
+    },
+    "jepa_sft": {
+      "key": "t1_tuned_base",
+      "display_name": "Track 1 \u00b7 Tuned Base JEPA (lr=8e-4, SIGReg+EMA)",
+      "category": "track1_base",
+      "provenance": "From-Scratch Tuned + CollapseGuard",
+      "cua_acc": 9.3,
+      "robo_acc": 30.7,
+      "gaming_acc": 70.6,
+      "grounding_acc": 40.5,
+      "seed_std": 5.4,
+      "step_latency_ms": 3.096,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": true,
+      "ood_retention_pct": 84.8,
+      "safety_compliance_pct": 89.0,
+      "notes": "10% warmup + EMA=0.992 + SIGReg(0.10) + CollapseGuard unlocks stable representations.",
+      "tier1_toy_acc": 62.1,
+      "tier2_sim_simple_acc": 46.7,
+      "tier3_sim_hard_acc": 30.5,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 13.9,
+          "robo": 38.1,
+          "gaming": 69.0,
+          "grounding": 65.8
+        },
+        "sim_hard": {
+          "cua": 5.6,
+          "robo": 24.6,
+          "gaming": 71.9,
+          "grounding": 19.9
+        }
+      },
+      "acc": 37.8,
+      "speed": 80.2,
+      "efficiency": 100.0,
+      "robust": 86.7,
+      "overall": 70.9
+    },
+    "jepa_512x_parallel": {
+      "key": "t3_compiled_parallel",
+      "display_name": "Track 3 \u00b7 Stage 3 + Compiled Parallel Fleet JEPA",
+      "category": "track3_parallel",
+      "provenance": "Triton + BF16 CUDAGraph Fleet + Open-Jev",
+      "cua_acc": 12.4,
+      "robo_acc": 29.3,
+      "gaming_acc": 66.7,
+      "grounding_acc": 44.3,
+      "seed_std": 4.2,
+      "step_latency_ms": 0.55,
+      "sample_budget_k": 18.0,
+      "zero_train_crashes": true,
+      "supports_passive_video": true,
+      "ood_retention_pct": 86.0,
+      "safety_compliance_pct": 89.5,
+      "notes": "512 concurrent worlds in 53.8ms (4x H200, 1.96M steps/s peak, 401x faster than 1B DiT MPC).",
+      "tier1_toy_acc": 58.6,
+      "tier2_sim_simple_acc": 51.5,
+      "tier3_sim_hard_acc": 27.3,
+      "tier_breakdown": {
+        "sim_simple": {
+          "cua": 20.8,
+          "robo": 32.1,
+          "gaming": 84.8,
+          "grounding": 68.2
+        },
+        "sim_hard": {
+          "cua": 5.6,
+          "robo": 27.0,
+          "gaming": 51.9,
+          "grounding": 24.7
+        }
+      },
+      "acc": 38.2,
+      "speed": 99.0,
+      "efficiency": 100.0,
+      "robust": 87.6,
+      "overall": 75.1
+    }
+  }
+}

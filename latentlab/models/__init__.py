@@ -17,6 +17,12 @@ from latentlab.models.continuous_jepa import (
     domain_conditional_sigreg,
     epps_pulley_sigreg,
 )
+from latentlab.models.fewstep_and_qwen_jev import (
+    FewStepReflowDiT,
+    QwenDirectActionMLP,
+    QwenJEVConfig,
+    QwenJEVWorldActionHead,
+)
 from latentlab.models.foundational_laws import (
     CounterfactualResidualPlanner,
     DualStreamEncoder,
@@ -71,6 +77,7 @@ __all__ = [
     "DualStreamJEPAConfig",
     "DualStreamSpatialKeypointJEPA",
     "DuelingDoubleDQN",
+    "FewStepReflowDiT",
     "GUIClassicalController",
     "HazardAwareHJEPA",
     "HazardAwareHJEPAConfig",
@@ -85,6 +92,9 @@ __all__ = [
     "PROBE_REGISTRY",
     "ProbeSpec",
     "PushTClassicalController",
+    "QwenDirectActionMLP",
+    "QwenJEVConfig",
+    "QwenJEVWorldActionHead",
     "SelfSupervisedCausalMetric",
     "TwoRoomClassicalController",
     "build_baseline",
