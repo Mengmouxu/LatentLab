@@ -758,8 +758,9 @@
           <li><a href="#where-gains"><span data-zh>3. 任务得失</span><span data-en>3. Task Gains</span></a></li>
           <li><a href="#anti-collapse"><span data-zh>4. 15 组防坍缩</span><span data-en>4. 15 Anti-Collapse</span></a></li>
           <li><a href="#three-stage"><span data-zh>5. 三阶段与 512×</span><span data-en>5. 3-Stage &amp; Speed</span></a></li>
-          <li><a href="#scaling-todos"><span data-zh>6. 基建与 MoE TODO</span><span data-en>6. Infra &amp; MoE</span></a></li>
-          <li><a href="#takeaways"><span data-zh>7. 核心结论</span><span data-en>7. Takeaways</span></a></li>
+          <li><a href="#settings-cookbook"><span data-zh>6. 设置与调参补丁</span><span data-en>6. Settings &amp; Patches</span></a></li>
+          <li><a href="#scaling-todos"><span data-zh>7. 基建与 MoE TODO</span><span data-en>7. Infra &amp; MoE</span></a></li>
+          <li><a href="#takeaways"><span data-zh>8. 核心结论</span><span data-en>8. Takeaways</span></a></li>
         </ol>
       </nav>
 
@@ -1088,7 +1089,153 @@
           </figure>
         </section>
 
-        <!-- Section 6: Open Scaling Infrastructure (Pretrain, Latent-GRPO, Sparse MoE & 1.1B-3.8B TODOs) -->
+        <!-- Section 6: Experimental Settings, Hyperparameter Sweeps & JEPA Engineering Patches -->
+        <section id="settings-cookbook">
+          <h2>
+            <span data-zh>实验设置、超参搜索与 JEPA 工程补丁手册</span>
+            <span data-en>Experimental Settings, Hyperparameter Sweeps &amp; JEPA Tuning Cookbook</span>
+          </h2>
+
+          <p data-zh>
+            JEPA 在论文公式里看起来极简，但真正在闭环控制中从头调通，会连续撞上<strong>静默坍缩、假高秩、目标抖动与想象刷分</strong>四道墙。下面汇总我们在全量实验（<code>benchmarks/sweep_S00*.json</code>、<code>v14–v17*.json</code>）中固定的统一评测协议、关键超参敏感度，以及把朴素 JEPA（<code>50.7</code>）一步步修到可用状态（<code>70.9–75.1</code>）的 <strong>6 个实战工程补丁</strong>。
+          </p>
+          <p data-en>
+            JEPA looks deceptively simple on paper, yet getting it to plan reliably in closed-loop control requires clearing four recurring failure modes: <strong>silent collapse, fake high rank, target jitter, and imagination reward hacking</strong>. Below we document our exact experimental protocol, logged hyperparameter sweep findings (<code>benchmarks/sweep_S00*.json</code>, <code>v14–v17*.json</code>), and the <strong>6 engineering patches</strong> that lifted untuned JEPA (<code>50.7</code>) to <code>70.9–75.1</code>.
+          </p>
+
+          <h3>
+            <span data-zh>1. 统一实验设置与公平对比协议（Settings &amp; Pass Lines）</span>
+            <span data-en>1. Matched Experimental Protocol &amp; Cross-Paradigm Settings</span>
+          </h3>
+
+          <div class="data-table-wrap" style="margin: 16px 0 24px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>维度</span><span data-en>Component</span></th>
+                  <th><span data-zh>统一固定设置（3 Seeds: 42, 123, 2026）</span><span data-en>Fixed Setting (3 Seeds: 42, 123, 2026)</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b><span data-zh>视觉观测与动作空间</span><span data-en>Obs &amp; Action Space</span></b></td>
+                  <td>
+                    <span data-zh>所有控制流派均接收相同 RGB 观测（<code>64×64</code> 标准训练 / <code>128×128</code> 3D MuJoCo 含腕部 PiP）；统一动作适配器覆盖连续控制（2D/7-DoF 机械臂、光标拖拽）、离散组合（Sokoban/ARC-DSL/2048）与混合 DOM 点击。</span>
+                    <span data-en>Matched RGB observations across all paradigms (<code>64×64</code> standard / <code>128×128</code> 3D MuJoCo with wrist-cam PiP); unified action adapter covering continuous (2D/7-DoF arm, cursor), discrete combinatorial (Sokoban/ARC-DSL/2048), and hybrid DOM clicks.</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><b><span data-zh>JEPA 骨干与规划器</span><span data-en>JEPA Backbone &amp; Planner</span></b></td>
+                  <td>
+                    <span data-zh>空间编码器（<code>64</code> 空间 Token × <code>D=192</code>，或冻结 <code>DINOv2</code> 对照）+ <code>2–4L</code> 动作条件 Transformer 预测器 + <code>HA-CALI</code> 可控子空间（<code>d_ctrl=24–32</code>）。规划阶段编码观测一次，在潜空间并行展开 <code>H=3–5</code> 步 CEM/MPPI（单步 <code>512</code> 并发世界仅 <code>53.8 ms</code>）。</span>
+                    <span data-en>Spatial encoder (<code>64</code> spatial tokens × <code>D=192</code>, or frozen <code>DINOv2</code> control) + <code>2–4L</code> action-conditioned Transformer predictor + <code>HA-CALI</code> controllable subspace (<code>d_ctrl=24–32</code>). Encodes observation once per step, then rolls out <code>H=3–5</code> latent CEM/MPPI steps (<code>53.8 ms</code> across <code>512</code> worlds).</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><b><span data-zh>跨范式通过线</span><span data-en>Cross-Paradigm Baselines</span></b></td>
+                  <td>
+                    <span data-zh><b>1.03B DiT</b>（10-Step Euler / 2-Step Reflow / 1-Step 蒸馏，同等轨迹数据）；<b>Qwen3.5-2B</b>（原位 LoRA / +MLP 头 / +目标解耦 <code>JEV</code> 规划头）；<b>Pixel RL</b>（PPO/SAC/Offline IQL）；<b>Classical MPC</b>（CV + Kalman/A* + MPPI）。</span>
+                    <span data-en><b>1.03B DiT</b> (10-step Euler / 2-step Reflow / 1-step distillation on matched trajectories); <b>Qwen3.5-2B</b> (AR LoRA / +MLP head / +target-decoupled <code>JEV</code> planning head); <b>Pixel RL</b> (PPO/SAC/Offline IQL); <b>Classical MPC</b> (CV + Kalman/A* + MPPI).</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><b><span data-zh>优化器与稳定超参</span><span data-en>Optimizer &amp; Swept Sweet Spot</span></b></td>
+                  <td>
+                    <span data-zh><b>Micro-JEPA（<code>S00</code> 实测最优）</b>：<code>AdamW</code>, <code>lr=8e-4</code>, <code>warmup=10%</code>, <code>wd=0.01</code>, <code>batch=128</code>, <code>grad_clip=1.0</code>, <code>EMA=0.992</code> → 相比 <code>lr=1e-4</code> 将 <code>beam24</code> 精确率从 <code>71.2%</code> 提至 <b>96.2%</b>（<code>+25.0 pts</code>，<code>eRank 20.1 → 40.9</code>，反事实敏感度 <code>2.28× → 3.16×</code>）。<br><b>Macro-JEPA（<code>S00b</code> 实测最优）</b>：<code>lr=3.6e-4</code>, <code>wd=0.05</code>, <code>warmup=100</code>, <code>clip=0.8</code> → <code>0</code> 次 NaN 发散，单步潜空间增益较 <code>9e-5</code> 提升 <code>+1.37%</code>。</span>
+                    <span data-en><b>Micro-JEPA (<code>S00</code> sweep winner)</b>: <code>AdamW</code>, <code>lr=8e-4</code>, <code>warmup=10%</code>, <code>wd=0.01</code>, <code>batch=128</code>, <code>grad_clip=1.0</code>, <code>EMA=0.992</code> — lifts <code>beam24</code> exact match from <code>71.2%</code> (at <code>lr=1e-4</code>) to <b>96.2%</b> (<code>+25.0 pts</code>, <code>eRank 20.1 → 40.9</code>, counterfactual sensitivity <code>2.28× → 3.16×</code>).<br><b>Macro-JEPA (<code>S00b</code> sweep winner)</b>: <code>lr=3.6e-4</code>, <code>wd=0.05</code>, <code>warmup=100</code>, <code>clip=0.8</code> — zero NaN divergence with highest Gaming/CUA 1-step latent gain.</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>
+            <span data-zh>2. 踩坑与补丁：6 个让 JEPA 从「能收敛」变成「能规划」的关键修复</span>
+            <span data-en>2. Engineering Patches: 6 Fixes That Turn a Non-Collapsed JEPA Into a Working Planner</span>
+          </h3>
+
+          <div class="data-table-wrap" style="margin: 16px 0 26px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>补丁编号</span><span data-en>Patch</span></th>
+                  <th><span data-zh>原始 JEPA 失灵现象（踩坑现场）</span><span data-en>Failure Mode Observed</span></th>
+                  <th><span data-zh>实测有效的工程补丁与量化收益</span><span data-en>Surgical Patch &amp; Measured Gain</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Patch 1</b><br><span style="color:#5F6368;font-size:12px;">Batch-Axis Centering</span></td>
+                  <td>
+                    <span data-zh>把 <code>B×S×D</code> 空间 Token 直接展平算 <code>VICReg / SIGReg</code>，静态位置编码轻松撑满方差下限，前景动态通道却悄悄塌成常数。</span>
+                    <span data-en>Flattening <code>B×S×D</code> spatial tokens before <code>VICReg / SIGReg</code> lets static positional embeddings satisfy variance floors while dynamic object channels collapse.</span>
+                  </td>
+                  <td>
+                    <span data-zh><b>展平前先沿 Batch 维逐位置中心化</b>（<code>z - z.mean(dim=0)</code>），再施加各向同性正则；配合 <code>Toy</code> 探针同步监控 <code>(Std, eRank, Ctrl-Var)</code>，彻底消除 <code>Std=0.0002</code> 却报 <code>eRank=48.8</code> 的假高秩误报。</span>
+                    <span data-en><b>Center each spatial token along the batch axis before flattening</b> (<code>z - z.mean(dim=0)</code>) and monitor the online 3-tuple <code>(Std, eRank, Ctrl-Var)</code> — eliminates fake-rank illusions (<code>eRank=48.8</code> at <code>Std=0.0002</code>).</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Patch 2</b><br><span style="color:#5F6368;font-size:12px;">HA-CALI Subspace</span></td>
+                  <td>
+                    <span data-zh>纯任务无关防坍缩（如 <code>VICReg</code>）在有动态广告/干扰物时，<code>90.7%</code> 潜空间方差被背景劫持，三维夹爪与微小光标完全丢失。</span>
+                    <span data-en>Task-agnostic regularizers (e.g., <code>VICReg</code>) spend <code>90.7%</code> of latent variance on moving distractors, losing tiny cursors and 3D gripper contacts.</span>
+                  </td>
+                  <td>
+                    <span data-zh>引入 <b><code>HA-CALI</code> 动作可控子空间 + 逆动力学约束</b>（<code>λ_cali=0.5</code>，<code>SIGReg</code> 权重控制在 <code>0.15–0.30</code> 避免像 <code>W-MSE</code> 扭曲局部距离），把可控方差比从 <code>9.3%</code> 推至 <b>71.0%</b>，3D 抓取从 <code>8.3%</code> 跃升至 <b>45.8%</b>。</span>
+                    <span data-en>Add <b><code>HA-CALI</code> action-controllable subspace + IDM loss</b> (<code>λ_cali=0.5</code>, <code>SIGReg</code> weight <code>0.15–0.30</code> to avoid <code>W-MSE</code> metric distortion): lifts <code>Ctrl-Var</code> from <code>9.3% → 71.0%</code> and 3D grasp from <code>8.3% → 45.8%</code>.</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Patch 3</b><br><span style="color:#5F6368;font-size:12px;">Decoupled JEV Target</span></td>
+                  <td>
+                    <span data-zh>直接让规划头预测 <code>Qwen3.5-2B</code> 下一帧隐状态 <code>z_{t+1}</code> 时，VLM 帧间高频语义抖动会在 3 步滚动展开内迅速放大，多步规划反而变差。</span>
+                    <span data-en>Training a planner to predict raw next-frame <code>Qwen3.5-2B</code> hidden states fails: frame-to-frame VLM semantic jitter explodes over multi-step rollouts.</span>
+                  </td>
+                  <td>
+                    <span data-zh><b>目标解耦 <code>JEV</code> 规划头</b>：仅把 VLM 语义作为条件输入，而将多步预测目标 <code>z_{t+1}</code> 绑定到稳定空间动力学编码器——推理快自回归 <b>9.8×</b>，综合分从 <code>43.4</code>（MLP 头 <code>53.2</code>）跃升至 <b>63.9</b>（<code>Sim-Hard 30.6%</code>）。</span>
+                    <span data-en><b>Target-decoupled <code>JEV</code> planning head</b>: condition on VLM semantics while predicting stable spatial-dynamics targets <code>z_{t+1}</code> — runs <b>9.8×</b> faster than AR tokens and jumps Overall from <code>43.4</code> (<code>53.2</code> MLP) to <b>63.9</b> (<code>30.6%</code> Hard).</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Patch 4</b><br><span style="color:#5F6368;font-size:12px;">Prior KL + Pessimism</span></td>
+                  <td>
+                    <span data-zh>Stage-3 无约束想象 RL 在 <b>3 步展开内</b>就学会钻世界模型误差漏洞（想象回报涨到 <code>0.94</code>，真实得分暴跌 <code>3.8×</code>，总分从 <code>70.9</code> 跌至 <code>48.9</code>）。</span>
+                    <span data-en>Unanchored Stage-3 imagined RL exploits world-model error within <b>3 rollout steps</b> (imagined return hits <code>0.94</code> while real score drops <code>3.8×</code>, Overall <code>70.9 → 48.9</code>).</span>
+                  </td>
+                  <td>
+                    <span data-zh><b>SFT 策略先验 KL 锚定 + <code>&lt;3%</code> 参数正交残差集成悲观惩罚</b>（<code>rl_infra.py</code>）：综合分拉回 <code>67.3</code>（鲁棒分 <code>88.2</code>），误差陷阱刷分率从 <code>97.7%</code> 压至 <b>0.0%</b>，真实回报净增 <b>+31.8%</b>。</span>
+                    <span data-en><b>SFT-prior KL anchoring + <code>&lt;3%</code>-param orthogonal residual ensemble pessimism</b> (<code>rl_infra.py</code>): recovers <code>67.3</code> Overall (<code>88.2</code> robustness), cuts reward-trap hacking <code>97.7% → 0.0%</code>, and raises true return <b>+31.8%</b>.</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Patch 5</b><br><span style="color:#5F6368;font-size:12px;">2-Step Reflow vs 1-Step</span></td>
+                  <td>
+                    <span data-zh>朴素 <code>1-Step</code> 蒸馏 <code>1B DiT</code> 在双峰绕障任务上产生均值坍塌（直接撞进障碍物中心），总分从 <code>49.6</code> 骤降至 <code>41.8</code>。</span>
+                    <span data-en>Naive <code>1-Step</code> distillation of <code>1B DiT</code> suffers mode-averaging across bimodal detours (steering straight into obstacles), dropping Overall from <code>49.6 → 41.8</code>.</span>
+                  </td>
+                  <td>
+                    <span data-zh>采用 <b><code>2-Step Reflow</code> 一致性蒸馏</b>可恢复多峰采样并将直出策略提速 <b>7.9×</b>（<code>51.5</code>）；但这仅补齐反应式策略，多步 MPC 仍受制于每步重跑 <code>1B</code> 主干（<code>2.39 s</code> vs 并行 JEPA <code>53.8 ms</code>）。</span>
+                    <span data-en><b><code>2-Step Reflow</code> distillation</b> recovers bimodal sampling and speeds reactive policy <b>7.9×</b> (<code>51.5</code>), yet multi-step MPC remains bottlenecked by invoking the <code>1B</code> backbone per imagined step (<code>2.39 s</code> vs <code>53.8 ms</code>).</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Patch 6</b><br><span style="color:#5F6368;font-size:12px;">Keypoint + LTT Dedup</span></td>
+                  <td>
+                    <span data-zh>全局平均池化（GAP）抹平物体二维朝向（Push-T 角度回归 <code>R² = -0.37</code>）；离散推箱子/ARC 树搜索存在大量重复循环状态。</span>
+                    <span data-en>Global average pooling erases object rotation (Push-T angle <code>R² = -0.37</code>); discrete Sokoban/ARC tree search wastes compute on cyclic duplicate states.</span>
+                  </td>
+                  <td>
+                    <span data-zh>连续接触改用 <b><code>16×16</code> 空间关键点 + 二阶矩读出</b>（Push-T 角度 <code>R²</code> 从 <code>-0.37</code> 翻正至 <b>+0.32</b>）；离散规划加入<b>潜空间置换表（<code>LTT</code>）去重</b>，2-Box Sokoban <code>14.5 ms</code> 达 <code>78.0%</code>。</span>
+                    <span data-en>Use <b><code>16×16</code> spatial keypoints + 2nd-moment readout</b> for contact geometry (Push-T angle <code>R²: -0.37 → +0.32</code>), and <b>Latent Transposition Table (<code>LTT</code>) deduplication</b> for discrete search (78.0% 2-Box Sokoban @ <code>14.5 ms</code>).</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Open Scaling Infrastructure (Pretrain, Latent-GRPO, Sparse MoE & 1.1B-3.8B TODOs) -->
         <section id="scaling-todos">
           <h2>
             <span data-zh>走向大规模化的四块基建拼图：Pretrain 掩码桥接、悲观 Latent-GRPO 与稀疏 MoE 初步探索</span>
