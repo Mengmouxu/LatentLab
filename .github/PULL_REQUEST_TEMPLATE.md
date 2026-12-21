@@ -13,7 +13,7 @@
 - **Lock 4 · Raw JSON Output:** (e.g., `benchmarks/v08_<track>_<name>.json`)
 
 ## Pre-Submit Checklist
-- [ ] `ruff check latent_journey/ latentlab/ tests/ scripts/` passes with 0 errors
-- [ ] `python scripts/run_latent_journey.py --smoke-all` and `pytest -v tests/` pass on CPU
+- [ ] `ruff check latentlab/ latentbench/ tests/ scripts/` passes with 0 errors
+- [ ] `python scripts/run_latentlab.py --smoke-all` and `pytest -v tests/` pass on CPU
 - [ ] No hardcoded personal paths (e.g. `/pfs/`, `/root/`, `/home/`)
 - [ ] No model checkpoints (`.pt` / `.safetensors`), `data_cache/`, or large videos committed

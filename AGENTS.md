@@ -7,8 +7,8 @@
 > 4. [`docs/deep_dives/EXPERIMENT_LEDGER.md`](docs/deep_dives/EXPERIMENT_LEDGER.md) (74-experiment raw JSON reproducibility ledger).
 
 ## 1. Repository Identity (Locked)
-- **Project Name:** **LatentBench** (`v1.3.0`, Apache-2.0; Python packages `latentbench`, `nanolatent`, `latent_journey`, and `latentlab`).
-- **Full Title:** *Latent Journey: Charting How Future Action-Conditioned JEPA Should Be Built — Through Fixed-Budget, Fair Multi-Paradigm Probes Across 14 Meaningful Control and Reasoning Tasks*.
+- **Project Name:** **LatentLab** (`v1.7.0`, Apache-2.0; Python packages `latentlab` and `latentbench`).
+- **Full Title:** *LatentLab — Why JEPA, What JEPA: an open, reproducible benchmark & toolbox for JEPA*.
 - **Single Primary Mission (Not SOTA-Chasing):** *Evaluate action-conditioned JEPA under locked data, compute, seed, and latency settings across 14 meaningful diagnostic worlds against Classical Control, RL, Diffusion/AR, VLMs, and open-source JEPA/Open-Jev variants — treating clean failure modes as first-class signals for how next-gen JEPA must be built.*
 
 ## 2. Hard Invariants (Never Break or Misstate)
@@ -30,7 +30,7 @@
 ## 3. Verified Local Checks & Commands
 ```bash
 # Mandatory before every commit (CPU-fast, <10s)
-ruff check latentbench/ nanolatent/ latent_journey/ latentlab/ examples/ tests/ scripts/
+ruff check latentlab/ latentbench/ examples/ tests/ scripts/
 pytest -v tests/
 python examples/04_latentbench_leaderboard.py
 

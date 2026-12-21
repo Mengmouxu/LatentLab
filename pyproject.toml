@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "latentbench"
+name = "latentlab"
 version = "1.7.0"
 description = "LatentLab — Why JEPA, What JEPA: an open, reproducible benchmark & toolbox for JEPA"
 keywords = ["jepa", "world-model", "ssl", "self-supervised-learning", "representation-learning", "reinforcement-learning", "mpc", "embodied-ai", "robotics", "moe", "pytorch"]
@@ -26,16 +26,15 @@ foundation = ["transformers>=4.48.0", "peft>=0.13.0"]
 figures = ["matplotlib>=3.8.0"]
 
 [project.scripts]
+latentlab = "latentlab.cli:main"
 latentbench = "latentbench.cli:main"
-nanolatent = "nanolatent.cli:main"
-latent-journey = "latent_journey.cli:main"
 
 [project.urls]
 Repository = "https://github.com/WayneJin0918/LatentLab"
 Issues = "https://github.com/WayneJin0918/LatentLab/issues"
 
 [tool.setuptools.packages.find]
-include = ["latentbench*", "nanolatent*", "latent_journey*", "latentlab*"]
+include = ["latentlab*", "latentbench*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

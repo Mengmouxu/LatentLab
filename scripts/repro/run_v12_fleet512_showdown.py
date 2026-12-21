@@ -217,7 +217,7 @@ def collect_offline_dataset(domain: str, n_transitions: int = 18000, horizon: in
 
 
 def run_domain_benchmark(domain: str, gpu: int, n_worlds: int, out_path: Path) -> None:
-    from nanolatent import (
+    from latentlab import (
         BatchedFleetJEPAPlanner,
         CollapseGuard,
         DiT1BDiffusionConfig,

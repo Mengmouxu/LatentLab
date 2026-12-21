@@ -17,7 +17,7 @@ from latentbench.scoreboard import (
     run_toy_training_probe,
 )
 from latentlab import __version__
-from nanolatent import (
+from latentlab import (
     BASELINE_REGISTRY,
     PROBE_REGISTRY,
     BatchedFleetJEPAPlanner,

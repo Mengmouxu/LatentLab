@@ -332,23 +332,23 @@ def test_v07_new_downstream_envs_open_jev_and_hjepa() -> None:
     assert a0.shape == (2,) and bool((a0.abs() <= 1.001).all())
 
 
-def test_latent_journey_package_alias() -> None:
-    import latent_journey
+def test_latentlab_unified_package_exports() -> None:
+    import latentlab
 
-    assert latent_journey.__project_name__ == "Latent Journey"
-    assert latent_journey.__version__ == "1.7.0"
-    assert hasattr(latent_journey, "HazardAwareHJEPA")
-    assert hasattr(latent_journey, "OpenJevConstraintJudge")
-    assert hasattr(latent_journey, "CollapseGuard")
-    assert len(latent_journey.list_baselines()) == 27
-    assert len(latent_journey.list_baselines("why_jepa")) >= 11
-    assert len(latent_journey.list_baselines("what_jepa")) >= 7
-    assert len(latent_journey.list_probes()) == 14
-    p = latent_journey.build_probe("granular_sweep", seed=1)
+    assert latentlab.__project_name__ == "LatentLab"
+    assert latentlab.__version__ == "1.7.0"
+    assert hasattr(latentlab, "HazardAwareHJEPA")
+    assert hasattr(latentlab, "OpenJevConstraintJudge")
+    assert hasattr(latentlab, "CollapseGuard")
+    assert len(latentlab.list_baselines()) == 27
+    assert len(latentlab.list_baselines("why_jepa")) >= 11
+    assert len(latentlab.list_baselines("what_jepa")) >= 7
+    assert len(latentlab.list_probes()) == 14
+    p = latentlab.build_probe("granular_sweep", seed=1)
     assert p.render_rgb(64).shape == (64, 64, 3)  # type: ignore[attr-defined]
-    b = latent_journey.build_baseline("lewm_minimal", action_dim=2)
+    b = latentlab.build_baseline("lewm_minimal", action_dim=2)
     assert hasattr(b, "plan_cem_l2")
-    kf = latent_journey.build_baseline("classical_driving_kf_mpc")
+    kf = latentlab.build_baseline("classical_driving_kf_mpc")
     assert not isinstance(kf, type) and hasattr(kf, "step_from_rgb")
 
     # Fresh-clone fallback check: ARCWorldEnv works even without ./data_cache/arc_agi
@@ -469,17 +469,17 @@ def test_v10_dual_stream_jepa_and_cudagraph_planner() -> None:
     assert a_jmp.shape == (4,) and bool((a_jmp.abs() <= 1.001).all())
 
 
-def test_v12_nanolatent_fleet_and_dit_diffusion() -> None:
-    import nanolatent
+def test_v12_fleet_parallel_and_dit_diffusion() -> None:
+    import latentlab
 
-    assert nanolatent.__project_name__ == "NanoLatent"
-    hj = nanolatent.HazardAwareHJEPA(
-        nanolatent.HazardAwareHJEPAConfig(action_dim=2, latent_dim=32, ha_dim=8, n_layers=1, n_heads=4)
+    assert latentlab.__project_name__ == "LatentLab"
+    hj = latentlab.HazardAwareHJEPA(
+        latentlab.HazardAwareHJEPAConfig(action_dim=2, latent_dim=32, ha_dim=8, n_layers=1, n_heads=4)
     ).eval()
-    judge = nanolatent.OpenJevConstraintJudge(latent_dim=32, desc_dim=6).eval()
+    judge = latentlab.OpenJevConstraintJudge(latent_dim=32, desc_dim=6).eval()
 
     for rtype in ("avoid_circle_detour", "unlatch_before_pull", "yield_blind_spot"):
-        fleet = nanolatent.BatchedFleetJEPAPlanner(
+        fleet = latentlab.BatchedFleetJEPAPlanner(
             hj, num_worlds=6, horizon=3, num_samples=8, num_elites=3,
             jev_judge=judge, jev_rule_type=rtype, compile_kernels=False, capture_cudagraph=False,
         )
@@ -490,13 +490,13 @@ def test_v12_nanolatent_fleet_and_dit_diffusion() -> None:
         assert acts.shape == (6, 2) and bool((acts.abs() <= 1.001).all())
         fleet.reset_worlds(torch.tensor([True, False, False, True, False, False]))
 
-    actor, stats = nanolatent.train_fleet_imagined_rl(
+    actor, stats = latentlab.train_fleet_imagined_rl(
         hj, torch.randn(16, 64, 32), torch.randn(16, 64, 32), num_actors=8, horizon=3, updates=3
     )
     assert stats["total_imagined_transitions"] == 72 and actor is not None
 
-    tiny_dit = nanolatent.DiT1BDiffusionModel(
-        nanolatent.DiT1BDiffusionConfig(action_dim=2, horizon=3, hidden_size=64, n_layers=2, n_heads=4)
+    tiny_dit = latentlab.DiT1BDiffusionModel(
+        latentlab.DiT1BDiffusionConfig(action_dim=2, horizon=3, hidden_size=64, n_layers=2, n_heads=4)
     )
     xc = torch.rand(2, 3, 64, 64)
     xg = torch.rand(2, 3, 64, 64)

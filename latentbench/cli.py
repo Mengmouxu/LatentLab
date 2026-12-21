@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from latent_journey.cli import print_catalog, print_summary, run_smoke_probe
+from latentlab.cli import print_catalog, print_summary, run_smoke_probe
 from latentbench.scoreboard import (
     COMMUNITY_HARD_CALL_TASKS,
     TIER_ROLES,

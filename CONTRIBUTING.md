@@ -1,6 +1,6 @@
-# Contributing to Latent Journey (`v0.9.0`)
+# Contributing to LatentLab
 
-Welcome to **Latent Journey** — *Charting How Future Action-Conditioned JEPA Should Be Built Through Fixed-Budget, Fair Multi-Paradigm Probes Across Meaningful Control and Reasoning Tasks*.
+Welcome to **LatentLab** — *Why JEPA, What JEPA: an open, reproducible benchmark & toolbox for JEPA*.
 
 > **Read First:** [`docs/ROADMAP.md`](docs/ROADMAP.md) lists `[x]` completed modules, `[ ]` concrete next TODOs (with target files & acceptance metrics), and our 4 plain-language fair comparison rules. Full experimental charts and collapsible ablations live in [`docs/RESULTS.md`](docs/RESULTS.md).
 
@@ -16,7 +16,7 @@ We value **diagnostic clarity and strict fairness** over leaderboard numbers:
 
 ```bash
 pip install -e ".[dev]"
-ruff check latent_journey/ latentlab/ tests/ scripts/
+ruff check latentlab/ latentbench/ tests/ scripts/
 pytest -v tests/
 ```
 

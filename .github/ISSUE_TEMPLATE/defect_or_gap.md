@@ -1,6 +1,6 @@
 ---
 name: "Critique a Conclusion / Report a Defect or Fairness Gap"
-about: "Challenge one of the 9 preliminary conclusions, report a fairness gap, or propose an ablation in Latent Journey"
+about: "Challenge a preliminary conclusion, report a fairness gap, or propose an ablation in LatentLab"
 title: "[Critique / Gap] "
 labels: ["fairness-or-critique", "discussion"]
 assignees: ""

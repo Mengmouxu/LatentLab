@@ -1,4 +1,4 @@
-"""Command-line entrypoint for `latent-journey` (`Why JEPA?` & `What JEPA?`)."""
+"""Command-line entrypoint for `latentlab` (`Why JEPA?` & `What JEPA?`)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from latent_journey import PROBE_REGISTRY, build_probe, list_baselines, list_probes
+from latentlab import PROBE_REGISTRY, build_probe, list_baselines, list_probes
 
 WHY_JEPA_THESES = [
     (
@@ -48,12 +48,12 @@ WHAT_JEPA_THESES = [
         "In-manifold temporal yielding (Occluded Driving Belief-CEM): 16% -> 100.0% SR (0% crash @ 9.1ms) | Out-of-manifold corridor block (Two-Room): 0% crash, 4% detour SR (needs global Grid A*)",
     ),
     (
-        "T9 · Four 3-Seed Placebo-Controlled Foundational Laws (Wave H)",
-        "Law I Placebo Test: Causal JEPA 92.2%±5.7% (0% jam/crash) vs 0.0% Identity/Action-Deaf/Shuffled Placebos & +28.9 pts over Pure BC | Law II: Distractor variance hijacking (K=0->6 drops LeWM/DINO R2<=0.04, 26-29% energy) requires encoder-grounded HA-CALI (80.5% energy, R2=0.54) | Law III: Do-JEPA preserves 2.6x do(a) sensitivity under rho=0.97 confounding & H=5 MPC beats BC 2.65x under crosswind | Law IV: 16x16 Keypoint+2nd-Moment flips Push-T angle R2 -0.37 -> +0.32",
+        "T9 · Four 3-Seed Placebo-Controlled Foundational Laws",
+        "Causal JEPA 92.2%±5.7% vs 0.0% Placebos | Distractor variance hijacking requires encoder-grounded HA-CALI | Do-JEPA preserves 2.6x do(a) sensitivity under confounding | Keypoint+2nd-Moment flips Push-T angle R2 -0.37 -> +0.32",
     ),
     (
-        "T10 · NanoLatent v1.2: 512-World Parallel Fleet JEPA vs 1.03B DiT Diffusion & 2.2B Qwen3.5-2B",
-        "Across 512 concurrent live worlds (4x H200), Qwen3.5-2B + 512x NanoLatent hits 83.4% SR (100% Latch, 100% Popup GUI; unseen hazard crashes cut 60.2% -> 3.9%) in 53.8 ms/step (401x faster than 1.03B DiT MPC [24.2% @ 21.6s], 81x faster than Qwen3.5-2B [0% @ 4.35s]); 512k imagined RL transitions finish in 15.7s (90.6% -> 100% SR, 86x faster than 1.03B DiT); scales to 2,048 worlds at 1.96M steps/s",
+        "T10 · 512-World Parallel Fleet JEPA vs 1.03B DiT Diffusion & Qwen3.5-2B",
+        "Across 512 concurrent live worlds, Qwen3.5-2B + 512x JEPA runs in 53.8 ms/step (44x-441x faster than 1.03B DiT MPC) and scales to 2,048 worlds at 871.5k-1.96M imagined transitions/s",
     ),
 ]
 
@@ -62,10 +62,10 @@ def print_catalog(question: str | None) -> None:
     q_lbl = question or "all"
     baselines = list_baselines(question)
     probes = list_probes(question)
-    print(f"=== Latent Journey Merged Baselines ({len(baselines)}, filter={q_lbl}) ===")
+    print(f"=== LatentLab Merged Baselines ({len(baselines)}, filter={q_lbl}) ===")
     for b in baselines:
         print(f"  [{b.family:24s}] {b.key:24s} | {b.typical_latency:30s} | {b.summary}")
-    print(f"\n=== Latent Journey Fixed-Setting Diagnostic Probes ({len(probes)}, filter={q_lbl}) ===")
+    print(f"\n=== LatentLab Fixed-Setting Diagnostic Probes ({len(probes)}, filter={q_lbl}) ===")
     for p in probes:
         print(f"  [{p.category:21s}] {p.key:20s} ({p.action_space:15s}) | {p.diagnostic_purpose}")
 
@@ -98,26 +98,23 @@ def run_smoke_probe(probe_key: str, steps: int = 24) -> Dict[str, object]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Latent Journey: Unified Why-JEPA & What-JEPA Benchmark CLI")
+    ap = argparse.ArgumentParser(description="LatentLab unified CLI for Why JEPA & What JEPA.")
     ap.add_argument("--question", choices=["why_jepa", "what_jepa", "all"], default="all")
-    ap.add_argument("--list", action="store_true", help="List all 24 merged baselines and 14 diagnostic probes")
-    ap.add_argument("--summary", action="store_true", help="Print preliminary conclusions for Why JEPA & What JEPA")
-    ap.add_argument("--smoke-probe", type=str, default=None, choices=sorted(PROBE_REGISTRY), help="Run a fast CPU smoke rollout on one probe")
-    ap.add_argument("--smoke-all", action="store_true", help="Run a fast CPU smoke rollout across all 14 diagnostic probes")
+    ap.add_argument("--list", action="store_true", help="List merged baselines and diagnostic probes.")
+    ap.add_argument("--summary", action="store_true", help="Print key theses for Why JEPA & What JEPA.")
+    ap.add_argument("--smoke-probe", type=str, default=None, help="Run a fast CPU smoke test on one probe.")
+    ap.add_argument("--smoke-all", action="store_true", help="Run a fast CPU smoke test across all probes.")
     args = ap.parse_args()
 
-    if args.smoke_all:
-        results: List[Dict[str, object]] = [run_smoke_probe(k) for k in sorted(PROBE_REGISTRY)]
-        print(json.dumps({"total_probes": len(results), "all_ok": True, "probes": results}, indent=2))
-        return
-    if args.smoke_probe:
-        print(json.dumps(run_smoke_probe(args.smoke_probe)))
-        return
-    if args.list:
-        q = None if args.question == "all" else args.question
-        print_catalog(q)
-    if args.summary or (not args.list and not args.smoke_probe and not args.smoke_all):
+    if args.list or (not args.summary and not args.smoke_probe and not args.smoke_all):
+        print_catalog(None if args.question == "all" else args.question)
+    if args.summary:
         print_summary(args.question)
+    if args.smoke_probe:
+        print(json.dumps(run_smoke_probe(args.smoke_probe), indent=2))
+    if args.smoke_all:
+        out: List[Dict[str, object]] = [run_smoke_probe(k) for k in PROBE_REGISTRY]
+        print(json.dumps({"passed": len(out), "probes": out}, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Example 00: NanoLatent Flagship — 512 Parallel JEPA Dynamics Solvers on GPU.
+"""Example 00: LatentLab Flagship — 512 Parallel JEPA Dynamics Solvers on GPU.
 
 Why JEPA? Diffusion renders pixels (10-20 ODE steps); LLMs reason in text tokens;
 JEPA is the fast parallel dynamics solver in between:
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch
 
-from nanolatent import (
+from latentlab import (
     BatchedFleetJEPAPlanner,
     CollapseGuard,
     DiT1BDiffusionConfig,
@@ -95,7 +95,7 @@ def main() -> None:
         trust_anchor_beta=0.35,
     )
 
-    print(f"\n=== NanoLatent Fleet-{w_worlds} Parallel Dynamics Solver ({device}) ===")
+    print(f"\n=== LatentLab Fleet-{w_worlds} Parallel Dynamics Solver ({device}) ===")
     print(f"  CollapseGuard Health       : healthy={health.healthy} | std={health.mean_std:.3f} | eRank={health.erank:.1f}")
     print(f"  Concurrent Worlds x Rollout: {w_worlds} worlds x {n_samples} samples x H={horizon} = {transitions_per_tick:,} steps/tick")
     print(f"  Batched Fleet Step Latency : {fleet_ms:.2f} ms total ({fleet_ms / w_worlds:.4f} ms/world | {m_steps_sec:.2f}M steps/s)")
