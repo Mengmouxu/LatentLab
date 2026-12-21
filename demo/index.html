@@ -79,6 +79,13 @@
       color: var(--ink);
       margin: 18px 0 26px;
     }
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
 
     /* --- Site Top Header (Wenhao Chai editorial style) --- */
     .site-nav {
@@ -752,7 +759,7 @@
             <th class="num">Clean (%)</th>
             <th class="num">Dist/OOD</th>
             <th class="num">3D Grasp</th>
-            <th><span data-zh>官方开源仓库致谢 (GitHub Credits)</span><span data-en>Official Open-Source GitHub Credits</span></th>
+            <th><span data-zh>开源仓库致谢 (Credits)</span><span data-en>Open-Source Credits</span></th>
           </tr>
         </thead>
         <tbody id="collapseCreditsBody"></tbody>
@@ -1013,13 +1020,13 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
           "Figure 1. 固定中小预算下 12 组代表性方法的排序柱状图。点击右上角胶囊按钮可分别查看 Simple（标准测试）、Hard（联合社区探索边界）与 Toy（仅作训练期在线探针）上的表现差异。"
         );
 
-        const W = 780, PL = 28, PR = 768, TOP = 26, BASE = 262, H = BASE + 96;
+        const W = 780, PL = 62, PR = 770, TOP = 26, BASE = 262, H = BASE + 98;
         const yFn = (v) => BASE - (BASE - TOP) * (v / 100);
         const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
 
         [25, 50, 75, 100].forEach(v => {
           svgEl("line", { x1: PL, y1: yFn(v), x2: PR, y2: yFn(v), stroke: "#E8EAED", "stroke-dasharray": "6 6" }, svg);
-          svgEl("text", { x: 2, y: yFn(v) - 4, "font-size": 11, fill: "#80868B", text: f1Metric === "ov" ? String(v) : v + "%" }, svg);
+          svgEl("text", { x: 24, y: yFn(v) - 4, "font-size": 11, fill: "#80868B", text: f1Metric === "ov" ? String(v) : v + "%" }, svg);
         });
 
         const slot = (PR - PL) / items.length, bw = Math.min(48, slot * 0.68);
@@ -1332,15 +1339,15 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
             ? r.repos.map(([lbl, url]) => `<a href="${url}" target="_blank" rel="noopener">${lbl}</a>`).join(" · ")
             : `<span style="color:#80868B;">${t("Collapse control", "无正则对照")}</span>`;
           tr.innerHTML = `
-            <td><b>${r.short}</b></td>
-            <td style="color:#5F6368;font-size:12.5px;">${isZh() ? r.famZh : r.famEn}</td>
+            <td style="white-space:nowrap;"><b>${r.short}</b></td>
+            <td style="color:#5F6368;font-size:12.3px;white-space:nowrap;">${isZh() ? r.famZh : r.famEn}</td>
             <td class="num">${r.std.toFixed(4)}</td>
             <td class="num">${r.erank.toFixed(1)}</td>
             <td class="num"><b>${r.ctrl.toFixed(1)}%</b></td>
-            <td class="num"><b>${r.clean.toFixed(1)}</b> <span style="color:#80868B;">±${r.sd.toFixed(1)}</span></td>
+            <td class="num" style="white-space:nowrap;"><b>${r.clean.toFixed(1)}</b> <span style="color:#80868B;">±${r.sd.toFixed(1)}</span></td>
             <td class="num">${r.dist.toFixed(1)}</td>
             <td class="num">${r.grasp.toFixed(1)}</td>
-            <td style="font-size:12.5px;">${links}</td>
+            <td style="font-size:12.3px;">${links}</td>
           `;
           tbody.appendChild(tr);
         });
