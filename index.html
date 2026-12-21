@@ -859,8 +859,8 @@
 
         <div class="ar-authors">
           <span class="av"><img src="assets/icon_latentlab.png" alt="LatentLab" /></span>
-          <span data-zh><b>LatentLab 研究组</b> · 78 份原始评测 JSON 归档</span>
-          <span data-en><b>By LatentLab Team</b> · 78 raw benchmark JSON logs</span>
+          <span data-zh><b>LatentLab</b> · 开源可复现的 JEPA 评测基准与工具箱</span>
+          <span data-en><b>LatentLab</b> · Open Reproducible Benchmark &amp; Toolbox for JEPA</span>
           <span class="ar-links-inline">
             <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener"><span data-zh>代码与评测 ↗</span><span data-en>Code &amp; Benchmarks ↗</span></a>
             <a href="https://github.com/WayneJin0918/LatentLab/blob/main/examples/07_jepa_pretrain_rl_moe_infra_todo.py" target="_blank" rel="noopener"><span data-zh>预训练 / RL / MoE 基建 ↗</span><span data-en>Pretrain / RL / MoE Infra ↗</span></a>
@@ -1092,7 +1092,7 @@
             <div id="f1-table-wrap" class="data-table-wrap" hidden></div>
             <div class="src-row">
               <b>LatentLab</b>
-              <span>benchmarks/v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · 3 seeds (42, 123, 2026)</span>
+              <span>LatentBench · 3 seeds (42, 123, 2026) · matched budgets</span>
             </div>
             <figcaption id="f1-cap"></figcaption>
           </figure>
@@ -1134,7 +1134,7 @@
             <div id="f3-svg-wrap"></div>
             <div class="src-row">
               <b>LatentLab</b>
-              <span>benchmarks/v14_latentbench_3tier_sim_and_hard.json · sorted by net gain</span>
+              <span>LatentBench · Simple &amp; Hard tasks · sorted by net gain</span>
             </div>
             <figcaption>
               <span data-zh>Figure 2. 悬停任意一行可查看精确成功率。陶土橙色为潜空间多步搜索显著占优的任务；底部灰色为扩散采样占优的单步双峰任务；蓝色为当前中小预算下尚未攻克的 Hard 边界难题。</span>
@@ -1192,7 +1192,7 @@
             <div id="f5-svg-wrap"></div>
             <div class="src-row">
               <b>LatentLab</b>
-              <span>benchmarks/v16_anti_collapse_zoo_ablation.json · 3 seeds (42, 123, 2026) · 24 GitHub repos credited</span>
+              <span>Anti-Collapse Zoo · 15 methods · 3 seeds · 24 GitHub repos credited</span>
             </div>
             <figcaption>
               <span data-zh>Figure 3. 点击右上角胶囊切换 Clean / Dist-OOD / Ctrl-Var / 3D Grasp / eRank：切到 eRank 可直观看到假高秩与协方差背景劫持；切到 3D Grasp 可看到冻结预训练 DINO-WM（0%）与控制接地 HA-CALI（45.8%）的互补性。</span>
@@ -1260,7 +1260,7 @@
             <div id="f2-table-wrap" class="data-table-wrap" hidden></div>
             <div class="src-row">
               <b>LatentLab</b>
-              <span>benchmarks/v12, v14 &amp; v15_fewstep_dit_and_qwen_jev_head.json · matched hardware</span>
+              <span>Three-Stage Pipeline &amp; 512-World Latency · matched hardware</span>
             </div>
             <figcaption>
               <span data-zh>Figure 4. 左：固定中小预算下三阶段训练的综合分变化（越高越好）。右：同等硬件下并发推演 512 个想象世界的单步耗时（越低越好；即便 1-Step 1B DiT MPC 仍需 2.39 s，编译并行 JEPA 仅 53.8 ms）。</span>
@@ -1280,7 +1280,7 @@
             从头训 JEPA 最容易踩四个坑：<strong>LR / Warmup 没调好、表面没塌实际已失效、容量全被背景噪声吃掉、<code>Imagined RL</code> 钻漏洞刷分</strong>。下面用 3 组可切换曲线 + 7 行大白话补丁表，把我们踩过的坑和修法一次讲清（原始日志都在 <code>benchmarks/</code>）。
           </p>
           <p data-en>
-            Training closed-loop JEPA from scratch hits four recurring traps: <strong>suboptimal LR/warmup, fake-rank collapse, distractor variance hijacking, and imagined RL hacking</strong>. Below are 3 interactive training-curve comparisons and our compact 6-patch cheat sheet (raw logs in <code>benchmarks/sweep_S00*.json</code>, <code>v14–v17*.json</code>).
+            Training closed-loop JEPA from scratch hits four recurring traps: <strong>suboptimal LR/warmup, fake-rank collapse, distractor variance hijacking, and imagined RL hacking</strong>. Below are 3 interactive training-curve comparisons and our compact 6-patch cheat sheet.
           </p>
 
           <!-- Interactive Multi-Curve Loss Visualization -->
@@ -1299,11 +1299,11 @@
             <div id="fc-svg-wrap" style="margin-top:10px;"></div>
             <div class="src-row">
               <b>LatentLab</b>
-              <span>benchmarks/sweep_S00_micro_lr_optim.json · v16_anti_collapse_zoo_ablation.json · v17_infra_and_moe_preliminary_probe.json</span>
+              <span>LR/Warmup Sweep · Anti-Collapse Ablation · Imagined RL Dynamics</span>
             </div>
             <figcaption>
-              <span data-zh>Figure 4B. 切换标签查看：① S00 <code>LR / Warmup</code> Total Loss 曲线（<code>8e-4 + 10% Warmup</code> 达 <code>96.2% beam24</code>）；② 4 组防坍缩方案在干扰物下的 <code>Ctrl-Var</code> 演化；③ <code>Unanchored Imagined RL</code>（虚线想象回报飙升至 <code>0.94</code>、实线真实回报暴跌 <code>3.8×</code>）对比 <code>KL + Pessimistic Ensemble</code> 稳定收敛。</span>
-              <span data-en>Figure 4B. Switch tabs to inspect: (1) S00 LR &amp; warmup total loss curves (<code>8e-4 + 10% wu</code> hits <code>96.2% beam24</code>); (2) <code>Ctrl-Var</code> trajectories under distractors across regularizers; (3) Unanchored RL divergence (dashed imagined return <code>0.94</code> vs. <code>3.8×</code> real drop) vs. <code>KL + Pessimistic</code> stability.</span>
+              <span data-zh>Figure 4B. 切换标签查看：① <code>LR / Warmup</code> Total Loss 曲线（<code>8e-4 + 10% Warmup</code> 达 <code>96.2% beam24</code>）；② 4 组防坍缩方案在干扰物下的 <code>Ctrl-Var</code> 演化；③ <code>Unanchored Imagined RL</code>（虚线想象回报飙升至 <code>0.94</code>、实线真实回报暴跌 <code>3.8×</code>）对比 <code>KL + Pessimistic Ensemble</code> 稳定收敛。</span>
+              <span data-en>Figure 4B. Switch tabs to inspect: (1) LR &amp; warmup total loss curves (<code>8e-4 + 10% wu</code> hits <code>96.2% beam24</code>); (2) <code>Ctrl-Var</code> trajectories under distractors across regularizers; (3) Unanchored RL divergence (dashed imagined return <code>0.94</code> vs. <code>3.8×</code> real drop) vs. <code>KL + Pessimistic</code> stability.</span>
             </figcaption>
           </figure>
 
@@ -1381,10 +1381,10 @@
           </h2>
 
           <p data-zh>
-            为了让社区向十亿参数以上扩展时有现成的工程起点，我们在 <a href="https://github.com/WayneJin0918/LatentLab/tree/main/latentlab/infra" target="_blank" rel="noopener"><code>latentlab/infra/</code></a> 中实现了四块可一键 <code>--dry-run</code> 自检的 JEPA 基建原型，并记录了轻量机制微探针（<code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>）：
+            为了让社区向十亿参数以上扩展时有现成的工程起点，我们在 <a href="https://github.com/WayneJin0918/LatentLab/tree/main/latentlab/infra" target="_blank" rel="noopener"><code>latentlab/infra/</code></a> 中实现了四块可一键 <code>--dry-run</code> 自检的 JEPA 基建原型：
           </p>
           <p data-en>
-            To provide concrete building blocks for scaling JEPA past 1B parameters, we ship four runnable PyTorch infrastructure modules under <a href="https://github.com/WayneJin0918/LatentLab/tree/main/latentlab/infra" target="_blank" rel="noopener"><code>latentlab/infra/</code></a> alongside fast micro-probe logs (<code>benchmarks/v17_infra_and_moe_preliminary_probe.json</code>):
+            To provide concrete building blocks for scaling JEPA past 1B parameters, we ship four runnable PyTorch infrastructure modules under <a href="https://github.com/WayneJin0918/LatentLab/tree/main/latentlab/infra" target="_blank" rel="noopener"><code>latentlab/infra/</code></a>:
           </p>
 
           <div class="data-table-wrap" style="margin: 20px 0 26px;">
@@ -2017,7 +2017,7 @@ python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
         const specs = {
           lr: {
             xLabels: ["0", "600", "1200", "1800", "2400"],
-            xTitle: t("Training Steps (S00 Micro-JEPA, AdamW)", "训练步数（S00 Micro-JEPA, AdamW）"),
+            xTitle: t("Training Steps (Micro-JEPA, AdamW)", "训练步数（Micro-JEPA, AdamW）"),
             yMin: 0.8, yMax: 3.4, yTicks: [1.0, 1.5, 2.0, 2.5, 3.0],
             yFmt: v => v.toFixed(1),
             series: [
