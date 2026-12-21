@@ -822,8 +822,15 @@
           </figcaption>
         </figure>
 
-        <!-- Section 1: Blog Introduction & 3-Tier Functional Roles -->
+        <!-- Section 1: Blog Introduction, Author Journey & 3-Tier Functional Roles -->
         <section id="intro">
+          <blockquote class="note-callout" data-zh>
+            <strong>一点心路历程：</strong>我并不想「解决」JEPA，只是最近围绕世界模型、像素扩散与多模态大模型的讨论，让我真的很好奇两件事——<strong>JEPA 这个系统的真实边界在哪里（<code>Why JEPA</code>）</strong>，以及<strong>它真正卡住、需要解决的问题是什么（<code>What JEPA</code>）</strong>。真正动手从头训控制型 JEPA 时，我连续撞上了静默坍缩（<code>Std=0.0002</code> 却报 <code>eRank=48.8</code>）、动态背景劫持 <code>90%+</code> 方差、VLM 帧间语义抖动以及想象 RL 3 步内钻误差漏洞刷分。与其只挑一个好看的 Demo，我决定把从 <code>Simple</code> 到 <code>Hard</code> 的评测（<code>LatentBench</code>）、统一的训练评测接口，以及一路打上的工程补丁全部整理成 <strong>LatentLab</strong>——既是一份方便我自己持续研究的入门探索指南，也欢迎对这条「没那么主流」的路线有兴趣的社区朋友一起维护和推进。
+          </blockquote>
+          <blockquote class="note-callout" data-en>
+            <strong>Why I built this:</strong> I’m not trying to "solve" JEPA. Recent discussions around world models, pixel diffusion, and VLMs simply made me genuinely curious about two things: <strong>where JEPA’s real boundaries lie (<code>Why JEPA</code>)</strong>, and <strong>what concrete problems still break it (<code>What JEPA</code>)</strong>. When I trained action-conditioned JEPAs from scratch, I ran straight into silent collapse (<code>Std=0.0002</code> reading <code>eRank=48.8</code>), distractors hijacking <code>90%+</code> of latent variance, VLM hidden-state jitter, and imagined RL hacking world-model errors within 3 steps. Instead of cherry-picking one flashy demo, I organized everything—a simple-to-hard <code>LatentBench</code>, a unified train/eval interface, and every engineering patch—into <strong>LatentLab</strong>: a starter field guide for myself and anyone else curious about this less mainstream direction.
+          </blockquote>
+
           <p data-zh>
             做连续控制和具身决策的人，今天大多已经在用两套非常成熟的方案：高层语义和网页理解交给多模态大模型（如 <code>Qwen3.5-2B</code>），高频反应式动作生成交给扩散或流匹配策略（如 <code>1B DiT</code> 及少步蒸馏）。相比之下，尽管以 <code>I-JEPA</code>、<code>V-JEPA 2</code>、<code>DINO-WM</code>、<code>LeWM</code> 为代表的潜空间世界模型（JEPA）在表征学习上备受关注，开源社区落到实际控制时却常常面临两个挥之不去的疑问：<strong>第一，扩散和 VLM 已经这么强了，我们到底为什么还需要 JEPA（<code>Why JEPA</code>）？第二，为什么自己从头训一个带动作的 JEPA 极易坍缩或被背景噪声劫持，究竟什么样的配方才能稳住闭环控制（<code>What JEPA</code>）？</strong>
           </p>
@@ -1233,6 +1240,23 @@
               </tbody>
             </table>
           </div>
+          <h3>
+            <span data-zh>3. 为什么这些结论站得住脚？（四重 Solid 验证）</span>
+            <span data-en>3. Why You Can Trust These Numbers (4-Point Rigor Check)</span>
+          </h3>
+
+          <ul class="prose-list" data-zh>
+            <li><strong>安慰剂因果对照（Placebo-Controlled Sanity Check）</strong>：在完全相同的骨干与规划循环下，我们设置了 <code>Identity</code>（恒等预测）、<code>Action-Deaf</code>（屏蔽动作）与 <code>Shuffled-Action</code>（随机打乱动作）三组负对照——三组安慰剂全部得 <b>0.0%</b>，而 <code>Causal JEPA</code> 达到 <b>92.2% ± 5.7%</b>（<code>0%</code> 碰撞/卡死，高出纯 BC <b>+28.9 pts</b>），直接证明规划收益来自真实动作因果动力学而非走捷径。</li>
+            <li><strong>3-Seed 原始日志全量可追溯</strong>：文中所有图表与排行榜数字 100% 一一对应提交在 <code>benchmarks/</code> 目录下的原始 JSON 日志（统一 <code>3</code> 个随机种子 <code>42, 123, 2026</code> 并报告标准差），拒绝单次挑种子作图。</li>
+            <li><strong>严格隔离 <code>Toy</code> 探针与测试分</strong>：<code>Toy</code> 探针只用于训练期 <code>&lt;5s</code> 在线排雷（<code>run_toy_training_probe</code>），在 <code>Simple / Hard / Overall</code> 测试得分中权重严格为 <code>0%</code>，杜绝刷简单环境拉高总分。</li>
+            <li><strong>把 JEPA 输掉和卡住的地方同样摆在台面上</strong>：我们在文中明确列出 JEPA 不占优的边界——<code>&lt;1 ms</code> 干净反射控制（CV+MPC/PD 仅 <code>0.09–0.27 ms</code>）、单步双峰动作（随机扩散仍有优势），以及当前预算下未饱和的 <code>Sim-Hard</code>（3D 双物块堆叠 <code>2.4%</code>、三阶段网页流 <code>8.3%</code>）。敢诚实汇报短板，优势边界才真正有说服力。</li>
+          </ul>
+          <ul class="prose-list" data-en>
+            <li><strong>Placebo-Controlled Causal Sanity Check</strong>: Under the exact same architecture and planner, three negative placebos (<code>Identity</code>, <code>Action-Deaf</code>, and <code>Shuffled-Action</code>) all score <b>0.0%</b>, while <code>Causal JEPA</code> reaches <b>92.2% ± 5.7%</b> (<code>0%</code> jam/crash, <b>+28.9 pts</b> over pure BC)—verifying that gains come from genuine causal dynamics rather than shortcuts.</li>
+            <li><strong>Full 3-Seed Raw JSON Audit Trail</strong>: Every number in every chart and table maps 1-to-1 to committed raw JSON logs in <code>benchmarks/</code> across <code>3</code> seeds (<code>42, 123, 2026</code>) with standard deviations—zero single-seed cherry-picking.</li>
+            <li><strong>Strict Probe-Test Isolation</strong>: <code>Toy</code> environments serve strictly as online <code>&lt;5s</code> training health probes (<code>run_toy_training_probe</code>) and carry <code>0%</code> weight in <code>Simple / Hard / Overall</code> scores.</li>
+            <li><strong>Honest Failure Accounting</strong>: We explicitly report where JEPA loses or stalls—<code>&lt;1 ms</code> clean reflex control (CV+MPC/PD runs in <code>0.09–0.27 ms</code>), single-step bimodal actions (where stochastic diffusion keeps an edge), and unsaturated <code>Sim-Hard</code> tasks (3D two-cube stacking <code>2.4%</code>, 3-stage browser flows <code>8.3%</code>). Reporting losses openly is what makes the wins credible.</li>
+          </ul>
         </section>
 
         <!-- Section 7: Open Scaling Infrastructure (Pretrain, Latent-GRPO, Sparse MoE & 1.1B-3.8B TODOs) -->
