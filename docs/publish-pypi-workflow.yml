@@ -32,9 +32,6 @@ jobs:
     name: Publish to PyPI (Trusted Publisher)
     needs: [build]
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/p/latent-lab
     permissions:
       id-token: write
     steps:
