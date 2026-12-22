@@ -5,6 +5,7 @@
 <h3>Why JEPA, What JEPA: an open, reproducible benchmark &amp; toolbox for JEPA</h3>
 
 <p>
+  <a href="https://pypi.org/project/latent-lab-native/"><img src="https://img.shields.io/pypi/v/latent-lab-native?style=flat-square&color=1F9D55&logo=pypi&logoColor=white" alt="PyPI" /></a>
   <a href="https://waynejin0918.github.io/LatentLab/?lang=en"><img src="https://img.shields.io/badge/Blog%20%26%20Demo-Live-1A73E8?style=flat-square&logo=googlechrome&logoColor=white" alt="Blog & Demo" /></a>
   <a href="docs/RESULTS.md"><img src="https://img.shields.io/badge/Results-21%20Runs%20×%203%20Seeds-1F9D55?style=flat-square" alt="Results" /></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Roadmap-Open%20TODOs-C96442?style=flat-square" alt="Roadmap" /></a>
@@ -147,8 +148,12 @@ Runnable PyTorch reference modules under [`latentlab/infra/`](latentlab/infra/) 
 ## Quickstart
 
 ```bash
+# Install from PyPI (provides `latentlab`, `latentbench`, and the `latentbench` CLI)
+pip install latent-lab-native                  # Add `latent-lab-native[sim]` for 3D MuJoCo & Headless Chromium
+
+# Or install from source for examples & development
 git clone https://github.com/WayneJin0918/LatentLab.git
-cd LatentLab && pip install -e ".[dev]"        # Add ".[sim]" for 3D MuJoCo & Headless Chromium
+cd LatentLab && pip install -e ".[dev]"
 
 latentbench --tiers --leaderboard              # Inspect 3-tier benchmark & plugin API
 python examples/00_fleet512_parallel_anchor.py --quick

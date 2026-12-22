@@ -5,6 +5,7 @@
 <h3>Why JEPA, What JEPA：开源可复现的 JEPA 评测基准与工具箱</h3>
 
 <p>
+  <a href="https://pypi.org/project/latent-lab-native/"><img src="https://img.shields.io/pypi/v/latent-lab-native?style=flat-square&color=1F9D55&logo=pypi&logoColor=white" alt="PyPI" /></a>
   <a href="https://waynejin0918.github.io/LatentLab/?lang=zh"><img src="https://img.shields.io/badge/Blog%20%26%20Demo-在线预览-1A73E8?style=flat-square&logo=googlechrome&logoColor=white" alt="Blog & Demo" /></a>
   <a href="docs/RESULTS.md"><img src="https://img.shields.io/badge/实验记录-21%20Runs%20×%203%20Seeds-1F9D55?style=flat-square" alt="Results" /></a>
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/Roadmap-开放%20TODO-C96442?style=flat-square" alt="Roadmap" /></a>
@@ -147,8 +148,12 @@
 ## 快速上手
 
 ```bash
+# 直接通过 PyPI 安装（包含 `latentlab`、`latentbench` 与 `latentbench` 命令行工具）
+pip install latent-lab-native                  # 如需 3D MuJoCo 与无头 Chromium：pip install "latent-lab-native[sim]"
+
+# 或从源码安装以运行全部示例与参与开发
 git clone https://github.com/WayneJin0918/LatentLab.git
-cd LatentLab && pip install -e ".[dev]"        # 如需 3D MuJoCo 与无头 Chromium：pip install -e ".[sim]"
+cd LatentLab && pip install -e ".[dev]"
 
 latentbench --tiers --leaderboard              # 查看三级评测看板与插件接口
 python examples/00_fleet512_parallel_anchor.py --quick
