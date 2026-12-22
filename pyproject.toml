@@ -3,10 +3,34 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "latentlab"
-version = "1.7.0"
+name = "latent-lab"
+version = "0.1.0"
 description = "LatentLab — Why JEPA, What JEPA: an open, reproducible benchmark & toolbox for JEPA"
-keywords = ["jepa", "world-model", "ssl", "self-supervised-learning", "representation-learning", "reinforcement-learning", "mpc", "embodied-ai", "robotics", "moe", "pytorch"]
+authors = [{name = "Weiyang Jin", email = "wayneyjin@gmail.com"}]
+keywords = [
+    "jepa",
+    "world-model",
+    "ssl",
+    "self-supervised-learning",
+    "representation-learning",
+    "reinforcement-learning",
+    "mpc",
+    "embodied-ai",
+    "robotics",
+    "moe",
+    "pytorch",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
@@ -30,6 +54,8 @@ latentlab = "latentlab.cli:main"
 latentbench = "latentbench.cli:main"
 
 [project.urls]
+Homepage = "https://waynejin0918.github.io/LatentLab/"
+Documentation = "https://waynejin0918.github.io/LatentLab/"
 Repository = "https://github.com/WayneJin0918/LatentLab"
 Issues = "https://github.com/WayneJin0918/LatentLab/issues"
 
