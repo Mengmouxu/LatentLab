@@ -135,6 +135,8 @@ def test_robo_v2_multitask_models_and_clutter_and_generalist_star() -> None:
     from latentlab.models.robo_v2_multitask import (
         DINOWMMultiTaskV2,
         FlowDiffusion7DoFPolicy,
+        LeWAMWorldActionModelV2,
+        LeWMWithSFTV2,
         PlatonicINTACTZeroV2,
         RecurrentHACALIJEPAV2,
         RoboV2Config,
@@ -205,6 +207,23 @@ def test_robo_v2_multitask_models_and_clutter_and_generalist_star() -> None:
     with torch.no_grad():
         c_fl = m_fl.sample_chunk(av[:1], wr[:1], pr[:1], et[:1], ode_steps=4)
         assert c_fl.shape == (1, 5, 7)
+
+    m_lewm = LeWMWithSFTV2(cfg)
+    loss_lw, _ = m_lewm.compute_loss(av, wr, pr, av, wr, pr, a5, pa5, et)
+    assert torch.isfinite(loss_lw)
+    loss_lw.backward()
+    with torch.no_grad():
+        c_lw = m_lewm.act_chunk(av[:1], wr[:1], pr[:1], pa5[:1], et[:1])
+        assert c_lw.shape == (1, 5, 7)
+
+    m_lewam = LeWAMWorldActionModelV2(cfg, n_layers=2, n_heads=4)
+    loss_wam, _ = m_lewam.compute_loss(av, wr, pr, av, wr, pr, a5, et)
+    assert torch.isfinite(loss_wam)
+    loss_wam.backward()
+    with torch.no_grad():
+        c_wam1 = m_lewam.sample_chunk(av[:1], wr[:1], pr[:1], et[:1], ode_steps=4, noise_steer_candidates=1)
+        c_wam4 = m_lewam.sample_chunk(av[:1], wr[:1], pr[:1], et[:1], ode_steps=4, noise_steer_candidates=4)
+        assert c_wam1.shape == (1, 5, 7) and c_wam4.shape == (1, 5, 7)
 
     gen = latentbench.DomainBenchEntry(
         key="g", display_name="LatentLab JEPA", domain="robo", family="JEPA", provenance="scratch", repo="LatentLab",

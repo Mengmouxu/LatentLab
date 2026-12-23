@@ -594,3 +594,270 @@ class FlowDiffusion7DoFPolicy(nn.Module):
             t = torch.full((b, 1), k * dt, device=av.device)
             a = a + dt * self.vel_net(torch.cat([cond, a, t], dim=-1))
         return a.view(b, self.cfg.chunk_steps, self.cfg.action_dim).clamp(-1.0, 1.0)
+
+
+class LeWMWithSFTV2(nn.Module):
+    """LeWorldModel (`lucas-maes/le-wm`) upgraded to `Robo-Std` `128x128` Dual-Cam + `8D` Proprio + Task SFT.
+
+    Faithful to LeWM's EMA-free two-term world-model objective (`L_pred + SIGReg`) while adding a fair,
+    matched-budget action-chunking SFT readout head so every community world model is compared under SFT.
+    """
+
+    def __init__(self, cfg: RoboV2Config, sigreg_weight: float = 0.10) -> None:
+        super().__init__()
+        self.cfg = cfg
+        self.sigreg_weight = sigreg_weight
+        self.flat_act_dim = cfg.chunk_steps * cfg.action_dim
+        self.encoder = DualViewResNetSpatialEncoder(
+            proprio_dim=cfg.proprio_dim,
+            embed_dim=cfg.embed_dim,
+            use_timm_resnet18=cfg.use_timm_resnet18,
+            pretrained=cfg.pretrained_backbone,
+        )
+        self.text_proj = nn.Sequential(
+            nn.Linear(cfg.text_dim, cfg.embed_dim),
+            nn.LayerNorm(cfg.embed_dim),
+            nn.GELU(),
+        )
+        self.predictor = nn.Sequential(
+            nn.Linear(cfg.embed_dim + self.flat_act_dim, 512),
+            nn.LayerNorm(512),
+            nn.GELU(),
+            nn.Linear(512, cfg.embed_dim),
+        )
+        self.sft_actor = nn.Sequential(
+            nn.Linear(cfg.embed_dim * 2 + self.flat_act_dim, 512),
+            nn.LayerNorm(512),
+            nn.GELU(),
+            nn.Linear(512, 512),
+            nn.LayerNorm(512),
+            nn.GELU(),
+            nn.Linear(512, self.flat_act_dim),
+        )
+
+    def compute_loss(
+        self,
+        av0: torch.Tensor,
+        wr0: torch.Tensor,
+        pr0: torch.Tensor,
+        av1: torch.Tensor,
+        wr1: torch.Tensor,
+        pr1: torch.Tensor,
+        a_chunk: torch.Tensor,
+        prev_chunk: torch.Tensor,
+        e_text: torch.Tensor,
+    ) -> Tuple[torch.Tensor, Dict[str, float]]:
+        b = av0.shape[0]
+        # EMA-free online encoder for both z0 and z1 stabilized purely by SIGReg
+        z_both = self.encoder(
+            torch.cat([av0, av1], dim=0),
+            torch.cat([wr0, wr1], dim=0),
+            torch.cat([pr0, pr1], dim=0),
+        )
+        z0, z1 = z_both.chunk(2, dim=0)
+        a_flat = a_chunk.reshape(b, -1).float()
+        pa_flat = prev_chunk.reshape(b, -1).float()
+        z1_pred = z0 + self.predictor(torch.cat([z0, a_flat], dim=-1))
+        l_pred = F.mse_loss(z1_pred, z1.detach())
+        l_sigreg = epps_pulley_sigreg(z_both.float())
+        te = self.text_proj(F.normalize(e_text.float(), dim=-1))
+        a_pred = self.sft_actor(torch.cat([z0, te, pa_flat], dim=-1))
+        l_sft = F.smooth_l1_loss(a_pred, a_flat, beta=0.02)
+        total = l_pred + self.sigreg_weight * l_sigreg + 2.5 * l_sft
+        return total, {
+            "total": float(total.item()),
+            "pred": float(l_pred.item()),
+            "sigreg": float(l_sigreg.item()),
+            "sft": float(l_sft.item()),
+        }
+
+    @torch.no_grad()
+    def act_chunk(
+        self,
+        av: torch.Tensor,
+        wr: torch.Tensor,
+        pr: torch.Tensor,
+        prev_chunk: torch.Tensor,
+        e_text: torch.Tensor,
+    ) -> torch.Tensor:
+        z0 = self.encoder(av, wr, pr)
+        te = self.text_proj(F.normalize(e_text.float(), dim=-1))
+        pa_flat = prev_chunk.reshape(z0.shape[0], -1).float()
+        out = self.sft_actor(torch.cat([z0, te, pa_flat], dim=-1))
+        return out.view(-1, self.cfg.chunk_steps, self.cfg.action_dim).clamp(-1.0, 1.0)
+
+
+class LeWAMWorldActionModelV2(nn.Module):
+    """LeWAM (`MinghaoFu/lewam`, arXiv:2610.12818): End-to-End World and Action Modeling with JEPAs.
+
+    Unifies decoder-free JEPA world modeling and action policy learning end-to-end:
+      1. `DualViewResNetSpatialEncoder` (`128x128` Dual-Cam + `8D` Proprio) stabilized by `SIGReg` (No-EMA).
+      2. 4-Mode Bidirectional Transformer over `[z_t, a_chunk, z_{t+1}, e_text]` supporting via input masking:
+         - Forward Dynamics (`z_t, a -> z_{t+1}`)
+         - Backward Dynamics (`a, z_{t+1} -> z_t`)
+         - Inverse Dynamics (`z_t, z_{t+1} -> a`)
+         - Policy Conditioning (`z_t, e_text -> h_pol`)
+      3. Action Flow Matching velocity head conditioned on `h_pol` + optional noise-space steering MPC using
+         forward-inverse dynamics consistency in latent space.
+    """
+
+    def __init__(self, cfg: RoboV2Config, sigreg_weight: float = 0.08, n_layers: int = 3, n_heads: int = 8) -> None:
+        super().__init__()
+        self.cfg = cfg
+        self.sigreg_weight = sigreg_weight
+        self.flat_act_dim = cfg.chunk_steps * cfg.action_dim
+        d = cfg.embed_dim
+
+        self.encoder = DualViewResNetSpatialEncoder(
+            proprio_dim=cfg.proprio_dim,
+            embed_dim=d,
+            use_timm_resnet18=cfg.use_timm_resnet18,
+            pretrained=cfg.pretrained_backbone,
+        )
+        self.text_proj = nn.Sequential(nn.Linear(cfg.text_dim, d), nn.LayerNorm(d), nn.GELU())
+        self.act_in = nn.Sequential(nn.Linear(self.flat_act_dim, d), nn.LayerNorm(d), nn.GELU())
+
+        self.pos_emb = nn.Parameter(torch.randn(1, 4, d) * 0.02)
+        self.mask_z0 = nn.Parameter(torch.randn(1, 1, d) * 0.02)
+        self.mask_act = nn.Parameter(torch.randn(1, 1, d) * 0.02)
+        self.mask_z1 = nn.Parameter(torch.randn(1, 1, d) * 0.02)
+
+        layer = nn.TransformerEncoderLayer(
+            d_model=d,
+            nhead=n_heads,
+            dim_feedforward=d * 3,
+            dropout=0.0,
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
+        )
+        self.bi_transformer = nn.TransformerEncoder(layer, num_layers=n_layers)
+
+        self.fwd_head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d))
+        self.bwd_head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d))
+        self.inv_head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, self.flat_act_dim))
+
+        # Action Flow Matching Velocity Head (conditioned on bidirectional policy token + z0 + text)
+        self.flow_vel = nn.Sequential(
+            nn.Linear(d * 3 + self.flat_act_dim + 1, 768),
+            nn.LayerNorm(768),
+            nn.SiLU(),
+            nn.Linear(768, 768),
+            nn.LayerNorm(768),
+            nn.SiLU(),
+            nn.Linear(768, self.flat_act_dim),
+        )
+
+    def _run_tokens(self, t0: torch.Tensor, ta: torch.Tensor, t1: torch.Tensor, tl: torch.Tensor) -> torch.Tensor:
+        seq = torch.stack([t0, ta, t1, tl], dim=1) + self.pos_emb
+        return self.bi_transformer(seq)
+
+    def compute_loss(
+        self,
+        av0: torch.Tensor,
+        wr0: torch.Tensor,
+        pr0: torch.Tensor,
+        av1: torch.Tensor,
+        wr1: torch.Tensor,
+        pr1: torch.Tensor,
+        a_chunk: torch.Tensor,
+        e_text: torch.Tensor,
+    ) -> Tuple[torch.Tensor, Dict[str, float]]:
+        b = av0.shape[0]
+        z_both = self.encoder(
+            torch.cat([av0, av1], dim=0),
+            torch.cat([wr0, wr1], dim=0),
+            torch.cat([pr0, pr1], dim=0),
+        )
+        z0, z1 = z_both.chunk(2, dim=0)
+        tl = self.text_proj(F.normalize(e_text.float(), dim=-1))
+        a1 = a_chunk.reshape(b, -1).float()
+        ta = self.act_in(a1)
+
+        m_z0 = self.mask_z0.expand(b, 1, -1).squeeze(1)
+        m_act = self.mask_act.expand(b, 1, -1).squeeze(1)
+        m_z1 = self.mask_z1.expand(b, 1, -1).squeeze(1)
+
+        # 4 Bidirectional Transformer Modes batched in 1 parallel forward pass (4B x 4 x D)
+        t0_all = torch.cat([z0, m_z0, z0, z0], dim=0)
+        ta_all = torch.cat([ta, ta, m_act, m_act], dim=0)
+        t1_all = torch.cat([m_z1, z1, z1, m_z1], dim=0)
+        tl_all = tl.repeat(4, 1)
+        h_all = self._run_tokens(t0_all, ta_all, t1_all, tl_all)
+        h_fwd, h_bwd, h_inv, h_pol = h_all.chunk(4, dim=0)
+
+        # Mode 1: Forward dynamics (z0 + residual -> z1)
+        z1_hat = z0 + self.fwd_head(h_fwd[:, 2])
+        l_fwd = F.mse_loss(z1_hat, z1.detach())
+        # Mode 2: Backward dynamics (z1 + residual -> z0)
+        z0_hat = z1 + self.bwd_head(h_bwd[:, 0])
+        l_bwd = F.mse_loss(z0_hat, z0.detach())
+        # Mode 3: Inverse dynamics (z0, z1 -> a)
+        a_inv = self.inv_head(h_inv[:, 1])
+        l_inv = F.smooth_l1_loss(a_inv, a1, beta=0.05)
+        # Mode 4: Action Flow Matching conditioned on policy token h_pol[:, 1]
+        cond = torch.cat([h_pol[:, 1], z0, tl], dim=-1)
+        a0 = torch.randn_like(a1)
+        tau = torch.rand(b, 1, device=av0.device)
+        a_tau = (1.0 - tau) * a0 + tau * a1
+        v_pred = self.flow_vel(torch.cat([cond, a_tau, tau], dim=-1))
+        l_flow = F.mse_loss(v_pred, a1 - a0)
+        # SIGReg isotropic Gaussian regularizer (No-EMA)
+        l_sigreg = epps_pulley_sigreg(z_both.float())
+
+        total = 0.35 * l_fwd + 0.15 * l_bwd + 0.25 * l_inv + 2.0 * l_flow + self.sigreg_weight * l_sigreg
+        return total, {
+            "total": float(total.item()),
+            "fwd": float(l_fwd.item()),
+            "bwd": float(l_bwd.item()),
+            "inv": float(l_inv.item()),
+            "flow": float(l_flow.item()),
+            "sigreg": float(l_sigreg.item()),
+        }
+
+    @torch.no_grad()
+    def sample_chunk(
+        self,
+        av: torch.Tensor,
+        wr: torch.Tensor,
+        pr: torch.Tensor,
+        e_text: torch.Tensor,
+        ode_steps: int = 8,
+        noise_steer_candidates: int = 1,
+    ) -> torch.Tensor:
+        """Sample action chunk via Flow Matching (`noise_steer_candidates=1`) or Noise-Space Steering MPC (`>1`)."""
+        b = av.shape[0]
+        z0 = self.encoder(av, wr, pr)
+        tl = self.text_proj(F.normalize(e_text.float(), dim=-1))
+        m_act = self.mask_act.expand(b, 1, -1).squeeze(1)
+        m_z1 = self.mask_z1.expand(b, 1, -1).squeeze(1)
+        h_pol = self._run_tokens(z0, m_act, m_z1, tl)[:, 1]
+        cond = torch.cat([h_pol, z0, tl], dim=-1)
+
+        n_c = max(1, int(noise_steer_candidates))
+        cond_n = cond.unsqueeze(1).expand(b, n_c, -1).reshape(b * n_c, -1)
+        a = torch.randn(b * n_c, self.flat_act_dim, device=av.device)
+        dt = 1.0 / float(ode_steps)
+        for k in range(ode_steps):
+            tau = torch.full((b * n_c, 1), k * dt, device=av.device)
+            a = a + dt * self.flow_vel(torch.cat([cond_n, a, tau], dim=-1))
+        a = a.clamp(-1.0, 1.0)
+
+        if n_c == 1:
+            return a.view(b, self.cfg.chunk_steps, self.cfg.action_dim)
+
+        # Diffusion-Steering MPC in noise space: score candidates via Forward -> Inverse dynamics consistency
+        z0_n = z0.unsqueeze(1).expand(b, n_c, -1).reshape(b * n_c, -1)
+        tl_n = tl.unsqueeze(1).expand(b, n_c, -1).reshape(b * n_c, -1)
+        m_z1_n = self.mask_z1.expand(b * n_c, 1, -1).squeeze(1)
+        m_act_n = self.mask_act.expand(b * n_c, 1, -1).squeeze(1)
+        h_fwd = self._run_tokens(z0_n, self.act_in(a), m_z1_n, tl_n)
+        z1_pred = z0_n + self.fwd_head(h_fwd[:, 2])
+        h_inv = self._run_tokens(z0_n, m_act_n, z1_pred, tl_n)
+        a_recon = self.inv_head(h_inv[:, 1])
+        # Pick the candidate chunk most consistent with learned JEPA forward+inverse dynamics
+        err = (a_recon - a).pow(2).mean(dim=-1).view(b, n_c)
+        best_idx = err.argmin(dim=1)
+        best_a = a.view(b, n_c, -1)[torch.arange(b, device=av.device), best_idx]
+        return best_a.view(b, self.cfg.chunk_steps, self.cfg.action_dim)
+
