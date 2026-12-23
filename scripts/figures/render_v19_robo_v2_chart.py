@@ -189,7 +189,6 @@ def _mini_name(key: str) -> str:
 def build_fig7_html(data: Dict[str, Any]) -> str:
     rows_list: List[Dict[str, Any]] = list(data["unified_leaderboard"])
     rows_by_key: Dict[str, Dict[str, Any]] = {r["key"]: r for r in rows_list}
-    n_tasks = len(data["task_specs"])
 
     # Compute overall SVG height dynamically based on number of rows
     n_rows = len(rows_list)
@@ -203,7 +202,7 @@ def build_fig7_html(data: Dict[str, Any]) -> str:
     # ---- LEFT PANEL: Unified Horizontal Ranked Leaderboard (x: 0..550) ----
     svg_parts.append(
         '<text x="0" y="18" font-size="14.5" font-weight="800" fill="#202124">'
-        f"1. Unified {n_tasks}-Task Closed-Loop SR Acc (%) — All Models SFT</text>"
+        "1. Unified Closed-Loop SR Acc (%) — All Models SFT</text>"
     )
     svg_parts.append(
         '<text x="0" y="36" font-size="11.4" fill="#5F6368">'
@@ -335,7 +334,7 @@ def build_fig7_html(data: Dict[str, Any]) -> str:
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="card">
     <div class="vh">
-      <h3>LatentBench-Robo: Unified SFT Leaderboard (10 Tasks)</h3>
+      <h3>LatentBench-Robo: Unified SFT Leaderboard</h3>
       <span class="pill">Robo-Std · 128px Dual-Cam + 8D Proprio</span>
     </div>
     <div class="legend">

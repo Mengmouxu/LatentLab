@@ -128,7 +128,7 @@
 
 ---
 
-## 七、`LatentBench-Robo` 具身三维操作子榜（10 项 JEPA 定制任务 · 全员 SFT 对比）
+## 七、`LatentBench-Robo` 具身三维操作子榜（全员 SFT 对比）
 
 > 完整子榜手册见 **[`latentbench-robo/README_ZH.md`](../latentbench-robo/README_ZH.md)**（[English](../latentbench-robo/README.md) · [v1 归档](../latentbench-robo/archive/v1_robo_lite.md)），原始 3-Seed 账本：[`benchmarks/v20_robo_v2_with_lewam_sft.json`](../benchmarks/v20_robo_v2_with_lewam_sft.json)。
 

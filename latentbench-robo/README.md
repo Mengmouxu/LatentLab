@@ -10,7 +10,7 @@
 
 ---
 
-## 1. Unified Leaderboard (10 Tasks · 3 Seeds · All Methods SFT)
+## 1. Unified Leaderboard (3 Seeds · All Methods SFT)
 
 > **Role Labels (Architecture Scope)**: **`Baseline`** = Non-JEPA reference · **`Generalist *`** = Domain-general world-model / JEPA architecture applicable across navigation, control, physics & robotics (`DINO-WM`, `LeWAM`, `LeWM`, `LatentLab`, `TD-MPC2`) · **`Specialist`** = Robotics-specialized embodied controller (`INTACT-Zero`, plus open community VLAs `OpenPI / VLA-JEPA / WorldVLA`).
 >

@@ -10,7 +10,7 @@
 
 ---
 
-## 一、统一主榜（10 任务 · 3 Seeds · 全员同预算 SFT）
+## 一、统一主榜（3 Seeds · 全员同预算 SFT）
 
 > **角色标注（架构通用性）**：**`Baseline`** = 非 JEPA 参考基线 · **`Generalist *`** = 跨领域通用世界模型 / JEPA 架构，适用于导航、物理控制、游戏与具身操作（`LeWAM`、`DINO-WM`、`LeWM`、`LatentLab`、`TD-MPC2`） · **`Robo Specialist`** = 面向具身操作专项设计的控制器（`INTACT-Zero`，及开放认领的社区 VLA：`OpenPI / VLA-JEPA / WorldVLA`）。
 >
