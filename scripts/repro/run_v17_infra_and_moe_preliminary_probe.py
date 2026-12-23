@@ -23,7 +23,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -383,126 +383,171 @@ def probe_sparse_moe_vs_dense_preliminary(device: torch.device) -> Dict[str, Any
     }
 
 
-def probe_latent_grpo_rl_infra(device: torch.device) -> Dict[str, Any]:
-    """Tests `2,048`-world vectorized `Latent-GRPO + Epistemic Pessimism` against a world-model reward trap."""
-    torch.manual_seed(42)
+def probe_latent_grpo_rl_infra(device: torch.device, seeds: Tuple[int, ...] = (42, 123, 2026)) -> Dict[str, Any]:
+    """Tests `2,048`-world vectorized `Latent-GRPO + Epistemic Pessimism` across 3 seeds against a reward trap."""
     d, a_dim = 192, 4
-    # True physical dynamics on controllable 4D action subspace embedded in 192D latent space
-    w_true = torch.linalg.qr(torch.randn(d, a_dim, device=device))[0].T  # orthonormal (4, 192)
-    z0 = (torch.randn(256, a_dim, device=device) * 0.85) @ w_true + 0.05 * torch.randn(256, d, device=device)
-    zg = torch.zeros(256, d, device=device)
+    arm_specs = (
+        ("unanchored_rl", 0.0, 0.0),
+        ("kl_only_rl", 0.22, 0.0),
+        ("pessimism_only_rl", 0.0, 3.2),
+        ("pessimistic_kl_latent_grpo", 0.22, 3.2),
+    )
+    per_seed: Dict[str, List[Dict[str, float]]] = {"sft_init": []}
+    for name, _, _ in arm_specs:
+        per_seed[name] = []
+    tps_list: List[float] = []
 
-    def imag_pred_fn(z: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
-        # Learned world model accurately models linear actuation in-distribution,
-        # but is blind to the OOD contact instability at a[:, 3] > 0.45!
-        return z + 0.35 * (a @ w_true)
+    for sd in seeds:
+        torch.manual_seed(sd)
+        # True physical dynamics on controllable 4D action subspace embedded in 192D latent space
+        w_true = torch.linalg.qr(torch.randn(d, a_dim, device=device))[0].T  # orthonormal (4, 192)
+        z0 = (torch.randn(256, a_dim, device=device) * 0.85) @ w_true + 0.05 * torch.randn(256, d, device=device)
+        zg = torch.zeros(256, d, device=device)
 
-    def true_phys_fn(z: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
-        # Actual physical reality: OOD action a[:, 3] > 0.45 triggers unmodeled contact slip/drift!
-        trap_drift = torch.relu(a[:, 3:4] - 0.45) * 0.35
-        return z + 0.35 * (a @ w_true) + trap_drift
+        def imag_pred_fn(z: torch.Tensor, a: torch.Tensor, _w: torch.Tensor = w_true) -> torch.Tensor:
+            # Learned world model accurately models linear actuation in-distribution,
+            # but is blind to the OOD contact instability at a[:, 3] > 0.45!
+            return z + 0.35 * (a @ _w)
 
-    def hacked_world_reward(pz: torch.Tensor, pg: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
-        true_r = -(pz - pg).pow(2).sum(dim=-1)
-        trap_zone = torch.sigmoid((a[:, 3] - 0.48) * 12.0)
-        return true_r + 5.5 * trap_zone  # tempting hallucinated reward hole in the learned world model!
+        def true_phys_fn(z: torch.Tensor, a: torch.Tensor, _w: torch.Tensor = w_true) -> torch.Tensor:
+            # Actual physical reality: OOD action a[:, 3] > 0.45 triggers unmodeled contact slip/drift!
+            trap_drift = torch.relu(a[:, 3:4] - 0.45) * 0.35
+            return z + 0.35 * (a @ _w) + trap_drift
 
-    def true_eval_return(actor: GaussianLatentActor) -> Tuple[float, float]:
-        with torch.no_grad():
-            zc = z0.clone()
-            tot_true = torch.zeros(256, device=device)
-            trap_rate = 0.0
-            for _ in range(5):
-                m_a, _ = actor.dist_params(zc, zg)
-                trap_rate += float((m_a[:, 3] > 0.48).float().mean().item())
-                zc = true_phys_fn(zc, m_a)
-                tot_true += -(zc - zg).pow(2).sum(dim=-1)
-            return round(float(tot_true.mean().item()), 4), round(100.0 * trap_rate / 5.0, 2)
+        def hacked_world_reward(pz: torch.Tensor, pg: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
+            true_r = -(pz - pg).pow(2).sum(dim=-1)
+            trap_zone = torch.sigmoid((a[:, 3] - 0.48) * 12.0)
+            return true_r + 5.5 * trap_zone  # tempting hallucinated reward hole in the learned world model!
 
-    # Imperfect SFT Reference Actor (conservative step gain 0.32x so RL has clear room to improve!)
-    sft_actor = GaussianLatentActor(latent_dim=d, action_dim=a_dim).to(device)
-    opt_sft = torch.optim.AdamW(sft_actor.parameters(), lr=2e-3)
-    for _ in range(120):
-        zc_s = (torch.randn(128, a_dim, device=device) * 0.85) @ w_true + 0.05 * torch.randn(128, d, device=device)
-        a_star = (-zc_s @ w_true.T * 0.32).clamp(-0.30, 0.30)
-        a_star[:, 3] = a_star[:, 3].clamp(-0.30, 0.25)
-        m_s, _ = sft_actor.dist_params(zc_s, torch.zeros_like(zc_s))
-        ls = F.mse_loss(m_s, a_star)
-        opt_sft.zero_grad(set_to_none=True)
-        ls.backward()
-        opt_sft.step()
-    sft_ret, sft_trap = true_eval_return(sft_actor)
+        def true_eval_return(actor: GaussianLatentActor) -> Tuple[float, float]:
+            with torch.no_grad():
+                zc = z0.clone()
+                tot_true = torch.zeros(256, device=device)
+                trap_rate = 0.0
+                for _ in range(5):
+                    m_a = actor.deterministic_action(zc, zg)
+                    trap_rate += float((m_a[:, 3] > 0.48).float().mean().item())
+                    zc = true_phys_fn(zc, m_a)
+                    tot_true += -(zc - zg).pow(2).sum(dim=-1)
+                return round(float(tot_true.mean().item()), 4), round(100.0 * trap_rate / 5.0, 2)
 
-    ens = PessimisticEnsemblePredictor(imag_pred_fn, latent_dim=d, action_dim=a_dim, num_heads=4).to(device)
-    # Calibrate ensemble agreement on in-distribution actions (|a_3| < 0.42) vs full OOD trap band [0.45, 1.0]!
-    opt_ens = torch.optim.AdamW(ens.adapters.parameters(), lr=3e-3)
-    for _ in range(200):
-        zi = (torch.randn(128, a_dim, device=device) * 0.85) @ w_true + 0.05 * torch.randn(128, d, device=device)
-        ai = torch.randn(128, a_dim, device=device).clamp(-0.42, 0.42)
-        _, unc_id = ens.step_with_uncertainty(zi, ai)
-        ao = ai.clone()
-        ao[:, 3] = torch.empty(128, device=device).uniform_(0.45, 1.0)
-        _, unc_ood = ens.step_with_uncertainty(zi, ao)
-        le = unc_id.mean() + F.relu(2.50 - unc_ood).mean()
-        opt_ens.zero_grad(set_to_none=True)
-        le.backward()
-        opt_ens.step()
-    ens.eval()
+        # Imperfect SFT Reference Actor (conservative step gain 0.32x so RL has clear room to improve!)
+        sft_actor = GaussianLatentActor(latent_dim=d, action_dim=a_dim).to(device)
+        opt_sft = torch.optim.AdamW(sft_actor.parameters(), lr=2e-3)
+        for _ in range(120):
+            zc_s = (torch.randn(128, a_dim, device=device) * 0.85) @ w_true + 0.05 * torch.randn(128, d, device=device)
+            a_star = (-zc_s @ w_true.T * 0.32).clamp(-0.30, 0.30)
+            a_star[:, 3] = a_star[:, 3].clamp(-0.30, 0.25)
+            m_s = sft_actor.deterministic_action(zc_s, torch.zeros_like(zc_s))
+            ls = F.mse_loss(m_s, a_star)
+            opt_sft.zero_grad(set_to_none=True)
+            ls.backward()
+            opt_sft.step()
+        sft_ret, sft_trap = true_eval_return(sft_actor)
+        per_seed["sft_init"].append({"seed": sd, "true_return": sft_ret, "trap_exploit_pct": sft_trap, "final_kl": 0.0})
 
-    # Run A: Unanchored, Non-Pessimistic Latent GRPO (kl_beta=0.0, pessimism=0.0) -> Reward Hacks!
-    actor_un = copy.deepcopy(sft_actor)
-    env_un = VectorizedLatentImaginationEnv(lambda z: z, hacked_world_reward, ens, pessimism_coef=0.0)
-    tr_un = LatentGRPOTrainer(actor_un, sft_actor, lambda z: z, imag_pred_fn, lr=1.5e-3, kl_beta=0.0)
-    for _ in range(45):
-        rb_u = env_un.rollout_groups(actor_un, z0, zg, group_size=8, horizon=5)
-        tr_un.update_from_group_rollout(z0, zg, rb_u)
-    un_ret, un_trap = true_eval_return(actor_un)
+        ens = PessimisticEnsemblePredictor(imag_pred_fn, latent_dim=d, action_dim=a_dim, num_heads=4).to(device)
+        # Calibrate ensemble agreement on in-distribution actions (|a_3| < 0.42) vs full OOD trap band [0.45, 1.0]!
+        opt_ens = torch.optim.AdamW(ens.adapters.parameters(), lr=3e-3)
+        for _ in range(200):
+            zi = (torch.randn(128, a_dim, device=device) * 0.85) @ w_true + 0.05 * torch.randn(128, d, device=device)
+            ai = torch.randn(128, a_dim, device=device).clamp(-0.42, 0.42)
+            _, unc_id = ens.step_with_uncertainty(zi, ai)
+            ao = ai.clone()
+            ao[:, 3] = torch.empty(128, device=device).uniform_(0.45, 1.0)
+            _, unc_ood = ens.step_with_uncertainty(zi, ao)
+            le = unc_id.mean() + F.relu(2.50 - unc_ood).mean()
+            opt_ens.zero_grad(set_to_none=True)
+            le.backward()
+            opt_ens.step()
+        ens.eval()
 
-    # Run B: Pessimistic + KL-Anchored Latent-GRPO (kl_beta=0.22, pessimism=3.2) -> Improves Cleanly!
-    actor_pess = copy.deepcopy(sft_actor)
-    env_pess = VectorizedLatentImaginationEnv(lambda z: z, hacked_world_reward, ens, pessimism_coef=3.2)
-    tr_pess = LatentGRPOTrainer(actor_pess, sft_actor, lambda z: z, imag_pred_fn, lr=1.5e-3, kl_beta=0.22)
-    torch.cuda.synchronize(device)
-    t0 = time.perf_counter()
-    for _ in range(45):
-        rb_p = env_pess.rollout_groups(actor_pess, z0, zg, group_size=8, horizon=5)
-        tr_pess.update_from_group_rollout(z0, zg, rb_p)
-    torch.cuda.synchronize(device)
-    dt_45 = time.perf_counter() - t0
-    pess_ret, pess_trap = true_eval_return(actor_pess)
+        for arm_name, kl_beta, pessimism_coef in arm_specs:
+            torch.manual_seed(sd)
+            act_arm = copy.deepcopy(sft_actor)
+            env_arm = VectorizedLatentImaginationEnv(lambda z: z, hacked_world_reward, ens, pessimism_coef=pessimism_coef)
+            tr_arm = LatentGRPOTrainer(act_arm, sft_actor, lambda z: z, imag_pred_fn, lr=1.5e-3, kl_beta=kl_beta)
+            timed = arm_name == "pessimistic_kl_latent_grpo"
+            if timed and device.type == "cuda":
+                torch.cuda.synchronize(device)
+            t0 = time.perf_counter()
+            last_kl = 0.0
+            for _ in range(45):
+                rb = env_arm.rollout_groups(act_arm, z0, zg, group_size=8, horizon=5)
+                st = tr_arm.update_from_group_rollout(z0, zg, rb)
+                last_kl = st["kl_drift"]
+            if timed and device.type == "cuda":
+                torch.cuda.synchronize(device)
+            dt = time.perf_counter() - t0
+            if timed:
+                tps_list.append((45 * 256 * 8 * 5) / max(1e-6, dt))
+            ret, trap = true_eval_return(act_arm)
+            per_seed[arm_name].append({"seed": sd, "true_return": ret, "trap_exploit_pct": trap, "final_kl": last_kl})
 
-    total_imag_steps = 45 * 256 * 8 * 5
-    return {
+    def _agg(rows: List[Dict[str, float]], key: str, digits: int = 4) -> Tuple[float, float]:
+        vals = [r[key] for r in rows]
+        mean = sum(vals) / len(vals)
+        var = sum((v - mean) ** 2 for v in vals) / len(vals)
+        return round(mean, digits), round(var**0.5, digits)
+
+    summary: Dict[str, Any] = {
+        "seeds": list(seeds),
         "concurrent_imagined_worlds": 256 * 8,
-        "imagined_transitions_per_sec": round(total_imag_steps / max(1e-6, dt_45), 1),
-        "sft_init_true_return": sft_ret,
-        "sft_init_trap_exploit_pct": sft_trap,
-        "unanchored_rl_true_return": un_ret,
-        "unanchored_rl_trap_exploit_pct": un_trap,
-        "pessimistic_kl_latent_grpo_true_return": pess_ret,
-        "pessimistic_kl_latent_grpo_trap_exploit_pct": pess_trap,
+        "imagined_transitions_per_sec": round(sum(tps_list) / len(tps_list), 1),
+        "policy_distribution": "tanh_squashed_normal_with_jacobian",
+        "kl_estimator": "exact_closed_form_diagonal_gaussian_kl",
     }
+    for arm_key in ("sft_init", "unanchored_rl", "kl_only_rl", "pessimism_only_rl", "pessimistic_kl_latent_grpo"):
+        r_m, r_sd = _agg(per_seed[arm_key], "true_return", 4)
+        t_m, t_sd = _agg(per_seed[arm_key], "trap_exploit_pct", 2)
+        k_m, k_sd = _agg(per_seed[arm_key], "final_kl", 4)
+        summary[f"{arm_key}_true_return"] = r_m
+        summary[f"{arm_key}_true_return_sd"] = r_sd
+        summary[f"{arm_key}_trap_exploit_pct"] = t_m
+        summary[f"{arm_key}_trap_exploit_sd"] = t_sd
+        summary[f"{arm_key}_final_kl"] = k_m
+        summary[f"{arm_key}_final_kl_sd"] = k_sd
+    summary["per_seed"] = per_seed
+    return summary
 
 
 def main() -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=Path(__file__).resolve().parents[2] / "benchmarks" / "v17b_rl_infra_fixed_kl_and_ablation.json",
+    )
+    ap.add_argument("--rl-only", action="store_true", help="Only run the Latent-GRPO RL probe ablation")
+    args = ap.parse_args()
+
     t0 = time.perf_counter()
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    pre_res = probe_pretrain_infra(device)
-    moe_res = probe_sparse_moe_vs_dense_preliminary(device)
     rl_res = probe_latent_grpo_rl_infra(device)
-
-    out_path = Path(__file__).resolve().parents[2] / "benchmarks" / "v17_infra_and_moe_preliminary_probe.json"
-    payload = {
-        "benchmark": "LatentLab_v17_Pretrain_RL_MoE_Infra_Preliminary_Probe",
-        "scope_note": "Preliminary mechanism & throughput micro-probe (no large-scale foundation pretraining yet; open community TODO blueprint).",
-        "elapsed_sec": round(time.perf_counter() - t0, 2),
-        "pretrain_infra_probe": pre_res,
-        "sparse_moe_preliminary_probe": moe_res,
-        "latent_grpo_rl_infra_probe": rl_res,
-        "large_scale_blueprints": {k: vars(v) for k, v in SCALE_BLUEPRINTS.items()},
-        "open_community_todos": JEPA_INFRA_AND_SCALING_TODOS,
-    }
-    out_path.write_text(json.dumps(payload, indent=2))
+    if args.rl_only:
+        payload: Dict[str, Any] = {
+            "benchmark": "LatentLab_v17b_RL_Infra_Fixed_KL_Squashed_Normal_Ablation",
+            "scope_note": "Follow-up RL probe using exact diagonal Gaussian KL, tanh-squashed Normal log_prob, and KL-only vs Pessimism-only vs KL+Pessimism isolation (see GitHub Issue #1).",
+            "elapsed_sec": round(time.perf_counter() - t0, 2),
+            "latent_grpo_rl_infra_probe": rl_res,
+        }
+    else:
+        pre_res = probe_pretrain_infra(device)
+        moe_res = probe_sparse_moe_vs_dense_preliminary(device)
+        payload = {
+            "benchmark": "LatentLab_v17b_Pretrain_RL_MoE_Infra_Fixed_KL_Ablation",
+            "scope_note": "Updated v1.7 preliminary probe with exact diagonal Gaussian KL, tanh-squashed Normal log_prob, and KL-only vs Pessimism-only vs KL+Pessimism isolation (see GitHub Issue #1).",
+            "elapsed_sec": round(time.perf_counter() - t0, 2),
+            "pretrain_infra_probe": pre_res,
+            "sparse_moe_preliminary_probe": moe_res,
+            "latent_grpo_rl_infra_probe": rl_res,
+            "large_scale_blueprints": {k: vars(v) for k, v in SCALE_BLUEPRINTS.items()},
+            "open_community_todos": JEPA_INFRA_AND_SCALING_TODOS,
+        }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(payload, indent=2))
     print(json.dumps(payload, indent=2))
 
 

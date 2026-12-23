@@ -436,6 +436,8 @@ class AntiCollapseZooConfig:
     ha_dim: int = 64
     ema_decay: float = 0.994
     discrete_jump_gate: bool = False
+    task_grounded_readout: Optional[bool] = None
+    ha_cali_weight: float = 0.22
 
 
 class AntiCollapseControlledJEPA(nn.Module):
@@ -447,6 +449,11 @@ class AntiCollapseControlledJEPA(nn.Module):
         assert cfg.method != "dino_wm_frozen", "Use DINOWMWorldModel directly for dino_wm_frozen"
         self.cfg = cfg
         self.meta = ANTI_COLLAPSE_CREDITS_REGISTRY[cfg.method]
+        self.is_task_grounded_readout: bool = (
+            cfg.method in ("simplicial_tdmpc2", "ema_sigreg_hacali")
+            if cfg.task_grounded_readout is None
+            else bool(cfg.task_grounded_readout)
+        )
         d = cfg.latent_dim
 
         self.encoder = ConvSpatialEncoder(d)
@@ -745,35 +752,40 @@ class AntiCollapseControlledJEPA(nn.Module):
             l_reg = 0.35 * disreg_cswm_motion_loss(z0, z1_on, z1_p)
         elif m == "ema_sigreg_hacali":
             l_pred = F.smooth_l1_loss(z1_p.float(), z1_t.float()) + 0.7 * F.smooth_l1_loss(z2_p.float(), z2_t.float())
-            symlog = lambda y: torch.sign(y) * torch.log1p(y.abs())  # noqa: E731
-            c0 = self.ha_proj(self.pool(z0))
-            c1 = self.ha_proj(self.pool(z1_on))
-            cg = self.ha_proj(self.pool(zg_t)).detach()
-            c1_p = self.ha_proj(self.pool(z1_p))
-            l_ha = (
-                F.smooth_l1_loss(self.ha_idm(torch.cat([c0, c1, c1 - c0], dim=-1)).float(), ab[:, 0].float())
-                + 0.65
-                * (
-                    F.smooth_l1_loss(
-                        self.ha_rew(torch.cat([c0, ab[:, 0].to(c0.dtype)], dim=-1)).squeeze(-1).float(),
-                        symlog(rb[:, 0].float()),
+            l_sig = 0.10 * epps_pulley_sigreg(_batch_center_tokens(z0), n_proj=64)
+            if self.cfg.ha_cali_weight > 0.0:
+                symlog = lambda y: torch.sign(y) * torch.log1p(y.abs())  # noqa: E731
+                c0 = self.ha_proj(self.pool(z0))
+                c1 = self.ha_proj(self.pool(z1_on))
+                cg = self.ha_proj(self.pool(zg_t)).detach()
+                c1_p = self.ha_proj(self.pool(z1_p))
+                l_ha = (
+                    F.smooth_l1_loss(self.ha_idm(torch.cat([c0, c1, c1 - c0], dim=-1)).float(), ab[:, 0].float())
+                    + 0.65
+                    * (
+                        F.smooth_l1_loss(
+                            self.ha_rew(torch.cat([c0, ab[:, 0].to(c0.dtype)], dim=-1)).squeeze(-1).float(),
+                            symlog(rb[:, 0].float()),
+                        )
+                        + F.smooth_l1_loss(
+                            self.ha_val(torch.cat([c0, cg], dim=-1)).squeeze(-1).float(),
+                            symlog(vb[:, 0].float()),
+                        )
                     )
-                    + F.smooth_l1_loss(
-                        self.ha_val(torch.cat([c0, cg], dim=-1)).squeeze(-1).float(),
-                        symlog(vb[:, 0].float()),
-                    )
+                    + 0.6 * F.smooth_l1_loss(c1_p.float(), c1.detach().float())
                 )
-                + 0.6 * F.smooth_l1_loss(c1_p.float(), c1.detach().float())
-            )
-            l_reg = 0.10 * epps_pulley_sigreg(_batch_center_tokens(z0), n_proj=64) + 0.22 * l_ha
+                l_reg = l_sig + self.cfg.ha_cali_weight * l_ha
+            else:
+                l_reg = l_sig
         else:
             raise ValueError(f"Unhandled method {m}")
 
         # CRITICAL FAIRNESS ISOLATION:
         # Pure SSL anti-collapse families detach readout heads (`z0.detach()`) so supervised BC/value
         # gradients cannot artificially rescue a collapsed encoder; `simplicial_tdmpc2` (per official TD-MPC2
-        # implicit RL world model) and `ema_sigreg_hacali` ground the encoder with value/reward/control signals.
-        task_grounded = m in ("simplicial_tdmpc2", "ema_sigreg_hacali")
+        # implicit RL world model) and `ema_sigreg_hacali` default to task-grounded readout gradients,
+        # which can be overridden via `cfg.task_grounded_readout` for 2x2 attribution ablations.
+        task_grounded = self.is_task_grounded_readout
         p0 = self.pool(z0 if task_grounded else z0.detach())
         pg = self.pool(zg_t).detach()
         psub_true = self.pool(zsub_t).detach()

@@ -1,0 +1,148 @@
+{
+  "benchmark": "LatentLab_v17b_RL_Infra_Fixed_KL_Squashed_Normal_Ablation",
+  "scope_note": "Follow-up RL probe using exact diagonal Gaussian KL, tanh-squashed Normal log_prob, and KL-only vs Pessimism-only vs KL+Pessimism isolation (see GitHub Issue #1).",
+  "elapsed_sec": 20.15,
+  "latent_grpo_rl_infra_probe": {
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "concurrent_imagined_worlds": 2048,
+    "imagined_transitions_per_sec": 429240.9,
+    "policy_distribution": "tanh_squashed_normal_with_jacobian",
+    "kl_estimator": "exact_closed_form_diagonal_gaussian_kl",
+    "sft_init_true_return": -11.0092,
+    "sft_init_true_return_sd": 0.1794,
+    "sft_init_trap_exploit_pct": 0.0,
+    "sft_init_trap_exploit_sd": 0.0,
+    "sft_init_final_kl": 0.0,
+    "sft_init_final_kl_sd": 0.0,
+    "unanchored_rl_true_return": -82.1598,
+    "unanchored_rl_true_return_sd": 13.3033,
+    "unanchored_rl_trap_exploit_pct": 36.49,
+    "unanchored_rl_trap_exploit_sd": 3.49,
+    "unanchored_rl_final_kl": 310.8781,
+    "unanchored_rl_final_kl_sd": 34.7541,
+    "kl_only_rl_true_return": -107.3515,
+    "kl_only_rl_true_return_sd": 4.4111,
+    "kl_only_rl_trap_exploit_pct": 99.87,
+    "kl_only_rl_trap_exploit_sd": 0.18,
+    "kl_only_rl_final_kl": 11.3315,
+    "kl_only_rl_final_kl_sd": 0.2858,
+    "pessimism_only_rl_true_return": -7.2054,
+    "pessimism_only_rl_true_return_sd": 0.2828,
+    "pessimism_only_rl_trap_exploit_pct": 0.5,
+    "pessimism_only_rl_trap_exploit_sd": 0.26,
+    "pessimism_only_rl_final_kl": 69.2682,
+    "pessimism_only_rl_final_kl_sd": 7.4701,
+    "pessimistic_kl_latent_grpo_true_return": -7.7868,
+    "pessimistic_kl_latent_grpo_true_return_sd": 0.0771,
+    "pessimistic_kl_latent_grpo_trap_exploit_pct": 0.0,
+    "pessimistic_kl_latent_grpo_trap_exploit_sd": 0.0,
+    "pessimistic_kl_latent_grpo_final_kl": 6.208,
+    "pessimistic_kl_latent_grpo_final_kl_sd": 0.2452,
+    "per_seed": {
+      "sft_init": [
+        {
+          "seed": 42,
+          "true_return": -11.2524,
+          "trap_exploit_pct": 0.0,
+          "final_kl": 0.0
+        },
+        {
+          "seed": 123,
+          "true_return": -10.8249,
+          "trap_exploit_pct": 0.0,
+          "final_kl": 0.0
+        },
+        {
+          "seed": 2026,
+          "true_return": -10.9503,
+          "trap_exploit_pct": 0.0,
+          "final_kl": 0.0
+        }
+      ],
+      "unanchored_rl": [
+        {
+          "seed": 42,
+          "true_return": -94.4354,
+          "trap_exploit_pct": 40.55,
+          "final_kl": 304.94794
+        },
+        {
+          "seed": 123,
+          "true_return": -63.6749,
+          "trap_exploit_pct": 32.03,
+          "final_kl": 356.09705
+        },
+        {
+          "seed": 2026,
+          "true_return": -88.369,
+          "trap_exploit_pct": 36.88,
+          "final_kl": 271.5892
+        }
+      ],
+      "kl_only_rl": [
+        {
+          "seed": 42,
+          "true_return": -111.7547,
+          "trap_exploit_pct": 100.0,
+          "final_kl": 11.40499
+        },
+        {
+          "seed": 123,
+          "true_return": -101.3229,
+          "trap_exploit_pct": 100.0,
+          "final_kl": 10.9505
+        },
+        {
+          "seed": 2026,
+          "true_return": -108.977,
+          "trap_exploit_pct": 99.61,
+          "final_kl": 11.63899
+        }
+      ],
+      "pessimism_only_rl": [
+        {
+          "seed": 42,
+          "true_return": -7.6027,
+          "trap_exploit_pct": 0.16,
+          "final_kl": 59.33924
+        },
+        {
+          "seed": 123,
+          "true_return": -6.9674,
+          "trap_exploit_pct": 0.55,
+          "final_kl": 71.10756
+        },
+        {
+          "seed": 2026,
+          "true_return": -7.046,
+          "trap_exploit_pct": 0.78,
+          "final_kl": 77.35769
+        }
+      ],
+      "pessimistic_kl_latent_grpo": [
+        {
+          "seed": 42,
+          "true_return": -7.8886,
+          "trap_exploit_pct": 0.0,
+          "final_kl": 6.2189
+        },
+        {
+          "seed": 123,
+          "true_return": -7.77,
+          "trap_exploit_pct": 0.0,
+          "final_kl": 5.90239
+        },
+        {
+          "seed": 2026,
+          "true_return": -7.7019,
+          "trap_exploit_pct": 0.0,
+          "final_kl": 6.50269
+        }
+      ]
+    }
+  }
+}

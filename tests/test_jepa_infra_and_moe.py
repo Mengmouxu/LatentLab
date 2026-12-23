@@ -91,6 +91,33 @@ def test_rl_infra_pessimistic_latent_grpo_and_calibration_buffer() -> None:
     assert s_zt.shape == (4, d) and s_at.shape == (4, a_dim) and s_zn.shape == (4, d)
 
 
+def test_tanh_squashed_log_prob_consistency_and_variance_sensitive_kl() -> None:
+    torch.manual_seed(11)
+    b, d, a_dim = 16, 32, 4
+    pz = torch.randn(b, d)
+    pg = torch.randn(b, d)
+    actor = GaussianLatentActor(latent_dim=d, action_dim=a_dim, init_log_std=-0.5)
+    ref_actor = copy.deepcopy(actor)
+
+    # 1. sample_and_log_prob and log_prob must agree with tanh Jacobian correction
+    act, sampled_lp = actor.sample_and_log_prob(pz, pg)
+    assert torch.all(act > -1.0) and torch.all(act < 1.0)
+    recomputed_lp = actor.log_prob(pz, pg, act)
+    assert torch.allclose(sampled_lp, recomputed_lp, atol=1e-4, rtol=1e-4)
+
+    # 2. Exact KL must strictly penalize pure log_std drift even when means are identical
+    with torch.no_grad():
+        actor.log_std.fill_(-2.0)
+    pool_fn = lambda z: z  # noqa: E731
+    pred_fn = lambda z, a: z  # noqa: E731
+    ens = PessimisticEnsemblePredictor(pred_fn, latent_dim=d, action_dim=a_dim, num_heads=2)
+    env = VectorizedLatentImaginationEnv(pool_fn, lambda z, g, a: torch.zeros(z.shape[0]), ens, pessimism_coef=0.0)
+    trainer = LatentGRPOTrainer(actor, ref_actor, pool_fn, pred_fn, lr=1e-3, kl_beta=0.5)
+    rb = env.rollout_groups(actor, pz, pg, group_size=2, horizon=2)
+    stats = trainer.update_from_group_rollout(pz, pg, rb)
+    assert stats["kl_drift"] > 0.5, f"Expected variance-drift KL > 0.5, got {stats['kl_drift']}"
+
+
 def test_sparse_moe_jepa_aux_free_routing_and_scale_specs() -> None:
     torch.manual_seed(99)
     cfg = MoEJEPAConfig(action_dim=4, latent_dim=64, n_layers=2, n_heads=4, num_routed_experts=4, top_k=1)

@@ -34,6 +34,10 @@ class PessimisticEnsemblePredictor(nn.Module):
     Instead of duplicating an entire `1B` predictor `K` times, shares the heavy spatial trunk and
     attaches `K` orthogonally-initialized residual projection adapters (`<3%` parameter overhead)
     to measure epistemic rollout disagreement `Std_k(z_{t+1}^{(k)})`.
+
+    Caveat (shared-trunk common-mode bias): because all adapters branch off the shared `base_predict_fn`
+    output `p_base`, common-mode OOD errors in the shared trunk can still yield `disagreement ≈ 0`
+    unless paired with independent predictor trunks or online `HallucinationCalibrationBuffer` updates.
     """
 
     def __init__(
@@ -88,7 +92,7 @@ class LatentRolloutBatch:
 
 
 class GaussianLatentActor(nn.Module):
-    """Stochastic Gaussian policy `pi_theta(a | pool(z), pool(z_goal))` for Latent-GRPO exploration."""
+    """`tanh`-squashed stochastic Gaussian policy `pi_theta(a | pool(z), pool(z_goal))` for Latent-GRPO."""
 
     def __init__(self, latent_dim: int = 256, action_dim: int = 4, init_log_std: float = -1.1) -> None:
         super().__init__()
@@ -97,26 +101,34 @@ class GaussianLatentActor(nn.Module):
             nn.Linear(latent_dim * 3, latent_dim),
             nn.GELU(),
             nn.Linear(latent_dim, action_dim),
-            nn.Tanh(),
         )
         self.log_std = nn.Parameter(torch.full((1, action_dim), init_log_std))
 
     def dist_params(self, pz: torch.Tensor, pg: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Returns unbounded pre-tanh Gaussian `(mean, std)`."""
         mean = self.net(torch.cat([pz, pg, pg - pz], dim=-1))
         std = self.log_std.clamp(-2.8, -0.3).exp().expand_as(mean)
         return mean, std
 
+    def deterministic_action(self, pz: torch.Tensor, pg: torch.Tensor) -> torch.Tensor:
+        """Returns bounded deterministic action `tanh(mean)` in `(-1, 1)`."""
+        mean, _ = self.dist_params(pz, pg)
+        return torch.tanh(mean)
+
     def sample_and_log_prob(self, pz: torch.Tensor, pg: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         mean, std = self.dist_params(pz, pg)
-        eps = torch.randn_like(mean)
-        raw_a = mean + std * eps
-        act = raw_a.clamp(-1.0, 1.0)
-        log_p = -0.5 * (((act - mean) / (std + 1e-6)).pow(2) + 2.0 * std.log() + 1.837877).sum(dim=-1)
+        raw_a = mean + std * torch.randn_like(mean)
+        act = torch.tanh(raw_a)
+        gauss_lp = -0.5 * (((raw_a - mean) / (std + 1e-6)).pow(2) + 2.0 * std.log() + 1.837877)
+        log_p = (gauss_lp - torch.log((1.0 - act.pow(2)).clamp_min(1e-6))).sum(dim=-1)
         return act, log_p
 
     def log_prob(self, pz: torch.Tensor, pg: torch.Tensor, actions: torch.Tensor) -> torch.Tensor:
         mean, std = self.dist_params(pz, pg)
-        return -0.5 * (((actions - mean) / (std + 1e-6)).pow(2) + 2.0 * std.log() + 1.837877).sum(dim=-1)
+        act = actions.clamp(-1.0 + 1e-6, 1.0 - 1e-6)
+        raw_a = torch.atanh(act)
+        gauss_lp = -0.5 * (((raw_a - mean) / (std + 1e-6)).pow(2) + 2.0 * std.log() + 1.837877)
+        return (gauss_lp - torch.log((1.0 - act.pow(2)).clamp_min(1e-6))).sum(dim=-1)
 
 
 class VectorizedLatentImaginationEnv:
@@ -234,11 +246,15 @@ class LatentGRPOTrainer:
             pz = (self.pool_fn(zc) if zc.ndim == 3 else zc).detach()
             at = batch.actions[:, t, :]
             new_lps.append(self.actor.log_prob(pz, pg, at))
-            mean_cur, _ = self.actor.dist_params(pz, pg)
+            mean_cur, std_cur = self.actor.dist_params(pz, pg)
             with torch.no_grad():
-                mean_ref, _ = self.ref_actor.dist_params(pz, pg)
+                mean_ref, std_ref = self.ref_actor.dist_params(pz, pg)
                 zc = self.predict_next_fn(zc, at)
-            kl_terms.append((mean_cur - mean_ref).pow(2).mean(dim=-1))
+            # Exact closed-form diagonal Gaussian KL (invariant under the tanh bijection)
+            var_ratio = (std_cur / (std_ref + 1e-6)).pow(2)
+            mean_term = ((mean_cur - mean_ref) / (std_ref + 1e-6)).pow(2)
+            kl = 0.5 * (var_ratio + mean_term - 1.0 - var_ratio.clamp_min(1e-8).log()).sum(dim=-1)
+            kl_terms.append(kl)
 
         new_lp_sum = torch.stack(new_lps, dim=1).sum(dim=1)
         old_lp_sum = batch.old_log_probs.sum(dim=1).detach()

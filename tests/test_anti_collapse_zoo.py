@@ -77,3 +77,46 @@ def test_unregularized_collapses_while_sigreg_and_simplicial_stay_healthy() -> N
 
     assert stds["unregularized"] < stds["sigreg_lewm"] * 0.25, f"Expected collapse in unregularized, got {stds}"
     assert stds["simplicial_tdmpc2"] > 0.05, f"Expected bounded simplicial variance, got {stds}"
+
+
+def test_task_grounded_readout_and_hacali_weight_overrides() -> None:
+    torch.manual_seed(7)
+    xb = torch.rand(4, 3, 3, 64, 64)
+    ab = torch.randn(4, 2, 3).clamp(-1.0, 1.0)
+    rb = torch.randn(4, 2)
+    vb = torch.randn(4, 2)
+    xg = xb[:, 2]
+
+    m_det = AntiCollapseControlledJEPA(
+        AntiCollapseZooConfig(
+            method="ema_sigreg_hacali",
+            action_dim=3,
+            latent_dim=64,
+            n_layers=2,
+            n_heads=4,
+            ha_dim=16,
+            task_grounded_readout=False,
+            ha_cali_weight=0.0,
+        )
+    )
+    assert not m_det.is_task_grounded_readout
+    loss_det, _ = m_det.compute_loss(xb, ab, rb, vb, xg)
+    assert torch.isfinite(loss_det)
+    loss_det.backward()
+    # With ha_cali_weight=0.0, ha_proj receives zero gradients
+    assert all(p.grad is None for p in m_det.ha_proj.parameters())
+
+    m_sig_tg = AntiCollapseControlledJEPA(
+        AntiCollapseZooConfig(
+            method="sigreg_lewm",
+            action_dim=3,
+            latent_dim=64,
+            n_layers=2,
+            n_heads=4,
+            task_grounded_readout=True,
+        )
+    )
+    assert m_sig_tg.is_task_grounded_readout
+    loss_tg, _ = m_sig_tg.compute_loss(xb, ab, rb, vb, xg)
+    assert torch.isfinite(loss_tg)
+    loss_tg.backward()
