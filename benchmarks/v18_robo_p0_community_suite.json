@@ -1,0 +1,1104 @@
+{
+  "benchmark": "LatentBench-Robo P0 Community World-Model Suite",
+  "version": "1.8.0",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "elapsed_sec": 6438.0,
+  "protocol": {
+    "n_target_transitions_per_task": 2600,
+    "n_eval_clean_episodes_per_seed": 14,
+    "n_eval_ood_episodes_per_seed": 8,
+    "sim_simple_tasks": [
+      "panda_lift_3d",
+      "panda_wipe_3d"
+    ],
+    "sim_hard_tasks": [
+      "panda_door_3d",
+      "panda_stack_3d",
+      "panda_pickplace_3d"
+    ]
+  },
+  "platonic_intact_tangent_probe": {
+    "text_backbone": "openai/clip-vit-base-patch32",
+    "num_tasks": 5,
+    "raw_inter_task_cos": 0.7145,
+    "centered_inter_task_cos": -0.2483,
+    "unseen_paraphrase_val_cos": 0.7507,
+    "unseen_paraphrase_val_cka": 0.8596,
+    "unseen_paraphrase_5way_r1": 0.8
+  },
+  "tasks": {
+    "panda_lift_3d": {
+      "task_key": "panda_lift_3d",
+      "robosuite_name": "Lift",
+      "tier": "tier2_sim_simple",
+      "wrist_pip": false,
+      "elapsed_sec": 2011.6,
+      "methods": {
+        "intact_zero_direct": {
+          "sr_mean": 11.9,
+          "sr_std": 12.14,
+          "sr_per_seed": [
+            28.57,
+            7.14,
+            0.0
+          ],
+          "ood_retention_mean": 62.5,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 4.15,
+          "grounding_3d_r2_ood": 2.96,
+          "step_latency_ms": 1.315
+        },
+        "intact_zero_local_cem": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 4.15,
+          "grounding_3d_r2_ood": 2.96,
+          "step_latency_ms": 3.592
+        },
+        "vjepa2_ac_frozen": {
+          "sr_mean": 7.14,
+          "sr_std": 10.1,
+          "sr_per_seed": [
+            21.43,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 19.44,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 24.78,
+          "grounding_3d_r2_ood": 15.49,
+          "step_latency_ms": 128.614
+        },
+        "lewm_sigreg": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 45.72,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 28.037
+        },
+        "dino_wm_frozen": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 66.67,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 26.46,
+          "grounding_3d_r2_ood": 0.13,
+          "step_latency_ms": 45.084
+        },
+        "tdmpc2_simnorm": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 0.0,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 9.721
+        }
+      }
+    },
+    "panda_wipe_3d": {
+      "task_key": "panda_wipe_3d",
+      "robosuite_name": "Wipe",
+      "tier": "tier2_sim_simple",
+      "wrist_pip": false,
+      "elapsed_sec": 1980.5,
+      "methods": {
+        "intact_zero_direct": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 19.2,
+          "grounding_3d_r2_ood": 25.37,
+          "step_latency_ms": 1.342
+        },
+        "intact_zero_local_cem": {
+          "sr_mean": 2.38,
+          "sr_std": 3.37,
+          "sr_per_seed": [
+            7.14,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 19.2,
+          "grounding_3d_r2_ood": 25.37,
+          "step_latency_ms": 3.711
+        },
+        "vjepa2_ac_frozen": {
+          "sr_mean": 4.76,
+          "sr_std": 6.73,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            14.29
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 69.83,
+          "grounding_3d_r2_ood": 66.72,
+          "step_latency_ms": 129.62
+        },
+        "lewm_sigreg": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 17.7,
+          "grounding_3d_r2_ood": 21.0,
+          "step_latency_ms": 29.012
+        },
+        "dino_wm_frozen": {
+          "sr_mean": 40.48,
+          "sr_std": 13.47,
+          "sr_per_seed": [
+            50.0,
+            21.43,
+            50.0
+          ],
+          "ood_retention_mean": 75.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 76.53,
+          "grounding_3d_r2_ood": 67.8,
+          "step_latency_ms": 45.136
+        },
+        "tdmpc2_simnorm": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 24.01,
+          "grounding_3d_r2_ood": 21.92,
+          "step_latency_ms": 9.054
+        }
+      }
+    },
+    "panda_door_3d": {
+      "task_key": "panda_door_3d",
+      "robosuite_name": "Door",
+      "tier": "tier3_sim_hard",
+      "wrist_pip": true,
+      "elapsed_sec": 3274.6,
+      "methods": {
+        "intact_zero_direct": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 73.5,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 1.327
+        },
+        "intact_zero_local_cem": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 73.5,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 6.481
+        },
+        "vjepa2_ac_frozen": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 82.07,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 122.38
+        },
+        "lewm_sigreg": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 80.54,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 27.732
+        },
+        "dino_wm_frozen": {
+          "sr_mean": 57.14,
+          "sr_std": 21.03,
+          "sr_per_seed": [
+            35.71,
+            85.71,
+            50.0
+          ],
+          "ood_retention_mean": 51.25,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 81.68,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 44.739
+        },
+        "tdmpc2_simnorm": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 0.0,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 8.957
+        }
+      }
+    },
+    "panda_stack_3d": {
+      "task_key": "panda_stack_3d",
+      "robosuite_name": "Stack",
+      "tier": "tier3_sim_hard",
+      "wrist_pip": true,
+      "elapsed_sec": 2847.5,
+      "methods": {
+        "intact_zero_direct": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 2.68,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 1.301
+        },
+        "intact_zero_local_cem": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 2.68,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 3.6
+        },
+        "vjepa2_ac_frozen": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 39.73,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 130.063
+        },
+        "lewm_sigreg": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 39.29,
+          "grounding_3d_r2_ood": 10.75,
+          "step_latency_ms": 27.834
+        },
+        "dino_wm_frozen": {
+          "sr_mean": 2.38,
+          "sr_std": 3.37,
+          "sr_per_seed": [
+            0.0,
+            7.14,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 33.26,
+          "grounding_3d_r2_ood": 4.66,
+          "step_latency_ms": 40.353
+        },
+        "tdmpc2_simnorm": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 22.6,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 8.881
+        }
+      }
+    },
+    "panda_pickplace_3d": {
+      "task_key": "panda_pickplace_3d",
+      "robosuite_name": "PickPlaceBread",
+      "tier": "tier3_sim_hard",
+      "wrist_pip": true,
+      "elapsed_sec": 3129.7,
+      "methods": {
+        "intact_zero_direct": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 16.49,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 1.256
+        },
+        "intact_zero_local_cem": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 16.49,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 3.464
+        },
+        "vjepa2_ac_frozen": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 29.26,
+          "grounding_3d_r2_ood": 4.02,
+          "step_latency_ms": 124.182
+        },
+        "lewm_sigreg": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 22.4,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 22.154
+        },
+        "dino_wm_frozen": {
+          "sr_mean": 9.52,
+          "sr_std": 13.47,
+          "sr_per_seed": [
+            0.0,
+            28.57,
+            0.0
+          ],
+          "ood_retention_mean": 47.92,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 33.11,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 37.408
+        },
+        "tdmpc2_simnorm": {
+          "sr_mean": 0.0,
+          "sr_std": 0.0,
+          "sr_per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ood_retention_mean": 0.0,
+          "safety_compliance_mean": 100.0,
+          "grounding_3d_r2_id": 0.3,
+          "grounding_3d_r2_ood": 0.0,
+          "step_latency_ms": 8.843
+        }
+      }
+    }
+  },
+  "robo_leaderboard_entries": [
+    {
+      "key": "latentlab_jepa_modular",
+      "display_name": "LatentLab \u00b7 Full Modular + OpenJev",
+      "domain": "robo",
+      "family": "LatentLab JEPA",
+      "provenance": "From-Scratch EMA + SIGReg + HA-CALI + OpenJev Shield (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 32.1,
+      "sim_hard_acc": 27.0,
+      "grounding_score": 12.0,
+      "seed_std": 6.7,
+      "step_latency_ms": 2.9,
+      "ood_retention_pct": 78.2,
+      "safety_compliance_pct": 95.8,
+      "per_task_sr": {
+        "panda_lift_3d": 50.0,
+        "panda_wipe_3d": 14.3,
+        "panda_door_3d": 78.6,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 2.4
+      },
+      "notes": ""
+    },
+    {
+      "key": "latentlab_jepa_sft",
+      "display_name": "LatentLab \u00b7 HA-CALI H-JEPA (SFT)",
+      "domain": "robo",
+      "family": "LatentLab JEPA",
+      "provenance": "From-Scratch EMA + SIGReg + HA-CALI + CEM (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 38.1,
+      "sim_hard_acc": 24.6,
+      "grounding_score": 12.0,
+      "seed_std": 4.9,
+      "step_latency_ms": 14.5,
+      "ood_retention_pct": 76.5,
+      "safety_compliance_pct": 93.5,
+      "per_task_sr": {
+        "panda_lift_3d": 59.5,
+        "panda_wipe_3d": 16.7,
+        "panda_door_3d": 73.8,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": ""
+    },
+    {
+      "key": "passline_dit_1b",
+      "display_name": "PassLine \u00b7 Flow-Diffusion (DiT Policy)",
+      "domain": "robo",
+      "family": "PassLine \u00b7 Diffusion Policy",
+      "provenance": "From-Scratch Rectified-Flow Action Chunking (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 27.4,
+      "sim_hard_acc": 18.3,
+      "grounding_score": 46.0,
+      "seed_std": 8.6,
+      "step_latency_ms": 66.2,
+      "ood_retention_pct": 54.0,
+      "safety_compliance_pct": 85.7,
+      "per_task_sr": {
+        "panda_lift_3d": 28.6,
+        "panda_wipe_3d": 26.2,
+        "panda_door_3d": 54.8,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": ""
+    },
+    {
+      "key": "latentlab_jepa_no_trick",
+      "display_name": "LatentLab \u00b7 Base JEPA (No HA-CALI/PiP)",
+      "domain": "robo",
+      "family": "LatentLab Ablation",
+      "provenance": "From-Scratch JEPA without Wrist-PiP / HA-CALI (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 35.7,
+      "sim_hard_acc": 14.3,
+      "grounding_score": 10.4,
+      "seed_std": 9.9,
+      "step_latency_ms": 14.5,
+      "ood_retention_pct": 58.0,
+      "safety_compliance_pct": 82.0,
+      "per_task_sr": {
+        "panda_lift_3d": 61.9,
+        "panda_wipe_3d": 9.5,
+        "panda_door_3d": 40.5,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 2.4
+      },
+      "notes": ""
+    },
+    {
+      "key": "dino_wm_frozen",
+      "display_name": "DINO-WM (Frozen DINOv2-S/14)",
+      "domain": "robo",
+      "family": "Frozen Foundation ViT JEPA",
+      "provenance": "Frozen Pretrained facebook/dinov2-small + Scratch Spatial Predictor",
+      "repo": "gaoyuezhou/dino_wm \u00b7 facebookresearch/dinov2",
+      "sim_simple_acc": 20.2,
+      "sim_hard_acc": 23.0,
+      "grounding_score": 14.5,
+      "seed_std": 10.3,
+      "step_latency_ms": 42.54,
+      "ood_retention_pct": 48.2,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 40.5,
+        "panda_door_3d": 57.1,
+        "panda_stack_3d": 2.4,
+        "panda_pickplace_3d": 9.5
+      },
+      "notes": "Frozen DINOv2 ViT-S/14 patch tokens + spatial Transformer predictor + CEM"
+    },
+    {
+      "key": "passline_classical_mpc",
+      "display_name": "PassLine \u00b7 Classical Visual Servo",
+      "domain": "robo",
+      "family": "PassLine \u00b7 Classical CV",
+      "provenance": "Zero-Training RGB Visual Servoing (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 4.8,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 18.0,
+      "seed_std": 1.8,
+      "step_latency_ms": 2.2,
+      "ood_retention_pct": 22.0,
+      "safety_compliance_pct": 88.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 9.5,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": ""
+    },
+    {
+      "key": "intact_zero_direct",
+      "display_name": "INTACT-Zero (Community \u00b7 Direct)",
+      "domain": "robo",
+      "family": "Search-Free JEPA",
+      "provenance": "Community Unofficial Repro (vanwayplus/open_solved_jepa + zju3dv/SADL & INTACT-JEPA)",
+      "repo": "vanwayplus/open_solved_jepa \u00b7 zju3dv/INTACT-JEPA \u00b7 zju3dv/SADL",
+      "sim_simple_acc": 6.0,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 5.7,
+      "seed_std": 2.4,
+      "step_latency_ms": 1.31,
+      "ood_retention_pct": 12.5,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 11.9,
+        "panda_wipe_3d": 0.0,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "SpatialSoftmax + SADL/SIGReg + 4-slot IntentActionActor zero-search ~1 ms chunking"
+    },
+    {
+      "key": "passline_rl",
+      "display_name": "PassLine \u00b7 Pixel RL (Offline IQL)",
+      "domain": "robo",
+      "family": "PassLine \u00b7 Model-Free RL",
+      "provenance": "From-Scratch Pixel IQL (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 2.4,
+      "sim_hard_acc": 2.4,
+      "grounding_score": 24.0,
+      "seed_std": 2.7,
+      "step_latency_ms": 1.9,
+      "ood_retention_pct": 18.0,
+      "safety_compliance_pct": 62.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 4.8,
+        "panda_door_3d": 7.1,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": ""
+    },
+    {
+      "key": "intact_zero_local_cem",
+      "display_name": "INTACT-Zero (+Local CEM & OpenJev)",
+      "domain": "robo",
+      "family": "Hybrid Fast-Prior + Verified JEPA",
+      "provenance": "Community INTACT-Zero Direct Prior + LatentLab Local CEM & OpenJev Guard",
+      "repo": "vanwayplus/open_solved_jepa \u00b7 zju3dv/INTACT-JEPA",
+      "sim_simple_acc": 1.2,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 5.7,
+      "seed_std": 0.7,
+      "step_latency_ms": 4.17,
+      "ood_retention_pct": 0.0,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 2.4,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "Warm-starts lightweight local CEM around INTACT-Zero direct action with safety shield"
+    },
+    {
+      "key": "tdmpc2_simnorm",
+      "display_name": "TD-MPC2 (SimNorm + Q/Pi MPPI)",
+      "domain": "robo",
+      "family": "Implicit Latent MBRL",
+      "provenance": "100% From-Scratch (nicklashansen/tdmpc2 Simplicial Latent Dynamics + MPPI)",
+      "repo": "nicklashansen/tdmpc2",
+      "sim_simple_acc": 0.0,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 4.4,
+      "seed_std": 0.0,
+      "step_latency_ms": 9.09,
+      "ood_retention_pct": 0.0,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 0.0,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "Grouped SimNorm (G=32, V=8) + Symlog Reward + Twin-Q + Policy-Prior MPPI"
+    },
+    {
+      "key": "lewm_sigreg",
+      "display_name": "LeWorldModel (LeWM \u00b7 SIGReg)",
+      "domain": "robo",
+      "family": "End-to-End Pixel JEPA",
+      "provenance": "100% From-Scratch (lucas-maes/le-wm, No-EMA 2-Term L_pred + SIGReg)",
+      "repo": "lucas-maes/le-wm \u00b7 galilai-group/lejepa",
+      "sim_simple_acc": 0.0,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 6.3,
+      "seed_std": 0.0,
+      "step_latency_ms": 26.95,
+      "ood_retention_pct": 0.0,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 0.0,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "EMA-free end-to-end JEPA stabilized solely by Epps-Pulley SIGReg + CEM-L2"
+    },
+    {
+      "key": "vjepa2_ac_frozen",
+      "display_name": "V-JEPA 2-AC (Frozen ViT-g)",
+      "domain": "robo",
+      "family": "Pretrained Video JEPA",
+      "provenance": "Frozen Pretrained facebook/vjepa2-vitg-fpc64-384 + Scratch Action Predictor",
+      "repo": "facebookresearch/vjepa2 \u00b7 facebookresearch/jepa-wms",
+      "sim_simple_acc": 5.9,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 17.2,
+      "seed_std": 3.4,
+      "step_latency_ms": 126.97,
+      "ood_retention_pct": 3.9,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 7.1,
+        "panda_wipe_3d": 4.8,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "Strictly causal V-JEPA 2 ViT-g spatial tokens + action-conditioned Transformer + CEM"
+    }
+  ],
+  "robo_leaderboard_scored_summary": [
+    {
+      "key": "latentlab_jepa_modular",
+      "display_name": "LatentLab \u00b7 Full Modular + OpenJev",
+      "domain": "robo",
+      "family": "LatentLab JEPA",
+      "provenance": "From-Scratch EMA + SIGReg + HA-CALI + OpenJev Shield (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 32.1,
+      "sim_hard_acc": 27.0,
+      "grounding_score": 12.0,
+      "seed_std": 6.7,
+      "step_latency_ms": 2.9,
+      "ood_retention_pct": 78.2,
+      "safety_compliance_pct": 95.8,
+      "per_task_sr": {
+        "panda_lift_3d": 50.0,
+        "panda_wipe_3d": 14.3,
+        "panda_door_3d": 78.6,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 2.4
+      },
+      "notes": "",
+      "acc": 29.3,
+      "speed": 80.9,
+      "robust": 86.1,
+      "overall": 48.4
+    },
+    {
+      "key": "latentlab_jepa_sft",
+      "display_name": "LatentLab \u00b7 HA-CALI H-JEPA (SFT)",
+      "domain": "robo",
+      "family": "LatentLab JEPA",
+      "provenance": "From-Scratch EMA + SIGReg + HA-CALI + CEM (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 38.1,
+      "sim_hard_acc": 24.6,
+      "grounding_score": 12.0,
+      "seed_std": 4.9,
+      "step_latency_ms": 14.5,
+      "ood_retention_pct": 76.5,
+      "safety_compliance_pct": 93.5,
+      "per_task_sr": {
+        "panda_lift_3d": 59.5,
+        "panda_wipe_3d": 16.7,
+        "panda_door_3d": 73.8,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "",
+      "acc": 30.7,
+      "speed": 63.4,
+      "robust": 84.2,
+      "overall": 45.1
+    },
+    {
+      "key": "passline_dit_1b",
+      "display_name": "PassLine \u00b7 Flow-Diffusion (DiT Policy)",
+      "domain": "robo",
+      "family": "PassLine \u00b7 Diffusion Policy",
+      "provenance": "From-Scratch Rectified-Flow Action Chunking (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 27.4,
+      "sim_hard_acc": 18.3,
+      "grounding_score": 46.0,
+      "seed_std": 8.6,
+      "step_latency_ms": 66.2,
+      "ood_retention_pct": 54.0,
+      "safety_compliance_pct": 85.7,
+      "per_task_sr": {
+        "panda_lift_3d": 28.6,
+        "panda_wipe_3d": 26.2,
+        "panda_door_3d": 54.8,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "",
+      "acc": 22.4,
+      "speed": 47.0,
+      "robust": 68.3,
+      "overall": 40.0
+    },
+    {
+      "key": "latentlab_jepa_no_trick",
+      "display_name": "LatentLab \u00b7 Base JEPA (No HA-CALI/PiP)",
+      "domain": "robo",
+      "family": "LatentLab Ablation",
+      "provenance": "From-Scratch JEPA without Wrist-PiP / HA-CALI (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 35.7,
+      "sim_hard_acc": 14.3,
+      "grounding_score": 10.4,
+      "seed_std": 9.9,
+      "step_latency_ms": 14.5,
+      "ood_retention_pct": 58.0,
+      "safety_compliance_pct": 82.0,
+      "per_task_sr": {
+        "panda_lift_3d": 61.9,
+        "panda_wipe_3d": 9.5,
+        "panda_door_3d": 40.5,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 2.4
+      },
+      "notes": "",
+      "acc": 23.9,
+      "speed": 63.4,
+      "robust": 68.8,
+      "overall": 38.8
+    },
+    {
+      "key": "dino_wm_frozen",
+      "display_name": "DINO-WM (Frozen DINOv2-S/14)",
+      "domain": "robo",
+      "family": "Frozen Foundation ViT JEPA",
+      "provenance": "Frozen Pretrained facebook/dinov2-small + Scratch Spatial Predictor",
+      "repo": "gaoyuezhou/dino_wm \u00b7 facebookresearch/dinov2",
+      "sim_simple_acc": 20.2,
+      "sim_hard_acc": 23.0,
+      "grounding_score": 14.5,
+      "seed_std": 10.3,
+      "step_latency_ms": 42.54,
+      "ood_retention_pct": 48.2,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 40.5,
+        "panda_door_3d": 57.1,
+        "panda_stack_3d": 2.4,
+        "panda_pickplace_3d": 9.5
+      },
+      "notes": "Frozen DINOv2 ViT-S/14 patch tokens + spatial Transformer predictor + CEM",
+      "acc": 21.7,
+      "speed": 51.8,
+      "robust": 71.5,
+      "overall": 36.6
+    },
+    {
+      "key": "passline_classical_mpc",
+      "display_name": "PassLine \u00b7 Classical Visual Servo",
+      "domain": "robo",
+      "family": "PassLine \u00b7 Classical CV",
+      "provenance": "Zero-Training RGB Visual Servoing (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 4.8,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 18.0,
+      "seed_std": 1.8,
+      "step_latency_ms": 2.2,
+      "ood_retention_pct": 22.0,
+      "safety_compliance_pct": 88.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 9.5,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "",
+      "acc": 2.2,
+      "speed": 83.9,
+      "robust": 51.7,
+      "overall": 30.8
+    },
+    {
+      "key": "intact_zero_direct",
+      "display_name": "INTACT-Zero (Community \u00b7 Direct)",
+      "domain": "robo",
+      "family": "Search-Free JEPA",
+      "provenance": "Community Unofficial Repro (vanwayplus/open_solved_jepa + zju3dv/SADL & INTACT-JEPA)",
+      "repo": "vanwayplus/open_solved_jepa \u00b7 zju3dv/INTACT-JEPA \u00b7 zju3dv/SADL",
+      "sim_simple_acc": 6.0,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 5.7,
+      "seed_std": 2.4,
+      "step_latency_ms": 1.31,
+      "ood_retention_pct": 12.5,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 11.9,
+        "panda_wipe_3d": 0.0,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "SpatialSoftmax + SADL/SIGReg + 4-slot IntentActionActor zero-search ~1 ms chunking",
+      "acc": 2.7,
+      "speed": 89.5,
+      "robust": 51.9,
+      "overall": 30.4
+    },
+    {
+      "key": "passline_rl",
+      "display_name": "PassLine \u00b7 Pixel RL (Offline IQL)",
+      "domain": "robo",
+      "family": "PassLine \u00b7 Model-Free RL",
+      "provenance": "From-Scratch Pixel IQL (v1.4)",
+      "repo": "WayneJin0918/LatentLab",
+      "sim_simple_acc": 2.4,
+      "sim_hard_acc": 2.4,
+      "grounding_score": 24.0,
+      "seed_std": 2.7,
+      "step_latency_ms": 1.9,
+      "ood_retention_pct": 18.0,
+      "safety_compliance_pct": 62.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 4.8,
+        "panda_door_3d": 7.1,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "",
+      "acc": 2.4,
+      "speed": 85.5,
+      "robust": 37.8,
+      "overall": 29.3
+    },
+    {
+      "key": "intact_zero_local_cem",
+      "display_name": "INTACT-Zero (+Local CEM & OpenJev)",
+      "domain": "robo",
+      "family": "Hybrid Fast-Prior + Verified JEPA",
+      "provenance": "Community INTACT-Zero Direct Prior + LatentLab Local CEM & OpenJev Guard",
+      "repo": "vanwayplus/open_solved_jepa \u00b7 zju3dv/INTACT-JEPA",
+      "sim_simple_acc": 1.2,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 5.7,
+      "seed_std": 0.7,
+      "step_latency_ms": 4.17,
+      "ood_retention_pct": 0.0,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 2.4,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "Warm-starts lightweight local CEM around INTACT-Zero direct action with safety shield",
+      "acc": 0.5,
+      "speed": 77.0,
+      "robust": 45.0,
+      "overall": 25.5
+    },
+    {
+      "key": "tdmpc2_simnorm",
+      "display_name": "TD-MPC2 (SimNorm + Q/Pi MPPI)",
+      "domain": "robo",
+      "family": "Implicit Latent MBRL",
+      "provenance": "100% From-Scratch (nicklashansen/tdmpc2 Simplicial Latent Dynamics + MPPI)",
+      "repo": "nicklashansen/tdmpc2",
+      "sim_simple_acc": 0.0,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 4.4,
+      "seed_std": 0.0,
+      "step_latency_ms": 9.09,
+      "ood_retention_pct": 0.0,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 0.0,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "Grouped SimNorm (G=32, V=8) + Symlog Reward + Twin-Q + Policy-Prior MPPI",
+      "acc": 0.0,
+      "speed": 68.5,
+      "robust": 45.0,
+      "overall": 23.4
+    },
+    {
+      "key": "lewm_sigreg",
+      "display_name": "LeWorldModel (LeWM \u00b7 SIGReg)",
+      "domain": "robo",
+      "family": "End-to-End Pixel JEPA",
+      "provenance": "100% From-Scratch (lucas-maes/le-wm, No-EMA 2-Term L_pred + SIGReg)",
+      "repo": "lucas-maes/le-wm \u00b7 galilai-group/lejepa",
+      "sim_simple_acc": 0.0,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 6.3,
+      "seed_std": 0.0,
+      "step_latency_ms": 26.95,
+      "ood_retention_pct": 0.0,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 0.0,
+        "panda_wipe_3d": 0.0,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "EMA-free end-to-end JEPA stabilized solely by Epps-Pulley SIGReg + CEM-L2",
+      "acc": 0.0,
+      "speed": 56.7,
+      "robust": 45.0,
+      "overall": 21.3
+    },
+    {
+      "key": "vjepa2_ac_frozen",
+      "display_name": "V-JEPA 2-AC (Frozen ViT-g)",
+      "domain": "robo",
+      "family": "Pretrained Video JEPA",
+      "provenance": "Frozen Pretrained facebook/vjepa2-vitg-fpc64-384 + Scratch Action Predictor",
+      "repo": "facebookresearch/vjepa2 \u00b7 facebookresearch/jepa-wms",
+      "sim_simple_acc": 5.9,
+      "sim_hard_acc": 0.0,
+      "grounding_score": 17.2,
+      "seed_std": 3.4,
+      "step_latency_ms": 126.97,
+      "ood_retention_pct": 3.9,
+      "safety_compliance_pct": 100.0,
+      "per_task_sr": {
+        "panda_lift_3d": 7.1,
+        "panda_wipe_3d": 4.8,
+        "panda_door_3d": 0.0,
+        "panda_stack_3d": 0.0,
+        "panda_pickplace_3d": 0.0
+      },
+      "notes": "Strictly causal V-JEPA 2 ViT-g spatial tokens + action-conditioned Transformer + CEM",
+      "acc": 2.7,
+      "speed": 39.9,
+      "robust": 47.1,
+      "overall": 21.2
+    }
+  ]
+}

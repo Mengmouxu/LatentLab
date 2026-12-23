@@ -71,26 +71,85 @@
 
 为彻底厘清开源社区主流非对比/世界模型防坍缩技巧在控制任务中的真实表现，我们在同等硬件与预算下以相同骨干（`ConvSpatialEncoder` + `AdaLNSpatialBlock`）与公平两阶段协议（`460` 步表征/动力学训练 + `220` 步固定表征空间读出 + `CEM` 规划）评测了 **15 组方案 × 3 随机种子 × 4 项三维/浏览器任务**（代码：[`latentlab/models/anti_collapse_zoo.py`](../latentlab/models/anti_collapse_zoo.py)，单文件沙盒：[`examples/06_anti_collapse_zoo_playground.py`](../examples/06_anti_collapse_zoo_playground.py)，原始账本：[`benchmarks/v16_anti_collapse_zoo_ablation.json`](../benchmarks/v16_anti_collapse_zoo_ablation.json)）：
 
-| 方案 | 族系 | `Voxel3D` | `ChromUI` | `Lift3D` | `Door3D` | **Clean 均分** | **Dist/OOD** | `Std` | `eRank` | `Ctrl-Var` | `IDM R²` | 致谢开源 GitHub 仓库 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `Unregularized` | 对照组 | 12.5% | 0.0% | 0.0% | 0.0% | `3.1 ± 2.6%` | `4.2%` | 0.0002 | 48.8 | 0.0% | 0.0% | — |
-| `SimSiam` | I. 非对称/动量 | 66.7% | 50.0% | 0.0% | 4.2% | `30.2 ± 17.0%` | `15.6%` | 0.7945 | 3.7 | 48.7% | 34.9% | [facebookresearch/simsiam](https://github.com/facebookresearch/simsiam) |
-| `EMA + Target LN` | I. 非对称/动量 | 50.0% | 12.5% | 0.0% | 8.3% | `17.7 ± 2.9%` | `14.6%` | 0.1333 | 24.8 | 54.5% | 37.9% | [facebookresearch/ijepa](https://github.com/facebookresearch/ijepa) · [vjepa2](https://github.com/facebookresearch/vjepa2) · [mila-iqia/spr](https://github.com/mila-iqia/spr) |
-| `DINO Centering` | I. 非对称/动量 | 75.0% | 20.8% | 0.0% | 4.2% | `25.0 ± 9.2%` | `14.6%` | 0.2036 | 22.5 | 50.8% | 38.3% | [facebookresearch/dino](https://github.com/facebookresearch/dino) · [dinov2](https://github.com/facebookresearch/dinov2) |
-| `Barlow Twins` | II. 协方差/白化 | 41.7% | 0.0% | 8.3% | 0.0% | `12.5 ± 2.6%` | `14.6%` | 0.0392 | **147.8** | 32.7% | 38.4% | [facebookresearch/barlowtwins](https://github.com/facebookresearch/barlowtwins) |
-| `VICReg (EB-JEPA)` | II. 协方差/白化 | 70.8% | 0.0% | 8.3% | 4.2% | `20.8 ± 2.9%` | `17.7%` | 0.9278 | 59.1 | 9.3% | 33.0% | [facebookresearch/vicreg](https://github.com/facebookresearch/vicreg) · [eb_jepa](https://github.com/facebookresearch/eb_jepa) · [vicregl](https://github.com/facebookresearch/vicregl) |
-| `W-MSE Whitening` | II. 协方差/白化 | 16.7% | 0.0% | 4.2% | 0.0% | `5.2 ± 3.9%` | `4.2%` | 0.2757 | 5.3 | 14.3% | 17.6% | [htdt/self-supervised](https://github.com/htdt/self-supervised) · [vturrisi/solo-learn](https://github.com/vturrisi/solo-learn) |
-| `MMCR Capacity` | II. 协方差/白化 | 0.0% | 12.5% | 0.0% | 0.0% | `3.1 ± 4.4%` | `4.2%` | 0.1958 | 28.7 | 10.6% | 37.6% | [ThomasYerxa/mmcr](https://github.com/ThomasYerxa/mmcr) |
-| `Align & Uniform` | III. 分布/单纯形 | 0.0% | 25.0% | 0.0% | 0.0% | `6.2 ± 8.8%` | `11.5%` | 0.2367 | 80.1 | 2.8% | 38.0% | [ssnl/align_uniform](https://github.com/ssnl/align_uniform) |
-| `SimNorm (TD-MPC2)` | III. 分布/单纯形 | 41.7% | 0.0% | 4.2% | 29.2% | `18.8 ± 11.7%` | `10.4%` | 0.1764 | 32.1 | 52.0% | **41.7%** | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) · [lavoiems/simplicial-embeddings](https://github.com/lavoiems/simplicial-embeddings) |
-| **`SIGReg (LeWM)`** | III. 分布/单纯形 | 75.0% | 16.7% | 4.2% | 20.8% | **`29.2 ± 6.4%`** | **`19.8%`** | 0.9134 | 19.5 | 16.8% | 38.6% | [galilai-group/lejepa](https://github.com/galilai-group/lejepa) · [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
-| `SADL` | III. 分布/单纯形 | 54.2% | 12.5% | 4.2% | 12.5% | `20.8 ± 6.4%` | `5.2%` | 0.6133 | 35.3 | 19.8% | 39.5% | [zju3dv/SADL](https://github.com/zju3dv/SADL) |
-| `DISReg + C-SWM` | IV. 动态/控制感知 | 83.3% | 0.0% | 0.0% | 4.2% | `21.9 ± 0.0%` | `9.4%` | 0.7456 | 30.8 | 21.8% | 25.8% | [mkarmann/motion-jepa](https://github.com/mkarmann/motion-jepa) · [tkipf/c-swm](https://github.com/tkipf/c-swm) · [zju3dv/INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA) |
-| **`DINO-WM (Frozen)`** | IV. 动态/控制感知 | **100.0%** | **87.5%** | 0.0% | **50.0%** | **`59.4 ± 8.8%`** | **`36.5%`** | 0.4130 | 18.9 | 23.1% | 22.2% | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) · [facebookresearch/dinov2](https://github.com/facebookresearch/dinov2) |
-| **`EMA+SIGReg+HA-CALI`** | IV. 动态/控制感知 | 95.8% | 37.5% | **45.8%** | 29.2% | **`52.1 ± 1.5%`** | **`32.3%`** | **0.9495** | 10.2 | **71.0%** | 33.3% | [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) · [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) · [danijar/dreamerv3](https://github.com/danijar/dreamerv3) |
+| 方案 | 族系 | Readout Grad → Enc | `Voxel3D` | `ChromUI` | `Lift3D` | `Door3D` | **Clean 均分** | **Dist/OOD** | `Std` | `eRank` | `Ctrl-Var` | `IDM R²` | 致谢开源 GitHub 仓库 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `Unregularized` | 对照组 | Detached | 12.5% | 0.0% | 0.0% | 0.0% | `3.1 ± 2.6%` | `4.2%` | 0.0002 | 48.8 | 0.0% | 0.0% | — |
+| `SimSiam` | I. 非对称/动量 | Detached | 66.7% | 50.0% | 0.0% | 4.2% | `30.2 ± 17.0%` | `15.6%` | 0.7945 | 3.7 | 48.7% | 34.9% | [facebookresearch/simsiam](https://github.com/facebookresearch/simsiam) |
+| `EMA + Target LN` | I. 非对称/动量 | Detached | 50.0% | 12.5% | 0.0% | 8.3% | `17.7 ± 2.9%` | `14.6%` | 0.1333 | 24.8 | 54.5% | 37.9% | [facebookresearch/ijepa](https://github.com/facebookresearch/ijepa) · [vjepa2](https://github.com/facebookresearch/vjepa2) · [mila-iqia/spr](https://github.com/mila-iqia/spr) |
+| `DINO Centering` | I. 非对称/动量 | Detached | 75.0% | 20.8% | 0.0% | 4.2% | `25.0 ± 9.2%` | `14.6%` | 0.2036 | 22.5 | 50.8% | 38.3% | [facebookresearch/dino](https://github.com/facebookresearch/dino) · [dinov2](https://github.com/facebookresearch/dinov2) |
+| `Barlow Twins` | II. 协方差/白化 | Detached | 41.7% | 0.0% | 8.3% | 0.0% | `12.5 ± 2.6%` | `14.6%` | 0.0392 | **147.8** | 32.7% | 38.4% | [facebookresearch/barlowtwins](https://github.com/facebookresearch/barlowtwins) |
+| `VICReg (EB-JEPA)` | II. 协方差/白化 | Detached | 70.8% | 0.0% | 8.3% | 4.2% | `20.8 ± 2.9%` | `17.7%` | 0.9278 | 59.1 | 9.3% | 33.0% | [facebookresearch/vicreg](https://github.com/facebookresearch/vicreg) · [eb_jepa](https://github.com/facebookresearch/eb_jepa) · [vicregl](https://github.com/facebookresearch/vicregl) |
+| `W-MSE Whitening` | II. 协方差/白化 | Detached | 16.7% | 0.0% | 4.2% | 0.0% | `5.2 ± 3.9%` | `4.2%` | 0.2757 | 5.3 | 14.3% | 17.6% | [htdt/self-supervised](https://github.com/htdt/self-supervised) · [vturrisi/solo-learn](https://github.com/vturrisi/solo-learn) |
+| `MMCR Capacity` | II. 协方差/白化 | Detached | 0.0% | 12.5% | 0.0% | 0.0% | `3.1 ± 4.4%` | `4.2%` | 0.1958 | 28.7 | 10.6% | 37.6% | [ThomasYerxa/mmcr](https://github.com/ThomasYerxa/mmcr) |
+| `Align & Uniform` | III. 分布/单纯形 | Detached | 0.0% | 25.0% | 0.0% | 0.0% | `6.2 ± 8.8%` | `11.5%` | 0.2367 | 80.1 | 2.8% | 38.0% | [ssnl/align_uniform](https://github.com/ssnl/align_uniform) |
+| `SimNorm (TD-MPC2)` | III. 分布/单纯形 | Task-Grounded | 41.7% | 0.0% | 4.2% | 29.2% | `18.8 ± 11.7%` | `10.4%` | 0.1764 | 32.1 | 52.0% | **41.7%** | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) · [lavoiems/simplicial-embeddings](https://github.com/lavoiems/simplicial-embeddings) |
+| **`SIGReg (LeWM)`** | III. 分布/单纯形 | Detached | 75.0% | 16.7% | 4.2% | 20.8% | **`29.2 ± 6.4%`** | **`19.8%`** | 0.9134 | 19.5 | 16.8% | 38.6% | [galilai-group/lejepa](https://github.com/galilai-group/lejepa) · [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
+| `SADL` | III. 分布/单纯形 | Detached | 54.2% | 12.5% | 4.2% | 12.5% | `20.8 ± 6.4%` | `5.2%` | 0.6133 | 35.3 | 19.8% | 39.5% | [zju3dv/SADL](https://github.com/zju3dv/SADL) |
+| `DISReg + C-SWM` | IV. 动态/控制感知 | Detached | 83.3% | 0.0% | 0.0% | 4.2% | `21.9 ± 0.0%` | `9.4%` | 0.7456 | 30.8 | 21.8% | 25.8% | [mkarmann/motion-jepa](https://github.com/mkarmann/motion-jepa) · [tkipf/c-swm](https://github.com/tkipf/c-swm) · [zju3dv/INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA) |
+| **`DINO-WM (Frozen)`** | IV. 动态/控制感知 | Frozen Enc | **100.0%** | **87.5%** | 0.0% | **50.0%** | **`59.4 ± 8.8%`** | **`36.5%`** | 0.4130 | 18.9 | 23.1% | 22.2% | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) · [facebookresearch/dinov2](https://github.com/facebookresearch/dinov2) |
+| **`EMA+SIGReg+HA-CALI`** | IV. 动态/控制感知 | Task-Grounded | 95.8% | 37.5% | **45.8%** | 29.2% | **`52.1 ± 1.5%`** | **`32.3%`** | **0.9495** | 10.2 | **71.0%** | 33.3% | [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) · [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) · [danijar/dreamerv3](https://github.com/danijar/dreamerv3) |
 
 ### 4 条防坍缩初步实验观察与工程建议（Preliminary Observations）
 1. **警惕空间 Token 展平带来的“位置编码假方差”**：在 ViT / Conv-ViT 空间 JEPA 中，若直接将 `(B, S, D)` 展平为 `(B*S, D)` 再计算 `VICReg / SIGReg / BatchNorm`，固定空间位置编码 `pos[1, S, D]` 会在编码器完全忽略输入图像时伪造满秩方差；**必须先沿 Batch 维 `dim=0` 逐位置中心化 `z - z.mean(dim=0, keepdim=True)`**。
 2. **仅看 `eRank` 会漏判 100% 坍缩**：无正则基线 `Std = 0.0002`（100% 死通道），但因奇异值归一化尺度不变，浮点底噪的 `eRank` 仍高达 `48.8`；必须联合监控 **`Std` + `Ctrl-Var %`（动作可控能量占比）**。
 3. **无 EMA 纯自监督首选 `SIGReg`，切忌直接用硬白化 `W-MSE` 做欧氏 CEM**：硬 Cholesky 白化与超球均匀排斥（`Align-Uniform`）虽能拉高谱秩，却扭曲了局部平滑动作距离度量（均分跌至 `5.2%–6.2%`）；`SIGReg`（`29.2%`）保住了局部高斯几何，在无 EMA 组全面领先。
 4. **冻结预训练 `DINO-WM` 与从头控制接地 `HA-CALI` 呈现精准互补**：冻结 `DINOv2` 在宏观三维导航（`100%`）与网页布局（`87.5%`）上极强，但对毫米级夹爪闭合接触完全失明（`Lift3D = 0.0%`）；`EMA + SIGReg + HA-CALI` 将可控方差比提升至 **`71.0%`**，攻克 `Lift3D`（**`45.8%`**）并取得全场最稳跨种子方差（**`±1.5%`**），直接指向 **`Stage-1 预训练 ViT + Stage-2 HA-CALI LoRA`** 的大规模融合路线。
+
+### 5.1 2×2 归因消融：拆分 `EMA`、`HA-CALI` 与 `Readout Grad → Enc`（3 Seeds，`v16b`）
+
+回应 [GitHub Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1) 关于 15 方法表中 `Detached` 与 `Task-Grounded` 读出梯度归因透明度的建议，我们在完全相同的 4 个环境与 3 随机种子上补跑了 6 组受控因子消融（[`benchmarks/v16b_hacali_readout_grad_attribution_ablation.json`](../benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)）：
+
+| 归因组 | EMA | HA-CALI | Readout Grad → Enc | `Voxel3D` | `ChromUI` | `Lift3D` | `Door3D` | **Clean 均分** | **Dist/OOD** | `Ctrl-Var` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `SIGReg` (No EMA) | ✗ | ✗ | Detached | 54.2% | 4.2% | 12.5% | 12.5% | `20.8 ± 5.3%` | `10.4%` | `27.8%` |
+| `SIGReg` (No EMA) | ✗ | ✗ | Task-Grounded | 58.3% | 29.2% | 0.0% | 33.3% | `30.2 ± 21.7%` | **`29.2%`** | `39.2%` |
+| `EMA + SIGReg` | ✓ | ✗ | Detached | 91.7% | 16.7% | 0.0% | 16.7% | `31.3 ± 5.1%` | `25.0%` | `67.6%` |
+| `EMA + SIGReg` | ✓ | ✗ | Task-Grounded | 83.3% | 29.2% | **33.3%** | 16.7% | `40.6 ± 2.6%` | `25.0%` | **`72.5%`** |
+| `EMA + SIGReg + HA-CALI` | ✓ | ✓ | Detached | 91.7% | 25.0% | 4.2% | 16.7% | `34.4 ± 9.2%` | `24.0%` | `70.3%` |
+| **`EMA + SIGReg + HA-CALI`** | ✓ | ✓ | **Task-Grounded** | **91.7%** | **41.7%** | 29.2% | 16.7% | **`44.8 ± 7.8%`** | `27.1%` | `66.0%` |
+
+- **三项增益严格可加**：在相同 `Detached` 读出下，加入 `EMA` 将均分由 `20.8% → 31.3%`（`+10.5 pts`，`Ctrl-Var +39.8 pts`）；允许 `Task-Grounded` 读出梯度反传带来最大单项增幅（`+9.3–10.4 pts`，并打通 `PandaLift-3D` 抓取）；在严格对齐读出梯度模式后，`HA-CALI` 辅助子空间仍稳定提供 **`+3.1 pts`**（Detached）与 **`+4.2 pts`**（Task-Grounded）净增益，使完整组合达到最高 `44.8%`。
+
+---
+
+## 六、`Latent-GRPO` 潜空间 RL 探针消融：精确对角高斯 KL + `tanh`-Squashed Normal（3 Seeds，`v17b`）
+
+同步采纳 Issue #1 对 [`latentlab/infra/rl_infra.py`](../latentlab/infra/rl_infra.py) 的两项数学修正（闭式对角高斯 KL 覆盖方差漂移 + `tanh`-squashed Normal Jacobian `log_prob`）后，我们重跑了 3-Seed（`42, 123, 2026`）`2,048` 并发世界 RL 探针并拆出 `KL-Only` vs `Pessimism-Only` vs `KL + Pessimism`（[`benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json`](../benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json)，吞吐 **`429.2k` 想象步/秒**）：
+
+| 配置（`2,048` 并发世界 × 3 Seeds） | 真实物理回报 | 奖励陷阱触发率 | 终态对角高斯 `KL` | 机制解读 |
+| :--- | :---: | :---: | :---: | :--- |
+| `SFT Init`（参考锚点策略） | `-11.01 ± 0.18` | `0.00%` | `0.00` | 保守安全基线 |
+| `Unanchored RL`（`β=0, α=0`） | `-82.16 ± 13.30` | `36.49 ± 3.49%` | `310.88 ± 34.75` | 策略剧烈发散并崩盘 |
+| `KL-Only RL`（`β=0.22, α=0`） | `-107.35 ± 4.41` | **`99.87 ± 0.18%`** | `11.33 ± 0.29` | 仅靠 KL 无法压制 `+5.5` 幻觉奖励洞，反而更稳地钻入陷阱 |
+| `Pessimism-Only RL`（`β=0, α=3.2`） | **`-7.21 ± 0.28`** | `0.50 ± 0.26%` | `69.27 ± 7.47` | **悲观集成主导陷阱阻断**，但策略仍大幅偏离 SFT 先验 |
+| **`KL + Pessimism`（`β=0.22, α=3.2`）** | **`-7.79 ± 0.08`** | **`0.00 ± 0.00%`** | **`6.21 ± 0.25`** | 较 SFT 真实回报 **`+29.3%`**、全种子零陷阱、KL 漂移压缩 **`11.2×`** |
+
+> **共享主干共模偏差提示**：`PessimisticEnsemblePredictor` 在共享 `base_predict_fn` 上附加轻量 adapter 估算分歧度，若共享预测主干本身在 OOD 区域存在共模偏差，仍可能出现 `disagreement ≈ 0`，因此在真实扩展任务中需配合独立主干集成或 `HallucinationCalibrationBuffer` 在线回流校准（`TODO-RL-2`）。
+
+---
+
+## 六、`LatentBench-Robo` P0 社区世界模型实测（`v1.8`，3 Seeds · `4× H200`）
+
+> 完整子榜手册见独立目录：**[`latentbench-robo/README_ZH.md`](../latentbench-robo/README_ZH.md)**（[English](../latentbench-robo/README.md)）
+
+![LatentBench-Robo P0 Community World Models & INTACT-Zero](../assets/fig_6_latentbench_robo_p0.png)
+
+为验证垂直子榜拆分并公平评估社区主流具身世界模型，我们在与 `v1.4` 完全一致的 **5 项真实 3D MuJoCo 7-DoF Franka Panda 任务**、相同离线数据量（`2,600` 步转移/任务）与相同 3 随机种子（`42, 123, 2026`）下，实测了 **6 组 Robo P0 社区方案**（复现脚本：[`run_v18_robo_p0_community_suite.py`](../scripts/repro/run_v18_robo_p0_community_suite.py)，原始账本：[`benchmarks/v18_robo_p0_community_suite.json`](../benchmarks/v18_robo_p0_community_suite.json)）：
+
+| 方案（`LatentBench-Robo`） | `Lift3D` | `Wipe3D` | `Door3D` *(Hard)* | `Stack3D` *(Hard)* | `PickPlace` *(Hard)* | 单步延迟 | OOD `R²` | **Overall** | 开源仓库致谢 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **LatentLab · Full Modular + OpenJev** | 50.0% | 14.3% | **78.6%** | 0.0% | 2.4% | `2.90 ms` | 12.0% | **48.4** | LatentLab (`v1.4`) |
+| LatentLab · HA-CALI H-JEPA (SFT) | **59.5%** | 16.7% | 73.8% | 0.0% | 0.0% | `14.5 ms` | 12.0% | 45.1 | LatentLab (`v1.4`) |
+| PassLine · Flow-Diffusion (DiT) | 28.6% | 26.2% | 54.8% | 0.0% | 0.0% | `66.2 ms` | **46.0%** | 40.0 | LatentLab (`v1.4`) |
+| **DINO-WM (冻结 `DINOv2-S/14`)** | 0.0% | **40.5%** | 57.1% | **2.4%** | **9.5%** | `42.5 ms` | 14.5% | **36.6** | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
+| **INTACT-Zero (社区开源版 · Direct)** | 11.9% | 0.0% | 0.0% | 0.0% | 0.0% | **`1.31 ms`** | 5.7% | **30.4** | [vanwayplus/open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [zju3dv/INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA) |
+| INTACT-Zero (+Local CEM & OpenJev) | 0.0% | 2.4% | 0.0% | 0.0% | 0.0% | `4.17 ms` | 5.7% | 25.5 | 社区版 INTACT-Zero + 局部 CEM |
+| TD-MPC2 (`SimNorm` + Q/Pi MPPI) | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | `9.09 ms` | 4.4% | 23.4 | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) |
+| LeWorldModel (`LeWM · SIGReg`) | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | `27.0 ms` | 6.3% | 21.3 | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
+| **V-JEPA 2-AC (冻结 `ViT-g`)** | 7.1% | 4.8% | 0.0% | 0.0% | 0.0% | `127.0 ms` | **17.2%** | 21.2 | [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) · [jepa-wms](https://github.com/facebookresearch/jepa-wms) |
+
+### 4 条关键实证发现
+1. **社区开源版 `INTACT-Zero` 的速度红利与无记忆边界**：4-Slot `IntentActionActor` 免搜索单步仅 **`1.31 ms`（`763 Hz`）**，比 `CUDAGraph CEM` 快 `2.2×`、比 `1B DiT` 快 `50×`、比 `V-JEPA 2-AC` 快 `97×`，在 `PandaLift-3D` 取得 `11.9%`（单种子峰值 `28.6%`）；同时在真实 `openai/clip-vit-base-patch32` 零模板语言切空间探针上，语料居中将任务间原始余弦相似度从 `0.7145` 拉开至 `-0.2483`，未见改写指令达到 **`val_cos = 0.7507`、`val_cka = 0.8596`、`5-way R@1 = 80.0%`**。但在无本体感知与无任务记忆的 64×64 纯像素低数据下，多阶段门锁与堆叠任务（`Door / Stack / PickPlace`）仍为 `0.0%`，与 `open_solved_jepa` 原仓库审计结论完全一致。
+2. **冻结 `DINO-WM` 率先攻破双物块堆叠与杂物分拣前沿**：凭借预训练 `DINOv2` 物体与几何表征，`DINO-WM` 在 `PandaWipe-3D`（**`40.5%`**）、`PandaStack-3D`（**`2.4%`**）与 `PandaPickPlace-3D`（**`9.5%`**）全部刷新当前最高分，并拿下 `PandaDoor-3D` `57.1%`，却在毫米级夹爪闭合 `PandaLift-3D` 保持 `0.0%`。
+3. **冻结 `V-JEPA 2-AC` 破冰 3D 抓取并拿下最高 OOD 物理接地 `R²`（`17.2%`）**：视频预训练动态特征使其突破 `DINO-WM` 在 `Lift3D` 的零分墙（`7.1%`），且在相机/光照 OOD 下 3D 状态解码 `R²` 达 `17.2%`（`Wipe OOD R² = 66.7%`）；但 `ViT-g` `127.0 ms/步` 推理开销与 `6×6` 粗空间池化限制了其门锁精细接触。
+4. **纯离线无先验的 `LeWM`（纯 L2-CEM）与 `TD-MPC2`（离线池化 SimNorm）在 2.6k 帧 7-DoF 三维操作上失灵**：尽管 `LeWM` 在 `PandaDoor` 保留了高达 `80.5%` 的 ID 物理状态 `R²`，缺乏动作可控瓶颈（`HA-CALI`）或在线交互回放使其闭环规划落回 `0.0%`。

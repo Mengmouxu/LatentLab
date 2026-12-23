@@ -49,6 +49,17 @@ from latentlab.models.foundational_laws import (
     measure_variance_hijacking,
     plan_cem_placebo_and_trust,
 )
+from latentlab.models.intact_zero import (
+    ARLatentPredictor,
+    CenteredTangentAlignHead,
+    CommunityINTACTZero,
+    INTACTZeroConfig,
+    IntentActionActor,
+    SpatialSoftmax2D,
+    SpatialSoftmaxEncoder,
+    linear_cka,
+    tangent_hybrid_loss,
+)
 from latentlab.models.jepa_ecosystem import (
     CUDAGraphSpatialCEMPlanner,
     CollapseGuard,
@@ -61,6 +72,13 @@ from latentlab.models.jepa_ecosystem import (
     vicreg_spatial_loss,
 )
 from latentlab.models.predictor import LatentLabConfig, LatentLabWorldModel
+from latentlab.models.robo_community import (
+    ROBO_P0_COMMUNITY_REGISTRY,
+    TDMPC2Config,
+    TDMPC2WorldModel,
+    VJEPA2ACConfig,
+    VJEPA2ACWorldModel,
+)
 from latentlab.models.unified_baselines import (
     BASELINE_REGISTRY,
     PROBE_REGISTRY,
@@ -74,14 +92,17 @@ from latentlab.models.unified_baselines import (
 
 __all__ = [
     "ANTI_COLLAPSE_CREDITS_REGISTRY",
+    "ARLatentPredictor",
     "AntiCollapseControlledJEPA",
     "AntiCollapseZooConfig",
     "BASELINE_REGISTRY",
     "BaselineSpec",
     "BreakoutClassicalPD",
     "CUDAGraphSpatialCEMPlanner",
+    "CenteredTangentAlignHead",
     "CollapseGuard",
     "CollapseGuardReport",
+    "CommunityINTACTZero",
     "ContinuousActionJEPA",
     "ContinuousJEPAConfig",
     "ContinuousPPOAgent",
@@ -98,6 +119,8 @@ __all__ = [
     "GUIClassicalController",
     "HazardAwareHJEPA",
     "HazardAwareHJEPAConfig",
+    "INTACTZeroConfig",
+    "IntentActionActor",
     "LatentLabConfig",
     "LatentLabWorldModel",
     "MinimalOpenJEPA",
@@ -112,12 +135,21 @@ __all__ = [
     "QwenDirectActionMLP",
     "QwenJEVConfig",
     "QwenJEVWorldActionHead",
+    "ROBO_P0_COMMUNITY_REGISTRY",
     "SelfSupervisedCausalMetric",
     "SimplicialProjection",
+    "SpatialSoftmax2D",
+    "SpatialSoftmaxEncoder",
+    "TDMPC2Config",
+    "TDMPC2WorldModel",
     "TwoRoomClassicalController",
+    "VJEPA2ACConfig",
+    "VJEPA2ACWorldModel",
     "barlow_twins_loss",
     "build_baseline",
     "build_probe",
+    "linear_cka",
+    "tangent_hybrid_loss",
     "compute_do_interventional_loss",
     "diagnose_latent_collapse",
     "disreg_cswm_motion_loss",

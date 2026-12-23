@@ -30,7 +30,36 @@
 
 ---
 
-## 二、召集社区贡献：12 项 `Tier 3 · Sim-Hard` 场景扩充（调用 `register_benchmark_task(..., tier="tier3_sim_hard")`）
+## 二、三大垂直子榜（`Robo / CUA / Gaming`）社区方案接入路线图（`v1.8`）
+
+为便于社区垂直领域世界模型低门槛上榜，`LatentBench` 现支持按 **`LatentBench-Robo`**、**`LatentBench-CUA`**、**`LatentBench-Gaming`** 独立提交与打分（调用 `register_domain_solver(name, domain, builder)`，查看 `latentbench --leaderboard --track robo|cua|gaming|all`）。
+
+### 已完成（`[x]`）：[`LatentBench-Robo`](../latentbench-robo/README_ZH.md) P0 社区世界模型首发（3 Seeds · `4× H200`）
+- [x] **`[ROBO-P0-1]` 社区开源版 `INTACT-Zero / Platonic-INTACT`** — [`latentlab/models/intact_zero.py`](../latentlab/models/intact_zero.py) · 致谢 [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)（非官方社区复现版）+ [`zju3dv/SADL`](https://github.com/zju3dv/SADL) & [`INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA)（`1.31 ms/步`，`PandaLift-3D 11.9%`，零模板 `CLIP` 切空间 `5-way R@1 80.0%`）。
+- [x] **`[ROBO-P0-2]` `DINO-WM`（冻结 `facebook/dinov2-small`）** — [`gaoyuezhou/dino_wm`](https://github.com/gaoyuezhou/dino_wm)（`Overall 36.6`，刷新 `PandaWipe-3D 40.5%`、`PandaStack-3D 2.4%`、`PandaPickPlace-3D 9.5%`）。
+- [x] **`[ROBO-P0-3]` `V-JEPA 2-AC`（冻结 `facebook/vjepa2-vitg-fpc64-384`）** — [`latentlab/models/robo_community.py`](../latentlab/models/robo_community.py) · 致谢 [`facebookresearch/vjepa2`](https://github.com/facebookresearch/vjepa2) & [`facebookresearch/jepa-wms`](https://github.com/facebookresearch/jepa-wms)（OOD 3D 接地 `R² 17.2%`，`PandaLift-3D 7.1%`）。
+- [x] **`[ROBO-P0-4]` `LeWorldModel (LeWM · SIGReg)`** — [`lucas-maes/le-wm`](https://github.com/lucas-maes/le-wm)（无 EMA 双项端到端像素 JEPA 离线基线）。
+- [x] **`[ROBO-P0-5]` `TD-MPC2`（`SimNorm` + Symlog Reward/Twin-Q + MPPI）** — [`latentlab/models/robo_community.py`](../latentlab/models/robo_community.py) · 致谢 [`nicklashansen/tdmpc2`](https://github.com/nicklashansen/tdmpc2)。
+
+### 开放社区认领（`[ ]`）：`Robo P1`、`CUA P0/P1` 与 `Gaming P0/P1` 方案接入 TODO
+
+| TODO 编号 | 子榜 | 优先级 | 待接入开源社区方案 | 官方 GitHub 仓库 | 核心评测看点 |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| **`SOLVER-ROBO-P1-1`** | `Robo` | `P1` | **`VLA-JEPA` / `WorldVLA`** | `ginwind/VLA-JEPA` · `Alibaba-DAMO-Academy/WorldVLA` | VLA + 无泄漏潜空间世界模型 vs `Qwen3.5 + JEV` |
+| **`SOLVER-ROBO-P1-2`** | `Robo` | `P1` | **`LeRobot (ACT/DP)` & `OpenPI (π0-FAST)`** | `huggingface/lerobot` · `Physical-Intelligence/openpi` | 工业界主流非 JEPA 具身强守门线 |
+| **`SOLVER-ROBO-P1-3`** | `Robo` | `P1` | **`DreamZero` / `NWM`** | `dreamzero0/dreamzero` · `facebookresearch/nwm` | 视频扩散世界动作模型（WAM）延迟与泛化权衡 |
+| **`SOLVER-CUA-P0-1`** | `CUA` | **`P0`** | **`GUI-JEPA`** | `bcwang-sjtu/GUI-JEPA` | 无解码器候选区域条件 JEPA 快速 GUI 动作打分 |
+| **`SOLVER-CUA-P0-2`** | `CUA` | **`P0`** | **`WebDreamer`** | `OSU-NLP-Group/WebDreamer` | LLM 网页状态转移世界模型前瞻规划（避删库陷阱） |
+| **`SOLVER-CUA-P0-3`** | `CUA` | **`P0`** | **`UI-TARS` / `OS-Atlas`** | `bytedance/UI-TARS` · `OS-Copilot/OS-Atlas` | 原生 GUI 接地 VLM 强通过线 |
+| **`SOLVER-CUA-P1-1`** | `CUA` | `P1` | **`WMA-Agents` / `MobileDreamer`** | `kyle8581/WMA-Agents` · `UITron-hub/MobileDreamer` | 文本抽象状态 / 草图世界模型 vs 连续潜空间 JEPA |
+| **`SOLVER-GAME-P0-1`** | `Gaming` | **`P0`** | **`DreamerV3`** | `danijar/dreamerv3` | RSSM 离散潜状态世界模型在 3D POMDP 地牢与死锁表现 |
+| **`SOLVER-GAME-P0-2`** | `Gaming` | **`P0`** | **`STORM`** | `weipu-zhang/STORM` | 随机 Transformer 世界模型高样本效率对比 |
+| **`SOLVER-GAME-P0-3`** | `Gaming` | **`P0`** | **`DIAMOND`** | `eloialonso/diamond` | 像素扩散世界模型 vs 潜空间 JEPA 前瞻速度与精度 |
+| **`SOLVER-GAME-P1-1`** | `Gaming` | `P1` | **`IRIS` / `iVideoGPT` / `JEPA-Anything`** | `eloialonso/iris` · `thuml/iVideoGPT` · `Gen-Verse/JEPA-Anything` | 离散 AR Token 世界模型与跨领域正交分解 JEPA |
+
+---
+
+## 三、召集社区贡献：12 项 `Tier 3 · Sim-Hard` 场景扩充（调用 `register_benchmark_task(..., tier="tier3_sim_hard")`）
 
 | 任务编号 | 领域 | 待认领 Hard 仿真/真实任务 | 推荐引擎底座 | 核心挑战点 |
 | :--- | :---: | :--- | :--- | :--- |

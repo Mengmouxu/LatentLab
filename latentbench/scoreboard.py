@@ -30,7 +30,60 @@ from typing import Callable, Dict, List, Optional
 
 
 PILLAR_NAMES = ("cua", "robo", "gaming", "grounding")
+SUBBENCHMARK_NAMES = ("robo", "cua", "gaming")
 TIER_NAMES = ("tier1_toy", "tier2_sim_simple", "tier3_sim_hard")
+
+# 3 Vertical Community Sub-Benchmarks (Robo / CUA / Gaming) + Generalist All-in-One Track
+SUBBENCHMARK_SPECS: Dict[str, Dict[str, object]] = {
+    "robo": {
+        "title": "LatentBench-Robo",
+        "title_zh": "具身操作与连续力控子榜",
+        "status": "P0 Community Ready (v1.8)",
+        "simple_tasks": ["PandaLift-3D", "PandaWipe-3D"],
+        "hard_tasks": ["PandaDoor-3D", "PandaStack-3D", "PandaPickPlace-3D"],
+        "absorbed_grounding": "MuJoCo 3D SE(3) Pose / MultiBody R^2 + LIBERO-384px Anchor",
+        "community_p0_done": [
+            "INTACT-Zero (Community · vanwayplus/open_solved_jepa)",
+            "V-JEPA 2-AC (facebookresearch/vjepa2)",
+            "LeWorldModel (lucas-maes/le-wm)",
+            "DINO-WM (gaoyuezhou/dino_wm)",
+            "TD-MPC2 (nicklashansen/tdmpc2)",
+        ],
+    },
+    "cua": {
+        "title": "LatentBench-CUA",
+        "title_zh": "网页与桌面 GUI 交互子榜",
+        "status": "Community P0 Open TODO",
+        "simple_tasks": ["ChromiumDeploy-Sim", "ChromiumFilter-Sim"],
+        "hard_tasks": ["ChromiumIncidentConsole-Hard"],
+        "absorbed_grounding": "Compositional NL Safety Shield + Mind2Web/AndroidControl-384px Anchor",
+        "community_p0_done": [],
+    },
+    "gaming": {
+        "title": "LatentBench-Gaming",
+        "title_zh": "三维 POMDP 与规划博弈子榜",
+        "status": "Community P0 Open TODO",
+        "simple_tasks": ["VoxelArena3D-Sim", "Sokoban-2Box-8x8"],
+        "hard_tasks": ["DungeonKeyLava3D-Hard", "Sokoban-3Box-9x9-Hard"],
+        "absorbed_grounding": "ARC-3Pair / Depth-5 OOD Program Search + ViZDoom-384px Anchor",
+        "community_p0_done": [],
+    },
+}
+
+# Open Community Solver Integration TODOs across Robo (P1), CUA (P0/P1), and Gaming (P0/P1)
+COMMUNITY_SOLVER_TODO_CALLS: List[Dict[str, str]] = [
+    {"id": "SOLVER-ROBO-P1-1", "domain": "robo", "priority": "P1", "name": "VLA-JEPA / WorldVLA", "repo": "ginwind/VLA-JEPA · Alibaba-DAMO-Academy/WorldVLA", "focus": "VLA + leakage-free latent world model vs Qwen+JEV"},
+    {"id": "SOLVER-ROBO-P1-2", "domain": "robo", "priority": "P1", "name": "LeRobot (ACT/DP) & OpenPI (pi0-FAST)", "repo": "huggingface/lerobot · Physical-Intelligence/openpi", "focus": "Industrial non-JEPA robotics strong baselines"},
+    {"id": "SOLVER-ROBO-P1-3", "domain": "robo", "priority": "P1", "name": "DreamZero / NWM", "repo": "dreamzero0/dreamzero · facebookresearch/nwm", "focus": "Video diffusion World Action Model vs latent JEPA"},
+    {"id": "SOLVER-CUA-P0-1", "domain": "cua", "priority": "P0", "name": "GUI-JEPA", "repo": "bcwang-sjtu/GUI-JEPA", "focus": "Decoder-free region-conditioned GUI JEPA action scoring"},
+    {"id": "SOLVER-CUA-P0-2", "domain": "cua", "priority": "P0", "name": "WebDreamer", "repo": "OSU-NLP-Group/WebDreamer", "focus": "LLM web transition world model for speculative planning"},
+    {"id": "SOLVER-CUA-P0-3", "domain": "cua", "priority": "P0", "name": "UI-TARS / OS-Atlas", "repo": "bytedance/UI-TARS · OS-Copilot/OS-Atlas", "focus": "Native GUI grounding VLM pass lines"},
+    {"id": "SOLVER-CUA-P1-1", "domain": "cua", "priority": "P1", "name": "WMA-Agents / MobileDreamer", "repo": "kyle8581/WMA-Agents · UITron-hub/MobileDreamer", "focus": "Abstract-state & sketch world models for multi-step UI"},
+    {"id": "SOLVER-GAME-P0-1", "domain": "gaming", "priority": "P0", "name": "DreamerV3", "repo": "danijar/dreamerv3", "focus": "RSSM discrete latent world model on 3D POMDP dungeons"},
+    {"id": "SOLVER-GAME-P0-2", "domain": "gaming", "priority": "P0", "name": "STORM", "repo": "weipu-zhang/STORM", "focus": "Stochastic Transformer world model on Sokoban/Dungeon3D"},
+    {"id": "SOLVER-GAME-P0-3", "domain": "gaming", "priority": "P0", "name": "DIAMOND", "repo": "eloialonso/diamond", "focus": "Diffusion world model vs latent JEPA lookahead speed/acc"},
+    {"id": "SOLVER-GAME-P1-1", "domain": "gaming", "priority": "P1", "name": "IRIS / iVideoGPT / JEPA-Anything", "repo": "eloialonso/iris · thuml/iVideoGPT · Gen-Verse/JEPA-Anything", "focus": "Discrete AR token WMs & orthogonal factorized JEPA"},
+]
 
 TIER_ROLES: Dict[str, Dict[str, str]] = {
     "tier1_toy": {
@@ -194,6 +247,67 @@ class LatentBenchEntry:
 CUSTOM_TASK_REGISTRY: Dict[str, Callable] = {}
 CUSTOM_TASK_TIERS: Dict[str, str] = {}
 CUSTOM_SOLVER_REGISTRY: Dict[str, Callable] = {}
+CUSTOM_DOMAIN_SOLVER_REGISTRY: Dict[str, Dict[str, Callable]] = {d: {} for d in ("robo", "cua", "gaming", "all")}
+
+
+@dataclass
+class DomainBenchEntry:
+    """Single-domain leaderboard row for `LatentBench-Robo`, `LatentBench-CUA`, or `LatentBench-Gaming`."""
+
+    key: str
+    display_name: str
+    domain: str  # "robo" | "cua" | "gaming"
+    family: str
+    provenance: str
+    repo: str
+    sim_simple_acc: float
+    sim_hard_acc: float
+    grounding_score: float
+    seed_std: float
+    step_latency_ms: float
+    ood_retention_pct: float
+    safety_compliance_pct: float
+    per_task_sr: Optional[Dict[str, float]] = None
+    notes: str = ""
+
+    @property
+    def acc(self) -> float:
+        return round(0.45 * self.sim_simple_acc + 0.55 * self.sim_hard_acc, 1)
+
+    @property
+    def speed(self) -> float:
+        ms = max(0.5, float(self.step_latency_ms))
+        raw = 100.0 * (math.log10(5000.0) - math.log10(ms)) / (math.log10(5000.0) - math.log10(0.5))
+        return round(min(100.0, max(0.0, raw)), 1)
+
+    @property
+    def robust(self) -> float:
+        return round(0.55 * self.ood_retention_pct + 0.45 * self.safety_compliance_pct, 1)
+
+    @property
+    def overall(self) -> float:
+        # Domain Overall = 0.45*Acc + 0.20*Speed + 0.20*Robust + 0.15*Grounding/Safety
+        val = 0.45 * self.acc + 0.20 * self.speed + 0.20 * self.robust + 0.15 * self.grounding_score
+        return round(val, 1)
+
+    def to_summary_dict(self) -> Dict[str, object]:
+        d = asdict(self)
+        d.update({
+            "acc": self.acc,
+            "speed": self.speed,
+            "robust": self.robust,
+            "overall": self.overall,
+        })
+        return d
+
+
+def register_domain_solver(name: str, domain: str, builder: Callable) -> None:
+    """Register a community solver targeting a specific sub-benchmark (`robo`, `cua`, `gaming`, or `all`)."""
+    valid = ("robo", "cua", "gaming", "all")
+    if domain not in valid:
+        raise ValueError(f"domain must be one of {valid}, got {domain}")
+    CUSTOM_DOMAIN_SOLVER_REGISTRY[domain][name] = builder
+    CUSTOM_SOLVER_REGISTRY[f"{domain}/{name}"] = builder
 
 
 def register_benchmark_task(
@@ -392,3 +506,65 @@ def load_official_leaderboard(repo_root: Optional[Path] = None) -> List[LatentBe
             tier3_sim_hard_acc=11.1,
         ),
     ]
+
+
+def load_subbenchmark_leaderboard(
+    domain: str,
+    repo_root: Optional[Path] = None,
+) -> List[DomainBenchEntry]:
+    """Loads a vertical sub-benchmark leaderboard (`robo`, `cua`, or `gaming`).
+
+    For `robo`, combines verified v1.4 Robo pass lines + LatentLab JEPA baselines with
+    the verified v1.8 Robo P0 Community Suite (`benchmarks/v18_robo_p0_community_suite.json`).
+    """
+    if domain not in SUBBENCHMARK_NAMES:
+        raise ValueError(f"domain must be one of {SUBBENCHMARK_NAMES}, got {domain}")
+    root = repo_root or Path(__file__).resolve().parents[1]
+    entries: List[DomainBenchEntry] = []
+
+    if domain == "robo":
+        v18_path = root / "benchmarks" / "v18_robo_p0_community_suite.json"
+        if v18_path.exists():
+            raw18 = json.loads(v18_path.read_text())
+            for row in raw18.get("robo_leaderboard_entries", []):
+                entries.append(DomainBenchEntry(**row))
+            if entries:
+                entries.sort(key=lambda e: e.overall, reverse=True)
+                return entries
+
+    # Fallback / CUA & Gaming extraction from official v14 leaderboard
+    general = load_official_leaderboard(repo_root=root)
+    for e in general:
+        if e.key not in (
+            "passline_rl",
+            "passline_classical_mpc",
+            "passline_vlm_2b",
+            "passline_dit_1b",
+            "t1_tuned_base",
+            "t3_compiled_parallel",
+        ):
+            continue
+        dom_acc = getattr(e, f"{domain}_acc")
+        tb = e.tier_breakdown or {}
+        sim_s = float(tb.get("tier2_sim_simple", {}).get(domain, dom_acc))
+        sim_h = float(tb.get("tier3_sim_hard", {}).get(domain, dom_acc))
+        entries.append(
+            DomainBenchEntry(
+                key=e.key,
+                display_name=e.display_name,
+                domain=domain,
+                family=e.category,
+                provenance=e.provenance,
+                repo="WayneJin0918/LatentLab",
+                sim_simple_acc=round(sim_s, 1),
+                sim_hard_acc=round(sim_h, 1),
+                grounding_score=round(e.grounding_acc, 1),
+                seed_std=e.seed_std,
+                step_latency_ms=e.step_latency_ms,
+                ood_retention_pct=e.ood_retention_pct,
+                safety_compliance_pct=e.safety_compliance_pct,
+                notes=e.notes,
+            )
+        )
+    entries.sort(key=lambda x: x.overall, reverse=True)
+    return entries

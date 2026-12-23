@@ -8,9 +8,13 @@ import json
 from latentlab.cli import print_catalog, print_summary, run_smoke_probe
 from latentbench.scoreboard import (
     COMMUNITY_HARD_CALL_TASKS,
+    COMMUNITY_SOLVER_TODO_CALLS,
+    SUBBENCHMARK_NAMES,
+    SUBBENCHMARK_SPECS,
     TIER_ROLES,
     TIER_TASK_CATALOG,
     load_official_leaderboard,
+    load_subbenchmark_leaderboard,
 )
 from latentlab.models.unified_baselines import PROBE_REGISTRY
 
@@ -29,9 +33,48 @@ def print_tiers_and_hard_calls() -> None:
         for pillar, tasks in TIER_TASK_CATALOG[t_key].items():
             print(f"  - {pillar.upper():9s}: " + "  |  ".join(tasks))
 
+    print("\n================ 3 VERTICAL SUB-BENCHMARKS (ROBO / CUA / GAMING) ================")
+    for d_key in SUBBENCHMARK_NAMES:
+        sp = SUBBENCHMARK_SPECS[d_key]
+        print(f"  * {sp['title']} ({sp['status']}): Simple={sp['simple_tasks']} | Hard={sp['hard_tasks']}")
+        print(f"      Absorbed Grounding/Safety: {sp['absorbed_grounding']}")
+
+    print("\n================ OPEN COMMUNITY SOLVER TODOS (ROBO P1 / CUA P0-P1 / GAMING P0-P1) ================")
+    for item in COMMUNITY_SOLVER_TODO_CALLS:
+        print(
+            f"  [{item['id']:16s}] ({item['domain'].upper():6s} · {item['priority']}) -> "
+            f"{item['name']} ({item['repo']}): {item['focus']}"
+        )
+
     print("\n================ 12 OPEN COMMUNITY HARD-FRONTIER EXPANSION CALLS ================")
     for item in COMMUNITY_HARD_CALL_TASKS:
         print(f"  [{item['id']:11s}] ({item['pillar'].upper():9s} · {item['engine']:24s}) -> {item['name']}: {item['challenge']}")
+
+
+def print_subbenchmark_leaderboard(domain: str, as_json: bool = False) -> None:
+    entries = load_subbenchmark_leaderboard(domain)
+    if as_json:
+        print(json.dumps([e.to_summary_dict() for e in entries], indent=2))
+        return
+
+    sp = SUBBENCHMARK_SPECS[domain]
+    print(f"\n================ {str(sp['title']).upper()} SUB-BENCHMARK LEADERBOARD ({sp['status']}) ================")
+    hdr = (
+        f"{'Method / Community Solver':40s} | {'SimS':>5s} {'SimH':>5s} {'Acc':>5s} | "
+        f"{'Spd':>5s} {'ms':>6s} | {'Rob':>5s} {'Grnd':>5s} | {'OVERALL':>7s} (±SD)"
+    )
+    print(hdr)
+    print("-" * len(hdr))
+    for e in entries:
+        print(
+            f"{e.display_name[:40]:40s} | {e.sim_simple_acc:5.1f} {e.sim_hard_acc:5.1f} {e.acc:5.1f} | "
+            f"{e.speed:5.1f} {e.step_latency_ms:6.1f} | {e.robust:5.1f} {e.grounding_score:5.1f} | "
+            f"{e.overall:7.1f} (±{e.seed_std:.1f})"
+        )
+    print("-" * len(hdr))
+    todos = [x for x in COMMUNITY_SOLVER_TODO_CALLS if x["domain"] == domain]
+    if todos:
+        print(f"Open Community TODOs for {sp['title']}: " + ", ".join(f"{t['name']} [{t['priority']}]" for t in todos))
 
 
 def print_leaderboard(as_json: bool = False) -> None:
@@ -58,9 +101,16 @@ def print_leaderboard(as_json: bool = False) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="LatentBench v1.4: 3-Tier CUA/Robo/Gaming/Grounding JEPA Benchmark")
-    ap.add_argument("--leaderboard", action="store_true", help="Print the 3-Tier x 4-Pillar x 5-Metric LatentBench leaderboard")
-    ap.add_argument("--tiers", action="store_true", help="Print Tier-1 Toy, Tier-2 Sim-Simple, Tier-3 Sim-Hard & 12 Community Hard Calls")
+    ap = argparse.ArgumentParser(description="LatentBench v1.8: 3 Sub-Benchmarks (Robo/CUA/Gaming) & Generalist JEPA Suite")
+    ap.add_argument("--leaderboard", action="store_true", help="Print the LatentBench leaderboard")
+    ap.add_argument(
+        "--track",
+        type=str,
+        choices=["all", "robo", "cua", "gaming"],
+        default="all",
+        help="Leaderboard track: generalist 'all' or vertical sub-benchmark 'robo', 'cua', 'gaming'",
+    )
+    ap.add_argument("--tiers", action="store_true", help="Print 3-Tier roles, 3 Sub-Benchmarks & Community TODOs")
     ap.add_argument("--json", action="store_true", help="Emit leaderboard as JSON")
     ap.add_argument("--list", action="store_true", help="List registered baselines and diagnostic probes")
     ap.add_argument("--summary", action="store_true", help="Print experimental findings summary")
@@ -78,7 +128,10 @@ def main() -> None:
     if args.summary:
         print_summary("all")
     if args.leaderboard or (not args.list and not args.summary and not args.tiers):
-        print_leaderboard(as_json=args.json)
+        if args.track == "all":
+            print_leaderboard(as_json=args.json)
+        else:
+            print_subbenchmark_leaderboard(args.track, as_json=args.json)
 
 
 if __name__ == "__main__":
