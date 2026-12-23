@@ -35,20 +35,19 @@
 
 ## News
 
-<div style="max-height: 210px; overflow-y: auto; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px 16px;">
+<div style="max-height: 210px; overflow-y: auto; border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 14px;">
 
-- **`[2026-12-24 · v1.8]`** **3 Vertical Sub-Benchmarks (`Robo / CUA / Gaming`) & Dedicated [`latentbench-robo/`](latentbench-robo/README.md) P0 Community Leaderboard** — added 3-seed `4× H200` evaluations for **Community Open-Source `INTACT-Zero`** ([`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa), fastest **`1.31 ms` / `763 Hz`**, `11.9%` `PandaLift-3D`, `80%` unseen paraphrase tangent `R@1`), **`DINO-WM`** (`40.5%` `Wipe`, `57.1%` `Door`, `9.5%` `PickPlace`), **`V-JEPA 2-AC`** (`17.2%` OOD `R²`), **`LeWM`**, and **`TD-MPC2`** ([`v18 JSON`](benchmarks/v18_robo_p0_community_suite.json)), plus open `CUA` / `Gaming` P0 TODOs in [`docs/ROADMAP.md`](docs/ROADMAP.md).
-- **`[2026-12-24 · v1.7b / v1.6b]`** **Community Audit & Fairness Update ([Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1))** — upgraded [`rl_infra.py`](latentlab/infra/rl_infra.py) to exact closed-form diagonal Gaussian KL + `tanh`-squashed Normal `log_prob` ([`v17b`](benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json), `429.2k steps/s`, `0.0%` traps, `+29.3%` true return), and added `Readout Grad → Enc` attribution + 3-seed 2×2 `EMA × HA-CALI × Readout` ablation ([`v16b`](benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)).
+- **`[2026-12-24]`** Split into `Robo / CUA / Gaming` sub-benchmarks & released **[`LatentBench-Robo`](latentbench-robo/README.md)** P0 community leaderboard — supporting community [`INTACT-Zero`](latentlab/models/intact_zero.py) ([`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)), `DINO-WM`, `V-JEPA 2-AC`, `LeWM`, and `TD-MPC2` ([Report](latentbench-robo/README.md) · [JSON](benchmarks/v18_robo_p0_community_suite.json)).
+- **`[2026-12-24]`** Community audit & fairness update ([Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1)): exact KL / `tanh`-squashed `log_prob` in [`rl_infra.py`](latentlab/infra/rl_infra.py) and `HA-CALI` attribution ablations ([`v17b`](benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json) · [`v16b`](benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)).
 
 <details>
 <summary><i>Earlier releases (v0.7 – v1.7)</i></summary>
 
-- **`[2026-12-21 · v1.7]`** Open-sourced runnable PyTorch **Pretrain / Latent-GRPO RL / Sparse MoE-JEPA & `1.1B–3.8B` Scaling Infra** blueprints under [`latentlab/infra/`](latentlab/infra/) (`3.39×` context-only masking, `871.5k` imagined steps/s, `AuxFreeTopKRouter`).
-- **`[2026-12-21 · v1.6]`** Released the **15-Method Open-Source Anti-Collapse Zoo** ([`anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py), 24 credited GitHub repos, 3 seeds), isolating distractor variance hijacking (`Ctrl-Var %`) vs. Fake-`eRank`.
-- **`[2026-12-21 · v1.5]`** Added **Few-Step Reflow DiT** (`2-Step` speedup `7.9×`, yet `44.4×` slower in MPC) & **`Qwen3.5-2B + JEV Head`** (`43.4 → 63.9`, `9.8×` faster than AR tokens).
-- **`[2026-12-20 · v1.4]`** Launched 3-Tier Evaluation (`Toy` Training Probe / `Simple` Standard Test / `Hard` Community Frontier) with real 3D MuJoCo 7-DoF Franka Panda, live Headless Chromium DOM, and 3D POMDP dungeons.
-- **`[2026-12-20 · v1.2]`** `BatchedFleetJEPAPlanner`: `512` parallel worlds in `53.8 ms` (`401×` faster than `1B DiT` MPC).
-- **`[2026-12-19 · v0.7–v1.1]`** Introduced `HA-CALI`, `OpenJevConstraintJudge`, `DualStreamSpatialKeypointJEPA`, `Discrete Jump-Gate`, and sub-3ms `CUDAGraphSpatialCEMPlanner`.
+- **`[2026-12-21]`** Open-sourced Pretrain / Latent-GRPO RL / Sparse MoE-JEPA & `1.1B–3.8B` scaling infra ([`latentlab/infra/`](latentlab/infra/) · [Roadmap](docs/ROADMAP.md)).
+- **`[2026-12-21]`** Released the 15-method Anti-Collapse Zoo across 24 credited GitHub repos ([`anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py) · [Results](docs/RESULTS.md)).
+- **`[2026-12-21]`** Added Few-Step Reflow DiT & `Qwen3.5-2B + JEV Head` benchmarks ([`v15`](benchmarks/v15_fewstep_dit_and_qwen_jev_head.json)).
+- **`[2026-12-20]`** Launched 3-tier evaluation (`Toy / Simple / Hard`) & `512×` parallel fleet JEPA ([`v14`](benchmarks/v14_latentbench_3tier_sim_and_hard.json) · [`00_fleet512`](examples/00_fleet512_parallel_anchor.py)).
+- **`[2026-12-19]`** Initial release of `HA-CALI`, `OpenJevConstraintJudge`, `DualStreamJEPA`, and sub-3ms CUDA Graph CEM ([Examples](examples/README.md)).
 
 </details>
 </div>
