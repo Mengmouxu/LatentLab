@@ -37,18 +37,15 @@
 
 <div style="max-height: 210px; overflow-y: auto; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px 16px;">
 
-- **`[2026-12-24 · v1.7b / v1.6b]`** **回应社区代码与公平性审查（[Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1)）**：将 [`rl_infra.py`](latentlab/infra/rl_infra.py) 升级为精确闭式对角高斯 KL + `tanh`-Squashed Normal `log_prob`，补齐 3-Seed `KL-Only` vs `Pessimism-Only` vs `KL + Pessimism` 消融（[`v17b`](benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json)，`42.9 万步/秒`、全种子 `0.0%` 陷阱、真实回报 `+29.3%`）；在 15 方法表新增 `Readout Grad → Enc` 列并补跑 3-Seed 2×2 `EMA × HA-CALI × Readout` 归因消融（[`v16b`](benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)）。
-- **`[2026-12-23 · v1.8]`** **拆分 `Robo / CUA / Gaming` 三大垂直子榜，单列 [`latentbench-robo/`](latentbench-robo/README_ZH.md) 首发 `LatentBench-Robo` P0 社区排行榜！**
-  - 正式支持并完成 **社区开源复现版 `INTACT-Zero`**（基于 [vanwayplus/open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) + [zju3dv/SADL](https://github.com/zju3dv/SADL) / [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA) 适配）的 `4× H200` 3-Seed 真实闭环评测：单步仅 **`1.31 ms`（`763 Hz`，全场最快）** 免搜索直出动作，`PandaLift-3D` 达 **`11.9%`**（峰值 `28.6%`），零模板 `CLIP` 切空间对齐 `5-way` 未见改写检索 **`R@1 = 80.0%`**（`CKA = 0.860`）。
-  - 同步上线全部 5 组 Robo P0 社区模型真实 3-Seed 分数：**`DINO-WM`**（`PandaWipe-3D 40.5%`、`PandaDoor-3D 57.1%`、`PandaPickPlace-3D 9.5%`）、**`V-JEPA 2-AC`**（`facebook/vjepa2-vitg-fpc64-384`，全场最高 OOD 3D 接地 `R² 17.2%`，攻破 `DINO-WM` 抓取 `0%` 墙）、**`LeWM`** 与 **`TD-MPC2`**（独立文档：[`latentbench-robo/`](latentbench-robo/README_ZH.md) · 原始数据：[`v18_robo_p0_community_suite.json`](benchmarks/v18_robo_p0_community_suite.json)）。
-  - 命令行支持按子榜查看 `latentbench --leaderboard --track robo|cua|gaming|all`，并将 `CUA`（`GUI-JEPA`、`WebDreamer`、`UI-TARS`）与 `Gaming`（`DreamerV3`、`STORM`、`DIAMOND`）的社区 P0 接入开放至 [`docs/ROADMAP.md`](docs/ROADMAP.md) TODO。
+- **`[2026-12-24 · v1.8]`** **拆分 `Robo / CUA / Gaming` 三大垂直子榜，单列 [`latentbench-robo/`](latentbench-robo/README_ZH.md) 首发 `LatentBench-Robo` P0 社区榜** — 完成 **社区开源版 `INTACT-Zero`**（[`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)，全场最快 **`1.31 ms` / `763 Hz`**、`PandaLift-3D 11.9%`、零模板 `CLIP` 切空间未见改写 `R@1 = 80.0%`）、**`DINO-WM`**（`Wipe 40.5%`、`Door 57.1%`、`PickPlace 9.5%`）、**`V-JEPA 2-AC`**（OOD 3D `R² 17.2%`）、**`LeWM`** 与 **`TD-MPC2`** 的 `4× H200` 3-Seed 实测（[`v18 JSON`](benchmarks/v18_robo_p0_community_suite.json)），并开放 `CUA` / `Gaming` 社区 P0 TODO（[`docs/ROADMAP.md`](docs/ROADMAP.md)）。
+- **`[2026-12-24 · v1.7b / v1.6b]`** **回应社区代码与公平性审查（[Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1)）** — [`rl_infra.py`](latentlab/infra/rl_infra.py) 升级为精确闭式对角高斯 KL + `tanh`-Squashed Normal `log_prob`（[`v17b`](benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json)，`42.9 万步/秒`、`0.0%` 陷阱、真实回报 `+29.3%`），新增 `Readout Grad → Enc` 归因与 3-Seed 2×2 `EMA × HA-CALI × Readout` 消融（[`v16b`](benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)）。
+
+<details>
+<summary><i>展开查看更早版本动态（v0.7 – v1.7）</i></summary>
+
 - **`[2026-12-21 · v1.7]`** 开源可运行的 PyTorch **预训练 / 潜空间 GRPO RL / 稀疏 MoE-JEPA 与 `1.1B–3.8B` 扩展基建**（[`latentlab/infra/`](latentlab/infra/)，`3.39×` 块剪枝提速、`87.2 万步/秒` 想象吞吐、`AuxFreeTopKRouter`）。
 - **`[2026-12-21 · v1.6]`** 发布 **15 组开源防坍缩方案消融（Anti-Collapse Zoo）**（[`anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py)，致谢 24 个官方开源仓库，3 Seeds），揭示背景方差劫持（`Ctrl-Var %`）与假高秩（Fake-`eRank`）。
 - **`[2026-12-21 · v1.5]`** 补充 **Few-Step Reflow DiT**（2 步提速 `7.9×`，但多步 MPC 仍慢 `44.4×`）与 **`Qwen3.5-2B + JEV 规划头`**（综合分 `43.4 → 63.9`，提速 `9.8×`）。
-
-<details>
-<summary><i>展开查看更早版本动态（v0.7 – v1.4）</i></summary>
-
 - **`[2026-12-20 · v1.4]`** 发布三级环境体系（`Toy` 训练探针 / `Simple` 标准测试集 / `Hard` 社区前沿），接入真实 3D MuJoCo 7-DoF Franka Panda、无头 Chromium DOM 与 3D POMDP 地牢。
 - **`[2026-12-20 · v1.2]`** 发布 `BatchedFleetJEPAPlanner`：`512` 并发世界单步 `53.8 ms`（比 `1B DiT` MPC 快 `401×`）。
 - **`[2026-12-19 · v0.7–v1.1]`** 发布 `HA-CALI`、`OpenJevConstraintJudge`、`DualStreamSpatialKeypointJEPA`、`Discrete Jump-Gate` 与 `<3 ms` `CUDAGraphSpatialCEMPlanner`。

@@ -37,17 +37,15 @@
 
 <div style="max-height: 210px; overflow-y: auto; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px 16px;">
 
-- **`[2026-12-24 · v1.7b / v1.6b]`** **Community Audit & Fairness Update (per [Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1))**: upgraded [`rl_infra.py`](latentlab/infra/rl_infra.py) to exact closed-form diagonal Gaussian KL + `tanh`-squashed Normal `log_prob` with a 3-seed `KL-Only` vs. `Pessimism-Only` vs. `KL + Pessimism` ablation ([`v17b`](benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json), `429.2k steps/s`, `0.0%` traps, `+29.3%` true return), and added `Readout Grad → Enc` attribution + a 3-seed 2×2 `EMA × HA-CALI × Readout` ablation ([`v16b`](benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)).
-- **`[2026-12-23 · v1.8]`** **3 Vertical Sub-Benchmarks (`Robo / CUA / Gaming`) & Dedicated [`latentbench-robo/`](latentbench-robo/README.md) P0 Community Leaderboard!**
-  - Added official support & 3-seed `4× H200` evaluations for **Community Open-Source `INTACT-Zero`** (unofficial reproduction adapted from [vanwayplus/open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) + [zju3dv/SADL](https://github.com/zju3dv/SADL) & [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA): fastest **`1.31 ms/step` / `763 Hz`** zero-search controller, `11.9%` `PandaLift-3D`, `80%` unseen paraphrase `5-way R@1` tangent alignment), **`DINO-WM`** (`40.5%` `PandaWipe-3D`, `57.1%` `PandaDoor-3D`, `9.5%` `PandaPickPlace-3D`), **`V-JEPA 2-AC`** (`facebook/vjepa2-vitg-fpc64-384`, highest `17.2%` OOD 3D grounding `R²` & `7.1%` `PandaLift-3D`), **`LeWM`**, and **`TD-MPC2`** ([`latentbench-robo/`](latentbench-robo/README.md) · [`v18_robo_p0_community_suite.json`](benchmarks/v18_robo_p0_community_suite.json)).
-  - Split LatentBench into domain tracks (`latentbench --leaderboard --track robo|cua|gaming|all`) with open community P0/P1 TODOs for `CUA` (`GUI-JEPA`, `WebDreamer`, `UI-TARS`) and `Gaming` (`DreamerV3`, `STORM`, `DIAMOND`) in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+- **`[2026-12-24 · v1.8]`** **3 Vertical Sub-Benchmarks (`Robo / CUA / Gaming`) & Dedicated [`latentbench-robo/`](latentbench-robo/README.md) P0 Community Leaderboard** — added 3-seed `4× H200` evaluations for **Community Open-Source `INTACT-Zero`** ([`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa), fastest **`1.31 ms` / `763 Hz`**, `11.9%` `PandaLift-3D`, `80%` unseen paraphrase tangent `R@1`), **`DINO-WM`** (`40.5%` `Wipe`, `57.1%` `Door`, `9.5%` `PickPlace`), **`V-JEPA 2-AC`** (`17.2%` OOD `R²`), **`LeWM`**, and **`TD-MPC2`** ([`v18 JSON`](benchmarks/v18_robo_p0_community_suite.json)), plus open `CUA` / `Gaming` P0 TODOs in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+- **`[2026-12-24 · v1.7b / v1.6b]`** **Community Audit & Fairness Update ([Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1))** — upgraded [`rl_infra.py`](latentlab/infra/rl_infra.py) to exact closed-form diagonal Gaussian KL + `tanh`-squashed Normal `log_prob` ([`v17b`](benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json), `429.2k steps/s`, `0.0%` traps, `+29.3%` true return), and added `Readout Grad → Enc` attribution + 3-seed 2×2 `EMA × HA-CALI × Readout` ablation ([`v16b`](benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)).
+
+<details>
+<summary><i>Earlier releases (v0.7 – v1.7)</i></summary>
+
 - **`[2026-12-21 · v1.7]`** Open-sourced runnable PyTorch **Pretrain / Latent-GRPO RL / Sparse MoE-JEPA & `1.1B–3.8B` Scaling Infra** blueprints under [`latentlab/infra/`](latentlab/infra/) (`3.39×` context-only masking, `871.5k` imagined steps/s, `AuxFreeTopKRouter`).
 - **`[2026-12-21 · v1.6]`** Released the **15-Method Open-Source Anti-Collapse Zoo** ([`anti_collapse_zoo.py`](latentlab/models/anti_collapse_zoo.py), 24 credited GitHub repos, 3 seeds), isolating distractor variance hijacking (`Ctrl-Var %`) vs. Fake-`eRank`.
 - **`[2026-12-21 · v1.5]`** Added **Few-Step Reflow DiT** (`2-Step` speedup `7.9×`, yet `44.4×` slower in MPC) & **`Qwen3.5-2B + JEV Head`** (`43.4 → 63.9`, `9.8×` faster than AR tokens).
-
-<details>
-<summary><i>Earlier releases (v0.7 – v1.4)</i></summary>
-
 - **`[2026-12-20 · v1.4]`** Launched 3-Tier Evaluation (`Toy` Training Probe / `Simple` Standard Test / `Hard` Community Frontier) with real 3D MuJoCo 7-DoF Franka Panda, live Headless Chromium DOM, and 3D POMDP dungeons.
 - **`[2026-12-20 · v1.2]`** `BatchedFleetJEPAPlanner`: `512` parallel worlds in `53.8 ms` (`401×` faster than `1B DiT` MPC).
 - **`[2026-12-19 · v0.7–v1.1]`** Introduced `HA-CALI`, `OpenJevConstraintJudge`, `DualStreamSpatialKeypointJEPA`, `Discrete Jump-Gate`, and sub-3ms `CUDAGraphSpatialCEMPlanner`.
