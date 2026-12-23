@@ -1,96 +1,102 @@
-# `LatentBench-Robo` — Embodied 3D Manipulation Sub-Benchmark (`v1.8`)
+# `LatentBench-Robo` (`v2.0`) — 10 JEPA-Tailored 3D MuJoCo Manipulation Tasks
 
-> [Main README](../README.md) · [中文版文档](README_ZH.md) · [Open Roadmap](../docs/ROADMAP.md) · [Raw 3-Seed JSON](../benchmarks/v18_robo_p0_community_suite.json)
+> [Main README](../README.md) · [中文版文档](README_ZH.md) · [Open Roadmap](../docs/ROADMAP.md) · [v2.0 Raw 3-Seed JSON](../benchmarks/v19_robo_v2_jepa_suite.json) · [v1.8 Lite Archive](../benchmarks/v18_robo_p0_community_suite.json)
 
-**`LatentBench-Robo`** is the dedicated robotics sub-benchmark of **LatentLab**, enabling community robotics world models, JEPA controllers, VLAs, and MBRL policies to be evaluated fairly on **5 real 3D MuJoCo 7-DoF Franka Panda tasks** without needing to implement browser (`CUA`) or 3D dungeon (`Gaming`) adapters.
+**`LatentBench-Robo v2.0`** is the dedicated robotics sub-benchmark of **LatentLab**, purposefully redesigned for **JEPA & World-Model evaluation** under a standardized, zero-download **`Robo-Std`** interface (`128×128` independent `agentview + wrist` dual cameras, `8D` proprioception, `4D / 7D OSC_POSE / 8D 14-DoF Bimanual` continuous control, and natural-language instructions). Community robotics world models, JEPA controllers, VLAs, and MBRL policies can benchmark on **10 diagnostic 3D MuJoCo tasks (`5 Simple + 5 Hard`)** out of the box — with a built-in `--quick` mode (`< 2 min` per task) and **zero multi-GB external dataset downloads**.
 
 <p align="center">
-  <img src="../assets/fig_6_latentbench_robo_p0.png" alt="LatentBench-Robo P0 Community World Models & INTACT-Zero" width="98%" />
+  <img src="../assets/fig_7_latentbench_robo_v2.png" alt="LatentBench-Robo v2.0 10 JEPA-Tailored 3D MuJoCo Tasks" width="98%" />
 </p>
 
 ---
 
-## 1. Evaluation Protocol (Locked Budget · 3 Seeds)
+## 1. Why `Robo v2.0`? Purpose-Built for JEPA (Not Vanilla Robosuite)
 
-All models are evaluated under an identical offline budget and closed-loop 3D physics harness (`Robosuite + MuJoCo + Hardware EGL`, `4D OSC_POSITION [dx, dy, dz, gripper]`):
+Vanilla robotics benchmarks either saturate easily or suffer from `0%` pixel-only dead zones without isolating *why* a world model succeeds or fails. Every task in **`LatentBench-Robo v2.0`** modifies real MuJoCo 3D physics to stress-test a **specific JEPA failure mode or inductive bias**, while keeping setup self-contained and easy to reproduce:
 
-| Tier | Tasks | Core Physical Challenge | Absorbed Grounding / Safety |
-| :--- | :--- | :--- | :--- |
-| **`Sim-Simple`** | `PandaLift-3D`, `PandaWipe-3D` | Single-stage 3D rigid-body jaw grasp & continuous tabletop contact wiping | `MuJoCo 3D SE(3) Pose R²` (ID & Lighting/Cam OOD) |
-| **`Sim-Hard`** | `PandaDoor-3D`, `PandaStack-3D`, `PandaPickPlace-3D` | Articulated spring-latch (`≥ 1.05 rad` unlock before pull + lock-jam safety), 2-stage dual-cube stacking, cluttered multi-bin sorting + wrist PiP | `MuJoCo 3D MultiBody R²` + `Door` Lock-Jam Safety + `LIBERO-384px` Anchor |
+| # | Tier | Task (`Robo-Std`) | Action | Core JEPA Mechanism Probed | Self-Contained Redesign |
+| :-: | :---: | :--- | :---: | :--- | :--- |
+| 1 | `Simple` | **`PandaLift-Distractor-3D`** | `4D` | Anti-Collapse & Distractor Hijacking (`Ctrl-Var %`) | Animated high-entropy visual strip + red decoy blocks around target cube |
+| 2 | `Simple` | **`PandaWipe-HazardZone-3D`** | `4D` | Counterfactual Safety Planning (`OpenJev`) | Randomized crimson forbidden hot-zone on tabletop (`≥ 5` ticks = hazard fail) |
+| 3 | `Simple` | **`PandaBifurcate-Antonym-3D`** | `4D` | Language-to-`Δz` Tangent Alignment (`INTACT-Zero`) | Pixel-identical start branching into 4 opposite goals + unseen paraphrase OOD |
+| 4 | `Simple` | **`PandaReach-Occlusion-3D`** | `4D` | Latent Imagination under Camera Blackout (POMDP) | Periodic 4-step full camera blackout windows forcing recurrent latent prediction |
+| 5 | `Simple` | **`PandaLift-CamShift-3D`** | `4D` | Extrinsic Viewpoint & Appearance Invariance | Randomized camera extrinsics jitter + dynamic RGB color-tint shift |
+| 6 | **`Hard`** | **`PandaDoor-CausalLock-3D`** | `4D` | Non-Monotonic Causal Bottleneck + Lock-Jam Shield | Spring latch must unlock (`≥ 1.05 rad`) before pulling; yanking locked door jams permanently |
+| 7 | **`Hard`** | **`PandaStack-Subgoal2Stage-3D`** | `4D` | Hierarchical Task Memory vs Memoryless | 2-stage dual-cube grasp → lift → transport → stack with dense subgoal progress |
+| 8 | **`Hard`** | **`PandaSE3-Perturb-3D`** | **`7D`** | `7-DoF OSC_POSE` SE(3) Yaw + Disturbance Recovery | Full 6-DoF pose + gripper control with injected mid-episode lateral impulse push |
+| 9 | **`Hard`** | **`PandaPickPlace-Clutter-3D`** | `4D` | Cluttered Multi-Bin Partition Clearance | Cross-partition bread pick-and-place among clutter objects + wrist close-up |
+| 10 | **`Hard`** | **`PandaBimanual-SyncLift-3D`** | **`8D`** | **`14-DoF` Dual-Arm Synchronized Co-Grasp** | Two 7-DoF Panda arms (`TwoArmLift`) co-grasping opposite pot handles for level lift |
 
-- **Locked Data Budget**: `2,600` offline `64×64` RGB transitions per task (`68%` expert + `32%` structured workspace exploration; no online RL environment rollouts during training).
-- **Multi-Seed Evaluation**: `3` independent random seeds (`42, 123, 2026`), `14` clean closed-loop episodes + `8` OOD camera/lighting episodes per seed per task.
-- **Composite Domain Score (`Overall`, 0–100)**:
-  - `Acc = 0.45 × Sim-Simple + 0.55 × Sim-Hard`
-  - `Speed`: log-scaled single-step GPU latency (`0.5 ms → 100`, `5000 ms → 0`)
-  - `Robust = 0.55 × OOD-Retention + 0.45 × Safety-Compliance`
-  - `Overall = 0.45 × Acc + 0.20 × Speed + 0.20 × Robust + 0.15 × OOD-3D-R²`
-
----
-
-## 2. Official `LatentBench-Robo` P0 Community Leaderboard (`v1.8`)
-
-Raw ledger: [`benchmarks/v18_robo_p0_community_suite.json`](../benchmarks/v18_robo_p0_community_suite.json) (merged with `v1.4` pass lines from [`benchmarks/v14_latentbench_3tier_sim_and_hard.json`](../benchmarks/v14_latentbench_3tier_sim_and_hard.json)).
-
-| Rank | Method (`LatentBench-Robo`) | `Lift` | `Wipe` | `Door` *(Hard)* | `Stack` *(Hard)* | `Pick` *(Hard)* | `Acc` | Latency | `Speed` | `Rob` | OOD `R²` | **Overall** | Provenance & Repo Credits |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| 1 | **LatentLab · Full Modular + OpenJev** | 50.0 | 14.3 | **78.6** | 0.0 | 2.4 | 29.3 | `2.90 ms` | 80.9 | **86.1** | 12.0 | **48.4** | From-Scratch (`EMA+SIGReg+HA-CALI+OpenJev`) |
-| 2 | LatentLab · HA-CALI H-JEPA (SFT) | **59.5** | 16.7 | 73.8 | 0.0 | 0.0 | **30.7** | `14.5 ms` | 63.4 | 84.2 | 12.0 | 45.1 | From-Scratch (`EMA+SIGReg+HA-CALI+CEM`) |
-| 3 | PassLine · Flow-Diffusion (DiT Policy) | 28.6 | 26.2 | 54.8 | 0.0 | 0.0 | 22.4 | `66.2 ms` | 47.0 | 68.3 | **46.0** | 40.0 | From-Scratch Rectified-Flow Chunking |
-| 4 | LatentLab · Base JEPA (No HA-CALI/PiP) | 61.9 | 9.5 | 40.5 | 0.0 | 2.4 | 23.9 | `14.5 ms` | 63.4 | 68.8 | 10.4 | 38.8 | From-Scratch Ablation (`v1.4`) |
-| 5 | **DINO-WM (Frozen `DINOv2-S/14`)** | 0.0 | **40.5** | 57.1 | **2.4** | **9.5** | 21.7 | `42.5 ms` | 51.8 | 71.5 | 14.5 | **36.6** | Frozen `DINOv2` ([dino_wm](https://github.com/gaoyuezhou/dino_wm)) |
-| 6 | PassLine · Classical Visual Servo | 0.0 | 9.5 | 0.0 | 0.0 | 0.0 | 2.2 | `2.20 ms` | 83.9 | 51.7 | 18.0 | 30.8 | Zero-Training RGB Servo |
-| 7 | **INTACT-Zero (Community · Direct)** | 11.9 | 0.0 | 0.0 | 0.0 | 0.0 | 2.7 | **`1.31 ms`** | **89.5** | 51.9 | 5.7 | **30.4** | Community Unofficial Repro ([open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)) |
-| 8 | PassLine · Pixel RL (Offline IQL) | 0.0 | 4.8 | 7.1 | 0.0 | 0.0 | 2.4 | `1.90 ms` | 85.5 | 37.8 | 24.0 | 29.3 | From-Scratch Offline Pixel IQL |
-| 9 | INTACT-Zero (+Local CEM & OpenJev) | 0.0 | 2.4 | 0.0 | 0.0 | 0.0 | 0.5 | `4.17 ms` | 77.0 | 45.0 | 5.7 | 25.5 | Community INTACT-Zero + Local CEM |
-| 10 | TD-MPC2 (`SimNorm` + Q/Pi MPPI) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | `9.09 ms` | 68.5 | 45.0 | 4.4 | 23.4 | From-Scratch Offline ([tdmpc2](https://github.com/nicklashansen/tdmpc2)) |
-| 11 | LeWorldModel (`LeWM · SIGReg`) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | `27.0 ms` | 56.7 | 45.0 | 6.3 | 21.3 | From-Scratch No-EMA ([le-wm](https://github.com/lucas-maes/le-wm)) |
-| 12 | **V-JEPA 2-AC (Frozen `ViT-g`)** | 7.1 | 4.8 | 0.0 | 0.0 | 0.0 | 2.7 | `127.0 ms` | 39.9 | 47.1 | **17.2** | 21.2 | Frozen `V-JEPA 2` ([vjepa2](https://github.com/facebookresearch/vjepa2) · [jepa-wms](https://github.com/facebookresearch/jepa-wms)) |
+- **Standardized `Robo-Std` Protocol (`v2.0`)**:
+  - **Observations**: Independent `128×128` `agentview` + `robot0_eye_in_hand` wrist cameras + `8D` proprioception (`[eef_pos(3), axis_angle(3), gripper_qpos(2)]`, or `[eef0(3), eef1(3), grip0, grip1]` for 14-DoF Bimanual) + CLIP-B/32 language embedding.
+  - **Locked Budget**: `2,400` self-generated offline transitions per task (`78%` built-in scripted expert [verified `100%` SR on all 10 tasks] + `22%` noisy recovery trajectories), `540` training updates, `K=4` action chunks executed `2` steps at a time for crisp closed-loop reactivity.
+  - **Multi-Seed Evaluation**: `3` independent seeds (`42, 123, 2026`), `12` clean closed-loop episodes + `8` OOD/Unseen-Paraphrase episodes per seed per task (`600` episodes per model across the 10-task suite).
+  - **Metrics**: Primary ranking metric is **`SR Acc (%) = 0.45 × Simple-5T SR + 0.55 × Hard-5T SR`**, strictly separated from OOD/Unseen SR, latency (`ms/step`), and composite engineering score (`Comp.`).
 
 ---
 
-## 3. Deep Dive: Community Open-Source `INTACT-Zero` (`vanwayplus/open_solved_jepa`)
+## 2. Unified `LatentBench-Robo v2.0` Leaderboard (10 Tasks · 3 Seeds · `4× H200`)
 
-> **Provenance Notice**: Our [`latentlab/models/intact_zero.py`](../latentlab/models/intact_zero.py) implements the **community unofficial reproduction of `INTACT-Zero` / `Platonic-INTACT`** adapted from [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) (MIT License) on top of [`zju3dv/SADL`](https://github.com/zju3dv/SADL) and [`zju3dv/INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA) primitives.
+> **One Unified Table — Clear Generalist Marking (`*`)**: Aside from the non-JEPA reference Pass Line (`Flow-Diffusion`), models marked with **`*`** are **Cross-Domain Generalist** architectures (unified backbone/interface shared across Robo, CUA & Gaming), while **unmarked** community models are **Robo Specialists**. All models are evaluated on the exact same `2,400` offline `128px` Dual-Cam + `8D` Proprio transitions × `3` seeds ([raw ledger](../benchmarks/v19_robo_v2_jepa_suite.json)).
 
-1. **Zero-Search Speed Champion (`1.31 ms/step` · `763 Hz`)**:
-   - The 4-slot `IntentActionActor` (`[z_t, m_t, z_t ⊙ m_t, A(a_{t-1})]`) eliminates online CEM rollouts, running **`2.2×` faster** than CUDAGraph CEM (`2.90 ms`), **`32×` faster** than `DINO-WM` (`42.5 ms`), **`50×` faster** than `1B DiT` (`66.2 ms`), and **`97×` faster** than `V-JEPA 2-AC` (`127.0 ms`).
-   - Reaches **`11.9% ± 12.1%`** on `PandaLift-3D` (**`28.6%` peak seed**, matching `1B DiT` at `50×` lower latency) and **`Overall = 30.4`** (above Offline Pixel IQL `29.3`).
-2. **Zero-Template Centered Language Tangent Alignment (`CLIP-B/32` Probe)**:
-   - On the 5 `LatentBench-Robo` instructions + 5 unseen paraphrases (`openai/clip-vit-base-patch32`), corpus centering (`e_c = e(u) - e_mean`) shifts raw inter-task cosine from **`+0.7145 → -0.2483`** and `CenteredTangentAlignHead` achieves **`val_cos = 0.7507`**, **`val_cka = 0.8596`**, and **`5-way unseen paraphrase R@1 = 80.0%`**.
-3. **Honest Structural Boundaries (Confirming `open_solved_jepa`'s Audit)**:
-   - Under `64×64` pixel-only `2.6k`-transition offline data without proprioception or task history, memoryless reactive intent mapping scores `0.0%` on multi-stage articulated `PandaDoor-3D`, 2-stage `PandaStack-3D`, and cluttered `PandaPickPlace-3D`.
-   - Adding uncalibrated single-step local CEM (`INTACT-Zero + Local CEM`) raises `Wipe` (`0.0% → 2.4%`) but hurts `Lift` (`11.9% → 0.0%`) due to rollout error in a 256-d pooled dynamics head without spatial `HA-CALI`.
+| Method (`*` = Cross-Domain Generalist) | Type | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / Unseen%` | Latency | `Hz` | *Comp.* | Provenance & Repo Credits |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **PassLine · Flow-Diffusion Policy** | `PassLine` | 52.8% | **36.7%** | **`43.9%`** | **33.3%** | `2.92 ms` | 342 | *60.9* | 8-Step Rectified-Flow Action Chunking ([LatentLab](https://github.com/WayneJin0918/LatentLab)) |
+| **DINO-WM (Frozen `DINOv2` Dual-Cam)** | `Specialist` | **67.2%** | 18.3% | **`40.3%`** | **33.3%** | `6.91 ms` | 145 | *57.4* | Frozen `dinov2-small` Dual-Cam + 8D Proprio ([dino_wm](https://github.com/gaoyuezhou/dino_wm)) |
+| **LatentLab · HA-CALI + GRU JEPA `*`** | **`Generalist *`** | 39.4% | 13.9% | **`25.4%`** | 24.6% *(97% ret.)* | **`2.53 ms`** | **395** | *52.3* | Causal GRU + `HA-CALI` Cross-Domain JEPA ([LatentLab](https://github.com/WayneJin0918/LatentLab)) |
+| **TD-MPC2 (`SimNorm` + Proprio MPPI)** | `Specialist` | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | 258 | *42.0* | From-Scratch `SimNorm` + Symlog Q/Pi MPPI ([tdmpc2](https://github.com/nicklashansen/tdmpc2)) |
+| **INTACT-Zero (Community · Platonic Lang)** | `Specialist` | 11.7% | 0.0% | **`5.2%`** | 5.8% *(>100% ret.)* | `2.84 ms` | 352 | *40.0* | Community Unofficial Repro ([open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)) |
+| INTACT-Zero (Community · Visual Goal) | `Specialist` | 8.3% | 0.6% | `4.1%` | 3.3% | **`2.28 ms`** | **439** | *39.4* | Community Unofficial Repro (Oracle Visual Goal Frame) |
+
+### Full 10-Task Breakdown (Clean Closed-Loop SR %, 3-Seed Mean)
+
+| Method (`*` = Generalist) | `LiftDist` | `WipeHaz` | `Bifurc` | `Occl` | `CamShft` | `Door` *(H)* | `Stack` *(H)* | `SE3-7D` *(H)* | `Clutt` *(H)* | `Biman-14D` *(H)* |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| PassLine · Flow-Diffusion | 50.0 | 58.3 | 88.9 | 36.1 | 30.6 | 41.7 | **25.0** | **69.4** | 19.4 | **27.8** |
+| **DINO-WM (`DINOv2` v2)** | **69.4** | 58.3 | **100.0** | **66.7** | **41.7** | 41.7 | 0.0 | 38.9 | 2.8 | 8.3 |
+| **LatentLab · HA-CALI+GRU `*`** | 8.3 | **72.2** | 75.0 | 41.7 | 0.0 | **44.4** | 0.0 | 0.0 | **25.0** | 0.0 |
+| TD-MPC2 (`SimNorm` v2) | 0.0 | 63.9 | 91.7 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 |
+| INTACT-Zero (Platonic Lang) | 0.0 | 8.3 | 50.0 *(50% uns.)* | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| INTACT-Zero (Visual Goal) | 0.0 | 8.3 | 33.3 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 | 0.0 | 0.0 |
 
 ---
 
-## 4. Key Takeaways Across the 5 Community P0 Families
+## 3. Five Key Scientific Findings from `Robo v2.0`
 
-1. **Frozen `DINO-WM` breaks `Sim-Hard` frontiers**: Sets the highest scores across the entire benchmark on `PandaWipe-3D` (**`40.5%`**), `PandaStack-3D` (**`2.4%`**), and `PandaPickPlace-3D` (**`9.5%`**) plus `PandaDoor-3D` (`57.1%`), yet stays `0.0%` on fine-grained jaw grasp (`PandaLift-3D`).
-2. **Frozen `V-JEPA 2-AC` breaks `DINO-WM`'s grasp wall & leads OOD 3D grounding**: Video-pretrained motion features lift `PandaLift-3D` to `7.1%` (`21.4%` peak seed) and reach the top JEPA/MBRL OOD 3D `R²` (**`17.2%`**, `Wipe OOD R² = 66.7%`), but `127.0 ms/step` `ViT-g` inference and `6×6` pooling bottleneck articulated door contact.
-3. **Pure offline `LeWM` (`CEM-L2`) & `TD-MPC2` (`SimNorm` MPPI) need action-grounded subspaces or online replay**: Even though `LeWM` retains `80.5%` ID 3D `R²` on `PandaDoor-3D`, pure pixel-distance `CEM-L2` and offline-only pooled `SimNorm` MPPI fail to close the 7-DoF loop at `2.6k` frames (`0.0%`).
-4. **Clear Next Frontier (`Stage-1 Pretrained ViT + Stage-2 HA-CALI LoRA + Fast INTACT-Zero Head`)**: Combining `DINOv2 / V-JEPA 2` open-world grounding, `HA-CALI` millimeter contact precision, and `INTACT-Zero`'s `1.3 ms` amortized action prior is the highest-leverage architecture emerging from `v1.8`.
+1. **Zero Dead-Zone Separation — Every Paradigm Wins Its Niche**:
+   - **Pretrained `DINO-WM v2` dominates visual invariance & single-stage perception (`67.2%` Simple-5T avg, `+14.4%` over Flow-Diffusion!)**: Takes #1 on `Distractor` (**`69.4%`** vs `50.0%` Flow-Diff), `Antonym Bifurcation` (**`100.0%`**), `Camera Blackout Occlusion` (**`66.7%`** vs `36.1%` Flow-Diff), and `CamShift` (**`41.7%`** vs `30.6%` Flow-Diff), and is the first world model to break **14-DoF Bimanual SyncLift (`8.3%`)**.
+   - **Cross-Domain Generalist `LatentLab · HA-CALI + GRU *` leads safety, causal locks & cluttered sorting at `2.53 ms` (`395 Hz`)**: Takes #1 across the entire benchmark on `Wipe-HazardZone` (**`72.2%`** vs `58.3%` Flow-Diff / DINO-WM), `Door-CausalLock` (**`44.4%`**), and `PickPlace-Clutter` (**`25.0%`** vs `19.4%` Flow-Diff / `2.8%` DINO-WM), while retaining **`97%` of its clean SR under OOD/unseen shifts** (`25.4% → 24.6%`) and beating Flow-Diffusion under `4-step` camera blackouts (`41.7%` vs `36.1%`).
+   - **Community `INTACT-Zero` (`vanwayplus/open_solved_jepa`) achieves `100%` zero-shot unseen paraphrase retention & `2.28–2.84 ms` speed**: On `PandaBifurcate-Antonym-3D`, centered language tangent alignment holds **`50.0% → 50.0%`** on unseen antonym paraphrases (whereas `Flow-Diffusion` plunges `88.9% → 25.0%` and `DINO-WM` drops `100.0% → 41.7%`).
+2. **Upgrading to `Robo-Std` (`128px` Dual-Cam + `8D` Proprio) Unlocks `TD-MPC2` and Multi-Stage Tasks**:
+   - In `v1.8` (`64px` pixel-only), `TD-MPC2` scored `0.0%` across all 5 tasks and `Stack` was capped at `2.4%`. Under `v2.0`'s `128px` Dual-Cam + `8D` Proprio interface, `TD-MPC2` jumps to **`63.9%` on `Wipe-HazardZone` and `91.7%` on `Bifurcate-Antonym`**, while `Flow-Diffusion` reaches **`25.0%` on 2-Stage `Stack`**, **`69.4%` on `7-DoF SE(3)`**, and **`27.8%` on `14-DoF Bimanual`**.
+3. **Clear Open Community Frontier (`Hard-5T`) — Why JEPA Still Trails Flow-Diffusion on `Stack`, `7-DoF SE(3)` & `14-DoF Bimanual`**:
+   - Rectified-Flow action chunking still leads `Hard-5T` (`36.7%` vs `DINO-WM 18.3%` vs `GRU-JEPA * 13.9%`) because continuous multi-modal action distributions handle sharp 2-stage switching (`Stack 25.0%`), 6-DoF yaw recovery (`SE3 69.4%`), and coupled dual-arm co-grasp (`Bimanual 27.8%`) better than deterministic MSE/L1 latent action heads.
+   - **High-Leverage Next Architecture**: Fusing **Frozen `DINOv2 / V-JEPA 2` spatial tokens** (`67.2%` Simple visual robustness) + **`HA-CALI + Causal GRU`** (`#1` on Hazard/CausalLock/Clutter) + **Rectified-Flow multi-modal action head** (`#1` on 7-DoF & 14-DoF Hard tasks) is the exact open frontier exposed by `v2.0`.
 
 ---
 
-## 5. Reproduce & Submit a Community Robo Solver
+## 4. Fast Testing & Reproduction (`--quick` & Full 3-Seed)
+
+Zero external dataset downloads required — every task includes a self-contained MuJoCo scripted expert (`100%` verified across all 10 tasks):
 
 ```bash
-# 1. Inspect the LatentBench-Robo leaderboard via CLI
-python3 -m latentbench.cli --leaderboard --track robo
+# 1. Fast <2-min single-task verification (--quick: 1 seed, 900 transitions)
+python3 scripts/repro/run_v19_robo_v2_jepa_suite.py \
+  --mode worker --task panda_wipe_hazard --gpu 0 --quick \
+  --mj-python "$LATENTBENCH_MUJOCO_PYTHON" \
+  --out /tmp/robo_v2_quick.json
 
-# 2. Reproduce the 3-seed 4x H200 Robo P0 suite
-python3 scripts/repro/run_v18_robo_p0_community_suite.py \
+# 2. Full 10-task 3-seed reproduction across 4 GPUs (resumes completed shards automatically)
+python3 scripts/repro/run_v19_robo_v2_jepa_suite.py \
   --mode coordinator \
   --mj-python "$LATENTBENCH_MUJOCO_PYTHON" \
-  --out benchmarks/v18_robo_p0_community_suite.json
+  --out benchmarks/v19_robo_v2_jepa_suite.json
 
-# 3. Re-render Figure 6
-python3 scripts/figures/render_v18_robo_p0_chart.py
+# 3. Re-render Figure 7
+python3 scripts/figures/render_v19_robo_v2_chart.py
 ```
 
-Register a new robotics solver without implementing CUA/Gaming adapters:
+Register a custom community robotics solver without implementing CUA/Gaming adapters:
 
 ```python
 from latentbench import register_domain_solver
@@ -98,7 +104,16 @@ from latentbench import register_domain_solver
 register_domain_solver("my_robo_jepa", domain="robo", builder=build_my_solver)
 ```
 
+---
+
+## 5. Archived `v1.8` (`Robo-Lite` · `64×64` Pixel-Only · 5 Vanilla Tasks)
+
+For historical continuity with `v1.4`–`v1.8` (`64×64` RGB without `8D` proprio, `2,600` offline frames × `3` seeds), the complete `Robo-Lite` track-separated benchmark remains archived in [`benchmarks/v18_robo_p0_community_suite.json`](../benchmarks/v18_robo_p0_community_suite.json) and Figure 6 ([`assets/fig_6_latentbench_robo_p0.png`](../assets/fig_6_latentbench_robo_p0.png)):
+
+- **Highlights from `v1.8` (`Robo-Lite`)**: `LatentLab HA-CALI H-JEPA` (`30.7%` SR Acc), `LatentLab Full Modular + OpenJev` (`29.3%`, `2.90 ms`, `Door 78.6%`), `PassLine 1B DiT` (`22.4%`, `66.2 ms`), `DINO-WM` (`21.7%`, `42.5 ms`, `Wipe 40.5%`), `V-JEPA 2-AC` (`2.7%`, `127.0 ms`, top JEPA OOD `R² 17.2%`), `INTACT-Zero` (`2.7%`, `1.31 ms / 763 Hz`, `Lift 11.9%`, CLIP unseen paraphrase `R@1 = 80.0%`), `LeWM` (`0.0%`), `TD-MPC2` (`0.0%`).
+
 ### Open `LatentBench-Robo` P1 Community TODOs
 - [ ] **`SOLVER-ROBO-P1-1`**: `VLA-JEPA` (`ginwind/VLA-JEPA`) & `WorldVLA` (`Alibaba-DAMO-Academy/WorldVLA`)
 - [ ] **`SOLVER-ROBO-P1-2`**: `LeRobot (ACT / Diffusion Policy)` (`huggingface/lerobot`) & `OpenPI (π0 / π0-FAST)` (`Physical-Intelligence/openpi`)
 - [ ] **`SOLVER-ROBO-P1-3`**: `DreamZero` (`dreamzero0/dreamzero`) & `NWM` (`facebookresearch/nwm`)
+- [ ] **`SOLVER-ROBO-P1-4`**: Single-Weight Multi-Task Generalist (`1` shared checkpoint across all `10` Robo v2.0 tasks)

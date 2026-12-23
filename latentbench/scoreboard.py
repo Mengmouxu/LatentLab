@@ -33,6 +33,126 @@ PILLAR_NAMES = ("cua", "robo", "gaming", "grounding")
 SUBBENCHMARK_NAMES = ("robo", "cua", "gaming")
 TIER_NAMES = ("tier1_toy", "tier2_sim_simple", "tier3_sim_hard")
 
+# Explicit Leaderboard Track Taxonomy (All SFT/Offline Tracks; Zero-Shot Track Removed)
+LEADERBOARD_TRACK_SPECS: Dict[str, Dict[str, str]] = {
+    "track1_pretrained_sft": {
+        "short": "Track 1 · Pretrained Backbone + Task SFT (Specialist)",
+        "short_zh": "Track 1 · 冻结预训练底座 + 逐任务 SFT（Specialist）",
+        "scope": "Per-Task Specialist",
+        "regime": "Frozen Pretrained + Task SFT",
+        "description": "Frozen external vision/video foundation encoder (DINOv2 / V-JEPA 2) + per-task predictor SFT on 2.6k transitions.",
+    },
+    "track2_scratch_jepa_sft": {
+        "short": "Track 2 · From-Scratch JEPA + Task SFT (Specialist)",
+        "short_zh": "Track 2 · 纯从头训练 JEPA + 逐任务 SFT（Specialist）",
+        "scope": "Per-Task Specialist",
+        "regime": "From-Scratch + Task SFT",
+        "description": "100% from-scratch encoder, latent dynamics, and action/subgoal SFT trained per task on locked 2.6k transitions.",
+    },
+    "track3_nonjepa_baselines": {
+        "short": "Track 3 · Non-JEPA Baselines (Specialist Pass Lines)",
+        "short_zh": "Track 3 · 非 JEPA 参考基线（Specialist Pass Lines）",
+        "scope": "Per-Task Specialist",
+        "regime": "Diffusion SFT / Offline RL / Rule",
+        "description": "Non-JEPA reference baselines on the exact same 5 Panda tasks (1B DiT SFT, Offline Pixel IQL, TD-MPC2, Classical Servo).",
+    },
+    "track4_unsupervised_no_sft": {
+        "short": "Track 4 · From-Scratch Unsupervised / No-Policy-SFT (Specialist)",
+        "short_zh": "Track 4 · 纯无监督自监督世界模型 · 无策略 SFT（Specialist）",
+        "scope": "Per-Task Specialist",
+        "regime": "Unsupervised (No Policy SFT)",
+        "description": "Pure self-supervised latent dynamics + pixel-goal L2 CEM without any expert policy BC/SFT or reward supervision.",
+    },
+    "track_g_multitask_generalist": {
+        "short": "Track G · Multi-Task Generalist + SFT (Single Shared Weights · Open Track)",
+        "short_zh": "Track G · 单权重多任务通才 + SFT（Generalist · 开放认领）",
+        "scope": "Multi-Task Generalist",
+        "regime": "Multi-Task SFT (Locked Budget)",
+        "description": "Single shared checkpoint SFT-trained across all 5 tasks without per-task weight separation (Open P1: OpenPI/pi0, VLA-JEPA, WorldVLA).",
+    },
+}
+
+_ROBO_TAXONOMY_MAP: Dict[str, Dict[str, str]] = {
+    "dino_wm_frozen": {
+        "track_id": "track1_pretrained_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "pretrained_backbone_sft",
+    },
+    "vjepa2_ac_frozen": {
+        "track_id": "track1_pretrained_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "pretrained_backbone_sft",
+    },
+    "latentlab_jepa_modular": {
+        "track_id": "track2_scratch_jepa_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_sft",
+    },
+    "latentlab_jepa_sft": {
+        "track_id": "track2_scratch_jepa_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_sft",
+    },
+    "latentlab_jepa_no_trick": {
+        "track_id": "track2_scratch_jepa_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_sft",
+    },
+    "intact_zero_direct": {
+        "track_id": "track2_scratch_jepa_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_sft",
+    },
+    "intact_zero_local_cem": {
+        "track_id": "track2_scratch_jepa_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_sft",
+    },
+    "passline_dit_1b": {
+        "track_id": "track3_nonjepa_baselines",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_sft",
+    },
+    "passline_rl": {
+        "track_id": "track3_nonjepa_baselines",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_offline_rl",
+    },
+    "passline_classical_mpc": {
+        "track_id": "track3_nonjepa_baselines",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "rule_baseline",
+    },
+    "tdmpc2_simnorm": {
+        "track_id": "track3_nonjepa_baselines",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "scratch_offline_rl",
+    },
+    "lewm_sigreg": {
+        "track_id": "track4_unsupervised_no_sft",
+        "weight_scope": "per_task_specialist",
+        "training_regime": "unsupervised_no_sft",
+    },
+}
+
+_GENERAL_TAXONOMY_MAP: Dict[str, Dict[str, str]] = {
+    "passline_classical_mpc": {"weight_scope": "zero_shot_rule", "training_regime": "zero_shot"},
+    "passline_vlm_2b": {"weight_scope": "pretrained_generalist_plus_lora", "training_regime": "zero_shot_and_lora_sft"},
+    "passline_dit_1b": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft"},
+    "passline_rl": {"weight_scope": "per_task_specialist", "training_regime": "scratch_rl"},
+    "t1_untuned_base": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft"},
+    "t1_tuned_base": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft"},
+    "t2_stage1_pretrain": {"weight_scope": "per_task_specialist", "training_regime": "unsupervised_pretrain_no_sft"},
+    "t2_stage2_sft": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft"},
+    "t2_stage3_rl_unanchored": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft_plus_rl"},
+    "t2_stage3_rl_anchored": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft_plus_rl"},
+    "t3_eager_python_cem": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft_plus_rl"},
+    "t3_compiled_parallel": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft_plus_rl"},
+    "t4_no_ema_minimal": {"weight_scope": "per_task_specialist", "training_regime": "unsupervised_no_sft"},
+    "t4_ablate_domain_trick": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft"},
+    "t4_full_modular_tricks": {"weight_scope": "per_task_specialist", "training_regime": "scratch_sft_plus_rl"},
+}
+
 # 3 Vertical Community Sub-Benchmarks (Robo / CUA / Gaming) + Generalist All-in-One Track
 SUBBENCHMARK_SPECS: Dict[str, Dict[str, object]] = {
     "robo": {
@@ -195,6 +315,8 @@ class LatentBenchEntry:
     tier2_sim_simple_acc: float = 0.0
     tier3_sim_hard_acc: float = 0.0
     tier_breakdown: Optional[Dict[str, Dict[str, float]]] = None
+    weight_scope: str = "per_task_specialist"
+    training_regime: str = "scratch_sft"
 
     @property
     def acc(self) -> float:
@@ -269,6 +391,19 @@ class DomainBenchEntry:
     safety_compliance_pct: float
     per_task_sr: Optional[Dict[str, float]] = None
     notes: str = ""
+    weight_scope: str = "per_task_specialist"
+    training_regime: str = "scratch_sft"
+    track_id: str = ""
+
+    @property
+    def is_generalist(self) -> bool:
+        return "generalist" in self.weight_scope or self.weight_scope == "multi_task"
+
+    @property
+    def labeled_name(self) -> str:
+        if self.is_generalist and not self.display_name.endswith("*"):
+            return f"{self.display_name} *"
+        return self.display_name
 
     @property
     def acc(self) -> float:
@@ -416,7 +551,15 @@ def load_official_leaderboard(repo_root: Optional[Path] = None) -> List[LatentBe
     if v14_path.exists():
         raw = json.loads(v14_path.read_text())
         if "leaderboard_entries" in raw:
-            return [LatentBenchEntry(**row) for row in raw["leaderboard_entries"]]
+            out: List[LatentBenchEntry] = []
+            for row in raw["leaderboard_entries"]:
+                entry = LatentBenchEntry(**row)
+                tax = _GENERAL_TAXONOMY_MAP.get(entry.key)
+                if tax:
+                    entry.weight_scope = tax["weight_scope"]
+                    entry.training_regime = tax["training_regime"]
+                out.append(entry)
+            return out
 
     v13_path = root / "benchmarks" / "v13_latentbench_4pillars_3stage_and_variance.json"
     if v13_path.exists():
@@ -527,9 +670,15 @@ def load_subbenchmark_leaderboard(
         if v18_path.exists():
             raw18 = json.loads(v18_path.read_text())
             for row in raw18.get("robo_leaderboard_entries", []):
-                entries.append(DomainBenchEntry(**row))
+                entry = DomainBenchEntry(**row)
+                tax = _ROBO_TAXONOMY_MAP.get(entry.key)
+                if tax:
+                    entry.track_id = entry.track_id or tax["track_id"]
+                    entry.weight_scope = tax["weight_scope"]
+                    entry.training_regime = tax["training_regime"]
+                entries.append(entry)
             if entries:
-                entries.sort(key=lambda e: e.overall, reverse=True)
+                entries.sort(key=lambda e: (e.acc, e.overall), reverse=True)
                 return entries
 
     # Fallback / CUA & Gaming extraction from official v14 leaderboard
@@ -548,6 +697,7 @@ def load_subbenchmark_leaderboard(
         tb = e.tier_breakdown or {}
         sim_s = float(tb.get("tier2_sim_simple", {}).get(domain, dom_acc))
         sim_h = float(tb.get("tier3_sim_hard", {}).get(domain, dom_acc))
+        tax = _ROBO_TAXONOMY_MAP.get(e.key, {})
         entries.append(
             DomainBenchEntry(
                 key=e.key,
@@ -564,7 +714,21 @@ def load_subbenchmark_leaderboard(
                 ood_retention_pct=e.ood_retention_pct,
                 safety_compliance_pct=e.safety_compliance_pct,
                 notes=e.notes,
+                weight_scope=tax.get("weight_scope", e.weight_scope),
+                training_regime=tax.get("training_regime", e.training_regime),
+                track_id=tax.get("track_id", "track2_scratch_jepa_sft"),
             )
         )
-    entries.sort(key=lambda x: x.overall, reverse=True)
+    entries.sort(key=lambda x: (x.acc, x.overall), reverse=True)
     return entries
+
+
+def group_subbenchmark_by_track(entries: List[DomainBenchEntry]) -> Dict[str, List[DomainBenchEntry]]:
+    """Groups sub-benchmark entries into strictly separated tracks sorted by Closed-Loop SR (`acc`)."""
+    grouped: Dict[str, List[DomainBenchEntry]] = {k: [] for k in LEADERBOARD_TRACK_SPECS}
+    for e in entries:
+        tid = e.track_id if e.track_id in grouped else "track2_scratch_jepa_sft"
+        grouped[tid].append(e)
+    for tid in grouped:
+        grouped[tid].sort(key=lambda x: (x.acc, x.overall), reverse=True)
+    return grouped

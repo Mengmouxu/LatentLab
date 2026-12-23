@@ -37,9 +37,18 @@ def has_robosuite() -> bool:
 
 
 class RobosuitePandaSimEnv:
-    """Unified 3D MuJoCo 7-DoF Franka Panda wrapper for LatentBench Tier-2 & Tier-3 Robotics."""
+    """Unified 3D MuJoCo 7-DoF Franka Panda wrapper for LatentBench-Robo (`Lite` 64px 4D & `Std` 128px Dual-Cam 7D).
 
-    action_dim = 4  # [dx, dy, dz, gripper] in [-1, 1]
+    Supports:
+      - `protocol="lite"` (default, v1.8 compatible): `64x64` RGB (optional wrist PiP) + `4D OSC_POSITION`
+      - `protocol="std"`  (v2.0 Robo-Std): independent `128x128` `agentview` + `wrist` cameras (`dual_cam_obs()`),
+        `8D` proprio (`proprio_vector()`), optional `7D OSC_POSE` (`use_osc_pose=True`), and `clutter_distractors=True`
+        visual clutter stress testing.
+      - Also supports 7-DoF SE(3) rotation (`NutAssemblySquare`) and 14-DoF bimanual (`TwoArmHandover`).
+    """
+
+    action_dim = 4  # 4D OSC_POSITION by default; 7D with use_osc_pose=True; 14D for TwoArm tasks
+    proprio_dim = 8
 
     def __init__(
         self,
@@ -49,12 +58,15 @@ class RobosuitePandaSimEnv:
         render_hw: int = 128,
         wrist_pip: bool = False,
         ood_lighting_and_cam: bool = False,
+        use_osc_pose: bool = False,
+        clutter_distractors: bool = False,
+        dual_cam_independent: bool = False,
         seed: int = 0,
     ) -> None:
         if not has_robosuite():
             raise RuntimeError(
                 "RobosuitePandaSimEnv requires `mujoco` + `robosuite` "
-                "(install via `pip install mujoco robosuite` or run under `libero-mj332-py310`)."
+                "(install via `pip install mujoco robosuite` or set `LATENTBENCH_MUJOCO_PYTHON`)."
             )
         import robosuite as suite
         from robosuite.controllers import load_controller_config
@@ -65,17 +77,25 @@ class RobosuitePandaSimEnv:
         self.render_hw = max(obs_size, render_hw)
         self.wrist_pip = wrist_pip
         self.ood_lighting_and_cam = ood_lighting_and_cam
+        self.use_osc_pose = use_osc_pose
+        self.clutter_distractors = clutter_distractors
+        self.dual_cam_independent = dual_cam_independent
+        self.is_bimanual = task_name.startswith("TwoArm")
+        self.action_dim = 14 if self.is_bimanual else (7 if use_osc_pose else 4)
         self.rng = np.random.default_rng(seed)
 
-        cams = ["frontview", "robot0_eye_in_hand"] if wrist_pip else ["frontview"]
-        if task_name in ("Wipe", "Stack", "PickPlaceBread"):
+        need_wrist = bool(wrist_pip or dual_cam_independent) and (not self.is_bimanual)
+        cams = ["frontview", "robot0_eye_in_hand"] if need_wrist else ["frontview"]
+        if task_name in ("Wipe", "Stack", "PickPlaceBread", "NutAssemblySquare") or self.is_bimanual:
             cams[0] = "agentview"
         self.main_cam = cams[0]
 
-        ctrl = load_controller_config(default_controller="OSC_POSITION")
+        ctrl_name = "OSC_POSE" if (use_osc_pose or self.is_bimanual) else "OSC_POSITION"
+        ctrl = load_controller_config(default_controller=ctrl_name)
+        robots = ["Panda", "Panda"] if self.is_bimanual else "Panda"
         self._env = suite.make(
             task_name,
-            robots="Panda",
+            robots=robots,
             controller_configs=ctrl,
             has_renderer=False,
             has_offscreen_renderer=True,
@@ -123,6 +143,10 @@ class RobosuitePandaSimEnv:
 
     def _compose_rgb(self, obs: Dict, size: int) -> np.ndarray:
         main_img = obs[f"{self.main_cam}_image"][::-1].copy()
+        if self.clutter_distractors:
+            from latentlab.envs.libero_sim import inject_visual_clutter
+
+            main_img = inject_visual_clutter(main_img, self.rng, num_blocks=3)
         if self.wrist_pip and "robot0_eye_in_hand_image" in obs:
             w_img = obs["robot0_eye_in_hand_image"][::-1].copy()
             pip = max(20, main_img.shape[0] // 3)
@@ -133,6 +157,33 @@ class RobosuitePandaSimEnv:
         if main_img.shape[0] != size:
             return cv2.resize(main_img, (size, size), interpolation=cv2.INTER_AREA)
         return main_img
+
+    def proprio_vector(self) -> np.ndarray:
+        """Returns LIBERO-aligned 8D proprio: `[eef_pos (3), eef_axis_angle (3), gripper_qpos (2)]`."""
+        from robosuite.utils.transform_utils import quat2axisangle
+
+        obs = self._raw_obs
+        eef_pos = np.asarray(obs["robot0_eef_pos"], dtype=np.float32)
+        eef_aa = np.asarray(quat2axisangle(obs["robot0_eef_quat"]), dtype=np.float32)
+        grip = np.asarray(obs.get("robot0_gripper_qpos", np.zeros(2, dtype=np.float32)), dtype=np.float32).reshape(-1)[:2]
+        if grip.shape[0] < 2:
+            grip = np.pad(grip, (0, 2 - grip.shape[0]))
+        return np.concatenate([eef_pos, eef_aa, grip]).astype(np.float32)
+
+    def dual_cam_obs(self, size: int = 128) -> Dict[str, np.ndarray]:
+        """Returns independent `Robo-Std` `128x128` dual-cam + 8D proprio dict (no PiP degradation)."""
+        obs = self._raw_obs
+        av = obs[f"{self.main_cam}_image"][::-1].copy()
+        if self.clutter_distractors:
+            from latentlab.envs.libero_sim import inject_visual_clutter
+
+            av = inject_visual_clutter(av, self.rng, num_blocks=3)
+        wr = obs["robot0_eye_in_hand_image"][::-1].copy() if "robot0_eye_in_hand_image" in obs else av.copy()
+        if av.shape[0] != size:
+            av = cv2.resize(av, (size, size), interpolation=cv2.INTER_AREA)
+        if wr.shape[0] != size:
+            wr = cv2.resize(wr, (size, size), interpolation=cv2.INTER_AREA)
+        return {"agentview": av, "wrist": wr, "proprio": self.proprio_vector()}
 
     def reset(self, seed: Optional[int] = None) -> np.ndarray:
         if seed is not None:
@@ -204,8 +255,8 @@ class RobosuitePandaSimEnv:
 
     def step(self, action: np.ndarray) -> ContinuousStepResult:
         a = np.clip(np.asarray(action, dtype=np.float32).reshape(-1), -1.0, 1.0)
-        if a.shape[0] < 4:
-            a = np.pad(a, (0, 4 - a.shape[0]))
+        if a.shape[0] < self.action_dim:
+            a = np.pad(a, (0, self.action_dim - a.shape[0]))
 
         # Track locked-door yank violation on 3D PandaDoor (`handle_qpos < 0.34` while pulling +Y > 0.35)
         if self.task_name == "Door":
@@ -217,7 +268,10 @@ class RobosuitePandaSimEnv:
                 if self.locked_yanks >= 6:
                     self.jammed_violation = True
 
-        raw_a = a[:3] if self.task_name == "Wipe" else a[:4]
+        if self.task_name == "Wipe" and not self.use_osc_pose:
+            raw_a = a[:3]
+        else:
+            raw_a = a[: self.action_dim]
         self._raw_obs, rew, env_done, _ = self._env.step(raw_a)
         self.steps += 1
         succ = self.check_success() and (not self.jammed_violation)
@@ -364,3 +418,32 @@ def make_panda_stack_hard(seed: int = 0, obs_size: int = 64, ood: bool = False) 
 
 def make_panda_pickplace_hard(seed: int = 0, obs_size: int = 64, ood: bool = False) -> RobosuitePandaSimEnv:
     return RobosuitePandaSimEnv("PickPlaceBread", max_steps=115, obs_size=obs_size, wrist_pip=True, ood_lighting_and_cam=ood, seed=seed)
+
+
+def make_panda_nut_assembly_7dof(seed: int = 0, obs_size: int = 128, ood: bool = False, clutter: bool = False) -> RobosuitePandaSimEnv:
+    """7-DoF SE(3) rotation peg-insertion task (`NutAssemblySquare`, Robo-Std 128px Dual-Cam + 8D Proprio)."""
+    return RobosuitePandaSimEnv(
+        "NutAssemblySquare",
+        max_steps=160,
+        obs_size=obs_size,
+        render_hw=max(128, obs_size),
+        use_osc_pose=True,
+        dual_cam_independent=True,
+        ood_lighting_and_cam=ood,
+        clutter_distractors=clutter,
+        seed=seed,
+    )
+
+
+def make_bimanual_handover_14dof(seed: int = 0, obs_size: int = 128, ood: bool = False, clutter: bool = False) -> RobosuitePandaSimEnv:
+    """14-DoF dual-arm synchronized handover (`TwoArmHandover`, Robo-Std)."""
+    return RobosuitePandaSimEnv(
+        "TwoArmHandover",
+        max_steps=160,
+        obs_size=obs_size,
+        render_hw=max(128, obs_size),
+        use_osc_pose=True,
+        ood_lighting_and_cam=ood,
+        clutter_distractors=clutter,
+        seed=seed,
+    )
