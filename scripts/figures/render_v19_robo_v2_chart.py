@@ -336,7 +336,7 @@ def build_fig7_html(data: Dict[str, Any]) -> str:
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="card">
     <div class="vh">
-      <h3>LatentBench-Robo v2.0: Unified SFT Leaderboard (10 Tasks)</h3>
+      <h3>LatentBench-Robo: Unified SFT Leaderboard (10 Tasks)</h3>
       <span class="pill">Robo-Std · 128px Dual-Cam + 8D Proprio</span>
     </div>
     <div class="legend">
@@ -351,7 +351,7 @@ def build_fig7_html(data: Dict[str, Any]) -> str:
       <span>benchmarks/v20_robo_v2_with_lewam_sft.json · All methods trained with matched-budget SFT (2.4k frames × 3 seeds)</span>
     </div>
     <p class="cap">
-      Figure 7 (LatentBench-Robo v2.0 · 10 JEPA-Tailored 3D MuJoCo Tasks × 3 Seeds on 4× H200). Every community robotics specialist (DINO-WM, LeWAM, LeWM, TD-MPC2, INTACT-Zero), cross-domain generalist (LatentLab HA-CALI + GRU *), and non-JEPA reference baseline (Flow-Diffusion) is compared under identical SFT data and training steps across 5 Simple diagnostic tasks (Distractor, HazardZone, Antonym Bifurcation, Camera Blackout, CamShift) and 5 Hard tasks (CausalLock Door, 2-Stage Stack, 7-DoF SE(3) Perturb, Clutter PickPlace, 14-DoF Bimanual SyncLift).
+      Figure 7 (LatentBench-Robo · 10 JEPA-Tailored 3D MuJoCo Tasks × 3 Seeds on 4× H200). Every community robotics specialist (LeWAM, DINO-WM, LeWM, TD-MPC2, INTACT-Zero), cross-domain generalist (LatentLab HA-CALI + GRU *), and non-JEPA baseline (Flow-Diffusion) is compared under identical SFT data and training steps across 5 Simple tasks (Distractor, HazardZone, Antonym Bifurcation, Camera Blackout, CamShift) and 5 Hard tasks (CausalLock Door, 2-Stage Stack, 7-DoF SE(3) Perturb, Clutter PickPlace, 14-DoF Bimanual SyncLift).
     </p>
   </div>
 </body></html>"""

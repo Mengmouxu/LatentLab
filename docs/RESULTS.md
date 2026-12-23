@@ -128,53 +128,22 @@
 
 ---
 
-## 七、`LatentBench-Robo` P0 分赛道实测（`v1.8`，3 Seeds · `4× H200`）
+## 七、`LatentBench-Robo` 具身三维操作子榜（10 项 JEPA 定制任务 · 全员 SFT 对比）
 
-> 完整分赛道子榜手册见独立目录：**[`latentbench-robo/README_ZH.md`](../latentbench-robo/README_ZH.md)**（[English](../latentbench-robo/README.md)）
+> 完整子榜手册见 **[`latentbench-robo/README_ZH.md`](../latentbench-robo/README_ZH.md)**（[English](../latentbench-robo/README.md) · [v1 归档](../latentbench-robo/archive/v1_robo_lite.md)），原始 3-Seed 账本：[`benchmarks/v20_robo_v2_with_lewam_sft.json`](../benchmarks/v20_robo_v2_with_lewam_sft.json)。
 
-![LatentBench-Robo Track-Separated Success Rate & Latency](../assets/fig_6_latentbench_robo_p0.png)
+![LatentBench-Robo Unified SFT Leaderboard](../assets/fig_7_latentbench_robo_v2.png)
 
-为验证垂直子榜拆分并公平评估社区主流具身世界模型，我们在与 `v1.4` 完全一致的 **5 项真实 3D MuJoCo 7-DoF Franka Panda 任务**、相同离线数据量（`2,600` 步转移/任务）与相同 3 随机种子（`42, 123, 2026`）下，实测了 **6 组 Robo P0 社区方案**（复现脚本：[`run_v18_robo_p0_community_suite.py`](../scripts/repro/run_v18_robo_p0_community_suite.py)，原始账本：[`benchmarks/v18_robo_p0_community_suite.json`](../benchmarks/v18_robo_p0_community_suite.json)）。下表严格按 **权重作用域（Specialist / Zero-Train / Generalist）× 训练范式（Zero-Shot / Frozen+SFT / Scratch+SFT / Offline RL / No-SFT）** 分赛道并以 **纯闭环成功率 `SR Acc (%)`** 为主排序指标（*Comp.* 为含速度/安全/OOD `R²` 的副综合分）：
+在统一零下载 **`Robo-Std`（`128×128` 独立双摄 + `8D` 本体 + `4D/7D/8D` 动作 + 语言）** 协议与相同离线预算（`2,400` 步数据、`540` 步 SFT、`3` 独立种子 `42, 123, 2026`）下，面向 **10 项 JEPA 定制 3D MuJoCo 任务（`5 Simple + 5 Hard`，含 `7-DoF SE(3)` 扰动与 `14-DoF` 双臂同步抓举）** 对非 JEPA **`Baseline`**、开源 **`社区 Specialist`** 与跨领域 **`Generalist *`** 做统一单表对比：
 
-| 赛道 | 方案（`LatentBench-Robo`） | 作用域 | 训练范式 | `Lift%` | `Wipe%` | `Door%` *(H)* | `Stack%` *(H)* | `Pick%` *(H)* | **`SR Acc%`** | 延迟 | OOD `R²` | *Comp.* | 开源仓库致谢 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Track A`** | PassLine · Classical Visual Servo | `Zero-Train` | `Zero-Shot` | 0.0 | **9.5** | 0.0 | 0.0 | 0.0 | **`2.2%`** | `2.20 ms` | 18.0 | *30.8* | 零训练视觉伺服 (`v1.4`) |
-| **`Track B`** | **DINO-WM (冻结 `DINOv2-S/14`)** | `Specialist` | `Frozen+SFT` | 0.0 | **40.5** | **57.1** | **2.4** | **9.5** | **`21.7%`** | `42.5 ms` | 14.5 | *36.6* | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
-| **`Track B`** | **V-JEPA 2-AC (冻结 `ViT-g`)** | `Specialist` | `Frozen+SFT` | **7.1** | 4.8 | 0.0 | 0.0 | 0.0 | **`2.7%`** | `127.0 ms` | **17.2** | *21.2* | [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) · [jepa-wms](https://github.com/facebookresearch/jepa-wms) |
-| **`Track C1`** | **LatentLab · HA-CALI H-JEPA (SFT)** | `Specialist` | `Scratch+SFT` | **59.5** | **16.7** | 73.8 | 0.0 | 0.0 | **`30.7%`** | `14.5 ms` | 12.0 | *45.1* | LatentLab (`v1.4`) |
-| **`Track C1`** | **LatentLab · Full Modular + OpenJev** | `Specialist` | `Scratch+SFT` | 50.0 | 14.3 | **78.6** | 0.0 | **2.4** | **`29.3%`** | `2.90 ms` | 12.0 | ***48.4*** | LatentLab (`v1.4`) |
-| **`Track C1`** | **INTACT-Zero (社区开源版 · Direct)** | `Specialist` | `Scratch+SFT` | 11.9 | 0.0 | 0.0 | 0.0 | 0.0 | **`2.7%`** | **`1.31 ms`** | 5.7 | *30.4* | [vanwayplus/open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [zju3dv/INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA) |
-| **`Track C1`** | INTACT-Zero (+Local CEM & OpenJev) | `Specialist` | `Scratch+SFT` | 0.0 | 2.4 | 0.0 | 0.0 | 0.0 | `0.5%` | `4.17 ms` | 5.7 | *25.5* | 社区版 INTACT-Zero + 局部 CEM |
-| **`Track C2`** | **PassLine · Flow-Diffusion (DiT)** | `Specialist` | `Scratch+SFT` | **28.6** | **26.2** | **54.8** | 0.0 | 0.0 | **`22.4%`** | `66.2 ms` | **46.0** | ***40.0*** | LatentLab (`v1.4`) |
-| **`Track C2`** | PassLine · Pixel RL (Offline IQL) | `Specialist` | `Offline RL` | 0.0 | 4.8 | 7.1 | 0.0 | 0.0 | `2.4%` | **`1.90 ms`** | 24.0 | *29.3* | LatentLab (`v1.4`) |
-| **`Track C2`** | TD-MPC2 (`SimNorm` + Q/Pi MPPI) | `Specialist` | `Offline RL` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | `0.0%` | `9.09 ms` | 4.4 | *23.4* | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) |
-| **`Track D`** | LeWorldModel (`LeWM · SIGReg`) | `Specialist` | `No-SFT` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | **`0.0%`** | `27.0 ms` | 6.3 | *21.3* | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
-| **`Track G`** | *（开放认领 · 单权重多任务通才）* | `Generalist` | `Zero-Shot / SFT` | — | — | — | — | — | — | — | — | — | `OpenPI / π0`、`VLA-JEPA`、`WorldVLA` |
-
-### 4 条关键实证发现
-1. **社区开源版 `INTACT-Zero` 的速度红利与无记忆边界**：4-Slot `IntentActionActor` 免搜索单步仅 **`1.31 ms`（`763 Hz`）**，比 `CUDAGraph CEM` 快 `2.2×`、比 `1B DiT` 快 `50×`、比 `V-JEPA 2-AC` 快 `97×`，在 `PandaLift-3D` 取得 `11.9%`（单种子峰值 `28.6%`）；同时在真实 `openai/clip-vit-base-patch32` 零模板语言切空间探针上，语料居中将任务间原始余弦相似度从 `0.7145` 拉开至 `-0.2483`，未见改写指令达到 **`val_cos = 0.7507`、`val_cka = 0.8596`、`5-way R@1 = 80.0%`**。但在无本体感知与无任务记忆的 64×64 纯像素低数据下，多阶段门锁与堆叠任务（`Door / Stack / PickPlace`）仍为 `0.0%`，与 `open_solved_jepa` 原仓库审计结论完全一致。
-2. **冻结 `DINO-WM` 率先攻破双物块堆叠与杂物分拣前沿**：凭借预训练 `DINOv2` 物体与几何表征，`DINO-WM` 在 `PandaWipe-3D`（**`40.5%`**）、`PandaStack-3D`（**`2.4%`**）与 `PandaPickPlace-3D`（**`9.5%`**）全部刷新当前最高分，并拿下 `PandaDoor-3D` `57.1%`，却在毫米级夹爪闭合 `PandaLift-3D` 保持 `0.0%`。
-3. **冻结 `V-JEPA 2-AC` 破冰 3D 抓取并拿下最高 OOD 物理接地 `R²`（`17.2%`）**：视频预训练动态特征使其突破 `DINO-WM` 在 `Lift3D` 的零分墙（`7.1%`），且在相机/光照 OOD 下 3D 状态解码 `R²` 达 `17.2%`（`Wipe OOD R² = 66.7%`）；但 `ViT-g` `127.0 ms/步` 推理开销与 `6×6` 粗空间池化限制了其门锁精细接触。
-4. **纯离线无先验的 `LeWM`（纯 L2-CEM）与 `TD-MPC2`（离线池化 SimNorm）在 2.6k 帧 7-DoF 三维操作上失灵**：尽管 `LeWM` 在 `PandaDoor` 保留了高达 `80.5%` 的 ID 物理状态 `R²`，缺乏动作可控瓶颈（`HA-CALI`）或在线交互回放使其闭环规划落回 `0.0%`。
-
----
-
-## 八、`LatentBench-Robo v2.0` 进阶子榜：10 项 JEPA 定制任务全员 SFT 对比（含 `LeWAM` & `LeWM`，3 Seeds · `4× H200`）
-
-> 完整 10 任务协议与快速测试指南见 **[`latentbench-robo/README_ZH.md`](../latentbench-robo/README_ZH.md)**（[English](../latentbench-robo/README.md)），原始 3-Seed 全员 SFT 账本：[`benchmarks/v20_robo_v2_with_lewam_sft.json`](../benchmarks/v20_robo_v2_with_lewam_sft.json)（基础 6 模型归档：[`v19`](../benchmarks/v19_robo_v2_jepa_suite.json)）。
-
-![LatentBench-Robo v2.0 Unified SFT Leaderboard incl. LeWAM & LeWM](../assets/fig_7_latentbench_robo_v2.png)
-
-针对 `v1.8` 纯像素 `64×64` 存在多阶段零分死区且部分社区方案无 SFT 的问题，**`LatentBench-Robo v2.0`** 将接口升级为统一零下载 **`Robo-Std`（`128×128` 独立双摄 + `8D` 本体 + `4D/7D/8D` 动作 + 语言）**，扩展为 **10 项 JEPA 定制任务（5 Simple + 5 Hard，含 `7-DoF SE(3)` 扰动与 `14-DoF` 双臂同步抬锅）**，并在严格相同的 `2,400` 步数据与 `540` 步 **SFT** 预算下评测全部社区方案（含最新 **`LeWAM`** [`MinghaoFu/lewam`, `arXiv:2610.12818`] 与 **`LeWM + SFT`** [`lucas-maes/le-wm`]）。下表采用**统一单表并清晰标注 `Baseline` / `社区 Specialist` / `Generalist *` 三类角色**：
-
-| 角色标注 | 方法（`*` = 跨领域通才 Generalist） | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / 未见%` | 延迟 | *Comp.* | 关键胜区与机制结论 |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`社区 Specialist`** | **LeWAM（`+Noise-Steer MPC` · SFT）** | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | ***61.0*** | **全场总榜与 OOD 双第一**：`CausalLock Door 83.3%`、`CamShift 52.8%`，噪声空间转向 MPC 提分 `Hard +6.1% / OOD +5.8%` |
-| **`Baseline`** | **Baseline · Flow-Diffusion（SFT）** | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | *60.9* | 领跑 `7D-SE3 69.4%` 与 `14D双臂 27.8%`；未见反义改写跌至 `25%` |
-| **`社区 Specialist`** | **LeWAM（`Flow-JEPA` 直出 · SFT）** | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | *59.6* | 夺得 `HazardZone 83.3%` 第一、`14D双臂 22.2%` |
-| **`社区 Specialist`** | **DINO-WM（冻结 `DINOv2` · SFT）** | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | *57.4* | 统治 `Simple-5T`（`Distractor 69.4%`、`Bifurc 100%`、`Occlusion 66.7%`） |
-| **`社区 Specialist`** | **LeWM（`SIGReg` 无 EMA · SFT）** | 42.8% | 28.3% | **`34.8%`** | 32.5% *(93%)* | **`2.00 ms`** | *57.9* | 补齐 SFT 后从 `0% → 34.8%` 且全场最快，拿下 `Stack 27.8%` 与 `Clutter 66.7%` 双第一 |
-| **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`（SFT）** | 39.4% | 13.9% | **`25.4%`** | 24.6% *(97%)* | `2.53 ms` | *52.3* | 跨领域通才 `97%` OOD 留存，`HazardZone 72.2% / Occlusion 41.7% / Door 44.4%` 均胜 Baseline |
-| **`社区 Specialist`** | **TD-MPC2（`SimNorm` MPPI · SFT）** | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | *42.0* | 接入 `8D` 本体后升至 `WipeHaz 63.9%`、`Bifurc 91.7%` |
-| **`社区 Specialist`** | **INTACT-Zero（社区版 · 语言 · SFT）** | 11.7% | 0.0% | **`5.2%`** | 5.8% *(>100%)* | `2.84 ms` | *40.0* | 未见反义改写 **`50.0% → 50.0%`** 零掉点 |
-| `社区 Specialist` | INTACT-Zero（社区版 · 视觉 · SFT） | 8.3% | 0.6% | `4.1%` | 3.3% | `2.28 ms` | *36.0* | `439 Hz` 高频直出，`7D-SE3` 破零（`2.8%`） |
+| 角色标注 | 方法（`*` = Generalist） | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / 未见%` | 延迟 | 关键结论 |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`社区 Specialist`** | **LeWAM（`+Noise-Steer MPC`）** | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | **总榜与 OOD 双第一**；`CausalLock Door 83.3%`、`CamShift 52.8%` |
+| **`Baseline`** | **Flow-Diffusion（`8-Step`）** | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | 领跑 `7D-SE3 69.4%` 与 `14D双臂 27.8%`；未见反义跌至 `25%` |
+| **`社区 Specialist`** | **LeWAM（`Flow-JEPA` 直出）** | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | 拿下 `HazardZone 83.3%` 第一、`14D双臂 22.2%` |
+| **`社区 Specialist`** | **DINO-WM（冻结 `DINOv2`）** | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | 统治 `Simple-5T`（`Distractor 69.4%`、`Bifurc 100%`、`Occlusion 66.7%`） |
+| **`社区 Specialist`** | **LeWM（`SIGReg` 无 EMA）** | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | 全场最快（`500 Hz`），拿下 `Stack 27.8%` 与 `Clutter 66.7%` 双第一 |
+| **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | 跨领域通才 `97%` OOD 保持，`HazardZone / Occlusion / Door / Clutter` 均胜 Baseline |
+| **`社区 Specialist`** | **TD-MPC2（`SimNorm` MPPI）** | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | `WipeHaz 63.9%`、`Bifurc 91.7%` |
+| **`社区 Specialist`** | **INTACT-Zero（社区版 · 语言）** | 11.7% | 0.0% | **`5.2%`** | 5.8% | `2.84 ms` | 未见反义改写 **`50.0% → 50.0%`** 零掉点 |
+| `社区 Specialist` | INTACT-Zero（社区版 · 视觉） | 8.3% | 0.6% | `4.1%` | 3.3% | `2.28 ms` | `439 Hz` 高频直出，`7D-SE3` 破零（`2.8%`） |
