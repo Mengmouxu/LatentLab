@@ -150,23 +150,22 @@ def _role_style(scope: str, key: str) -> Tuple[str, str, str, str]:
     """Return (bar_fill, text_color, badge_bg, badge_label)."""
     if scope in ("baseline", "pass_line"):
         return ("#5F6368", "#3C4043", "#ECEFF1", "Baseline")
-    if scope == "generalist":
+    if scope == "generalist_pretrained" or key == "dino_wm_v2":
+        return ("#1F9D55", "#137333", "#E6F4EA", "Generalist *")
+    if scope == "generalist" or key in ("lewam_flow_sft", "lewam_steer_mpc_sft", "lewm_sigreg_sft", "latentlab_gru_jepa", "tdmpc2_v2"):
         return ("#1A73E8", "#1967D2", "#E8F0FE", "Generalist *")
-    # Community Specialists (SFT) — highlight LeWAM slightly deeper emerald-teal for clarity
-    if key.startswith("lewam"):
-        return ("#0D9488", "#0F766E", "#CCFBF1", "Specialist")
-    return ("#1F9D55", "#137333", "#E6F4EA", "Specialist")
+    return ("#C96442", "#B45309", "#FEF2EE", "Specialist")
 
 
 def _short_name(key: str, fallback: str) -> str:
     names = {
         "flow_diffusion_v2": "Flow-Diffusion (8-Step)",
-        "dino_wm_v2": "DINO-WM (Frozen DINOv2)",
-        "lewam_flow_sft": "LeWAM (Flow-JEPA)",
-        "lewam_steer_mpc_sft": "LeWAM (+Noise-Steer MPC)",
+        "dino_wm_v2": "DINO-WM * (Frozen DINOv2)",
+        "lewam_flow_sft": "LeWAM * (Flow-JEPA)",
+        "lewam_steer_mpc_sft": "LeWAM * (+Noise-Steer MPC)",
         "latentlab_gru_jepa": "LatentLab HA-CALI+GRU *",
-        "lewm_sigreg_sft": "LeWM (SIGReg No-EMA)",
-        "tdmpc2_v2": "TD-MPC2 (SimNorm MPPI)",
+        "lewm_sigreg_sft": "LeWM * (SIGReg No-EMA)",
+        "tdmpc2_v2": "TD-MPC2 * (SimNorm MPPI)",
         "platonic_intact_zero": "INTACT-Zero (Platonic Lang)",
         "visual_intact_zero": "INTACT-Zero (Visual Goal)",
     }
@@ -176,12 +175,12 @@ def _short_name(key: str, fallback: str) -> str:
 def _mini_name(key: str) -> str:
     names = {
         "flow_diffusion_v2": "Flow-Diffusion",
-        "dino_wm_v2": "DINO-WM",
-        "lewam_flow_sft": "LeWAM (Flow)",
-        "lewam_steer_mpc_sft": "LeWAM (MPC)",
+        "dino_wm_v2": "DINO-WM *",
+        "lewam_flow_sft": "LeWAM * (Flow)",
+        "lewam_steer_mpc_sft": "LeWAM * (MPC)",
         "latentlab_gru_jepa": "LatentLab GRU *",
-        "lewm_sigreg_sft": "LeWM (SFT)",
-        "tdmpc2_v2": "TD-MPC2",
+        "lewm_sigreg_sft": "LeWM * (SFT)",
+        "tdmpc2_v2": "TD-MPC2 *",
         "platonic_intact_zero": "INTACT-Zero",
     }
     return names.get(key, key)
@@ -341,17 +340,17 @@ def build_fig7_html(data: Dict[str, Any]) -> str:
     </div>
     <div class="legend">
       <span class="li"><span class="sw" style="background:#5F6368"></span>Baseline (Non-JEPA · SFT)</span>
-      <span class="li"><span class="sw" style="background:#1F9D55"></span>Community Specialist (SFT)</span>
-      <span class="li"><span class="sw" style="background:#0D9488"></span>LeWAM Specialist (Flow-JEPA · SFT)</span>
-      <span class="li"><span class="sw" style="background:#1A73E8"></span>Generalist * (Cross-Domain · SFT)</span>
+      <span class="li"><span class="sw" style="background:#1A73E8"></span>Generalist WM * (Scratch · SFT)</span>
+      <span class="li"><span class="sw" style="background:#1F9D55"></span>Generalist WM * (Pretrained ViT · SFT)</span>
+      <span class="li"><span class="sw" style="background:#C96442"></span>Robo Specialist (SFT)</span>
     </div>
     {svg_html}
     <div class="src-row">
       <b>LatentLab</b>
-      <span>benchmarks/v20_robo_v2_with_lewam_sft.json · All methods trained with matched-budget SFT (2.4k frames × 3 seeds)</span>
+      <span>benchmarks/v20_robo_v2_with_lewam_sft.json · * = Domain-General Architecture (all rows evaluated with Per-Task SFT)</span>
     </div>
     <p class="cap">
-      Figure 7 (LatentBench-Robo · 10 JEPA-Tailored 3D MuJoCo Tasks × 3 Seeds on 4× H200). Every community robotics specialist (LeWAM, DINO-WM, LeWM, TD-MPC2, INTACT-Zero), cross-domain generalist (LatentLab HA-CALI + GRU *), and non-JEPA baseline (Flow-Diffusion) is compared under identical SFT data and training steps across 5 Simple tasks (Distractor, HazardZone, Antonym Bifurcation, Camera Blackout, CamShift) and 5 Hard tasks (CausalLock Door, 2-Stage Stack, 7-DoF SE(3) Perturb, Clutter PickPlace, 14-DoF Bimanual SyncLift).
+      Figure 7 (LatentBench-Robo · 10 JEPA-Tailored 3D MuJoCo Tasks × 3 Seeds on 4× H200). Domain-general world models (*: LeWAM, DINO-WM, LeWM, LatentLab HA-CALI+GRU, TD-MPC2), robotics specialist (INTACT-Zero), and non-JEPA baseline (Flow-Diffusion) are compared under identical Per-Task SFT data (2.4k frames) across 5 Simple tasks and 5 Hard tasks (CausalLock Door, 2-Stage Stack, 7-DoF SE(3) Perturb, Clutter PickPlace, 14-DoF Bimanual SyncLift).
     </p>
   </div>
 </body></html>"""

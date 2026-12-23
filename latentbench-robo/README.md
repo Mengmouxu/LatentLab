@@ -12,34 +12,34 @@
 
 ## 1. Unified Leaderboard (10 Tasks · 3 Seeds · All Methods SFT)
 
-> **Role Labels**: **`Baseline`** = Non-JEPA reference · **`Specialist`** = Community robotics world model (SFT) · **`Generalist *`** = Cross-domain architecture shared across Robo, CUA & Gaming (SFT).
+> **Role Labels (Architecture Scope)**: **`Baseline`** = Non-JEPA reference · **`Generalist *`** = Domain-general world-model / JEPA architecture applicable across navigation, control, physics & robotics (`DINO-WM`, `LeWAM`, `LeWM`, `LatentLab`, `TD-MPC2`) · **`Specialist`** = Robotics-specialized embodied controller (`INTACT-Zero`, plus open community VLAs `OpenPI / VLA-JEPA / WorldVLA`).
 >
-> **Metric**: **`SR Acc (%) = 0.45 × Simple (5T) + 0.55 × Hard (5T)`**, evaluated over `600` closed-loop episodes/model (`3` seeds `42, 123, 2026` × `12` clean + `8` OOD/unseen-paraphrase episodes per task).
+> **Evaluation Scope**: All rows below use **Per-Task SFT** checkpoints (`2,400` offline transitions/task × `3` seeds `42, 123, 2026`, `600` closed-loop episodes/model). **`SR Acc (%) = 0.45 × Simple (5T) + 0.55 × Hard (5T)`**.
 
-| Role | Method (`*` = Generalist) | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / Unseen%` | Latency | Source |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Specialist`** | **LeWAM (`+Noise-Steer MPC`)** | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
-| **`Baseline`** | **Flow-Diffusion (`8-Step`)** | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | Non-JEPA Rectified-Flow Baseline |
-| **`Specialist`** | **LeWAM (`Flow-JEPA` Direct)** | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
-| **`Specialist`** | **DINO-WM (`Frozen DINOv2`)** | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
-| **`Specialist`** | **LeWM (`SIGReg` No-EMA)** | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
-| **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | Cross-Domain JEPA ([LatentLab](https://github.com/WayneJin0918/LatentLab)) |
-| **`Specialist`** | **TD-MPC2 (`SimNorm` MPPI)** | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) |
-| **`Specialist`** | **INTACT-Zero (`Platonic Lang`)** | 11.7% | 0.0% | **`5.2%`** | 5.8% | `2.84 ms` | Community repro ([open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)) |
-| `Specialist` | INTACT-Zero (`Visual Goal`) | 8.3% | 0.6% | `4.1%` | 3.3% | `2.28 ms` | Community repro (Oracle goal frame) |
+| Role | Method (`*` = Domain-General WM) | Backbone / Regime | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / Unseen%` | Latency | Source |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`Generalist *`** | **LeWAM `*` (`+Noise-Steer MPC`)** | `Scratch JEPA+Flow` | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
+| **`Baseline`** | **Flow-Diffusion (`8-Step`)** | `Non-JEPA Flow` | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | Rectified-Flow Action-Chunking Baseline |
+| **`Generalist *`** | **LeWAM `*` (`Flow-JEPA` Direct)** | `Scratch JEPA+Flow` | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
+| **`Generalist *`** | **DINO-WM `*` (`Frozen DINOv2`)** | `Frozen DINOv2-S` | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
+| **`Generalist *`** | **LeWM `*` (`SIGReg` No-EMA)** | `Scratch JEPA` | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
+| **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | `Scratch JEPA` | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | Cross-Domain JEPA ([LatentLab](https://github.com/WayneJin0918/LatentLab)) |
+| **`Generalist *`** | **TD-MPC2 `*` (`SimNorm` MPPI)** | `Scratch MBRL` | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) |
+| **`Specialist`** | **INTACT-Zero (`Platonic Lang`)** | `Robo Keypoint JEPA` | 11.7% | 0.0% | **`5.2%`** | 5.8% | `2.84 ms` | Community repro ([open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)) |
+| `Specialist` | INTACT-Zero (`Visual Goal`) | `Robo Keypoint JEPA` | 8.3% | 0.6% | `4.1%` | 3.3% | `2.28 ms` | Community repro (Oracle goal frame) |
 
 <details>
 <summary><b>Per-Task Closed-Loop SR (%) Breakdown across All 10 Tasks</b></summary>
 
 | Role | Method | `LiftDist` | `WipeHaz` | `Bifurc` | `Occl` | `CamShft` | `Door` *(H)* | `Stack` *(H)* | `SE3-7D` *(H)* | `Clutt` *(H)* | `Biman-14D` *(H)* |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Specialist` | **LeWAM (`+Noise-Steer MPC`)** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
+| `Generalist *` | **LeWAM `*` (`+Noise-Steer MPC`)** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
 | `Baseline` | Flow-Diffusion (`8-Step`) | 50.0 | 58.3 | 88.9 | 36.1 | 30.6 | 41.7 | 25.0 | **69.4** | 19.4 | **27.8** |
-| `Specialist` | **LeWAM (`Flow-JEPA`)** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
-| `Specialist` | **DINO-WM (`DINOv2`)** | **69.4** | 58.3 | **100.0** | **66.7** | 41.7 | 41.7 | 0.0 | 38.9 | 2.8 | 8.3 |
-| `Specialist` | **LeWM (`SIGReg` No-EMA)** | 2.8 | 69.4 | **100.0** | 25.0 | 16.7 | 19.4 | **27.8** | 13.9 | **66.7** | 13.9 |
+| `Generalist *` | **LeWAM `*` (`Flow-JEPA`)** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
+| `Generalist *` | **DINO-WM `*` (`DINOv2`)** | **69.4** | 58.3 | **100.0** | **66.7** | 41.7 | 41.7 | 0.0 | 38.9 | 2.8 | 8.3 |
+| `Generalist *` | **LeWM `*` (`SIGReg` No-EMA)** | 2.8 | 69.4 | **100.0** | 25.0 | 16.7 | 19.4 | **27.8** | 13.9 | **66.7** | 13.9 |
 | `Generalist *` | **LatentLab · HA-CALI+GRU `*`** | 8.3 | 72.2 | 75.0 | 41.7 | 0.0 | 44.4 | 0.0 | 0.0 | 25.0 | 0.0 |
-| `Specialist` | TD-MPC2 (`SimNorm`) | 0.0 | 63.9 | 91.7 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 |
+| `Generalist *` | TD-MPC2 `*` (`SimNorm`) | 0.0 | 63.9 | 91.7 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 |
 | `Specialist` | INTACT-Zero (`Platonic Lang`) | 0.0 | 8.3 | 50.0 *(50% uns.)* | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | `Specialist` | INTACT-Zero (`Visual Goal`) | 0.0 | 8.3 | 33.3 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 | 0.0 | 0.0 |
 

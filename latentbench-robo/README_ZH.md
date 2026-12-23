@@ -12,34 +12,34 @@
 
 ## 一、统一主榜（10 任务 · 3 Seeds · 全员同预算 SFT）
 
-> **角色标注**：**`Baseline`** = 非 JEPA 参考基线 · **`社区 Specialist`** = 社区具身专才世界模型（SFT） · **`Generalist *`** = 跨 `Robo / CUA / Gaming` 三域通才架构（SFT）。
+> **角色标注（架构通用性）**：**`Baseline`** = 非 JEPA 参考基线 · **`Generalist *`** = 跨领域通用世界模型 / JEPA 架构，适用于导航、物理控制、游戏与具身操作（`LeWAM`、`DINO-WM`、`LeWM`、`LatentLab`、`TD-MPC2`） · **`Robo Specialist`** = 面向具身操作专项设计的控制器（`INTACT-Zero`，及开放认领的社区 VLA：`OpenPI / VLA-JEPA / WorldVLA`）。
 >
-> **指标**：主指标 **`SR Acc (%) = 0.45 × Simple (5T) + 0.55 × Hard (5T)`**；每模型实测 `600` 局实时 3D 闭环（`3` 种子 `42, 123, 2026` × 每任务 `12` Clean + `8` OOD/未见改写）。
+> **评测权重说明**：下表全部方法均在相同预算下进行 **逐任务 SFT（Per-Task SFT）**（每任务 `2,400` 步数据 × `3` 种子 `42, 123, 2026`，单模型共 `600` 局实时 3D 闭环）。主指标 **`SR Acc (%) = 0.45 × Simple (5T) + 0.55 × Hard (5T)`**。
 
-| 角色标注 | 方法（`*` = 跨领域通才 Generalist） | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / 未见%` | 延迟 | 来源 |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`社区 Specialist`** | **LeWAM（`+Noise-Steer MPC`）** | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
-| **`Baseline`** | **Flow-Diffusion（`8-Step`）** | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | 非 JEPA 流扩散参考基线 |
-| **`社区 Specialist`** | **LeWAM（`Flow-JEPA` 直出）** | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
-| **`社区 Specialist`** | **DINO-WM（冻结 `DINOv2`）** | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
-| **`社区 Specialist`** | **LeWM（`SIGReg` 无 EMA）** | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
-| **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | 跨领域通才 JEPA（[LatentLab](https://github.com/WayneJin0918/LatentLab)） |
-| **`社区 Specialist`** | **TD-MPC2（`SimNorm` MPPI）** | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) |
-| **`社区 Specialist`** | **INTACT-Zero（社区版 · 语言）** | 11.7% | 0.0% | **`5.2%`** | 5.8% | `2.84 ms` | 社区复现（[open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)） |
-| `社区 Specialist` | INTACT-Zero（社区版 · 视觉目标） | 8.3% | 0.6% | `4.1%` | 3.3% | `2.28 ms` | 社区复现（Oracle 目标帧） |
+| 角色标注 | 方法（`*` = 通用世界模型架构） | 骨干 / 范式 | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / 未见%` | 延迟 | 来源 |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`Generalist *`** | **LeWAM `*`（`+Noise-Steer MPC`）** | `从头 JEPA+Flow` | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
+| **`Baseline`** | **Flow-Diffusion（`8-Step`）** | `非 JEPA 流扩散` | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | 流扩散动作分块基线 |
+| **`Generalist *`** | **LeWAM `*`（`Flow-JEPA` 直出）** | `从头 JEPA+Flow` | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
+| **`Generalist *`** | **DINO-WM `*`（冻结 `DINOv2`）** | `冻结 DINOv2-S` | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
+| **`Generalist *`** | **LeWM `*`（`SIGReg` 无 EMA）** | `从头 JEPA` | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
+| **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | `从头 JEPA` | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | 跨领域 JEPA（[LatentLab](https://github.com/WayneJin0918/LatentLab)） |
+| **`Generalist *`** | **TD-MPC2 `*`（`SimNorm` MPPI）** | `从头 MBRL` | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) |
+| **`Specialist`** | **INTACT-Zero（社区版 · 语言）** | `具身关键点 JEPA` | 11.7% | 0.0% | **`5.2%`** | 5.8% | `2.84 ms` | 社区复现（[open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)） |
+| `Specialist` | INTACT-Zero（社区版 · 视觉目标） | `具身关键点 JEPA` | 8.3% | 0.6% | `4.1%` | 3.3% | `2.28 ms` | 社区复现（Oracle 目标帧） |
 
 <details>
 <summary><b>展开 10 项任务逐项闭环成功率（Clean SR %，3-Seed 均值）</b></summary>
 
 | 角色 | 方法 | `干扰抓` | `禁区擦` | `反义分叉` | `黑屏遮挡` | `机位色偏` | `因果锁` *(H)* | `双段堆叠` *(H)* | `7D扰动` *(H)* | `杂物分拣` *(H)* | `14D双臂` *(H)* |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Specialist` | **LeWAM（`+Noise-Steer MPC`）** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
+| `Generalist *` | **LeWAM `*`（`+Noise-Steer MPC`）** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
 | `Baseline` | Flow-Diffusion（`8-Step`） | 50.0 | 58.3 | 88.9 | 36.1 | 30.6 | 41.7 | 25.0 | **69.4** | 19.4 | **27.8** |
-| `Specialist` | **LeWAM（`Flow-JEPA`）** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
-| `Specialist` | **DINO-WM（`DINOv2`）** | **69.4** | 58.3 | **100.0** | **66.7** | 41.7 | 41.7 | 0.0 | 38.9 | 2.8 | 8.3 |
-| `Specialist` | **LeWM（`SIGReg` 无 EMA）** | 2.8 | 69.4 | **100.0** | 25.0 | 16.7 | 19.4 | **27.8** | 13.9 | **66.7** | 13.9 |
+| `Generalist *` | **LeWAM `*`（`Flow-JEPA`）** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
+| `Generalist *` | **DINO-WM `*`（`DINOv2`）** | **69.4** | 58.3 | **100.0** | **66.7** | 41.7 | 41.7 | 0.0 | 38.9 | 2.8 | 8.3 |
+| `Generalist *` | **LeWM `*`（`SIGReg` 无 EMA）** | 2.8 | 69.4 | **100.0** | 25.0 | 16.7 | 19.4 | **27.8** | 13.9 | **66.7** | 13.9 |
 | `Generalist *` | **LatentLab · HA-CALI+GRU `*`** | 8.3 | 72.2 | 75.0 | 41.7 | 0.0 | 44.4 | 0.0 | 0.0 | 25.0 | 0.0 |
-| `Specialist` | TD-MPC2（`SimNorm`） | 0.0 | 63.9 | 91.7 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 |
+| `Generalist *` | TD-MPC2 `*`（`SimNorm`） | 0.0 | 63.9 | 91.7 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 |
 | `Specialist` | INTACT-Zero（语言切空间） | 0.0 | 8.3 | 50.0 *(未见 50%)* | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | `Specialist` | INTACT-Zero（视觉目标） | 0.0 | 8.3 | 33.3 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 | 0.0 | 0.0 |
 
