@@ -15,7 +15,7 @@
 
 <p>
   <a href="#最新动态-news">最新动态</a> ·
-  <a href="#latentbench-robo-p0-社区排行榜">Robo P0 榜</a> ·
+  <a href="#latentbench-robo-统一-sft-排行榜">Robo 子榜</a> ·
   <a href="#核心发现">核心发现</a> ·
   <a href="#防坍缩方案消融">防坍缩消融</a> ·
   <a href="#扩展基建与开放-todo">扩展基建与 MoE</a> ·
@@ -37,7 +37,7 @@
 
 <div style="max-height: 210px; overflow-y: auto; border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 14px;">
 
-- **`[2026-12-24]`** 拆分为 `Robo / CUA / Gaming` 三大子榜并首发 **[`LatentBench-Robo`](latentbench-robo/README_ZH.md)** P0 社区榜 — 接入社区开源版 [`INTACT-Zero`](latentlab/models/intact_zero.py)（[`open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa)）、`DINO-WM`、`V-JEPA 2-AC`、`LeWM` 与 `TD-MPC2`（[子榜手册](latentbench-robo/README_ZH.md) · [JSON](benchmarks/v18_robo_p0_community_suite.json)）。
+- **`[2026-12-24]`** 发布 **[`LatentBench-Robo`](latentbench-robo/README_ZH.md)** 全员同预算 SFT 统一排行榜（10 项 JEPA 定制 3D MuJoCo 任务，含 `7-DoF SE(3)` 与 `14-DoF` 双臂协同）— 同台对比 `LeWAM`（`Specialist`，`45.2%` 第一）、`Flow-Diffusion`（`43.9%`）、`DINO-WM *`（`40.3%`）、`LeWM *`（`34.8%`）、`LatentLab *`（`25.4%`）、`TD-MPC2 *`（`14.3%`）与 `INTACT-Zero`（[子榜手册](latentbench-robo/README_ZH.md) · [JSON](benchmarks/v20_robo_v2_with_lewam_sft.json)）。
 - **`[2026-12-24]`** 社区审查与公平性更新（[Issue #1](https://github.com/WayneJin0918/LatentLab/issues/1)）：[`rl_infra.py`](latentlab/infra/rl_infra.py) 升级精确 KL / `tanh`-squashed `log_prob` 并补齐 `HA-CALI` 归因消融（[`v17b`](benchmarks/v17b_rl_infra_fixed_kl_and_ablation.json) · [`v16b`](benchmarks/v16b_hacali_readout_grad_attribution_ablation.json)）。
 
 <details>
@@ -65,7 +65,7 @@
 
 | 垂直子榜 | 当前状态 | 覆盖 `Simple` + `Hard` 核心任务 | 社区方案接入状态 |
 | :--- | :---: | :--- | :--- |
-| **`LatentBench-Robo`** | **P0 已上线 (`v1.8`)** | `PandaLift-3D`, `PandaWipe-3D`, `PandaDoor-3D`, `PandaStack-3D`, `PandaPickPlace-3D` + 3D `SE(3)` `R²` | **P0 已出分**：社区版 `INTACT-Zero`、`DINO-WM`、`V-JEPA 2-AC`、`LeWM`、`TD-MPC2` · **P1 开放 TODO**：`VLA-JEPA`、`WorldVLA`、`LeRobot/OpenPI`、`DreamZero` |
+| **`LatentBench-Robo`** | **已上线 (`v2.0`)** | 10 项 JEPA 定制 3D MuJoCo 任务（`5 Simple + 5 Hard`，含 `7-DoF SE(3)` 与 `14-DoF` 双臂） | **已出分**：`LeWAM`、`DINO-WM *`、`LeWM *`、`LatentLab *`、`TD-MPC2 *`、`INTACT-Zero` · **开放 TODO**：`VLA-JEPA`、`WorldVLA`、`LeRobot/OpenPI`、`DreamZero` |
 | **`LatentBench-CUA`** | **P0 开放 TODO** | `ChromiumDeploy-Sim`, `ChromiumFilter-Sim`, `ChromiumIncidentConsole-Hard` + 自然语言安全护栏 | **P0 开放 TODO**：`GUI-JEPA`、`WebDreamer`、`UI-TARS / OS-Atlas` · **P1**：`WMA-Agents`、`MobileDreamer` |
 | **`LatentBench-Gaming`** | **P0 开放 TODO** | `VoxelArena3D-Sim`, `Sokoban-2Box`, `DungeonKeyLava3D-Hard`, `Sokoban-3Box` + `ARC-Depth5` | **P0 开放 TODO**：`DreamerV3`、`STORM`、`DIAMOND` · **P1**：`IRIS`、`iVideoGPT`、`JEPA-Anything` |
 
@@ -73,33 +73,33 @@
 
 ---
 
-## `LatentBench-Robo` P0 社区排行榜
+## `LatentBench-Robo` 统一 SFT 排行榜
 
-> 独立子榜目录与完整实验剖析：**[`latentbench-robo/README_ZH.md`](latentbench-robo/README_ZH.md)**（[English](latentbench-robo/README.md)）
+> 独立子榜目录、10 项任务逐项明细与快速上手：**[`latentbench-robo/README_ZH.md`](latentbench-robo/README_ZH.md)**（[English](latentbench-robo/README.md) · [原始 3-Seed JSON](benchmarks/v20_robo_v2_with_lewam_sft.json) · [v1 归档](latentbench-robo/archive/v1_robo_lite.md)）
 
 <p align="center">
-  <img src="assets/fig_6_latentbench_robo_p0.png" alt="LatentBench-Robo P0 社区世界模型与 INTACT-Zero 柱状对比图" width="96%" />
+  <img src="assets/fig_7_latentbench_robo_v2.png" alt="LatentBench-Robo 全员 SFT 统一排行榜" width="96%" />
 </p>
 
-在同等 `2.6k` 帧离线 3D MuJoCo 预算 × `3` 随机种子（`42, 123, 2026`）下，完成 5 项真实 7-DoF Franka Panda 闭环评测（原始数据：[`v18_robo_p0_community_suite.json`](benchmarks/v18_robo_p0_community_suite.json)，模型实现：[`intact_zero.py`](latentlab/models/intact_zero.py) · [`robo_community.py`](latentlab/models/robo_community.py)）：
+<p align="center">
+  <img src="assets/demo_robo_simple_5t.gif" alt="LatentBench-Robo Simple-5T 实机 MuJoCo 演示" width="96%" /><br />
+  <img src="assets/demo_robo_hard_5t.gif" alt="LatentBench-Robo Hard-5T 实机 MuJoCo 演示" width="96%" /><br />
+  <sub><i>3D MuJoCo 实机闭环演示（主视角 + 右下角腕部画中画）：上排 Simple-5T，下排 Hard-5T（含 7-DoF SE(3) 与 14-DoF 双臂协同）。</i></sub>
+</p>
 
-- **社区开源版 `INTACT-Zero`** *（第三方非官方社区复现版，适配自 [`vanwayplus/open_solved_jepa`](https://github.com/vanwayplus/open_solved_jepa) + [`zju3dv/SADL`](https://github.com/zju3dv/SADL) / [`INTACT-JEPA`](https://github.com/zju3dv/INTACT-JEPA)）*：以 **`1.31 ms/步`（`763 Hz`，`Speed = 89.5`）** 拿下全场极限免搜索推理速度，`PandaLift-3D` 达到 **`11.9% ± 12.1%`**（单种子峰值 `28.6%`），综合分 **`30.4`** 超过离线像素 IQL（`29.3`），且在真实 `CLIP` 零模板语言切空间探针上达到 **`val_cos = 0.751 / val_cka = 0.860 / 5-way 未见改写 R@1 = 80.0%`**；同时也诚实验证了其无记忆单帧框架在多阶段门锁与堆叠任务（`PandaDoor/Stack/PickPlace = 0.0%`）上的结构边界。
-- **`DINO-WM`（冻结 `DINOv2-S/14`）**：P0 社区榜第一（**`Overall = 36.6`**），一举刷新 **`PandaWipe-3D`（`40.5%`）**、**`PandaStack-3D`（`2.4%`）** 与 **`PandaPickPlace-3D`（`9.5%`）** 最高纪录并拿下 `PandaDoor-3D` **`57.1%`**，但在精细夹爪抓取 `PandaLift-3D` 上仍为 `0.0%`。
-- **`V-JEPA 2-AC`（冻结 `ViT-g`）**：打破 `DINO-WM` 的 3D 抓取零分墙（`PandaLift-3D 7.1%`、`PandaWipe-3D 4.8%`），并取得全部 JEPA/MBRL 模型中最高的 **OOD 三维物理接地 `R²`（`17.2%`）**，主要受限于 `ViT-g` 单步 `127.0 ms` 延迟与 `6×6` 粗粒度空间池化。
+> **角色标注（按架构设计本身划分，而非按做过什么任务）**：**`Baseline`** = 非 JEPA 策略基线（`Flow-Diffusion`） · **`Generalist *`** = 领域无关的通用潜空间世界模型 / JEPA 架构，核心仅为通用动力学 `(o_t, a_t) → z_{t+1}`，不内建具身动作块流匹配或操作关键点偏置（`DINO-WM`、`LeWM`、`LatentLab`、`TD-MPC2`） · **`Specialist`** = 面向具身操作与控制专项设计的架构，将世界模型与连续动作块流匹配 + 噪声空间转向 MPC 深度耦合的具身世界动作模型（`LeWAM` WAM）、操作关键点/切空间 JEPA（`INTACT-Zero`），以及开放认领的社区 VLA（`OpenPI / VLA-JEPA / WorldVLA`）。下表全部方法均在相同预算下进行 **逐任务 SFT**（每任务 `2,400` 步 × `3` 种子 `42, 123, 2026`，`Robo-Std` `128×128` 双摄 + `8D` 本体）。
 
-| 方法（`LatentBench-Robo`） | Lift | Wipe | Door *(Hard)* | Stack *(Hard)* | Pick *(Hard)* | 单步延迟 | Speed | OOD `R²` | **Overall** | 来源与开源仓库致谢 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **LatentLab · Full Modular + OpenJev** | 50.0 | 14.3 | **78.6** | 0.0 | 2.4 | `2.90 ms` | 80.9 | 12.0 | **48.4** | 从头训练 (`EMA+SIGReg+HA-CALI+OpenJev`) |
-| LatentLab · HA-CALI H-JEPA (SFT) | **59.5** | 16.7 | 73.8 | 0.0 | 0.0 | `14.5 ms` | 63.4 | 12.0 | 45.1 | 从头训练 (`EMA+SIGReg+HA-CALI+CEM`) |
-| PassLine · Flow-Diffusion (DiT) | 28.6 | 26.2 | 54.8 | 0.0 | 0.0 | `66.2 ms` | 47.0 | **46.0** | 40.0 | 从头训练流扩散动作分块 |
-| **DINO-WM (冻结 `DINOv2-S/14`)** | 0.0 | **40.5** | 57.1 | **2.4** | **9.5** | `42.5 ms` | 51.8 | 14.5 | **36.6** | 冻结 `DINOv2` ([dino_wm](https://github.com/gaoyuezhou/dino_wm)) |
-| PassLine · Classical Visual Servo | 0.0 | 9.5 | 0.0 | 0.0 | 0.0 | `2.20 ms` | 83.9 | 18.0 | 30.8 | 零训练视觉伺服 |
-| **INTACT-Zero (社区开源版 · Direct)** | 11.9 | 0.0 | 0.0 | 0.0 | 0.0 | **`1.31 ms`** | **89.5** | 5.7 | **30.4** | 社区非官方复现 ([open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)) |
-| PassLine · Pixel RL (Offline IQL) | 0.0 | 4.8 | 7.1 | 0.0 | 0.0 | `1.90 ms` | 85.5 | 24.0 | 29.3 | 从头离线像素 IQL |
-| INTACT-Zero (+Local CEM & OpenJev) | 0.0 | 2.4 | 0.0 | 0.0 | 0.0 | `4.17 ms` | 77.0 | 5.7 | 25.5 | 社区版 INTACT-Zero + 局部 CEM |
-| TD-MPC2 (`SimNorm` + Q/Pi MPPI) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | `9.09 ms` | 68.5 | 4.4 | 23.4 | 从头离线 ([tdmpc2](https://github.com/nicklashansen/tdmpc2)) |
-| LeWorldModel (`LeWM · SIGReg`) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | `27.0 ms` | 56.7 | 6.3 | 21.3 | 从头无 EMA ([le-wm](https://github.com/lucas-maes/le-wm)) |
-| **V-JEPA 2-AC (冻结 `ViT-g`)** | 7.1 | 4.8 | 0.0 | 0.0 | 0.0 | `127.0 ms` | 39.9 | **17.2** | 21.2 | 冻结 `V-JEPA 2` ([vjepa2](https://github.com/facebookresearch/vjepa2) · [jepa-wms](https://github.com/facebookresearch/jepa-wms)) |
+| 角色标注 | 方法（`*` = 通用世界模型架构） | 骨干 / 范式 | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / 未见%` | 延迟 | 来源 |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`Specialist`** | **LeWAM（`+Noise-Steer MPC`）** | `具身 WAM (JEPA+Flow)` | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
+| **`Baseline`** | **Flow-Diffusion（`8-Step`）** | `非 JEPA 流扩散` | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | 流扩散动作分块基线 |
+| **`Specialist`** | **LeWAM（`Flow-JEPA` 直出）** | `具身 WAM (JEPA+Flow)` | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
+| **`Generalist *`** | **DINO-WM `*`（冻结 `DINOv2`）** | `冻结 DINOv2-S` | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
+| **`Generalist *`** | **LeWM `*`（`SIGReg` 无 EMA）** | `从头 JEPA` | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
+| **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | `从头 JEPA` | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | 跨领域 JEPA（[LatentLab](https://github.com/WayneJin0918/LatentLab)） |
+| **`Generalist *`** | **TD-MPC2 `*`（`SimNorm` MPPI）** | `从头 MBRL` | 31.1% | 0.6% | **`14.3%`** | 10.4% | `3.87 ms` | [nicklashansen/tdmpc2](https://github.com/nicklashansen/tdmpc2) |
+| **`Specialist`** | **INTACT-Zero（社区版 · 语言）** | `具身关键点 JEPA` | 11.7% | 0.0% | **`5.2%`** | 5.8% | `2.84 ms` | 社区复现（[open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa) · [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA)） |
+| `Specialist` | INTACT-Zero（社区版 · 视觉目标） | `具身关键点 JEPA` | 8.3% | 0.6% | `4.1%` | 3.3% | `2.28 ms` | 社区复现（Oracle 目标帧） |
 
 <br />
 
@@ -123,34 +123,34 @@
 2. **慢思考 VLM × 快推演 JEPA（`Qwen3.5-2B + JEV`）** — 将 `Qwen3.5-2B` 语义与目标解耦的 **`JEV` 潜空间规划头**结合，比自回归动作生成快 **`9.8×`**（`446 ms` vs `4.35 s`），综合分从 `43.4`（MLP 头 `53.2`）跃升至 **`63.9`**（`Sim-Hard` 达 **`30.6%`**）。
 3. **想象 RL 需要策略先验锚定** — 纯无动作预训练（`39.2`）缺乏因果性；无约束想象 RL（`48.9`）3 步内就会钻世界模型误差漏洞；加入 SFT 策略 KL 锚定后恢复稳定（`67.3`，鲁棒分 `88.2`）。
 
-| 方法 | Simple | Hard | Speed | Robust | **Overall** |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Qwen3.5-2B | 28.2 | 18.0 | 34.6 | 62.4 | 43.4 |
-| 1.03B DiT (2-Step Reflow) | 37.5 | 13.5 | 69.3 | 65.3 | 51.5 |
-| **Qwen3.5-2B (+JEV Head)** | 46.5 | **30.6** | 56.6 | 77.3 | **63.9** |
-| JEPA (SFT) | 46.7 | 30.5 | 80.2 | 86.7 | 70.9 |
-| **JEPA (512× Parallel)** | **51.5** | 27.3 | **99.0** | **87.6** | **75.1** |
+| 方法 | 作用域 | 训练范式 | Simple% | Hard% | Speed | Robust | **Comp. Overall** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Qwen3.5-2B | `Gen+LoRA` | `ZS / LoRA-SFT` | 28.2 | 18.0 | 34.6 | 62.4 | 43.4 |
+| 1.03B DiT (2-Step Reflow) | `Specialist` | `Scratch+SFT` | 37.5 | 13.5 | 69.3 | 65.3 | 51.5 |
+| **Qwen3.5-2B (+JEV Head)** | `Gen+JEV` | `Frozen+SFT` | 46.5 | **30.6** | 56.6 | 77.3 | **63.9** |
+| JEPA (SFT) | `Specialist` | `Scratch+SFT` | 46.7 | 30.5 | 80.2 | 86.7 | 70.9 |
+| **JEPA (512× Parallel)** | `Specialist` | `Scratch+SFT+RL` | **51.5** | 27.3 | **99.0** | **87.6** | **75.1** |
 
 <details>
-<summary><b>展开查看完整 13 组模型排行榜与补充分析图</b></summary>
+<summary><b>展开查看完整 13 组模型排行榜（标注作用域与训练范式）与补充分析图</b></summary>
 
 <br />
 
-| 方法 | Simple | Hard | Acc | Speed | Eff | Robust | **Overall** |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Pixel RL | 10.5 | 5.3 | 7.6 | 85.5 | 4.2 | 25.2 | 26.9 |
-| Classical MPC | 14.3 | 15.0 | 14.7 | 83.9 | 36.0 | 45.9 | 40.6 |
-| Qwen3.5-2B | 28.2 | 18.0 | 22.6 | 34.6 | 64.6 | 62.4 | 43.4 |
-| 1.03B DiT (10-Step) | 41.2 | 17.8 | 28.4 | 47.0 | 74.7 | 61.1 | 49.6 |
-| 1.03B DiT (2-Step) | 37.5 | 13.5 | 24.3 | 69.3 | 63.9 | 65.3 | 51.5 |
-| Qwen3.5-2B (+MLP) | 32.7 | 18.1 | 24.6 | 61.4 | 70.3 | 72.8 | 53.2 |
-| **Qwen3.5-2B (+JEV)** | 46.5 | **30.6** | 37.8 | 56.6 | **100.0** | 77.3 | **63.9** |
-| JEPA (Untuned) | 28.5 | 7.2 | 16.8 | 80.2 | 44.2 | 79.8 | 50.7 |
-| JEPA (Pretrain) | 14.8 | 9.4 | 11.8 | 73.6 | 33.7 | 54.6 | 39.2 |
-| JEPA (SFT) | 46.7 | 30.5 | 37.8 | 80.2 | **100.0** | 86.7 | 70.9 |
-| JEPA (RL, No KL) | 22.3 | 8.1 | 14.5 | 80.2 | 41.4 | 77.9 | 48.9 |
-| JEPA (RL, +KL) | 38.2 | 26.3 | 31.7 | 80.2 | 90.6 | **88.2** | 67.3 |
-| **JEPA (512× Parallel)** | **51.5** | 27.3 | **38.2** | **99.0** | **100.0** | 87.6 | **75.1** |
+| 方法 | 作用域 | 训练范式 | Simple% | Hard% | SR Acc% | Speed | Eff | Robust | **Overall** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Classical MPC | `Zero-Train` | `Zero-Shot` | 14.3 | 15.0 | 14.7 | 83.9 | 36.0 | 45.9 | 40.6 |
+| Qwen3.5-2B | `Gen+LoRA` | `ZS / LoRA-SFT` | 28.2 | 18.0 | 22.6 | 34.6 | 64.6 | 62.4 | 43.4 |
+| Qwen3.5-2B (+MLP) | `Gen+Head` | `Frozen+SFT` | 32.7 | 18.1 | 24.6 | 61.4 | 70.3 | 72.8 | 53.2 |
+| **Qwen3.5-2B (+JEV)** | `Gen+JEV` | `Frozen+SFT` | 46.5 | **30.6** | 37.8 | 56.6 | **100.0** | 77.3 | **63.9** |
+| Pixel RL | `Specialist` | `Scratch RL` | 10.5 | 5.3 | 7.6 | 85.5 | 4.2 | 25.2 | 26.9 |
+| 1.03B DiT (10-Step) | `Specialist` | `Scratch+SFT` | 41.2 | 17.8 | 28.4 | 47.0 | 74.7 | 61.1 | 49.6 |
+| 1.03B DiT (2-Step) | `Specialist` | `Scratch+SFT` | 37.5 | 13.5 | 24.3 | 69.3 | 63.9 | 65.3 | 51.5 |
+| JEPA (Pretrain Only) | `Specialist` | `No-SFT` | 14.8 | 9.4 | 11.8 | 73.6 | 33.7 | 54.6 | 39.2 |
+| JEPA (Untuned) | `Specialist` | `Scratch+SFT` | 28.5 | 7.2 | 16.8 | 80.2 | 44.2 | 79.8 | 50.7 |
+| JEPA (SFT) | `Specialist` | `Scratch+SFT` | 46.7 | 30.5 | 37.8 | 80.2 | **100.0** | 86.7 | 70.9 |
+| JEPA (RL, No KL) | `Specialist` | `Scratch+SFT+RL` | 22.3 | 8.1 | 14.5 | 80.2 | 41.4 | 77.9 | 48.9 |
+| JEPA (RL, +KL) | `Specialist` | `Scratch+SFT+RL` | 38.2 | 26.3 | 31.7 | 80.2 | 90.6 | **88.2** | 67.3 |
+| **JEPA (512× Parallel)** | `Specialist` | `Scratch+SFT+RL` | **51.5** | 27.3 | **38.2** | **99.0** | **100.0** | 87.6 | **75.1** |
 
 <p align="center">
   <img src="assets/fig_2_why_naive_jepa_fails.png" alt="三阶段训练动态与并行延迟" width="96%" />
@@ -234,7 +234,7 @@ git clone https://github.com/WayneJin0918/LatentLab.git
 cd LatentLab && pip install -e ".[dev]"
 
 latentbench --tiers --leaderboard              # 查看三级评测看板、三大子榜与插件接口
-latentbench --leaderboard --track robo         # 查看 LatentBench-Robo P0 社区榜（含社区开源版 INTACT-Zero）
+latentbench --leaderboard --track robo         # 查看 LatentBench-Robo 统一 SFT 排行榜（含 LeWAM、DINO-WM、LeWM）
 python examples/00_fleet512_parallel_anchor.py --quick
 python examples/06_anti_collapse_zoo_playground.py
 python examples/07_jepa_pretrain_rl_moe_infra_todo.py --dry-run
@@ -245,7 +245,7 @@ python examples/07_jepa_pretrain_rl_moe_infra_todo.py --dry-run
 ```text
 LatentLab/
 ├── index.html                  # 交互式研究 Blog 主页与 10s Hero Demo
-├── latentbench-robo/           # 独立的 LatentBench-Robo P0 子榜文档与社区版 INTACT-Zero 剖析
+├── latentbench-robo/           # 独立的 LatentBench-Robo 子榜文档、10 项任务明细与 v1 归档
 ├── latentlab/                  # 核心 JEPA 模型、15 组防坍缩消融、环境与扩展基建
 ├── latentbench/                # 三级评测 CLI、排行榜与插件注册 API
 ├── examples/                   # 8 个单文件可运行示例（00..07）

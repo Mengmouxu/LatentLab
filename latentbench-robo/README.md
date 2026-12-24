@@ -12,15 +12,15 @@
 
 ## 1. Unified Leaderboard (3 Seeds · All Methods SFT)
 
-> **Role Labels (Architecture Scope)**: **`Baseline`** = Non-JEPA reference · **`Generalist *`** = Domain-general world-model / JEPA architecture applicable across navigation, control, physics & robotics (`DINO-WM`, `LeWAM`, `LeWM`, `LatentLab`, `TD-MPC2`) · **`Specialist`** = Robotics-specialized embodied controller (`INTACT-Zero`, plus open community VLAs `OpenPI / VLA-JEPA / WorldVLA`).
+> **Role Labels (By Architectural Design, Not Task History)**: **`Baseline`** = Non-JEPA control policy (`Flow-Diffusion`) · **`Generalist *`** = Domain-agnostic latent world-model / JEPA architecture whose core formulation is generic `(o_t, a_t) → z_{t+1}` dynamics with no robotics-specific action-chunk flow or manipulation inductive bias (`DINO-WM`, `LeWM`, `LatentLab`, `TD-MPC2`) · **`Specialist`** = Architecture purpose-built for embodied / robotic control, coupling world modeling with continuous action-chunk Flow Matching + noise-space steering MPC (`LeWAM` World-Action Model), manipulation keypoint/tangent JEPA (`INTACT-Zero`), or robotics VLAs (`OpenPI / VLA-JEPA / WorldVLA`).
 >
 > **Evaluation Scope**: All rows below use **Per-Task SFT** checkpoints (`2,400` offline transitions/task × `3` seeds `42, 123, 2026`, `600` closed-loop episodes/model). **`SR Acc (%) = 0.45 × Simple (5T) + 0.55 × Hard (5T)`**.
 
 | Role | Method (`*` = Domain-General WM) | Backbone / Regime | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / Unseen%` | Latency | Source |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Generalist *`** | **LeWAM `*` (`+Noise-Steer MPC`)** | `Scratch JEPA+Flow` | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
+| **`Specialist`** | **LeWAM (`+Noise-Steer MPC`)** | `Embodied WAM (JEPA+Flow)` | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
 | **`Baseline`** | **Flow-Diffusion (`8-Step`)** | `Non-JEPA Flow` | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | Rectified-Flow Action-Chunking Baseline |
-| **`Generalist *`** | **LeWAM `*` (`Flow-JEPA` Direct)** | `Scratch JEPA+Flow` | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
+| **`Specialist`** | **LeWAM (`Flow-JEPA` Direct)** | `Embodied WAM (JEPA+Flow)` | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
 | **`Generalist *`** | **DINO-WM `*` (`Frozen DINOv2`)** | `Frozen DINOv2-S` | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
 | **`Generalist *`** | **LeWM `*` (`SIGReg` No-EMA)** | `Scratch JEPA` | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
 | **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | `Scratch JEPA` | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | Cross-Domain JEPA ([LatentLab](https://github.com/WayneJin0918/LatentLab)) |
@@ -33,9 +33,9 @@
 
 | Role | Method | `LiftDist` | `WipeHaz` | `Bifurc` | `Occl` | `CamShft` | `Door` *(H)* | `Stack` *(H)* | `SE3-7D` *(H)* | `Clutt` *(H)* | `Biman-14D` *(H)* |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Generalist *` | **LeWAM `*` (`+Noise-Steer MPC`)** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
+| `Specialist` | **LeWAM (`+Noise-Steer MPC`)** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
 | `Baseline` | Flow-Diffusion (`8-Step`) | 50.0 | 58.3 | 88.9 | 36.1 | 30.6 | 41.7 | 25.0 | **69.4** | 19.4 | **27.8** |
-| `Generalist *` | **LeWAM `*` (`Flow-JEPA`)** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
+| `Specialist` | **LeWAM (`Flow-JEPA`)** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
 | `Generalist *` | **DINO-WM `*` (`DINOv2`)** | **69.4** | 58.3 | **100.0** | **66.7** | 41.7 | 41.7 | 0.0 | 38.9 | 2.8 | 8.3 |
 | `Generalist *` | **LeWM `*` (`SIGReg` No-EMA)** | 2.8 | 69.4 | **100.0** | 25.0 | 16.7 | 19.4 | **27.8** | 13.9 | **66.7** | 13.9 |
 | `Generalist *` | **LatentLab · HA-CALI+GRU `*`** | 8.3 | 72.2 | 75.0 | 41.7 | 0.0 | 44.4 | 0.0 | 0.0 | 25.0 | 0.0 |
@@ -57,6 +57,12 @@
 ---
 
 ## 3. Benchmark Suite & Protocol (`Robo-Std`)
+
+<p align="center">
+  <img src="../assets/demo_robo_simple_5t.gif" alt="LatentBench-Robo Simple-5T Live MuJoCo Demos" width="98%" /><br />
+  <img src="../assets/demo_robo_hard_5t.gif" alt="LatentBench-Robo Hard-5T Live MuJoCo Demos" width="98%" /><br />
+  <sub><i>Live 3D MuJoCo rollouts (<code>agentview</code> + bottom-right <code>wrist</code> PiP) across all 5 Simple (blue) &amp; 5 Hard (terracotta) JEPA-tailored tasks.</i></sub>
+</p>
 
 - **Interface**: `128×128` independent `agentview + wrist` dual cameras + `8D` proprioception + `CLIP-B/32` language embedding + `4D / 7D OSC_POSE / 8D 14-DoF Bimanual` continuous actions (`K=4` chunks, `2`-step replanning).
 - **Locked Budget**: `2,400` self-generated transitions/task (`78%` scripted expert + `22%` noisy recovery), `540` training steps, `3` seeds (`42, 123, 2026`).

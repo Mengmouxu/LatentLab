@@ -12,15 +12,15 @@
 
 ## 一、统一主榜（3 Seeds · 全员同预算 SFT）
 
-> **角色标注（架构通用性）**：**`Baseline`** = 非 JEPA 参考基线 · **`Generalist *`** = 跨领域通用世界模型 / JEPA 架构，适用于导航、物理控制、游戏与具身操作（`LeWAM`、`DINO-WM`、`LeWM`、`LatentLab`、`TD-MPC2`） · **`Robo Specialist`** = 面向具身操作专项设计的控制器（`INTACT-Zero`，及开放认领的社区 VLA：`OpenPI / VLA-JEPA / WorldVLA`）。
+> **角色标注（按架构设计本身划分，而非按做过什么任务）**：**`Baseline`** = 非 JEPA 策略基线（`Flow-Diffusion`） · **`Generalist *`** = 领域无关的通用潜空间世界模型 / JEPA 架构，核心仅为通用动力学 `(o_t, a_t) → z_{t+1}`，不内建具身动作块流匹配或操作关键点偏置（`DINO-WM`、`LeWM`、`LatentLab`、`TD-MPC2`） · **`Specialist`** = 面向具身操作与控制专项设计的架构，将世界模型与连续动作块流匹配 + 噪声空间转向 MPC 深度耦合的具身世界动作模型（`LeWAM` WAM）、操作关键点/切空间 JEPA（`INTACT-Zero`），以及开放认领的社区 VLA（`OpenPI / VLA-JEPA / WorldVLA`）。
 >
 > **评测权重说明**：下表全部方法均在相同预算下进行 **逐任务 SFT（Per-Task SFT）**（每任务 `2,400` 步数据 × `3` 种子 `42, 123, 2026`，单模型共 `600` 局实时 3D 闭环）。主指标 **`SR Acc (%) = 0.45 × Simple (5T) + 0.55 × Hard (5T)`**。
 
 | 角色标注 | 方法（`*` = 通用世界模型架构） | 骨干 / 范式 | `Simple (5T)` | `Hard (5T)` | **`SR Acc%`** | `OOD / 未见%` | 延迟 | 来源 |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Generalist *`** | **LeWAM `*`（`+Noise-Steer MPC`）** | `从头 JEPA+Flow` | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
+| **`Specialist`** | **LeWAM（`+Noise-Steer MPC`）** | `具身 WAM (JEPA+Flow)` | 58.3% | 34.4% | **`45.2%`** | **`37.9%`** | `6.32 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) · [arXiv:2610.12818](https://arxiv.org/abs/2610.12818) |
 | **`Baseline`** | **Flow-Diffusion（`8-Step`）** | `非 JEPA 流扩散` | 52.8% | **36.7%** | **`43.9%`** | 33.3% | `2.92 ms` | 流扩散动作分块基线 |
-| **`Generalist *`** | **LeWAM `*`（`Flow-JEPA` 直出）** | `从头 JEPA+Flow` | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
+| **`Specialist`** | **LeWAM（`Flow-JEPA` 直出）** | `具身 WAM (JEPA+Flow)` | 60.6% | 28.3% | **`42.8%`** | 32.1% | `4.25 ms` | [MinghaoFu/lewam](https://github.com/MinghaoFu/lewam) |
 | **`Generalist *`** | **DINO-WM `*`（冻结 `DINOv2`）** | `冻结 DINOv2-S` | **67.2%** | 18.3% | **`40.3%`** | 33.3% | `6.91 ms` | [gaoyuezhou/dino_wm](https://github.com/gaoyuezhou/dino_wm) |
 | **`Generalist *`** | **LeWM `*`（`SIGReg` 无 EMA）** | `从头 JEPA` | 42.8% | 28.3% | **`34.8%`** | 32.5% | **`2.00 ms`** | [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) |
 | **`Generalist *`** | **LatentLab · HA-CALI + GRU `*`** | `从头 JEPA` | 39.4% | 13.9% | **`25.4%`** | 24.6% | `2.53 ms` | 跨领域 JEPA（[LatentLab](https://github.com/WayneJin0918/LatentLab)） |
@@ -33,9 +33,9 @@
 
 | 角色 | 方法 | `干扰抓` | `禁区擦` | `反义分叉` | `黑屏遮挡` | `机位色偏` | `因果锁` *(H)* | `双段堆叠` *(H)* | `7D扰动` *(H)* | `杂物分拣` *(H)* | `14D双臂` *(H)* |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Generalist *` | **LeWAM `*`（`+Noise-Steer MPC`）** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
+| `Specialist` | **LeWAM（`+Noise-Steer MPC`）** | 61.1 | 75.0 | 88.9 | 13.9 | **52.8** | **83.3** | 16.7 | 25.0 | 33.3 | 13.9 |
 | `Baseline` | Flow-Diffusion（`8-Step`） | 50.0 | 58.3 | 88.9 | 36.1 | 30.6 | 41.7 | 25.0 | **69.4** | 19.4 | **27.8** |
-| `Generalist *` | **LeWAM `*`（`Flow-JEPA`）** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
+| `Specialist` | **LeWAM（`Flow-JEPA`）** | 66.7 | **83.3** | 75.0 | 30.6 | 47.2 | 69.4 | 16.7 | 11.1 | 22.2 | 22.2 |
 | `Generalist *` | **DINO-WM `*`（`DINOv2`）** | **69.4** | 58.3 | **100.0** | **66.7** | 41.7 | 41.7 | 0.0 | 38.9 | 2.8 | 8.3 |
 | `Generalist *` | **LeWM `*`（`SIGReg` 无 EMA）** | 2.8 | 69.4 | **100.0** | 25.0 | 16.7 | 19.4 | **27.8** | 13.9 | **66.7** | 13.9 |
 | `Generalist *` | **LatentLab · HA-CALI+GRU `*`** | 8.3 | 72.2 | 75.0 | 41.7 | 0.0 | 44.4 | 0.0 | 0.0 | 25.0 | 0.0 |
@@ -57,6 +57,12 @@
 ---
 
 ## 三、任务设计与评测协议（`Robo-Std`）
+
+<p align="center">
+  <img src="../assets/demo_robo_simple_5t.gif" alt="LatentBench-Robo Simple-5T 实机 MuJoCo 演示" width="98%" /><br />
+  <img src="../assets/demo_robo_hard_5t.gif" alt="LatentBench-Robo Hard-5T 实机 MuJoCo 演示" width="98%" /><br />
+  <sub><i>3D MuJoCo 实机闭环演示（主视角 + 右下角腕部画中画）：上排为 5 项 Simple 任务（蓝标），下排为 5 项 Hard 任务（陶土标）。</i></sub>
+</p>
 
 - **统一观测与动作**：`128×128` 独立 `agentview + wrist` 双摄 + `8D` 本体 + `CLIP-B/32` 指令嵌入 + `4D / 7D OSC_POSE / 8D 14-DoF 双臂` 动作块（`K=4`，每 `2` 步重规划）。
 - **锁定 SFT 预算**：每任务 `2,400` 步离线轨迹（`78%` 内置脚本专家 + `22%` 噪声纠偏）、`540` 步更新、`3` 独立种子（`42, 123, 2026`）。

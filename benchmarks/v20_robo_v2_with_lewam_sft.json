@@ -12,7 +12,7 @@
     "baseline": "Non-JEPA Reference Baseline (Per-Task SFT)",
     "generalist_pretrained": "Domain-General World Model * with Frozen Pretrained Vision Backbone (Per-Task SFT)",
     "generalist": "Domain-General World Model / JEPA * trained From-Scratch (Per-Task SFT)",
-    "specialist": "Robotics-Specialized Embodied Controller (Per-Task SFT)"
+    "specialist": "Robotics-Specialized Embodied World-Action Model / Controller (Per-Task SFT)"
   },
   "task_specs": [
     {
@@ -99,9 +99,9 @@
   "unified_leaderboard": [
     {
       "key": "lewam_steer_mpc_sft",
-      "display_name": "LeWAM * (+Noise-Steer MPC)",
-      "scope": "generalist",
-      "role_label": "Generalist *",
+      "display_name": "LeWAM (+Noise-Steer MPC)",
+      "scope": "specialist",
+      "role_label": "Robo Specialist",
       "regime": "JEPA+Flow SFT + MPC",
       "provenance": "LeWAM with Test-Time Noise-Space Diffusion-Steering MPC (Fwd->Inv Consistency)",
       "repo": "MinghaoFu/lewam",
@@ -189,9 +189,9 @@
     },
     {
       "key": "lewam_flow_sft",
-      "display_name": "LeWAM * (Flow-JEPA)",
-      "scope": "generalist",
-      "role_label": "Generalist *",
+      "display_name": "LeWAM (Flow-JEPA)",
+      "scope": "specialist",
+      "role_label": "Robo Specialist",
       "regime": "End-to-End JEPA+Flow SFT",
       "provenance": "LeWAM (MinghaoFu/lewam, arXiv:2610.12818): 4-Mode Bi-Transformer + SIGReg + Action Flow Matching",
       "repo": "MinghaoFu/lewam",
