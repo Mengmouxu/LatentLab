@@ -142,90 +142,133 @@ def _rounded_top_bar(x: float, base: float, top: float, w: float, r: float = 5.0
 def build_fig6_html(data: Dict) -> str:
     rows: Dict[str, Dict] = {r["key"]: r for r in data["robo_leaderboard_scored_summary"]}
 
-    # Left Panel: Overall Score sorted ascending across 11 key models
-    left_specs: List[Tuple[str, float, str, str, bool]] = [
-        ("V-JEPA 2", rows["vjepa2_ac_frozen"]["overall"], "#0F766E", "#0F766E", False),
-        ("LeWM", rows["lewm_sigreg"]["overall"], "#202124", "#202124", False),
-        ("TD-MPC2", rows["tdmpc2_simnorm"]["overall"], "#202124", "#202124", False),
-        ("INTACT+CEM", rows["intact_zero_local_cem"]["overall"], "#D98C70", "#B24829", False),
-        ("Pixel RL", rows["passline_rl"]["overall"], "#B4B9BE", "#5F6368", False),
-        ("INTACT-Zero", rows["intact_zero_direct"]["overall"], "#C96442", "#C96442", True),
-        ("CV Servo", rows["passline_classical_mpc"]["overall"], "#B4B9BE", "#5F6368", False),
-        ("DINO-WM", rows["dino_wm_frozen"]["overall"], "#1F9D55", "#1F9D55", True),
-        ("1B DiT", rows["passline_dit_1b"]["overall"], "#8C939A", "#3C4043", False),
-        ("HA-CALI", rows["latentlab_jepa_sft"]["overall"], "#4D8DF0", "#1967D2", False),
-        ("Full JEPA", rows["latentlab_jepa_modular"]["overall"], "#1A73E8", "#1A73E8", True),
+    # Left Panel: Pure Closed-Loop Success Rate (SR Acc %, 0-40%) grouped strictly by Track
+    # Each group: (track_tag, [(label, sr_acc, fill, txt_col, is_hi), ...])
+    track_groups: List[Tuple[str, List[Tuple[str, float, str, str, bool]]]] = [
+        (
+            "A·ZS",
+            [
+                ("CV Servo", rows["passline_classical_mpc"]["acc"], "#9AA0A6", "#5F6368", False),
+            ],
+        ),
+        (
+            "B·Frozen+SFT",
+            [
+                ("DINO-WM", rows["dino_wm_frozen"]["acc"], "#1F9D55", "#1F9D55", True),
+                ("V-JEPA 2", rows["vjepa2_ac_frozen"]["acc"], "#0F766E", "#0F766E", False),
+            ],
+        ),
+        (
+            "C1·Scratch JEPA+SFT",
+            [
+                ("HA-CALI", rows["latentlab_jepa_sft"]["acc"], "#1A73E8", "#1A73E8", True),
+                ("Full JEPA", rows["latentlab_jepa_modular"]["acc"], "#4D8DF0", "#1967D2", True),
+                ("INTACT-0", rows["intact_zero_direct"]["acc"], "#C96442", "#C96442", True),
+            ],
+        ),
+        (
+            "C2·Non-JEPA",
+            [
+                ("1B DiT", rows["passline_dit_1b"]["acc"], "#5F6368", "#3C4043", False),
+                ("Pixel RL", rows["passline_rl"]["acc"], "#8C939A", "#5F6368", False),
+                ("TD-MPC2", rows["tdmpc2_simnorm"]["acc"], "#8C939A", "#5F6368", False),
+            ],
+        ),
+        (
+            "D·NoSFT",
+            [
+                ("LeWM", rows["lewm_sigreg"]["acc"], "#202124", "#202124", False),
+            ],
+        ),
     ]
 
     # Layout coordinates inside 872 x 375 viewBox
-    # Left panel: x in [0, 498], Right panel: x in [536, 872]
-    y_top, y_base = 82.0, 298.0
+    # Left panel: x in [0, 504], Right panel: x in [540, 872]
+    y_top, y_base = 88.0, 298.0
     h_plot = y_base - y_top
-    left_max = 60.0
+    left_max = 40.0
 
     svg_parts: List[str] = []
 
     # Panel headers
     svg_parts.append(
         '<text x="0" y="18" font-size="14.5" font-weight="700" fill="#202124">'
-        "Overall Score Across 5 Real 3D Panda Tasks (0–100)</text>"
+        "Closed-Loop Success Rate (SR Acc %, Grouped by Track)</text>"
     )
     svg_parts.append(
-        '<text x="0" y="36" font-size="11.8" fill="#5F6368">'
-        "Higher is better · 2.6k offline transitions · 3 seeds (42, 123, 2026)</text>"
+        '<text x="0" y="36" font-size="11.5" fill="#5F6368">'
+        "Per-Task Specialists (2.6k frames, 3 seeds) · Track G Multi-Task Generalist: Open P1</text>"
     )
     svg_parts.append(
-        '<text x="536" y="18" font-size="14.5" font-weight="700" fill="#202124">'
-        "Complementary Strengths Across Families</text>"
+        '<text x="540" y="18" font-size="14.5" font-weight="700" fill="#202124">'
+        "Per-Task SR (%) &amp; Inference Speed</text>"
     )
     svg_parts.append(
-        '<text x="536" y="36" font-size="11.8" fill="#5F6368">'
+        '<text x="540" y="36" font-size="11.5" fill="#5F6368">'
         "3D Grasp (%) · Surface Wipe (%) · Speed Score (0–100)</text>"
     )
 
-    # Left gridlines (0, 20, 40, 60)
-    for tick in (20, 40, 60):
+    # Left gridlines (0, 10, 20, 30, 40%)
+    for tick in (10, 20, 30, 40):
         yy = y_base - (tick / left_max) * h_plot
-        svg_parts.append(f'<line x1="0" y1="{yy:.1f}" x2="498" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
-        svg_parts.append(f'<text x="0" y="{yy - 5:.1f}" font-size="11.5" fill="#5F6368">{tick}</text>')
-    svg_parts.append(f'<line x1="0" y1="{y_base:.1f}" x2="498" y2="{y_base:.1f}" stroke="#DADCE0" stroke-width="1.2"/>')
+        svg_parts.append(f'<line x1="0" y1="{yy:.1f}" x2="504" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg_parts.append(f'<text x="0" y="{yy - 4:.1f}" font-size="11" fill="#5F6368">{tick}%</text>')
+    svg_parts.append(f'<line x1="0" y1="{y_base:.1f}" x2="504" y2="{y_base:.1f}" stroke="#DADCE0" stroke-width="1.2"/>')
 
-    # Dashed 1B DiT pass-line gate at 40.0
-    dit_y = y_base - (rows["passline_dit_1b"]["overall"] / left_max) * h_plot
-    svg_parts.append(
-        f'<line x1="26" y1="{dit_y:.1f}" x2="498" y2="{dit_y:.1f}" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="4 4"/>'
+    # Compute grouped bar x positions with small inter-group gaps and dashed dividers
+    bar_w = 27.0
+    in_gap = 7.0
+    grp_gap = 20.0
+    total_bars = sum(len(g[1]) for g in track_groups)
+    total_w_used = (
+        total_bars * bar_w
+        + sum(max(0, len(g[1]) - 1) * in_gap for g in track_groups)
+        + (len(track_groups) - 1) * grp_gap
     )
+    cur_x = 30.0 + max(0.0, (472.0 - total_w_used) / 2.0)
 
-    # Left bars
-    n_l = len(left_specs)
-    x_start, x_end = 26.0, 494.0
-    slot_w = (x_end - x_start) / n_l
-    bar_w = slot_w * 0.68
-    for i, (lbl, val, fill, txt_col, is_hi) in enumerate(left_specs):
-        bx = x_start + i * slot_w + (slot_w - bar_w) / 2.0
-        by = y_base - (val / left_max) * h_plot
-        svg_parts.append(f'<path d="{_rounded_top_bar(bx, y_base, by, bar_w, r=4.5)}" fill="{fill}"/>')
-        fw = "800" if is_hi else "700"
+    for g_idx, (t_tag, items) in enumerate(track_groups):
+        gx_start = cur_x
+        for lbl, val, fill, txt_col, is_hi in items:
+            bx = cur_x
+            by = y_base - (val / left_max) * h_plot
+            svg_parts.append(f'<path d="{_rounded_top_bar(bx, y_base, by, bar_w, r=4.0)}" fill="{fill}"/>')
+            fw = "800" if is_hi else "700"
+            svg_parts.append(
+                f'<text x="{bx + bar_w / 2:.1f}" y="{by - 6:.1f}" text-anchor="middle" '
+                f'font-size="10.4" font-weight="{fw}" fill="{txt_col}" '
+                f'style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3px;stroke-linejoin:round;">{val:.1f}%</text>'
+            )
+            lx = bx + bar_w / 2.0 + 3.0
+            ly = y_base + 14.0
+            svg_parts.append(
+                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="end" font-size="11.0" '
+                f'font-weight="{fw}" fill="{txt_col if is_hi else "#202124"}" '
+                f'transform="rotate(-36 {lx:.1f} {ly:.1f})">{lbl}</text>'
+            )
+            cur_x += bar_w + in_gap
+        gx_end = cur_x - in_gap
+        gx_mid = 0.5 * (gx_start + gx_end)
+        # Track group pill header above bars
         svg_parts.append(
-            f'<text x="{bx + bar_w / 2:.1f}" y="{by - 6:.1f}" text-anchor="middle" '
-            f'font-size="11.2" font-weight="{fw}" fill="{txt_col}" '
-            f'style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3px;stroke-linejoin:round;">{val:.1f}</text>'
+            f'<text x="{gx_mid:.1f}" y="{y_top - 22:.1f}" text-anchor="middle" '
+            f'font-size="9.6" font-weight="700" fill="#5F6368">{t_tag}</text>'
         )
-        lx = bx + bar_w / 2.0 + 3.0
-        ly = y_base + 14.0
-        svg_parts.append(
-            f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="end" font-size="11.5" '
-            f'font-weight="{fw}" fill="{txt_col if is_hi else "#202124"}" '
-            f'transform="rotate(-36 {lx:.1f} {ly:.1f})">{lbl}</text>'
-        )
+        if g_idx < len(track_groups) - 1:
+            div_x = gx_end + grp_gap / 2.0
+            svg_parts.append(
+                f'<line x1="{div_x:.1f}" y1="{y_top - 14:.1f}" x2="{div_x:.1f}" y2="{y_base:.1f}" '
+                f'stroke="#DADCE0" stroke-width="1" stroke-dasharray="3 3"/>'
+            )
+        cur_x = gx_end + grp_gap
 
     # Right panel: 3 grouped comparisons (scale 0..100)
     right_max = 100.0
     for tick in (25, 50, 75, 100):
         yy = y_base - (tick / right_max) * h_plot
-        svg_parts.append(f'<line x1="536" y1="{yy:.1f}" x2="872" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
-        svg_parts.append(f'<text x="536" y="{yy - 5:.1f}" font-size="11.5" fill="#5F6368">{tick}</text>')
-    svg_parts.append(f'<line x1="536" y1="{y_base:.1f}" x2="872" y2="{y_base:.1f}" stroke="#DADCE0" stroke-width="1.2"/>')
+        svg_parts.append(f'<line x1="540" y1="{yy:.1f}" x2="872" y2="{yy:.1f}" stroke="#E8EAED" stroke-width="1"/>')
+        svg_parts.append(f'<text x="540" y="{yy - 4:.1f}" font-size="11" fill="#5F6368">{tick}</text>')
+    svg_parts.append(f'<line x1="540" y1="{y_base:.1f}" x2="872" y2="{y_base:.1f}" stroke="#DADCE0" stroke-width="1.2"/>')
 
     iz = rows["intact_zero_direct"]
     dw = rows["dino_wm_frozen"]
@@ -268,7 +311,7 @@ def build_fig6_html(data: Dict) -> str:
         ),
     ]
 
-    gx_centers = [598.0, 712.0, 826.0]
+    gx_centers = [600.0, 712.0, 824.0]
     g_bw = 18.0
     g_gap = 4.5
     for g_idx, (g_title, g_sub, g_sub_col, bars) in enumerate(groups):
@@ -298,24 +341,25 @@ def build_fig6_html(data: Dict) -> str:
 <html><head><meta charset="utf-8"><style>{_font_css()}</style></head><body>
   <div class="viz-card" id="card">
     <div class="vh">
-      <h3>LatentBench-Robo: P0 community world models &amp; INTACT-Zero</h3>
-      <span class="pill">Sub-Benchmark · Robo P0</span>
+      <h3>LatentBench-Robo: Track-Separated Closed-Loop Success Rate</h3>
+      <span class="pill">Per-Task Specialists · Track G Open</span>
     </div>
     <div class="legend">
-      <span class="li"><span class="sw" style="background:#9AA0A6"></span>Non-JEPA Pass Lines (RL / Servo / DiT)</span>
-      <span class="li"><span class="sw" style="background:#202124"></span>Offline Pixel WM (LeWM / TD-MPC2)</span>
-      <span class="li"><span class="sw" style="background:#C96442"></span>INTACT-Zero (Community · 1.31 ms)</span>
-      <span class="li"><span class="sw" style="background:#0F766E"></span>V-JEPA 2-AC (Frozen ViT-g)</span>
-      <span class="li"><span class="sw" style="background:#1F9D55"></span>DINO-WM (Frozen DINOv2)</span>
-      <span class="li"><span class="sw" style="background:#1A73E8"></span>LatentLab Modular JEPA (48.4)</span>
+      <span class="li"><span class="sw" style="background:#9AA0A6"></span>Track A: Zero-Shot / Zero-Train</span>
+      <span class="li"><span class="sw" style="background:#1F9D55"></span>Track B: Frozen DINOv2 + SFT</span>
+      <span class="li"><span class="sw" style="background:#0F766E"></span>Track B: Frozen V-JEPA 2 + SFT</span>
+      <span class="li"><span class="sw" style="background:#1A73E8"></span>Track C1: Scratch JEPA + SFT</span>
+      <span class="li"><span class="sw" style="background:#C96442"></span>Track C1: INTACT-Zero (1.31 ms)</span>
+      <span class="li"><span class="sw" style="background:#5F6368"></span>Track C2: Non-JEPA (DiT / RL)</span>
+      <span class="li"><span class="sw" style="background:#202124"></span>Track D: Unsupervised No-SFT (LeWM)</span>
     </div>
     {svg_html}
     <div class="src-row">
       <b>LatentLab</b>
-      <span>benchmarks/v18_robo_p0_community_suite.json · 3 seeds (42, 123, 2026) · 5 real 3D Panda tasks</span>
+      <span>benchmarks/v18_robo_p0_community_suite.json · Primary metric: SR Acc % (0.45·Simple + 0.55·Hard)</span>
     </div>
     <p class="cap">
-      Figure 6 (LatentBench-Robo P0, Matched 2.6k Offline 3D MuJoCo Budget). Left: Overall Robo score across non-JEPA pass lines, 5 community P0 model families (incl. unofficial community INTACT-Zero from vanwayplus/open_solved_jepa), and LatentLab modular JEPA. Right: Complementary niches — INTACT-Zero reaches the fastest 1.31 ms (763 Hz) zero-search control &amp; 11.9% Lift (28.6% peak seed), DINO-WM leads Wipe (40.5%) &amp; PickPlace (9.5%), and V-JEPA 2-AC breaks DINO-WM's 0% grasp wall with highest OOD 3D R² (17.2%).
+      Figure 6 (LatentBench-Robo Track-Separated Evaluation, 2.6k Offline Frames × 3 Seeds). Left: Pure Closed-Loop Success Rate (SR Acc %, strictly separated from speed/safety composite scores) grouped by training regime — Track A Zero-Shot, Track B Frozen Pretrained + SFT, Track C1 From-Scratch JEPA + SFT, Track C2 Non-JEPA Pass Lines, and Track D Unsupervised No-SFT (all per-task specialists; single-weight Multi-Task Generalists are reserved in open Track G). Right: Per-task SR &amp; speed niches across INTACT-Zero, V-JEPA 2-AC, DINO-WM, and Full Modular JEPA.
     </p>
   </div>
 </body></html>"""

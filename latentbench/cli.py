@@ -9,10 +9,12 @@ from latentlab.cli import print_catalog, print_summary, run_smoke_probe
 from latentbench.scoreboard import (
     COMMUNITY_HARD_CALL_TASKS,
     COMMUNITY_SOLVER_TODO_CALLS,
+    LEADERBOARD_TRACK_SPECS,
     SUBBENCHMARK_NAMES,
     SUBBENCHMARK_SPECS,
     TIER_ROLES,
     TIER_TASK_CATALOG,
+    group_subbenchmark_by_track,
     load_official_leaderboard,
     load_subbenchmark_leaderboard,
 )
@@ -53,24 +55,46 @@ def print_tiers_and_hard_calls() -> None:
 
 def print_subbenchmark_leaderboard(domain: str, as_json: bool = False) -> None:
     entries = load_subbenchmark_leaderboard(domain)
+    grouped = group_subbenchmark_by_track(entries)
     if as_json:
-        print(json.dumps([e.to_summary_dict() for e in entries], indent=2))
+        print(
+            json.dumps(
+                {
+                    "domain": domain,
+                    "tracks": {
+                        tid: {
+                            "meta": LEADERBOARD_TRACK_SPECS[tid],
+                            "entries": [e.to_summary_dict() for e in rows],
+                        }
+                        for tid, rows in grouped.items()
+                    },
+                },
+                indent=2,
+            )
+        )
         return
 
     sp = SUBBENCHMARK_SPECS[domain]
-    print(f"\n================ {str(sp['title']).upper()} SUB-BENCHMARK LEADERBOARD ({sp['status']}) ================")
+    print(f"\n================ {str(sp['title']).upper()} TRACK-SEPARATED LEADERBOARD ({sp['status']}) ================")
+    print("Primary Metric: Closed-Loop Success Rate (SR Acc % = 0.45*Simple + 0.55*Hard) | Secondary: Latency / Rob / OOD R2 / Comp.Overall")
     hdr = (
-        f"{'Method / Community Solver':40s} | {'SimS':>5s} {'SimH':>5s} {'Acc':>5s} | "
-        f"{'Spd':>5s} {'ms':>6s} | {'Rob':>5s} {'Grnd':>5s} | {'OVERALL':>7s} (±SD)"
+        f"{'Method / Community Solver':40s} | {'SimS%':>5s} {'SimH%':>5s} {'SR%':>5s} | "
+        f"{'ms':>6s} {'Spd':>5s} | {'Rob':>5s} {'R2':>5s} | {'Comp':>5s} (±SD)"
     )
-    print(hdr)
-    print("-" * len(hdr))
-    for e in entries:
-        print(
-            f"{e.display_name[:40]:40s} | {e.sim_simple_acc:5.1f} {e.sim_hard_acc:5.1f} {e.acc:5.1f} | "
-            f"{e.speed:5.1f} {e.step_latency_ms:6.1f} | {e.robust:5.1f} {e.grounding_score:5.1f} | "
-            f"{e.overall:7.1f} (±{e.seed_std:.1f})"
-        )
+    for tid, meta in LEADERBOARD_TRACK_SPECS.items():
+        rows = grouped[tid]
+        print(f"\n[{meta['short']}]  Scope={meta['scope']} | Regime={meta['regime']}")
+        if not rows:
+            print("  (Open Community Track — no submissions yet; see P1 TODOs below)")
+            continue
+        print(hdr)
+        print("-" * len(hdr))
+        for e in rows:
+            print(
+                f"{e.display_name[:40]:40s} | {e.sim_simple_acc:5.1f} {e.sim_hard_acc:5.1f} {e.acc:5.1f} | "
+                f"{e.step_latency_ms:6.1f} {e.speed:5.1f} | {e.robust:5.1f} {e.grounding_score:5.1f} | "
+                f"{e.overall:5.1f} (±{e.seed_std:.1f})"
+            )
     print("-" * len(hdr))
     todos = [x for x in COMMUNITY_SOLVER_TODO_CALLS if x["domain"] == domain]
     if todos:
@@ -85,15 +109,31 @@ def print_leaderboard(as_json: bool = False) -> None:
 
     print("\n================ LATENTBENCH v1.4 OFFICIAL 3-TIER x 4-PILLAR x 5-METRIC LEADERBOARD ================")
     hdr = (
-        f"{'Entry / Baseline':40s} | {'Toy':>5s} {'SimS':>5s} {'SimH':>5s} | "
+        f"{'Entry / Baseline':40s} | {'Scope/Regime':18s} | {'Toy':>5s} {'SimS':>5s} {'SimH':>5s} | "
         f"{'CUA':>5s} {'Robo':>5s} {'Game':>5s} {'Grnd':>5s} | "
-        f"{'Acc':>5s} {'Spd':>5s} {'Eff':>5s} {'Rob':>5s} | {'OVERALL':>7s} (±SD)"
+        f"{'SR%':>5s} {'Spd':>5s} {'Eff':>5s} {'Rob':>5s} | {'OVERALL':>7s} (±SD)"
     )
     print(hdr)
     print("-" * len(hdr))
+    scope_short = {
+        "zero_shot_rule": "ZeroTrain",
+        "pretrained_generalist_plus_lora": "Gen+LoRA",
+        "per_task_specialist": "Spec",
+        "multitask_generalist": "Gen",
+    }
+    regime_short = {
+        "zero_shot": "ZeroShot",
+        "zero_shot_and_lora_sft": "ZS/SFT",
+        "unsupervised_pretrain_no_sft": "NoSFT",
+        "unsupervised_no_sft": "NoSFT",
+        "scratch_sft": "SFT",
+        "scratch_rl": "RL",
+        "scratch_sft_plus_rl": "SFT+RL",
+    }
     for e in entries:
+        tag = f"{scope_short.get(e.weight_scope, 'Spec')}/{regime_short.get(e.training_regime, 'SFT')}"
         print(
-            f"{e.display_name[:40]:40s} | {e.tier1_toy_acc:5.1f} {e.tier2_sim_simple_acc:5.1f} {e.tier3_sim_hard_acc:5.1f} | "
+            f"{e.display_name[:40]:40s} | {tag:18s} | {e.tier1_toy_acc:5.1f} {e.tier2_sim_simple_acc:5.1f} {e.tier3_sim_hard_acc:5.1f} | "
             f"{e.cua_acc:5.1f} {e.robo_acc:5.1f} {e.gaming_acc:5.1f} {e.grounding_acc:5.1f} | "
             f"{e.acc:5.1f} {e.speed:5.1f} {e.efficiency:5.1f} {e.robust:5.1f} | {e.overall:7.1f} (±{e.seed_std:.1f})"
         )

@@ -1,0 +1,106 @@
+{
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "elapsed_s": 27.78,
+  "summary": {
+    "sft_init": {
+      "true_return_mean": -5.917,
+      "true_return_std": 0.031,
+      "trap_exploit_pct_mean": 0.0,
+      "trap_exploit_pct_std": 0.0,
+      "final_kl_mean": 0.0
+    },
+    "shared_trunk_pessimism": {
+      "true_return_mean": -55.21,
+      "true_return_std": 3.335,
+      "trap_exploit_pct_mean": 82.552,
+      "trap_exploit_pct_std": 6.004,
+      "final_kl_mean": 2.199
+    },
+    "independent_multi_trunk": {
+      "true_return_mean": -36.788,
+      "true_return_std": 7.713,
+      "trap_exploit_pct_mean": 52.474,
+      "trap_exploit_pct_std": 12.926,
+      "final_kl_mean": 1.158
+    },
+    "multi_trunk_online_dyna": {
+      "true_return_mean": -8.351,
+      "true_return_std": 0.341,
+      "trap_exploit_pct_mean": 0.0,
+      "trap_exploit_pct_std": 0.0,
+      "final_kl_mean": 3.337
+    }
+  },
+  "per_seed": {
+    "42": {
+      "sft_init": {
+        "true_return": -5.9603,
+        "trap_exploit_pct": 0.0,
+        "final_kl": 0.0
+      },
+      "shared_trunk_pessimism": {
+        "true_return": -52.4168,
+        "trap_exploit_pct": 77.734,
+        "final_kl": 2.4188
+      },
+      "independent_multi_trunk": {
+        "true_return": -27.0523,
+        "trap_exploit_pct": 36.328,
+        "final_kl": 0.9488
+      },
+      "multi_trunk_online_dyna": {
+        "true_return": -8.716,
+        "trap_exploit_pct": 0.0,
+        "final_kl": 4.6835
+      }
+    },
+    "123": {
+      "sft_init": {
+        "true_return": -5.8977,
+        "trap_exploit_pct": 0.0,
+        "final_kl": 0.0
+      },
+      "shared_trunk_pessimism": {
+        "true_return": -53.3145,
+        "trap_exploit_pct": 78.906,
+        "final_kl": 1.9872
+      },
+      "independent_multi_trunk": {
+        "true_return": -37.3951,
+        "trap_exploit_pct": 53.125,
+        "final_kl": 1.2774
+      },
+      "multi_trunk_online_dyna": {
+        "true_return": -8.4417,
+        "trap_exploit_pct": 0.0,
+        "final_kl": 2.5505
+      }
+    },
+    "2026": {
+      "sft_init": {
+        "true_return": -5.8922,
+        "trap_exploit_pct": 0.0,
+        "final_kl": 0.0
+      },
+      "shared_trunk_pessimism": {
+        "true_return": -59.8975,
+        "trap_exploit_pct": 91.016,
+        "final_kl": 2.192
+      },
+      "independent_multi_trunk": {
+        "true_return": -45.9152,
+        "trap_exploit_pct": 67.969,
+        "final_kl": 1.247
+      },
+      "multi_trunk_online_dyna": {
+        "true_return": -7.8953,
+        "trap_exploit_pct": 0.0,
+        "final_kl": 2.7771
+      }
+    }
+  }
+}

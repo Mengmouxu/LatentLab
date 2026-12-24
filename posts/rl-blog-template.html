@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RL Post Title | LatentLab Research Blog</title>
+  <meta name="description" content="LatentLab Research Blog — Reinforcement Learning Deep Dive" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/png" href="../assets/icon_latentlab.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "Hanken Grotesk Local";
+      src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono Local";
+      src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");
+      font-weight: 100 800;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #FFFFFF;
+      --paper-2: #F8F9FA;
+      --paper-3: #F1F3F4;
+      --ink: #202124;
+      --ink-2: #3C4043;
+      --ink-3: #5F6368;
+      --ink-4: #80868B;
+      --rule: #DADCE0;
+      --rule-2: #E8EAED;
+      --blue: #1A73E8;
+      --blue-ink: #174EA6;
+      --mint: #DCE8FD;
+      --mint-2: #CBE0FC;
+      --terra: #C96442;
+      --green: #1F9D55;
+      --red: #D93025;
+      --gutter: 24px;
+      --measure: 760px;
+      --font-sans: "Hanken Grotesk", "Hanken Grotesk Local", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "JetBrains Mono Local", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 112px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.72;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--blue-ink); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    pre {
+      font-family: var(--font-mono);
+      font-size: 13.2px;
+      line-height: 1.6;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      color: var(--ink);
+      margin: 18px 0 26px;
+    }
+    pre code { background: transparent; border: 0; padding: 0; font-size: inherit; }
+
+    /* Top Site Bar */
+    .site-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule-2);
+    }
+    .site-bar-inner {
+      max-width: calc(var(--measure) + 2 * var(--gutter));
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 var(--gutter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .brand-link:hover { text-decoration: none; }
+    .brand-link span { color: var(--blue); }
+    .brand-link img { height: 24px; width: auto; }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .top-nav a { color: var(--ink-2); }
+    .top-nav a:hover { color: var(--ink); text-decoration: none; }
+    .top-nav a.is-current { color: var(--ink); position: relative; }
+    .top-nav a.is-current::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 2px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+    .gh-btn {
+      background: var(--mint);
+      color: var(--blue-ink) !important;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .gh-btn:hover { background: var(--mint-2); }
+
+    /* Article Shell */
+    .ar-page {
+      max-width: calc(var(--measure) + 2 * var(--gutter));
+      margin: 0 auto;
+      padding: 0 var(--gutter) 96px;
+    }
+    .ar-crumb {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin: 34px 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ar-crumb a { color: var(--ink-2); font-weight: 600; }
+    .ar-crumb a:hover { color: var(--blue-ink); text-decoration: none; }
+    .ar-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ar-lang {
+      margin-left: auto;
+      display: inline-flex;
+      border-radius: 50px;
+      background: var(--paper-3);
+      padding: 2px;
+    }
+    .ar-lang button {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border: 0;
+      border-radius: 50px;
+      background: transparent;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .ar-lang button.on { background: var(--mint); color: var(--blue-ink); }
+
+    .ar-head h1 {
+      font-weight: 700;
+      font-size: clamp(32px, 4.4vw, 44px);
+      line-height: 1.13;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .ar-standfirst {
+      font-size: 19.5px;
+      line-height: 1.44;
+      color: var(--ink-2);
+      margin: 18px 0 0;
+      font-weight: 400;
+      text-wrap: pretty;
+    }
+    .ar-authors {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 0;
+      font-size: 14.2px;
+      color: var(--ink-2);
+    }
+    .ar-authors .av {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--rule-2);
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ar-authors .av img { width: 100%; height: 100%; object-fit: contain; }
+    .ar-links-inline {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Sticky Horizontal TOC */
+    .ar-toc {
+      position: sticky;
+      top: 56px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      margin: 26px 0 32px;
+      border-top: 1px solid var(--rule-2);
+      border-bottom: 1px solid var(--rule-2);
+    }
+    .ar-toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ar-toc ol::-webkit-scrollbar { display: none; }
+    .ar-toc li { flex: none; }
+    .ar-toc a {
+      display: block;
+      padding: 11px 0;
+      font-size: 13.6px;
+      font-weight: 600;
+      color: var(--ink-3);
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .ar-toc a:hover { color: var(--ink); text-decoration: none; }
+    .ar-toc a.active { color: var(--blue-ink); border-bottom-color: var(--blue); }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 28px;
+    }
+    .kpi-card {
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .kpi-num.blue { color: var(--blue); }
+    .kpi-num.green { color: var(--green); }
+    .kpi-num.terra { color: var(--terra); }
+    .kpi-sub { font-size: 12.6px; color: var(--ink-3); margin-top: 5px; line-height: 1.4; }
+
+    /* Prose & Editorial Elements */
+    .ar-main section { margin-top: 46px; }
+    .ar-main section:first-child { margin-top: 0; }
+    .ar-main h2 {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin: 0 0 16px;
+      padding-top: 8px;
+      color: var(--ink);
+    }
+    .ar-main h3 {
+      font-size: 18.5px;
+      font-weight: 700;
+      margin: 26px 0 10px;
+      color: var(--ink);
+    }
+    .ar-main p { margin: 0 0 18px; color: var(--ink-2); }
+    .ar-main ul, .ar-main ol { margin: 0 0 18px; padding-left: 22px; color: var(--ink-2); }
+    .ar-main li { margin-bottom: 8px; }
+
+    .callout {
+      border-left: 3px solid var(--blue);
+      background: #F5F9FF;
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 22px 0 26px;
+      font-size: 15.2px;
+      color: var(--ink-2);
+    }
+    .callout b { color: var(--blue-ink); }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule-2);
+      border-radius: 10px;
+      margin: 20px 0 28px;
+    }
+    table.clean-tb { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.clean-tb th, table.clean-tb td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--rule-2);
+      text-align: left;
+    }
+    table.clean-tb th { background: var(--paper-2); font-weight: 700; color: var(--ink); font-size: 13px; }
+    table.clean-tb tr:last-child td { border-bottom: 0; }
+    table.clean-tb th.num, table.clean-tb td.num { text-align: right; font-family: var(--font-mono); }
+
+    .cite-wrap { position: relative; }
+    .copy-cite-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 0;
+      background: var(--mint);
+      color: var(--blue-ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .post-footer-nav {
+      margin-top: 48px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .post-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--blue-ink);
+      background: var(--mint);
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.15s;
+    }
+    .post-nav-link:hover { background: var(--mint-2); text-decoration: none; }
+
+    /* Bilingual toggle */
+    [data-en] { display: none; }
+    html[data-lang="en"] [data-zh] { display: none; }
+    html[data-lang="en"] [data-en] { display: revert; }
+
+    @media (max-width: 680px) {
+      .kpi-strip { grid-template-columns: 1fr; }
+      .ar-links-inline { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="site-bar-inner">
+      <a class="brand-link nav-lang" href="../index.html">
+        <img src="../assets/icon_latentlab.png" alt="LatentLab" />
+        <div>Latent<span>Lab</span></div>
+      </a>
+      <nav class="top-nav">
+        <a class="nav-lang is-current" href="../index.html"><span data-zh>研究博客</span><span data-en>Blog</span></a>
+        <a class="nav-lang" href="../examples.html"><span data-zh>8 个代码示例</span><span data-en>Examples</span></a>
+        <a class="nav-lang" href="../roadmap.html"><span data-zh>共建路线图</span><span data-en>Roadmap</span></a>
+        <a class="gh-btn" href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="ar-page">
+      <div class="ar-head">
+        <div class="ar-crumb">
+          <a class="nav-lang" href="../index.html"><span data-zh>研究博客</span><span data-en>Blog</span></a><span>›</span>
+          <span data-zh>RL 研究博客（草稿模板）</span>
+          <span data-en>RL Research Post (Draft Template)</span>
+        </div>
+
+        <div class="ar-eyebrow">
+          <span data-zh>2026 年 12 月 · 第 02 篇</span>
+          <span data-en>Dec 2026 · Post #02</span>
+          <div class="ar-lang" role="group" aria-label="Language">
+            <button type="button" id="btnZh" class="on">中文</button>
+            <button type="button" id="btnEn">EN</button>
+          </div>
+        </div>
+
+        <h1 data-zh>（替换为你的 RL 博客中文标题）</h1>
+        <h1 data-en>(Replace with your RL Blog English Title)</h1>
+
+        <p class="ar-standfirst" data-zh>
+          用一到两句话讲清楚这篇 RL 博客要回答的核心问题、实验协议和核心发现。
+        </p>
+        <p class="ar-standfirst" data-en>
+          Summarize the core Reinforcement Learning question, experimental protocol, and headline takeaway in 1–2 crisp sentences.
+        </p>
+
+        <div class="ar-authors">
+          <span class="av"><img src="../assets/icon_latentlab.png" alt="LatentLab" /></span>
+          <span data-zh><b>LatentLab</b> · 开源可复现的世界模型与强化学习研究</span>
+          <span data-en><b>LatentLab</b> · Open Reproducible World Model &amp; RL Research</span>
+          <span class="ar-links-inline">
+            <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener"><span data-zh>复现代码 ↗</span><span data-en>Code ↗</span></a>
+          </span>
+        </div>
+      </div>
+
+      <nav class="ar-toc" aria-label="Contents">
+        <ol id="tocList">
+          <li><a href="#motivation" class="active"><span data-zh>1. 核心问题与动机</span><span data-en>1. Motivation</span></a></li>
+          <li><a href="#setup"><span data-zh>2. 实验设置</span><span data-en>2. Setup</span></a></li>
+          <li><a href="#findings"><span data-zh>3. 关键实验发现</span><span data-en>3. Key Findings</span></a></li>
+          <li><a href="#recipe"><span data-zh>4. 稳定训练配方</span><span data-en>4. Training Recipe</span></a></li>
+          <li><a href="#takeaways"><span data-zh>5. 总结</span><span data-en>5. Summary</span></a></li>
+        </ol>
+      </nav>
+
+      <div class="ar-main">
+        <!-- Optional 3-KPI Highlight Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-num blue">KPI #1</div>
+            <div class="kpi-sub"><span data-zh>核心速度 / 吞吐指标</span><span data-en>Primary speed / throughput metric</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-num green">KPI #2</div>
+            <div class="kpi-sub"><span data-zh>闭环成功率 / 回报提升</span><span data-en>Closed-loop success / return gain</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-num terra">KPI #3</div>
+            <div class="kpi-sub"><span data-zh>防 Reward Hacking / 稳定性指标</span><span data-en>Stability / anti-hacking metric</span></div>
+          </div>
+        </div>
+
+        <section id="motivation">
+          <h2><span data-zh>1. 核心问题与动机</span><span data-en>1. Motivation &amp; Problem Statement</span></h2>
+          <p data-zh>在这里写背景介绍与核心研究问题。</p>
+          <p data-en>Introduce the motivation and core RL question here.</p>
+          <div class="callout">
+            <b data-zh>核心结论先行：</b><b data-en>TL;DR: </b>
+            <span data-zh>用一段高亮 Callout 总结整篇 RL 实验最重要的结论。</span>
+            <span data-en>Summarize the single most important takeaway of the RL study in this callout.</span>
+          </div>
+        </section>
+
+        <section id="setup">
+          <h2><span data-zh>2. 实验设置与公平对比协议</span><span data-en>2. Experimental Setup &amp; Matched Budgets</span></h2>
+          <p data-zh>说明环境、随机种子、算力预算与对比基线。</p>
+          <p data-en>Describe environments, seeds, compute budgets, and baseline algorithms.</p>
+          <div class="data-table-wrap">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>方法</span><span data-en>Method</span></th>
+                  <th class="num"><span data-zh>样本量</span><span data-en>Samples</span></th>
+                  <th class="num"><span data-zh>成功率 (%)</span><span data-en>Success (%)</span></th>
+                  <th class="num"><span data-zh>吞吐 (steps/s)</span><span data-en>Throughput</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>Baseline (PPO / GRPO)</b></td>
+                  <td class="num">—</td>
+                  <td class="num">—</td>
+                  <td class="num">—</td>
+                </tr>
+                <tr>
+                  <td><b>Proposed Method</b></td>
+                  <td class="num">—</td>
+                  <td class="num">—</td>
+                  <td class="num">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="findings">
+          <h2><span data-zh>3. 关键实验发现与失败模式</span><span data-en>3. Key Findings &amp; Failure Modes</span></h2>
+          <p data-zh>展示消融对比、曲线或反直觉失败案例。</p>
+          <p data-en>Present ablations, learning curves, and clean failure modes here.</p>
+        </section>
+
+        <section id="recipe">
+          <h2><span data-zh>4. 稳定训练配方与复现命令</span><span data-en>4. Practical Recipe &amp; Reproduction</span></h2>
+          <pre><code># Example reproduction command
+python examples/07_jepa_pretrain_rl_moe_infra_todo.py --dry-run</code></pre>
+        </section>
+
+        <section id="takeaways">
+          <h2><span data-zh>5. 总结</span><span data-en>5. Summary</span></h2>
+          <p data-zh>收束核心洞见与下一步开放问题。</p>
+          <p data-en>Wrap up takeaways and open frontier questions.</p>
+        </section>
+
+        <section id="cite">
+          <h2><span data-zh>引用格式</span><span data-en>Citation</span></h2>
+          <div class="cite-wrap">
+            <button type="button" class="copy-cite-btn" id="copyCiteBtn"><span data-zh>复制 BibTeX</span><span data-en>Copy BibTeX</span></button>
+            <pre><code id="citeBlock">@misc{latentlab2026rl,
+  title  = {LatentLab RL Research Post},
+  author = {LatentLab Contributors},
+  year   = {2026},
+  url    = {https://github.com/WayneJin0918/LatentLab}
+}</code></pre>
+          </div>
+        </section>
+
+        <nav class="post-footer-nav" aria-label="Post navigation">
+          <a class="post-nav-link nav-lang" href="../index.html">
+            <span data-zh>← 返回全部博客</span>
+            <span data-en>← Back to all posts</span>
+          </a>
+          <a class="post-nav-link nav-lang" href="why-jepa-what-jepa.html">
+            <span data-zh>上一篇：Why JEPA, What JEPA →</span>
+            <span data-en>Previous: Why JEPA, What JEPA →</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function applyLang(lang, updateUrl) {
+        const isEn = lang === "en";
+        root.setAttribute("data-lang", isEn ? "en" : "zh");
+        root.setAttribute("lang", isEn ? "en" : "zh-CN");
+        document.getElementById("btnEn").classList.toggle("on", isEn);
+        document.getElementById("btnZh").classList.toggle("on", !isEn);
+        document.querySelectorAll("a.nav-lang").forEach(a => {
+          const base = a.getAttribute("href").split("?")[0];
+          a.setAttribute("href", `${base}?lang=${isEn ? "en" : "zh"}`);
+        });
+        if (updateUrl && window.history && window.history.replaceState) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("lang", isEn ? "en" : "zh");
+          window.history.replaceState({}, "", u.toString());
+        }
+      }
+      document.getElementById("btnZh").addEventListener("click", () => applyLang("zh", true));
+      document.getElementById("btnEn").addEventListener("click", () => applyLang("en", true));
+      const init = new URLSearchParams(window.location.search).get("lang");
+      applyLang(init === "en" ? "en" : "zh", false);
+
+      document.getElementById("copyCiteBtn").addEventListener("click", (ev) => {
+        const txt = document.getElementById("citeBlock").textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt);
+        const btn = ev.currentTarget;
+        const old = btn.innerHTML;
+        btn.textContent = root.getAttribute("data-lang") === "en" ? "Copied ✓" : "已复制 ✓";
+        setTimeout(() => { btn.innerHTML = old; }, 1500);
+      });
+
+      const secIds = ["motivation", "setup", "findings", "recipe", "takeaways"];
+      const tocLinks = {};
+      document.querySelectorAll("#tocList a").forEach(a => {
+        tocLinks[a.getAttribute("href").slice(1)] = a;
+      });
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting && tocLinks[en.target.id]) {
+              Object.values(tocLinks).forEach(l => l.classList.remove("active"));
+              tocLinks[en.target.id].classList.add("active");
+            }
+          });
+        }, { rootMargin: "-18% 0px -68% 0px" });
+        secIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) io.observe(el);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

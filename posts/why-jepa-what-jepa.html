@@ -1,0 +1,3059 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why JEPA, What JEPA | LatentLab Research Blog</title>
+  <meta name="description" content="LatentLab — Why JEPA, What JEPA: an open, reproducible benchmark &amp; toolbox for JEPA" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/png" href="../assets/icon_latentlab.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "Hanken Grotesk Local";
+      src: url("../assets/fonts/HankenGrotesk.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "JetBrains Mono Local";
+      src: url("../assets/fonts/JetBrainsMono.ttf") format("truetype");
+      font-weight: 100 800;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #FFFFFF;
+      --paper-2: #F8F9FA;
+      --paper-3: #F1F3F4;
+      --ink: #202124;
+      --ink-2: #3C4043;
+      --ink-3: #5F6368;
+      --ink-4: #80868B;
+      --rule: #DADCE0;
+      --rule-2: #E8EAED;
+      --blue: #1A73E8;
+      --blue-ink: #174EA6;
+      --mint: #DCE8FD;
+      --mint-2: #CBE0FC;
+      --terra: #C96442;
+      --green: #1F9D55;
+      --red: #D93025;
+      --gutter: 24px;
+      --measure: 760px;
+      --font-sans: "Hanken Grotesk", "Hanken Grotesk Local", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "JetBrains Mono Local", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 112px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.72;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--blue-ink); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    pre {
+      font-family: var(--font-mono);
+      font-size: 13.2px;
+      line-height: 1.6;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      color: var(--ink);
+      margin: 18px 0 26px;
+    }
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+
+    /* --- Minimal Top Site Bar (Wenhao Chai site header) --- */
+    .site-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule-2);
+    }
+    .site-bar-inner {
+      max-width: calc(var(--measure) + 2 * var(--gutter));
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 var(--gutter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .brand-link:hover { text-decoration: none; }
+    .brand-link span { color: var(--blue); }
+    .brand-link img { height: 24px; width: auto; }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .top-nav a { color: var(--ink-2); }
+    .top-nav a:hover { color: var(--ink); text-decoration: none; }
+    .top-nav a.is-current {
+      color: var(--ink);
+      position: relative;
+    }
+    .top-nav a.is-current::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 2px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+    .gh-btn {
+      background: var(--mint);
+      color: var(--blue-ink) !important;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .gh-btn:hover { background: var(--mint-2); }
+
+    /* --- Editorial Article Page (.ar-page) --- */
+    .ar-page {
+      max-width: calc(var(--measure) + 2 * var(--gutter));
+      margin: 0 auto;
+      padding: 0 var(--gutter) 96px;
+    }
+    .ar-crumb {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin: 34px 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ar-crumb b { color: var(--ink-2); font-weight: 600; }
+    .ar-crumb a { color: var(--ink-2); font-weight: 600; }
+    .ar-crumb a:hover { color: var(--blue-ink); text-decoration: none; }
+    .post-footer-nav {
+      margin-top: 44px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .post-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--blue-ink);
+      background: var(--mint);
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.15s;
+    }
+    .post-back-link:hover { background: var(--mint-2); text-decoration: none; }
+    .post-next-hint {
+      font-size: 13.5px;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .post-next-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--paper-3);
+      color: var(--ink-3);
+    }
+    .ar-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ar-lang {
+      margin-left: auto;
+      display: inline-flex;
+      border-radius: 50px;
+      background: var(--paper-3);
+      padding: 2px;
+    }
+    .ar-lang button {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border: 0;
+      border-radius: 50px;
+      background: transparent;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .ar-lang button.on {
+      background: var(--mint);
+      color: var(--blue-ink);
+    }
+
+    .ar-head h1 {
+      font-weight: 700;
+      font-size: clamp(32px, 4.4vw, 44px);
+      line-height: 1.13;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .ar-standfirst {
+      font-size: 19.5px;
+      line-height: 1.44;
+      color: var(--ink-2);
+      margin: 18px 0 0;
+      font-weight: 400;
+      text-wrap: pretty;
+    }
+    .ar-authors {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 0;
+      font-size: 14.2px;
+      color: var(--ink-2);
+    }
+    .ar-authors .av {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--rule-2);
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ar-authors .av img { width: 100%; height: 100%; object-fit: contain; }
+    .ar-links-inline {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* --- Sticky Horizontal Contents Bar (.ar-toc) --- */
+    .ar-toc {
+      position: sticky;
+      top: 56px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      margin: 26px 0 32px;
+      border-top: 1px solid var(--rule-2);
+      border-bottom: 1px solid var(--rule-2);
+    }
+    .ar-toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ar-toc ol::-webkit-scrollbar { display: none; }
+    .ar-toc li { flex: none; }
+    .ar-toc a {
+      display: block;
+      padding: 11px 0;
+      font-size: 13.6px;
+      font-weight: 600;
+      color: var(--ink-3);
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .ar-toc a:hover { color: var(--ink); text-decoration: none; }
+    .ar-toc a.active {
+      color: var(--blue-ink);
+      border-bottom-color: var(--blue);
+    }
+
+    /* --- Hero 10s Motion Video & Director Bar (.ar-video) --- */
+    figure.ar-video {
+      margin: 0 0 36px;
+    }
+    .director-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .seg-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--paper-3);
+      padding: 2px;
+      border-radius: 50px;
+      gap: 2px;
+    }
+    .seg-pill button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-pill button.on {
+      background: var(--mint);
+      color: var(--blue-ink);
+    }
+    .video-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--rule-2);
+      background: var(--paper-2);
+    }
+    .video-stage video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .video-stage img.rollout-gif {
+      display: none;
+      width: 100%;
+      height: auto;
+      background: #FFFFFF;
+    }
+    .video-stage canvas#nxnCanvas {
+      display: none;
+      width: 100%;
+      height: auto;
+      background: #FFFFFF;
+    }
+    .beat-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--paper-2);
+      border-top: 1px solid var(--rule-2);
+      font-size: 12.2px;
+      color: var(--ink-3);
+    }
+    .beat-btn {
+      border: 0;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-3);
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .beat-btn.active {
+      background: var(--mint);
+      color: var(--blue-ink);
+    }
+    .beat-track {
+      flex: 1;
+      height: 4px;
+      background: var(--rule);
+      border-radius: 2px;
+      overflow: hidden;
+      cursor: pointer;
+      min-width: 70px;
+    }
+    .beat-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      transition: width 0.08s linear;
+    }
+    .beat-time {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      min-width: 72px;
+      text-align: right;
+    }
+    figure.ar-video figcaption {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.54;
+      color: var(--ink-3);
+      text-wrap: pretty;
+    }
+
+    /* --- Prose Sections --- */
+    .ar-main section { margin-bottom: 12px; }
+    .ar-main p {
+      margin: 0 0 18px;
+      color: var(--ink-2);
+      text-wrap: pretty;
+    }
+    .ar-main p strong, .ar-main li strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .ar-main h2 {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.28;
+      margin: 48px 0 14px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .ar-main h3 {
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      margin: 28px 0 10px;
+      color: var(--ink);
+    }
+    .ar-main ul.prose-list {
+      margin: 0 0 20px;
+      padding-left: 20px;
+      color: var(--ink-2);
+    }
+    .ar-main ul.prose-list li {
+      margin-bottom: 8px;
+      text-wrap: pretty;
+    }
+    .callout-note {
+      background: var(--paper-2);
+      border-left: 3px solid var(--blue);
+      padding: 13px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink-2);
+      margin: 22px 0 26px;
+    }
+
+    /* --- Editorial Figure Chrome (Wenhao Chai figure.viz) --- */
+    figure.viz {
+      position: relative;
+      margin: 34px 0 38px;
+      padding: 0;
+      background: transparent;
+    }
+    .viz .vh {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .viz h4 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.32;
+      text-wrap: balance;
+    }
+    .vh-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tgl-btn {
+      border: 0;
+      background: var(--mint);
+      color: var(--blue-ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .tgl-btn:hover { background: var(--mint-2); }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin: 4px 0 12px;
+    }
+    .legend .li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend .sw {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .legend .dt {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    figure.viz svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      font-family: var(--font-sans);
+    }
+    figure.viz img.inline-fig {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      margin: 8px auto 12px;
+      border-radius: 8px;
+      border: 1px solid var(--rule-2);
+    }
+    .src-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--rule-2);
+      font-size: 12.2px;
+      color: var(--ink-3);
+    }
+    .src-row b { color: var(--ink); font-weight: 700; }
+    figure.viz figcaption {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.54;
+      color: var(--ink-3);
+      text-wrap: pretty;
+    }
+
+    /* --- Clean Tables & Collapsible Appendix --- */
+    .data-table-wrap { overflow-x: auto; margin-top: 10px; }
+    .data-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.028);
+    }
+    table.clean-tb {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    table.clean-tb th {
+      text-align: left;
+      font-weight: 700;
+      font-size: 12.2px;
+      color: #475569;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 10px 13px;
+      white-space: nowrap;
+    }
+    table.clean-tb td {
+      padding: 11px 13px;
+      border-bottom: 1px solid #F1F5F9;
+      color: var(--ink-2);
+      vertical-align: top;
+      transition: background .12s ease;
+    }
+    table.clean-tb tbody tr:last-child td { border-bottom: 0; }
+    table.clean-tb tbody tr:hover td { background: #F8FBFF; }
+    table.clean-tb th.num, table.clean-tb td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    table.clean-tb tr.hl-row td {
+      background: #F2F7FF;
+      color: var(--ink);
+    }
+
+    /* --- Editorial JEPA History Timeline & 2x2 Application Cards --- */
+    .jepa-timeline {
+      position: relative;
+      margin: 20px 0 28px;
+      padding-left: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .jepa-timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      background: linear-gradient(180deg, #CBD5E1 0%, #93C5FD 55%, #1A73E8 100%);
+      border-radius: 2px;
+    }
+    .tl-item {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      padding: 13px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .tl-item:hover { border-color: #BFDBFE; transform: translateX(2px); }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 19px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #64748B;
+    }
+    .tl-item.is-now {
+      background: linear-gradient(135deg, #F5F9FF 0%, #FFFFFF 100%);
+      border-color: #BFDBFE;
+    }
+    .tl-item.is-now::before {
+      background: #1A73E8;
+      border-color: #1A73E8;
+      box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.16);
+    }
+    .tl-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .tl-year {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .tl-item.is-now .tl-year { background: #1A73E8; color: #FFFFFF; }
+    .tl-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: var(--ink);
+    }
+    .tl-item p { margin: 0; font-size: 14px; line-height: 1.58; color: var(--ink-2); }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 28px;
+    }
+    @media (max-width: 680px) { .app-grid { grid-template-columns: 1fr; } }
+    .app-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
+    }
+    .app-kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #EEF4FF;
+      color: #174EA6;
+      margin-bottom: 8px;
+    }
+    .app-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .app-card p { margin: 0; font-size: 13.8px; line-height: 1.56; color: var(--ink-2); }
+
+    /* --- Wenhao-Chai-Style Reader Hooks (KPI Strip, Latency Race, Collapse Lab, Picker) --- */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 22px;
+    }
+    @media (max-width: 680px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi-card {
+      display: block;
+      text-decoration: none !important;
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 12px;
+      padding: 13px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.024);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .kpi-card:hover { border-color: #BFDBFE; transform: translateY(-1px); }
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .kpi-num.blue { color: #1A73E8; }
+    .kpi-num.green { color: #1F9D55; }
+    .kpi-num.red { color: #D93025; }
+    .kpi-sub { font-size: 12.6px; color: #5F6368; margin-top: 4px; line-height: 1.4; }
+
+    .widget-box {
+      background: #FFFFFF;
+      border: 1px solid #E6E9EF;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 22px 0 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.028);
+    }
+    .widget-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .widget-head h4 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .run-btn {
+      border: 0;
+      background: #1A73E8;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .run-btn:hover { background: #1557B0; }
+    .race-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 78px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .race-row:last-child { margin-bottom: 0; }
+    .race-lbl { font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+    .race-track { height: 14px; background: #F1F5F9; border-radius: 999px; overflow: hidden; }
+    .race-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 40ms linear; }
+    .race-val { font-family: var(--font-mono); font-size: 12.2px; font-weight: 700; text-align: right; color: var(--ink-2); }
+
+    .clab-body {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 680px) { .clab-body { grid-template-columns: 1fr; } }
+    .clab-canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      display: block;
+    }
+    .clab-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .clab-stat {
+      background: #F8FAFC;
+      border: 1px solid #E6E9EF;
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .clab-stat .k { font-size: 11.5px; color: #64748B; font-weight: 600; }
+    .clab-stat .v { font-family: var(--font-mono); font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .clab-note { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.55; }
+
+    .picker-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pick-tgl {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .pick-tgl.on { background: #1A73E8; color: #FFFFFF; border-color: #1A73E8; }
+    .picker-out {
+      background: #F5F9FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+    .picker-rec { font-size: 15.5px; font-weight: 800; color: #174EA6; margin-bottom: 4px; }
+    .picker-why { font-size: 13.8px; color: var(--ink-2); margin: 0; }
+
+    details.editorial-details {
+      margin: 22px 0 32px;
+      border: 1px solid var(--rule-2);
+      border-radius: 10px;
+      background: var(--paper);
+      padding: 12px 16px;
+    }
+    details.editorial-details summary {
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.editorial-details summary::-webkit-details-marker { display: none; }
+    details.editorial-details summary::after {
+      content: "Expand ↓";
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue-ink);
+      background: var(--mint);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    details.editorial-details[open] summary::after { content: "Collapse ↑"; }
+
+    .table-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 14px 0 10px;
+    }
+    .tf-btn {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12.3px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tf-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .cite-wrap {
+      position: relative;
+    }
+    .copy-cite-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 0;
+      background: var(--mint);
+      color: var(--blue-ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Tooltip */
+    .tip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      background: rgba(32, 33, 36, 0.95);
+      color: #FFFFFF;
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 12.3px;
+      line-height: 1.45;
+      max-width: 265px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    }
+    .tip[hidden] { display: none; }
+
+    /* Bilingual toggle */
+    [data-en] { display: none; }
+    html[data-lang="en"] [data-zh] { display: none; }
+    html[data-lang="en"] [data-en] { display: revert; }
+
+    @media (max-width: 680px) {
+      .ar-links-inline { margin-left: 0; width: 100%; }
+      .beat-strip { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Minimal Top Navigation -->
+  <header class="site-bar">
+    <div class="site-bar-inner">
+      <a class="brand-link nav-lang" href="../index.html">
+        <img src="../assets/icon_latentlab.png" alt="LatentLab" />
+        <div>Latent<span>Lab</span></div>
+      </a>
+      <nav class="top-nav">
+        <a class="nav-lang is-current" href="../index.html"><span data-zh>研究博客</span><span data-en>Blog</span></a>
+        <a class="nav-lang" href="../examples.html"><span data-zh>8 个代码示例</span><span data-en>Examples</span></a>
+        <a class="nav-lang" href="../roadmap.html"><span data-zh>共建路线图</span><span data-en>Roadmap</span></a>
+        <a class="gh-btn" href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="ar-page">
+      <!-- Editorial Blog Header -->
+      <div class="ar-head">
+        <div class="ar-crumb">
+          <a class="nav-lang" href="../index.html"><span data-zh>研究博客</span><span data-en>Blog</span></a><span>›</span>
+          <span data-zh>Why JEPA, What JEPA：JEPA 到底适合干嘛，以及它卡在哪</span>
+          <span data-en>Why JEPA, What JEPA: Probing Latent World Models</span>
+        </div>
+
+        <div class="ar-eyebrow">
+          <span data-zh>2026 年 12 月 21 日</span>
+          <span data-en>Dec 21, 2026</span>
+          <div class="ar-lang" role="group" aria-label="Language">
+            <button type="button" id="btnZh" class="on">中文</button>
+            <button type="button" id="btnEn">EN</button>
+          </div>
+        </div>
+
+        <h1 data-zh>Why JEPA, What JEPA：JEPA 到底适合干嘛，以及怎么把它训稳</h1>
+        <h1 data-en>Why JEPA, What JEPA: Probing the Niche and Training Recipe of Latent World Models</h1>
+
+        <p class="ar-standfirst" data-zh>
+          我们开源了 LatentLab：用 Toy 做训练期快速体检，Simple 做标准测试，Hard 留给社区一起挑战，在同等预算下把「为什么用 JEPA」和「JEPA 怎么训不崩」讲清楚。
+        </p>
+        <p class="ar-standfirst" data-en>
+          We release LatentLab: separating Toy training probes, Simple closed-loop tests, and Hard community frontiers to investigate Why JEPA and What JEPA under matched budgets.
+        </p>
+
+        <div class="ar-authors">
+          <span class="av"><img src="../assets/icon_latentlab.png" alt="LatentLab" /></span>
+          <span data-zh><b>LatentLab</b> · 开源可复现的 JEPA 评测基准与工具箱</span>
+          <span data-en><b>LatentLab</b> · Open Reproducible Benchmark &amp; Toolbox for JEPA</span>
+          <span class="ar-links-inline">
+            <a href="https://github.com/WayneJin0918/LatentLab" target="_blank" rel="noopener"><span data-zh>代码与评测 ↗</span><span data-en>Code &amp; Benchmarks ↗</span></a>
+            <a href="https://github.com/WayneJin0918/LatentLab/blob/main/examples/07_jepa_pretrain_rl_moe_infra_todo.py" target="_blank" rel="noopener"><span data-zh>预训练 / RL / MoE 基建 ↗</span><span data-en>Pretrain / RL / MoE Infra ↗</span></a>
+          </span>
+        </div>
+      </div>
+
+      <!-- Sticky Section Contents Bar -->
+      <nav class="ar-toc" aria-label="Contents">
+        <ol id="tocList">
+          <li><a href="#intro" class="active"><span data-zh>1. 背景与 JEPA 简介</span><span data-en>1. Background</span></a></li>
+          <li><a href="#why-jepa"><span data-zh>2. Why JEPA</span><span data-en>2. Why JEPA</span></a></li>
+          <li><a href="#where-gains"><span data-zh>3. 分任务对比</span><span data-en>3. Task Breakdown</span></a></li>
+          <li><a href="#anti-collapse"><span data-zh>4. 15 种防坍缩对比</span><span data-en>4. Anti-Collapse</span></a></li>
+          <li><a href="#three-stage"><span data-zh>5. 三阶段与速度</span><span data-en>5. 3-Stage &amp; Speed</span></a></li>
+          <li><a href="#deep-analysis"><span data-zh>6. 能力与难度分析</span><span data-en>6. Analysis</span></a></li>
+          <li><a href="#settings-cookbook"><span data-zh>7. 调参记录与曲线</span><span data-en>7. Tuning Notes</span></a></li>
+          <li><a href="#scaling-todos"><span data-zh>8. 大规模扩展基建</span><span data-en>8. Scaling Infra</span></a></li>
+          <li><a href="#applications"><span data-zh>9. 应用场景</span><span data-en>9. Applications</span></a></li>
+          <li><a href="#takeaways"><span data-zh>10. 总结</span><span data-en>10. Summary</span></a></li>
+        </ol>
+      </nav>
+
+      <div class="ar-main">
+        <!-- Above-the-Fold 3-KPI Summary Strip -->
+        <div class="kpi-strip">
+          <a class="kpi-card" href="#why-jepa">
+            <div class="kpi-num blue">53.8 ms</div>
+            <div class="kpi-sub"><span data-zh>512 并发世界单步规划（比 1-Step 1B DiT 快 44×）</span><span data-en>512-world latent step (44× faster than 1-Step 1B DiT)</span></div>
+          </a>
+          <a class="kpi-card" href="#why-jepa">
+            <div class="kpi-num green">43.4 → 63.9</div>
+            <div class="kpi-sub"><span data-zh>Qwen3.5-2B 接 JEV 规划头后总分提升（快 9.8×）</span><span data-en>Qwen3.5-2B + JEV head gain (9.8× faster than AR)</span></div>
+          </a>
+          <a class="kpi-card" href="#deep-analysis">
+            <div class="kpi-num red">r = -0.37 vs +0.72</div>
+            <div class="kpi-sub"><span data-zh>eRank 与控制弱负相关，Ctrl-Var 才具预测性</span><span data-en>eRank tracks control negatively; Ctrl-Var predicts it</span></div>
+          </a>
+        </div>
+
+        <!-- Hero 10s High-Motion Director Video (1x1 -> 64x64 = 4,096 Worlds -> Collapse into Logo) -->
+        <figure class="ar-video" id="overview">
+          <div class="director-bar">
+            <div class="seg-pill">
+              <button type="button" id="modeHeroBtn" class="on">
+                <span data-zh>10s 高动视演进 (1×1 → 64×64 → Logo)</span>
+                <span data-en>10s Motion Demo (1×1 → 64×64 → Logo)</span>
+              </button>
+              <button type="button" id="modeGifBtn">
+                <span data-zh>8×8 多场景实机录屏</span>
+                <span data-en>8×8 Multi-Task Rollouts</span>
+              </button>
+              <button type="button" id="modeSimBtn">
+                <span data-zh>交互式 N×N 搜索沙盒</span>
+                <span data-en>Interactive N×N Sandbox</span>
+              </button>
+            </div>
+
+            <div class="seg-pill" id="simControls" style="display:none;">
+              <button type="button" data-grid="4">4×4</button>
+              <button type="button" data-grid="8" class="on">8×8</button>
+              <button type="button" data-grid="16">16×16</button>
+              <button type="button" data-solver="jepa" class="on">512× JEPA</button>
+              <button type="button" data-solver="dit">1.03B DiT</button>
+              <button type="button" data-solver="vlm">Qwen3.5-2B</button>
+            </div>
+          </div>
+
+          <div class="video-stage">
+            <video id="heroVideo" src="../assets/latentlab_10s_hero.mp4" poster="../assets/fig_0_nxn_grid_hero.png" autoplay loop muted playsinline preload="auto"></video>
+            <img id="rolloutGif" class="rollout-gif" src="../assets/latentbench_8x8_showcase.gif" alt="LatentLab 8x8 Parallel Rollouts" loading="lazy" />
+            <canvas id="nxnCanvas" width="880" height="520"></canvas>
+
+            <div class="beat-strip" id="beatStrip">
+              <button type="button" class="beat-btn active" data-seek="0.0">
+                <span data-zh>① 单例双阶推演</span><span data-en>1 · Single Case</span>
+              </button>
+              <button type="button" class="beat-btn" data-seek="1.35">
+                <span data-zh>② 丝滑拉远至 64×64</span><span data-en>2 · 64×64 Pullback</span>
+              </button>
+              <button type="button" class="beat-btn" data-seek="6.15">
+                <span data-zh>③ 六轴折叠与棱镜出束 → Logo</span><span data-en>3 · Prism Fold → Logo</span>
+              </button>
+              <div class="beat-track" id="beatTrack" title="Scrub timeline">
+                <div class="beat-fill" id="beatFill"></div>
+              </div>
+              <span class="beat-time" id="beatTime">0.0s / 10.0s</span>
+              <button type="button" class="beat-btn" id="replayBtn" title="Replay 10s demo">↺</button>
+            </div>
+          </div>
+
+          <figcaption>
+            <span data-zh>从单个控制场景的 5 步潜空间反事实推演（红线剪枝危险区、绿线规划最优轨迹）出发，镜头沿对数尺度连续拉远至 64×64（4,096 个并发演进的想象世界），最终沿潜空间流场向心凝聚为 LatentLab 标识。点击底部时间节点可任意跳转，或切换至右上角「交互式 N×N 搜索沙盒」亲手对比不同求解器。</span>
+            <span data-en>Starting from a single H=5 counterfactual rollout in latent space (pruning red hazard branches and executing the green trajectory), the camera pulls back exponentially across 64×64 (4,096 concurrent imagined worlds) before collapsing along latent manifold trajectories into the LatentLab mark. Click any beat pill below the player to jump, or switch to the Interactive N×N Sandbox above.</span>
+          </figcaption>
+        </figure>
+
+        <!-- Section 1: Blog Introduction, Author Journey & 3-Tier Functional Roles -->
+        <section id="intro">
+          <blockquote class="note-callout" data-zh>
+            <strong>缘起：</strong>我并没有打算「解决」JEPA，只是最近看到不少关于世界模型、扩散策略和 VLM 的讨论，想自己实测两个具体问题：JEPA 的适用边界在哪里（<code>Why JEPA</code>），以及训练和使用时有哪些需要处理的问题（<code>What JEPA</code>）。实际从头训练控制型 JEPA 的过程中，陆续遇到了特征坍缩（<code>Std=0.0002</code> 时 <code>eRank</code> 仍有 <code>48.8</code>）、动态背景占据 <code>90%+</code> 方差、VLM 帧间隐状态抖动，以及 <code>Imagined RL</code> 在 3 步展开内利用模型误差刷分等问题。我把这一套从 <code>Simple</code> 到 <code>Hard</code> 的评测（<code>LatentBench</code>）、统一的训练评测接口以及相关的工程修复整理成了 <strong>LatentLab</strong>，方便自己后续继续研究，也欢迎对这个方向有兴趣的朋友一起维护。
+          </blockquote>
+          <blockquote class="note-callout" data-en>
+            <strong>Motivation:</strong> I am not trying to "solve" JEPA. Recent discussions around world models, diffusion policies, and VLMs led me to test two concrete questions: where JEPA works best (<code>Why JEPA</code>), and what still breaks when training it for control (<code>What JEPA</code>). Training action-conditioned JEPAs from scratch surfaced constant collapse (<code>Std=0.0002</code> with <code>eRank=48.8</code>), distractors taking <code>90%+</code> of latent variance, VLM hidden-state jitter, and <code>Imagined RL</code> exploiting model error within 3 steps. I organized the simple-to-hard benchmark (<code>LatentBench</code>), a unified train/eval interface, and the engineering fixes into <strong>LatentLab</strong> as a reproducible reference for myself and anyone interested in this direction.
+          </blockquote>
+
+          <h2>
+            <span data-zh>什么是 JEPA 及其发展脉络</span>
+            <span data-en>What Is JEPA and How It Evolved</span>
+          </h2>
+
+          <p data-zh>
+            <strong>JEPA（Joint-Embedding Predictive Architecture）</strong>的核心思路比较直接：视频生成或扩散模型预测未来时，需要重建每一帧的所有像素（包括光照变化、背景噪点等与决策无关的细节）；而 JEPA 不做像素重建，先把观测编码成紧凑的特征向量，只在潜空间（Latent Space）里预测下一时刻的状态表示。这样做计算量小得多，但也带来一个典型问题：如果缺少合适的约束，编码器容易把所有输入映射成相近的常数，也就是表示坍缩。
+          </p>
+          <p data-en>
+            The core idea of <strong>JEPA (Joint-Embedding Predictive Architecture)</strong> is straightforward: instead of predicting every pixel of future frames like video diffusion models (including unpredictable lighting or background clutter), JEPA encodes observations into a compact latent space and predicts future states only there. Skipping pixel reconstruction makes rollouts much faster, but introduces representation collapse if training is not properly regularized.
+          </p>
+
+          <div class="jepa-timeline">
+            <div class="tl-item">
+              <div class="tl-head">
+                <span class="tl-year">2022</span>
+                <span class="tl-tag">A Path Towards AMI</span>
+                <span style="font-size:12.5px;color:#64748B;">Yann LeCun</span>
+              </div>
+              <p data-zh>提出 JEPA 蓝图：用「潜空间预测 + 能量规划」取代逐像素生成，把不可预测的画面细节剥离出去，让世界模型专注于结构与规划。</p>
+              <p data-en>Proposed JEPA as a world-model blueprint: predict abstract representations instead of raw pixels, and plan actions via energy minimization.</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-head">
+                <span class="tl-year">2023 – 2024</span>
+                <span class="tl-tag">I-JEPA</span>
+                <span class="tl-tag">V-JEPA</span>
+                <span style="font-size:12.5px;color:#64748B;">Meta FAIR</span>
+              </div>
+              <p data-zh>证明纯潜空间掩码预测 + <code>EMA</code> 目标编码器在图像和视频上完全能训出强表征，预训练速度大幅领先像素重建路线（MAE）。</p>
+              <p data-en>Proved masked latent prediction + <code>EMA</code> target encoders scale cleanly on images and video, outpacing pixel-reconstruction MAE.</p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-head">
+                <span class="tl-year">2024 – 2025</span>
+                <span class="tl-tag">DINO-WM</span>
+                <span class="tl-tag">V-JEPA 2</span>
+                <span class="tl-tag">LeWM</span>
+                <span class="tl-tag">EB-JEPA</span>
+              </div>
+              <p data-zh>从被动看视频迈向<strong>动作条件世界模型</strong>：引入动作输入与潜空间 <code>CEM / MPC</code> 规划，并探索不依赖 EMA 的 <code>SIGReg / VICReg</code> 正则。</p>
+              <p data-en>Moved from passive video to <strong>action-conditioned world models</strong>: latent <code>CEM / MPC</code> planning for robotics/control and EMA-free regularizers (<code>SIGReg</code>, <code>VICReg</code>).</p>
+            </div>
+            <div class="tl-item is-now">
+              <div class="tl-head">
+                <span class="tl-year">2026</span>
+                <span class="tl-tag" style="background:#E8F0FE;border-color:#BFDBFE;color:#174EA6;">LatentLab</span>
+                <span style="font-size:12.5px;color:#174EA6;font-weight:600;"><span data-zh>本文工作</span><span data-en>This Post</span></span>
+              </div>
+              <p data-zh>跳出零散 Toy Demo，用统一的 <code>Toy / Simple / Hard</code> 评测与训练接口，实测 <code>Why JEPA</code> 边界、15 组防坍缩与 <code>Pretrain / Imagined RL / MoE</code> 扩展基建。</p>
+              <p data-en>Moves beyond isolated toy demos with a unified <code>Toy / Simple / Hard</code> testbed probing <code>Why JEPA</code>, 15 anti-collapse methods, and <code>Pretrain / Imagined RL / MoE</code> scaling infra.</p>
+            </div>
+          </div>
+
+          <p data-zh>
+            目前机器人控制和屏幕操作领域已有两类成熟路线：多模态大模型（如 <code>Qwen3.5-2B</code>）负责高层语义与界面理解，扩散或流匹配策略（如 <code>1B DiT</code> 及少步蒸馏版本）负责高频连续动作生成。将 JEPA 引入闭环控制时，实际会遇到两个基础问题：第一，在已有扩散模型和 VLM 的前提下，JEPA 的适用场景是什么（<code>Why JEPA</code>）；第二，从头训练动作条件 JEPA 时为什么容易坍缩或受背景干扰，哪些方法能稳定控制效果（<code>What JEPA</code>）。
+          </p>
+          <p data-en>
+            For embodied decision-making and visual control today, two paradigms already work remarkably well: autoregressive VLMs (such as <code>Qwen3.5-2B</code>) handle high-level semantics, while diffusion and flow-matching policies (such as <code>1B DiT</code>) dominate reactive continuous control. Meanwhile, Joint-Embedding Predictive Architectures (JEPAs) attract intense research interest, yet open-source practitioners keep hitting two practical questions: <strong>First, where does JEPA offer irreplaceable value alongside VLMs and diffusion (<code>Why JEPA</code>)? Second, why do naive action-conditioned JEPAs so easily collapse or get hijacked by background distractors, and what recipe actually stabilizes closed-loop control (<code>What JEPA</code>)?</strong>
+          </p>
+
+          <p data-zh>
+            我们开源了 <a href="https://github.com/WayneJin0918/LatentLab">LatentLab</a>（所有结果基于同等硬件与固定中小预算、<code>3</code> 个随机种子 <code>42, 123, 2026</code>，尚未大规模化，仅作抛砖引玉）。环境按真实研发流程分为三层：
+          </p>
+          <p data-en>
+            We built <a href="https://github.com/WayneJin0918/LatentLab">LatentLab</a> (all runs use matched modest budgets across <code>3</code> seeds <code>42, 123, 2026</code> as a starting point for community scaling) with three distinct environment roles:
+          </p>
+
+          <ul class="prose-list" data-zh>
+            <li><strong><code>Toy</code>（训练期监控，不计入测试分）</strong>：嵌入训练循环的轻量探针（<code>run_toy_training_probe</code>，耗时 <code>&lt;5s</code>），用于提前检测特征坍缩、Fake-<code>eRank</code> 与背景方差干扰，减少无效训练开销。</li>
+            <li><strong><code>Simple</code>（标准测试集）</strong>：单阶段仿真闭环任务（3D 机械臂抓取/擦拭、无头浏览器 DOM 操作、3D 导航、少样本规则推理），用于跨方法公平对比。</li>
+            <li><strong><code>Hard</code>（高难边界集）</strong>：多阶段 3D 门锁与双物块堆叠、三阶段弹窗网页、3D 迷宫巡逻与 5 层规则搜索。当前中小预算下部分任务成功率仅 <code>2%–8%</code>，作为后续扩展与社区共建目标。</li>
+          </ul>
+          <ul class="prose-list" data-en>
+            <li><strong><code>Toy</code> Setting → Online Training Probe (excluded from test scores)</strong>: Fast (&lt;5s) probes (<code>run_toy_training_probe</code>) embedded directly inside training loops to catch constant collapse, Fake-<code>eRank</code>, and distractor variance hijacking (<code>Ctrl-Var</code>) before wasting compute.</li>
+            <li><strong><code>Simple</code> Setting → Standard Closed-Loop Test Suite</strong>: Single-stage simulation tasks across 3D rigid-body physics, live headless Chromium DOM, 3D raycast navigation, and few-shot rule induction used to test and benchmark trained models against cross-paradigm pass lines.</li>
+            <li><strong><code>Hard</code> Setting → Co-Explored Community Frontier</strong>: Unsaturated multi-stage 3D latches and two-cube stacking, 3-stage dark-pattern web flows, 3D POMDP dungeons, and Depth-5 OOD search—seeded with honest preliminary baselines (some still at <code>2%–8%</code>) to explore JEPA's upper limits together with the community.</li>
+          </ul>
+
+          <details class="editorial-details">
+            <summary>
+              <span data-zh>查看三级环境视觉对照矩阵（Toy 训练探针 · Simple 标准测试 · Hard 社区边界）</span>
+              <span data-en>Inspect the 3-Tier Visual Matrix (Toy Probe · Simple Test · Hard Community Frontier)</span>
+            </summary>
+            <figure class="viz" style="margin: 16px 0 6px;">
+              <img class="inline-fig" src="../assets/fig_4_3tier_progression.png" alt="LatentLab Toy Probe, Simple Test, Hard Frontier Matrix" loading="lazy" />
+            </figure>
+          </details>
+        </section>
+
+        <!-- Section 2: Part I - Why JEPA? -->
+        <section id="why-jepa">
+          <h2>
+            <span data-zh>Why JEPA：多步潜空间规划与 VLM 结合</span>
+            <span data-en>Why JEPA: Fast Latent Planning and VLM Pairing</span>
+          </h2>
+
+          <p data-zh>
+            先看一个常见问题：给 <code>1.03B DiT</code> 做少步蒸馏加速，或者给 <code>Qwen3.5-2B</code> 接一个连续动作头，是否就能替代 JEPA？实测中，<code>2-Step Reflow</code> 蒸馏确实能让直出扩散策略提速 <code>7.9×</code>，总分从 10 步的 <code>49.6</code> 提升到 <code>51.5</code>（朴素 <code>1-Step</code> 截断会因双峰动作取平均而掉到 <code>41.8</code>）。
+          </p>
+          <p data-en>
+            First, can few-step distilled <code>1.03B DiT</code> or a continuous action head on <code>Qwen3.5-2B</code> replace JEPA? In our tests, <code>2-Step Reflow</code> speeds up reactive diffusion by <code>7.9×</code> and lifts Overall from <code>49.6</code> (10-step) to <code>51.5</code>, avoiding the mode-averaging drop of naive <code>1-Step</code> Euler (<code>41.8</code>).
+          </p>
+
+          <p data-zh>
+            但如果任务需要多步前瞻规划（MPC 或树搜索），两种架构的开销差异很明显。扩散模型每往前推演一步，都需要重新调用一次 <code>1B</code> 主干：即使降到 <code>1-Step</code>，并发规划 512 个场景单步仍需 <code>2.39 s</code>；而 JEPA 只需对当前帧编码一次，后续全部在轻量潜空间预测器中展开，同等条件下仅需 <strong><code>53.8 ms</code></strong>（快 <code>44×–441×</code>）。
+          </p>
+          <p data-en>
+            For multi-step lookahead (MPC or tree search), however, diffusion must still invoke its <code>1B</code> backbone at every imagined step. Even at <code>1-Step</code>, planning across 512 worlds takes <code>2.39 s/step</code>, whereas encoding once and rolling out a compiled latent JEPA takes <strong><code>53.8 ms</code></strong> (<code>44×–441×</code> faster).
+          </p>
+
+          <p data-zh>
+            另一方面，将 VLM 与 JEPA 结合（<code>Qwen3.5-2B + JEV</code>）的效果也值得关注。最初尝试让预测头直接预测 Qwen 下一帧的隐状态时，由于帧间高层语义特征存在高频抖动，多步展开误差放大明显；改为让 Qwen 仅提供语义条件、预测目标绑定到稳定的空间编码器后，推理比自回归生成动作 token 快 <code>9.8×</code>（<code>446 ms</code> vs <code>4.35 s</code>），总分从 <code>43.4</code>（直出 MLP 头 <code>53.2</code>）提升至 <strong><code>63.9</code></strong>，高难集达到 <strong><code>30.6%</code></strong>。从结果来看，JEPA 更适合与 VLM 分工协作，而不是相互替代。
+          </p>
+          <p data-en>
+            Equally revealing is how JEPA pairs with a VLM (<code>Qwen3.5-2B + JEV Head</code>). Feeding raw 24-layer VLM hidden states directly into the prediction target <code>z<sub>t+1</sub></code> fails due to frame-to-frame semantic jitter during multi-step rollouts; decoupling spatial dynamics from Qwen's semantic conditioning runs <code>9.8×</code> faster than autoregressive action tokens (<code>446 ms</code> vs <code>4.35 s</code> across 512 worlds) and lifts <code>Qwen3.5-2B</code> from <code>43.4</code> (<code>53.2</code> with a direct MLP head) to <strong><code>63.9</code></strong>, reaching <strong><code>30.6%</code></strong> on the <code>Hard</code> frontier. JEPA is not a zero-sum competitor to VLMs—it is the fast counterfactual dynamics engine that slow-thinking VLMs lack.
+          </p>
+
+          <!-- Interactive Real-Time 512-World Latency Race -->
+          <div class="widget-box" id="latencyRaceWidget">
+            <div class="widget-head">
+              <h4>
+                <span data-zh>实时体感：并发推演 512 个世界单步耗时对比（1:1 真实时间）</span>
+                <span data-en>Live 1:1 Latency Race: 1 Planning Step Across 512 Worlds</span>
+              </h4>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span id="raceClock" style="font-family:var(--font-mono);font-size:12.5px;color:#5F6368;">0.00 s</span>
+                <button type="button" class="run-btn" id="runRaceBtn"><span data-zh>▶ 运行一次</span><span data-en>▶ Run Race</span></button>
+              </div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">512× Parallel JEPA</div>
+              <div class="race-track"><div class="race-fill" id="rf-jepa" style="background:#1A73E8;"></div></div>
+              <div class="race-val" id="rv-jepa">53.8 ms</div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">Qwen3.5-2B + JEV</div>
+              <div class="race-track"><div class="race-fill" id="rf-jev" style="background:#1F9D55;"></div></div>
+              <div class="race-val" id="rv-jev">446 ms</div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">1-Step 1.03B DiT MPC</div>
+              <div class="race-track"><div class="race-fill" id="rf-dit" style="background:#475569;"></div></div>
+              <div class="race-val" id="rv-dit">2.39 s</div>
+            </div>
+            <div class="race-row">
+              <div class="race-lbl">Qwen3.5-2B (AR)</div>
+              <div class="race-track"><div class="race-fill" id="rf-ar" style="background:#94A3B8;"></div></div>
+              <div class="race-val" id="rv-ar">4.35 s</div>
+            </div>
+          </div>
+
+          <figure class="viz" id="fig-ranking">
+            <div class="vh">
+              <h4 id="f1-title">Overall scores across control and world-model paradigms</h4>
+              <div class="vh-controls">
+                <div class="seg-pill" id="f1-tabs">
+                  <button type="button" data-metric="ov" class="on"><span data-zh>综合分</span><span data-en>Overall</span></button>
+                  <button type="button" data-metric="sims"><span data-zh>简单测试</span><span data-en>Simple (Test)</span></button>
+                  <button type="button" data-metric="simh"><span data-zh>高难边界</span><span data-en>Hard (Frontier)</span></button>
+                  <button type="button" data-metric="toy"><span data-zh>训练探针</span><span data-en>Toy (Probe)</span></button>
+                </div>
+                <button type="button" class="tgl-btn" id="f1-tgl"><span data-zh>表格</span><span data-en>Table</span></button>
+              </div>
+            </div>
+            <div class="legend">
+              <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>传统 RL / 控制 / AR VLM</span><span data-en>RL / Classical / AR VLM</span></span>
+              <span class="li"><span class="sw" style="background:#202124"></span><span data-zh>1.03B DiT (含 2-Step Reflow)</span><span data-en>1.03B DiT (incl. 2-Step Reflow)</span></span>
+              <span class="li"><span class="sw" style="background:#1F9D55"></span><span data-zh>Qwen3.5-2B + JEV Head / +KL RL</span><span data-en>Qwen3.5-2B + JEV Head / +KL RL</span></span>
+              <span class="li"><span class="sw" style="background:#C96442"></span><span data-zh>调优 JEPA (SFT)</span><span data-en>Tuned JEPA (SFT)</span></span>
+              <span class="li"><span class="sw" style="background:#1A73E8"></span><span data-zh>512× 编译并行 JEPA</span><span data-en>512× Parallel JEPA</span></span>
+            </div>
+            <div id="f1-svg-wrap"></div>
+            <div id="f1-table-wrap" class="data-table-wrap" hidden></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>LatentBench · 3 seeds (42, 123, 2026) · matched budgets</span>
+            </div>
+            <figcaption id="f1-cap"></figcaption>
+          </figure>
+        </section>
+
+        <!-- Section 3: Task-Level Gain & Stall Breakdown -->
+        <section id="where-gains">
+          <h2>
+            <span data-zh>分任务对比：JEPA 的优势与局限</span>
+            <span data-en>Task Breakdown: Strengths and Limitations</span>
+          </h2>
+
+          <p data-zh>
+            平均分容易掩盖单项差异。将各任务逐项展开（图 2）可以看到：凡是需要提前多步规避死锁、避开相邻危险区或在 3D 局部观测下保持状态记忆的任务，例如三箱推箱子（<code>+75%</code>）、3D 钥匙迷宫（<code>+56%</code>）、5 层规则搜索（<code>+41%</code>）以及需先压把手再拉门的 3D 弹簧门锁（<code>+24%</code>），潜空间多步规划相对反应式策略均有明显增益。
+          </p>
+          <p data-en>
+            Breaking results down by task (Figure 2) shows a clear split: tasks requiring multi-step deadlock avoidance, hazard lookahead, or partial-observability memory—such as 3-box Sokoban (<code>+75 pts</code>), 3D key-lava mazes (<code>+56 pts</code>), depth-5 rule search (<code>+41 pts</code>), and 3D spring-latch doors (<code>+24 pts</code>)—gain substantially from latent planning.
+          </p>
+
+          <p data-zh>
+            同时也有两类明显短板：在不依赖长程规划、动作呈双峰分布的单页滚动点击上，扩散采样依然更有优势（<code>67% vs 33%</code>）；而在 3D 双物块堆叠（<code>2.4%</code>）与三阶段弹窗网页流（<code>8.3%</code>）上，当前中小预算训练尚未收敛，留待后续规模化验证。
+          </p>
+          <p data-en>
+            Conversely, we document two honest limitations: on single-page scroll-and-click tasks with bimodal action distributions, stochastic diffusion retains a clear edge (<code>67% vs 33%</code>); meanwhile, long-horizon <strong>3D two-cube stacking (<code>2.4%</code>) and 3-stage dark-pattern browser flows (<code>8.3%</code>)</strong> remain largely unsolved under unscaled budgets—anchoring our open <code>Hard</code> community frontier.
+          </p>
+
+          <figure class="viz" id="fig-gains">
+            <div class="vh">
+              <h4>
+                <span data-zh>各代表性任务上的潜空间多步搜索增益与未饱和开放边界</span>
+                <span data-en>Where multi-step latent search gains — and where hard tasks remain open</span>
+              </h4>
+            </div>
+            <div class="legend">
+              <span class="li"><span class="dt" style="background:#9AA0A6"></span><span data-zh>1.03B DiT / 贪心基线</span><span data-en>1.03B DiT / Greedy Baseline</span></span>
+              <span class="li"><span class="dt" style="background:#C96442"></span>LatentLab JEPA</span>
+              <span class="li"><span class="dt" style="background:#1A73E8"></span><span data-zh>未饱和开放难题 (Hard Frontier TODO)</span><span data-en>Unsaturated Hard Frontier (Open TODO)</span></span>
+            </div>
+            <div id="f3-svg-wrap"></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>LatentBench · Simple &amp; Hard tasks · sorted by net gain</span>
+            </div>
+            <figcaption>
+              <span data-zh>Figure 2. 悬停任意一行可查看精确成功率。陶土橙色为潜空间多步搜索显著占优的任务；底部灰色为扩散采样占优的单步双峰任务；蓝色为当前中小预算下尚未攻克的 Hard 边界难题。</span>
+              <span data-en>Figure 2. Hover any row for exact accuracy. Terracotta rows show multi-step latent search gains; the bottom grey row shows bimodal diffusion advantage; blue rows highlight unsaturated Hard frontier tasks open for community scaling.</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- Section 4: Part II - What JEPA? 15-Method Anti-Collapse Zoo -->
+        <section id="anti-collapse">
+          <h2>
+            <span data-zh>What JEPA：15 种防坍缩方法的对比与三个常见问题</span>
+            <span data-en>What JEPA: Comparing 15 Anti-Collapse Methods</span>
+          </h2>
+
+          <p data-zh>
+            明确适用场景后，更实际的问题是如何在闭环控制中把 JEPA 训稳。我们在相同骨干和预算下复现并对比了 4 类共 15 种防坍缩与稳定化方法（对应 24 个开源仓库，见下表），观察到三个在静态图像自监督中不太容易暴露的问题：
+          </p>
+          <p data-en>
+            Under a shared backbone and budget, we benchmarked 15 anti-collapse methods across 4 families (crediting 24 open-source repos) and observed three failure modes rarely seen in static image SSL:
+          </p>
+
+          <ul class="prose-list" data-zh>
+            <li><strong>Fake-<code>eRank</code> 与位置编码伪方差</strong>：无正则基线的特征标准差 <code>Std</code> 已降至 <code>0.0002</code>，但由于 <code>eRank</code> 对尺度不敏感，浮点噪声算出的值仍有 <code>48.8</code>。此外，如果展平空间特征前不按 batch 去均值，固定位置编码会维持表面高秩，即使编码器已经忽略输入图像。</li>
+            <li><strong>动态背景导致的方差偏移</strong>：当画面角落存在闪烁干扰物时，与动作无关的协方差正则（如 <code>VICReg</code>）会将 <strong><code>90.7%</code></strong> 的特征方差分配给背景噪声（<code>Ctrl-Var</code> 仅剩 <code>9.3%</code>）；而硬白化（<code>W-MSE</code>）会破坏局部欧氏距离，影响 CEM 规划。在不依赖 EMA 的方法中，<code>SIGReg</code>（<code>29.2%</code>）表现相对最稳定。</li>
+            <li><strong>冻结预训练主干与可控子空间的互补</strong>：冻结 <code>DINO-WM</code>（均分 <code>59.4%</code>）在宏观 3D 导航（<code>100%</code>）和网页布局（<code>87.5%</code>）上表现突出，但在精细 3D 夹爪抓取上为 <code>0%</code>；从头加入动作可控约束的 <code>EMA + SIGReg + HA-CALI</code> 将 <code>Ctrl-Var</code> 提升至 <strong><code>71.0%</code></strong>，3D 抓取达到 <strong><code>45.8% ± 1.5%</code></strong>。因此，将预训练视觉主干与轻量 <code>HA-CALI LoRA</code> 结合是较合理的下一步方向。</li>
+          </ul>
+          <ul class="prose-list" data-en>
+            <li><strong>The Fake-<code>eRank</code> Illusion &amp; Positional-Embedding Variance</strong>: An unregularized encoder collapses to <code>Std = 0.0002</code> (100% dead channels), yet scale-invariant spectral <code>eRank</code> still reads <code>48.8</code> on FP32 noise. Worse, flattening spatial tokens <code>(B, S, D)</code> before per-position batch centering lets static 2D positional embeddings fake full rank while ignoring the image—exactly what our <code>Toy</code> training probe catches within seconds.</li>
+            <li><strong>Distractor Variance Hijacking</strong>: Under animated corner distractors, task-agnostic covariance regularizers (e.g., <code>VICReg</code>, <code>eRank = 59.1</code>) spend <strong><code>90.7%</code></strong> of latent variance modeling background noise (<code>Ctrl-Var = 9.3%</code>), while hard Cholesky whitening (<code>W-MSE</code>) distorts local CEM Euclidean metrics. Among EMA-free SSL objectives, isotropic Gaussian sketching via <strong><code>SIGReg</code> (<code>29.2%</code>)</strong> is the steadiest.</li>
+            <li><strong>Complementarity Between Frozen Pretrained ViTs &amp; Controllable Subspaces</strong>: <strong>Frozen <code>DINO-WM</code> (<code>59.4%</code> mean)</strong> dominates macro 3D navigation (<code>100%</code>) and DOM layout (<code>87.5%</code>) yet scores <code>0.0%</code> on millimeter 3D jaw grasping, whereas from-scratch <strong><code>EMA + SIGReg + HA-CALI</code></strong> lifts controllable variance to <strong><code>71.0%</code></strong> and 3D grasping to <strong><code>45.8% ± 1.5%</code></strong>—directly motivating pretrained visual trunks paired with lightweight <code>HA-CALI LoRA</code>.</li>
+          </ul>
+
+          <!-- Interactive 3-Mode Anti-Collapse Visual Explorer -->
+          <div class="widget-box" id="collapseLabWidget">
+            <div class="widget-head">
+              <h4>
+                <span data-zh>交互演示：对比三种潜空间状态（点击切换）</span>
+                <span data-en>Interactive Comparison: Three Latent Regimes</span>
+              </h4>
+              <div class="seg-pill" id="clab-tabs">
+                <button type="button" data-cmode="unreg"><span data-zh>Unregularized 坍缩</span><span data-en>Unregularized</span></button>
+                <button type="button" data-cmode="vicreg"><span data-zh>VICReg 背景偏移</span><span data-en>VICReg Clutter</span></button>
+                <button type="button" data-cmode="hacali" class="on">EMA + SIGReg + HA-CALI</button>
+              </div>
+            </div>
+            <div class="clab-body">
+              <canvas id="clabCanvas" class="clab-canvas" width="260" height="170"></canvas>
+              <div>
+                <div class="clab-metrics">
+                  <div class="clab-stat"><div class="k">Std</div><div class="v" id="cm-std">0.9495</div></div>
+                  <div class="clab-stat"><div class="k">eRank</div><div class="v" id="cm-erank">10.2</div></div>
+                  <div class="clab-stat"><div class="k">Ctrl-Var</div><div class="v" id="cm-ctrl" style="color:#1A73E8;">71.0%</div></div>
+                  <div class="clab-stat"><div class="k"><span data-zh>3D 抓取</span><span data-en>3D Grasp</span></div><div class="v" id="cm-grasp" style="color:#1F9D55;">45.8%</div></div>
+                </div>
+                <p class="clab-note" id="cm-note"></p>
+              </div>
+            </div>
+          </div>
+
+          <figure class="viz" id="fig-collapse">
+            <div class="vh">
+              <h4 id="f5-title">4-task closed-loop accuracy across 15 anti-collapse methods (%)</h4>
+              <div class="vh-controls">
+                <div class="seg-pill" id="f5-tabs">
+                  <button type="button" data-cmetric="clean" class="on"><span data-zh>干净环境 (%)</span><span data-en>Clean (%)</span></button>
+                  <button type="button" data-cmetric="dist"><span data-zh>带干扰物 (%)</span><span data-en>Dist/OOD (%)</span></button>
+                  <button type="button" data-cmetric="ctrl">Ctrl-Var (%)</button>
+                  <button type="button" data-cmetric="grasp"><span data-zh>3D 抓取 (%)</span><span data-en>3D Grasp (%)</span></button>
+                  <button type="button" data-cmetric="erank">eRank</button>
+                </div>
+              </div>
+            </div>
+            <div class="legend">
+              <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>无正则坍缩 (Fake eRank 48.8)</span><span data-en>Unregularized (Fake eRank 48.8)</span></span>
+              <span class="li"><span class="sw" style="background:#202124"></span><span data-zh>非对称/动量 (SimSiam / EMA / DINO)</span><span data-en>Asymmetric / EMA / DINO</span></span>
+              <span class="li"><span class="sw" style="background:#9AA0A6"></span><span data-zh>协方差/单纯形 (VICReg / Barlow / SimNorm)</span><span data-en>Cov / Whitening / Simplex</span></span>
+              <span class="li"><span class="sw" style="background:#C96442"></span>SIGReg (LeJEPA / LeWM)</span>
+              <span class="li"><span class="sw" style="background:#1F9D55"></span>DINO-WM (Frozen ViT)</span>
+              <span class="li"><span class="sw" style="background:#1A73E8"></span>EMA + SIGReg + HA-CALI</span>
+            </div>
+            <div id="f5-svg-wrap"></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>Anti-Collapse Zoo · 15 methods · 3 seeds · 24 GitHub repos credited</span>
+            </div>
+            <figcaption>
+              <span data-zh>Figure 3. 点击右上角胶囊切换 Clean / Dist-OOD / Ctrl-Var / 3D Grasp / eRank：切到 eRank 可直观看到假高秩与协方差背景劫持；切到 3D Grasp 可看到冻结预训练 DINO-WM（0%）与控制接地 HA-CALI（45.8%）的互补性。</span>
+              <span data-en>Figure 3. Toggle Clean, Dist/OOD, Ctrl-Var, 3D Grasp, and eRank above to compare Fake-eRank collapse, background variance hijacking, and the DINO-WM vs. HA-CALI 3D grasping trade-off.</span>
+            </figcaption>
+          </figure>
+
+          <div class="data-table-wrap" style="margin-bottom: 20px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>防坍缩方法</span><span data-en>Method</span></th>
+                  <th><span data-zh>类别</span><span data-en>Family</span></th>
+                  <th><span data-zh>读出梯度 → Enc</span><span data-en>Readout Grad → Enc</span></th>
+                  <th class="num">Std</th>
+                  <th class="num">eRank</th>
+                  <th class="num">Ctrl-Var</th>
+                  <th class="num"><span data-zh>干净 (%)</span><span data-en>Clean (%)</span></th>
+                  <th class="num"><span data-zh>干扰/OOD</span><span data-en>Dist/OOD</span></th>
+                  <th class="num"><span data-zh>3D 抓取</span><span data-en>3D Grasp</span></th>
+                  <th><span data-zh>开源仓库致谢</span><span data-en>Open-Source Credits</span></th>
+                </tr>
+              </thead>
+              <tbody id="collapseCreditsBody"></tbody>
+            </table>
+          </div>
+
+          <blockquote class="note-callout" data-zh>
+            <strong>2×2 (+ SIGReg) 归因拆解消融（回应 <a href="https://github.com/WayneJin0918/LatentLab/issues/1" target="_blank" rel="noopener">GitHub Issue #1</a>，3 Seeds，<code>v16b</code>）：</strong>
+            为严格区分 <code>EMA</code>、<code>HA-CALI</code> 辅助子空间与非 detach 读出梯度（<code>Task-Grounded</code>）的各自贡献，我们在同等 4 任务 × 3 种子上实测：
+            <code>SIGReg</code> Detached <code>20.8 ± 5.3%</code> → Task-Grounded <code>30.2 ± 21.7%</code>；
+            <code>EMA + SIGReg</code> Detached <code>31.3 ± 5.1%</code>（<code>Ctrl-Var 67.6%</code>）→ Task-Grounded <code>40.6 ± 2.6%</code>（<code>Lift3D 33.3%</code>）；
+            <code>EMA + SIGReg + HA-CALI</code> Detached <code>34.4 ± 9.2%</code> → Task-Grounded <b>44.8 ± 7.8%</b>（<code>OOD 27.1%</code>）。三者贡献清晰可加：<code>EMA</code>（<code>+10.5 pts</code>）、<code>Task-Grounded</code> 读出梯度（<code>+9.3–10.4 pts</code>，打通 3D 抓取）与 <code>HA-CALI</code>（同读出模式下 <code>+3.1–4.2 pts</code>）。
+          </blockquote>
+          <blockquote class="note-callout" data-en>
+            <strong>Factorized 2×2 (+ SIGReg) Attribution Ablation (per <a href="https://github.com/WayneJin0918/LatentLab/issues/1" target="_blank" rel="noopener">GitHub Issue #1</a>, 3 seeds, <code>v16b</code>):</strong>
+            To cleanly separate <code>EMA</code>, the <code>HA-CALI</code> auxiliary bottleneck, and non-detached <code>Task-Grounded</code> readout gradients across the same 4 envs × 3 seeds:
+            <code>SIGReg</code> Detached <code>20.8 ± 5.3%</code> → Task-Grounded <code>30.2 ± 21.7%</code>;
+            <code>EMA + SIGReg</code> Detached <code>31.3 ± 5.1%</code> (<code>Ctrl-Var 67.6%</code>) → Task-Grounded <code>40.6 ± 2.6%</code> (<code>Lift3D 33.3%</code>);
+            <code>EMA + SIGReg + HA-CALI</code> Detached <code>34.4 ± 9.2%</code> → Task-Grounded <b>44.8 ± 7.8%</b> (<code>OOD 27.1%</code>). All three factors are genuinely additive: <code>EMA</code> (<code>+10.5 pts</code>), non-detached readout gradients (<code>+9.3–10.4 pts</code>, unlocking 3D grasp), and <code>HA-CALI</code> (<code>+3.1–4.2 pts</code> under matched readout mode).
+          </blockquote>
+        </section>
+
+        <!-- Section 5: Three-Stage Pipeline & 512-World Rollout Latency -->
+        <section id="three-stage">
+          <h2>
+            <span data-zh>三阶段训练：为什么无约束 Imagined RL 在 3 步内失效</span>
+            <span data-en>3-Stage Training: Why Unanchored Imagined RL Fails in 3 Steps</span>
+          </h2>
+
+          <p data-zh>
+            既然大语言模型靠 <code>Pretrain → SFT → RL</code> 走向成熟，这套三阶段流水线能不能直接搬给 JEPA？实测发现：第一阶段只做无动作视频 <code>Pretrain</code>（<code>39.2</code>）学不会动作因果；第二阶段加上专家动作 <code>SFT</code> 后，综合分直接跳到 <code>70.9</code>。
+          </p>
+          <p data-en>
+            Can the LLM <code>Pretrain → SFT → RL</code> recipe transfer directly to action-conditioned JEPAs? Under matched budgets, Stage-1 passive video pretraining alone (<code>39.2</code>) fails to ground interventional causality, whereas Stage-2 action-grounded SFT lifts Overall sharply to <code>70.9</code>.
+          </p>
+
+          <p data-zh>
+            真正的意外发生在第三阶段（<code>Imagined RL</code>）：如果不加约束直接在世界模型里最大化想象回报（<code>RL, No KL</code>），<strong>策略在短短 3 步展开内就会精准找到世界模型的误差漏洞刷高分，导致真实 3D 弹簧门锁成功率从 <code>73.8%</code> 瞬间归零（总分跌回 <code>48.9</code>）</strong>。只有加上 <code>SFT KL</code> 约束（<code>67.3</code>，抗扰鲁棒分达全场最高 <code>88.2</code>）或 <code>Pessimistic Ensemble</code> 扣分，才能守住 <code>Imagined RL</code> 的真实收益；再配合 512 世界并行规划（单步 <strong><code>53.8 ms</code></strong>），整体表现推升至 <strong><code>75.1</code></strong>。
+          </p>
+          <p data-en>
+            The surprise hits in Stage 3 (imagined latent RL). Optimizing policy returns inside the learned world model without prior constraints (<code>RL, No KL</code>) causes the actor to <strong>exploit world-model approximation errors within just 3 rollout steps—crashing real 3D door opening from <code>73.8%</code> to <code>0.0%</code> (Overall drops to <code>48.9</code>)</strong>. Anchoring Stage-3 optimization to the SFT reference via KL regularization (<code>67.3</code>, peak <code>88.2</code> OOD robustness)—and pairing with compiled 512-world rollouts (<strong><code>53.8 ms/step</code></strong>)—reaches <strong><code>75.1</code></strong> Overall.
+          </p>
+
+          <figure class="viz" id="fig-3stage">
+            <div class="vh">
+              <h4>
+                <span data-zh>三阶段训练综合分演进与同等硬件下 512 世界单步规划延迟</span>
+                <span data-en>Three-stage training progression and 512-world step latency</span>
+              </h4>
+              <button type="button" class="tgl-btn" id="f2-tgl"><span data-zh>表格</span><span data-en>Table</span></button>
+            </div>
+            <div class="legend">
+              <span class="li"><span class="sw" style="background:#BDC1C6"></span><span data-zh>Pretrain / AR VLM</span><span data-en>Pretrain / AR VLM</span></span>
+              <span class="li"><span class="sw" style="background:#C96442"></span>Stage 2 (+SFT)</span>
+              <span class="li"><span class="sw" style="background:#D93025"></span><span data-zh>Unanchored RL（钻漏洞崩掉）</span><span data-en>Unanchored RL (Hack)</span></span>
+              <span class="li"><span class="sw" style="background:#1F9D55"></span>+KL RL / Qwen+JEV</span>
+              <span class="li"><span class="sw" style="background:#1A73E8"></span><span data-zh>512× 编译并行 JEPA</span><span data-en>512× Compiled JEPA</span></span>
+            </div>
+            <div id="f2-svg-wrap"></div>
+            <div id="f2-table-wrap" class="data-table-wrap" hidden></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>Three-Stage Pipeline &amp; 512-World Latency · matched hardware</span>
+            </div>
+            <figcaption>
+              <span data-zh>Figure 4. 左：固定中小预算下三阶段训练的综合分变化（越高越好）。右：同等硬件下并发推演 512 个想象世界的单步耗时（越低越好；即便 1-Step 1B DiT MPC 仍需 2.39 s，编译并行 JEPA 仅 53.8 ms）。</span>
+              <span data-en>Figure 4. Left: Overall score across the three-stage pipeline. Right: Wall-clock latency to step 512 imagined worlds on matched hardware (even 1-step 1.03B DiT MPC takes 2.39 s vs. 53.8 ms for Compiled Parallel JEPA).</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- Section 6: Deep Quantitative Analysis — 4 Empirical Laws Across Capabilities & Difficulty -->
+        <section id="deep-analysis">
+          <h2>
+            <span data-zh>按能力与难度拆解后的四点观察</span>
+            <span data-en>Four Findings Across Skills and Difficulty</span>
+          </h2>
+
+          <p data-zh>
+            仅看综合总分容易掩盖不同方法之间的结构差异。将评测结果按<strong>四类能力（界面操作、3D 物理、多步规划、空间感知）</strong>与<strong>三级难度（Toy → Simple → Hard）</strong>拆分后，可以得到以下四点结论：
+          </p>
+          <p data-en>
+            Aggregate scores hide structural differences between paradigms. Breaking the results down across <strong>4 skill categories (UI, 3D physics, lookahead, spatial grounding)</strong> and <strong>3 difficulty tiers (Toy → Simple → Hard)</strong> yields four findings:
+          </p>
+
+          <figure class="viz" id="fig-deep-laws">
+            <div class="vh">
+              <h4>
+                <span data-zh>四类能力对比与诊断指标相关性</span>
+                <span data-en>4-Skill Breakdown and Diagnostic Metric Correlation</span>
+              </h4>
+              <div class="vh-controls" id="fd-tabs">
+                <button type="button" class="tgl-btn on" data-mode="pillars"><span data-zh>四类能力与 OOD</span><span data-en>4 Skills &amp; OOD</span></button>
+                <button type="button" class="tgl-btn" data-mode="corr"><span data-zh>指标相关性 (r)</span><span data-en>Correlation (r)</span></button>
+              </div>
+            </div>
+            <div id="fd-svg-wrap" style="margin-top:10px;"></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>LatentBench · 4 Capability Pillars · 15-Method Anti-Collapse Correlation (3 seeds)</span>
+            </div>
+            <figcaption>
+              <span data-zh>Figure 4A. 切换标签查看：① 四大能力维度对比——VLM 统治 <code>CUA</code>（<code>37.0%</code>）、JEPA 统治 <code>Gaming</code>（<code>70.6%</code>）与 <code>OOD</code> 保持率（<code>86.0%</code>）、而 <code>Stage-1 Pretrain</code> 在 <code>Grounding</code> 上高达 <code>44.4%</code> 却在控制上近乎为 <code>0%</code>；② 14 组从头训练防坍缩方案的相关性——<code>eRank</code> 与闭环控制竟然呈<strong>负相关</strong>（<code>r = -0.37</code>），而 <code>Ctrl-Var</code> 才是 <code>Sim-Hard</code> 与 <code>OOD</code> 的强预测指标（<code>r = +0.61..+0.72</code>）。</span>
+              <span data-en>Figure 4A. Switch tabs to inspect: (1) 4-pillar capability profiles—VLM dominates <code>CUA</code> (<code>37.0%</code>), JEPA dominates <code>Gaming</code> (<code>70.6%</code>) &amp; <code>OOD</code> retention (<code>86.0%</code>), while <code>Stage-1 Pretrain</code> hits <code>44.4%</code> on <code>Grounding</code> yet <code>0.5%</code> on <code>Robo</code>; (2) Across 14 from-scratch anti-collapse methods, <code>eRank</code> correlates <strong>negatively</strong> with control (<code>r = -0.37</code>), whereas <code>Ctrl-Var</code> strongly predicts Clean, OOD, and <code>Sim-Hard</code> (<code>r = +0.61..+0.72</code>).</span>
+            </figcaption>
+          </figure>
+
+          <!-- Outsider-Friendly 4-Capability Taxonomy & Verdict Table -->
+          <div class="data-table-wrap" style="margin: 18px 0 22px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>能力类别</span><span data-en>Capability</span></th>
+                  <th><span data-zh>通俗说：到底在考什么？</span><span data-en>In Plain Words: What It Tests</span></th>
+                  <th><span data-zh>实测谁赢了</span><span data-en>Who Wins</span></th>
+                  <th><span data-zh>一句大白话结论</span><span data-en>Plain Takeaway</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space:nowrap;"><b>CUA</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>看懂屏幕界面</span><span data-en>Screen &amp; UI</span></span></td>
+                  <td><span data-zh>看网页、识破假弹窗、跨标签点对按钮（考<strong>语义理解</strong>）</span><span data-en>Read web UIs, dodge fake popups, click across tabs (<strong>semantics</strong>)</span></td>
+                  <td><b>VLM</b> (<code>37.0%</code>)<br><span style="color:#5F6368;font-size:12px;">JEPA <code>12.4%</code></span></td>
+                  <td><span data-zh><b>认字和懂意图靠 VLM</b>，JEPA 最适合做点击前的防误触护栏。</span><span data-en><b>VLMs own text &amp; intent</b>; JEPA works best as a pre-click safety shield.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Robo</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>3D 物理与机械臂</span><span data-en>3D Physics</span></span></td>
+                  <td><span data-zh>下压弹簧门锁、夹起方块、避免卡死（考<strong>物理接触控制</strong>）</span><span data-en>Press latches, lift cubes, avoid jams (<strong>contact physics</strong>)</span></td>
+                  <td><b>JEPA</b> (<code>30.7%</code>)<br><span style="color:#5F6368;font-size:12px;">DiT <code>22.4%</code> · VLM <code>4.0%</code></span></td>
+                  <td><span data-zh><b>碰物体不能靠文字猜</b>，潜空间物理前瞻比纯 VLM 强 <b>7.7×</b>。</span><span data-en><b>Words can’t feel contact</b>; latent lookahead beats pure VLM by <b>7.7×</b>.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Gaming</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>多步前瞻规划</span><span data-en>Lookahead</span></span></td>
+                  <td><span data-zh>推箱子防死路、3D 迷宫找钥匙躲哨兵（考<strong>提前想几步</strong>）</span><span data-en>Avoid Sokoban deadlocks &amp; 3D maze hazards (<strong>multi-step search</strong>)</span></td>
+                  <td><b>JEPA</b> (<code>70.6%</code>)<br><span style="color:#5F6368;font-size:12px;">DiT <code>27.5%</code> · VLM <code>13.0%</code></span></td>
+                  <td><span data-zh><b>一步走错满盘皆输时</b>，能在脑海里提前试错的 JEPA 优势最大。</span><span data-en><b>When one bad step is fatal</b>, fast latent search dominates reactive policies.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>Grounding</b><br><span style="color:#5F6368;font-size:12px;"><span data-zh>空间几何感知</span><span data-en>Spatial Sense</span></span></td>
+                  <td><span data-zh>只看画面读出 3D 坐标、角度与规则（考<strong>看懂，不考动手</strong>）</span><span data-en>Read 3D pose, angles &amp; rules from pixels (<strong>seeing, not acting</strong>)</span></td>
+                  <td><b>Pretrain JEPA</b> (<code>44.4%</code>)<br><span style="color:#5F6368;font-size:12px;">DiT <code>42.7%</code> · SFT <code>40.5%</code></span></td>
+                  <td><span data-zh><b>「看懂世界」≠「会动手」</b>：纯看视频就能学好几何，但必须接上动作才能干活。</span><span data-en><b>Seeing ≠ Acting</b>: passive video learns geometry, but action SFT is needed to control.</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="app-grid">
+            <div class="app-card">
+              <span class="app-kicker"><span data-zh>观察 1 · 诊断指标</span><span data-en>Finding 1 · Diagnostics</span></span>
+              <h4><span data-zh>eRank 与控制效果不呈正相关，Ctrl-Var 更具预测性</span><span data-en>eRank Does Not Track Control; Ctrl-Var Does</span></h4>
+              <p data-zh>在 14 组从头训练的方法中，常用的 <code>eRank</code> 与闭环成功率呈弱负相关（Clean <code>r = -0.37</code>，Hard <code>r = -0.24</code>），因为无约束的高秩方差容易被背景噪声占据；相比之下，<code>Ctrl-Var</code> 与 Clean / OOD / Hard 均呈正相关（<code>r = +0.61 ~ +0.72</code>）。</p>
+              <p data-en>Across 14 from-scratch methods, <code>eRank</code> correlates slightly negatively with control (Clean <code>r = -0.37</code>, Hard <code>r = -0.24</code>) due to background noise variance. <code>Ctrl-Var</code> is a much stronger predictor (<code>r = +0.61 to +0.72</code>).</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker"><span data-zh>观察 2 · 难度衰减</span><span data-en>Finding 2 · Difficulty Scaling</span></span>
+              <h4><span data-zh>Toy 探针与高难任务正相关，难度提升后保持率差异明显</span><span data-en>Toy Probes Track Hard; Retention Splits by 2.6×</span></h4>
+              <p data-zh><code>Toy</code> 探针与真实 3D <code>Hard</code> 任务呈强正相关（<code>r = +0.82</code>），适合用于训练期筛选配置。从 <code>Simple</code> 过渡到 <code>Hard</code> 时，未调优 JEPA 保持率为 <code>25.3%</code>、<code>1B DiT</code> 为 <code>43.2%</code>，而调优后的 JEPA 与 <code>Qwen+JEV</code> 保持率在 <b>65.3%–68.8%</b>。</p>
+              <p data-en>The 5s <code>Toy</code> probe correlates closely with <code>Hard</code> tasks (<code>r = +0.82</code>). Moving from <code>Simple → Hard</code>, untuned JEPA retains <code>25.3%</code> and <code>1B DiT</code> retains <code>43.2%</code>, while tuned JEPA and <code>Qwen+JEV</code> retain <b>65.3%–68.8%</b>.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker"><span data-zh>观察 3 · 能力互补</span><span data-en>Finding 3 · Complementarity</span></span>
+              <h4><span data-zh>VLM 与 JEPA 在四类任务上的优势区间互补</span><span data-en>VLM and JEPA Cover Complementary Skills</span></h4>
+              <p data-zh><code>Qwen3.5-2B</code> 在网页语义任务 <code>CUA</code> 上表现最好（<code>37.0%</code>），但 3D 物理任务仅 <code>4.0%</code>；JEPA 在多步规划（<code>70.6%</code>）、3D 物理（<code>30.7%</code>）和 <code>OOD</code> 保持率（<code>86.0%</code>）上占优，而在纯语义 <code>CUA</code> 仅 <code>12.4%</code>。两者结合（<code>Qwen+JEV</code>）将高难集从 <code>18.0%</code> 提升至 <code>30.6%</code>。</p>
+              <p data-en><code>Qwen3.5-2B</code> leads on web <code>CUA</code> (<code>37.0%</code>) but scores <code>4.0%</code> on 3D physics; JEPA leads on lookahead (<code>70.6%</code>), physics (<code>30.7%</code>), and <code>OOD</code> (<code>86.0%</code>) while lagging on <code>CUA</code> (<code>12.4%</code>). Combining them (<code>Qwen+JEV</code>) lifts Hard from <code>18.0% → 30.6%</code>.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker"><span data-zh>观察 4 · 感知与控制分离</span><span data-en>Finding 4 · Perception vs. Control</span></span>
+              <h4><span data-zh>纯视频预训练能学到空间几何，但仍需动作微调</span><span data-en>Passive Video Learns Geometry, Still Needs Action SFT</span></h4>
+              <p data-zh>无动作的 <code>Stage-1 Pretrain</code> 在空间几何任务 <code>Grounding</code> 上达到 <b>44.4%</b>，但在实际控制中几乎失效（<code>Robo 0.5%</code>）。这说明纯视频预训练已具备一定空间表征能力，主要缺失的是动作条件对齐；加入 <code>Stage-2 SFT</code> 后，<code>Robo</code> 与 <code>Gaming</code> 分别提升至 <code>30.7%</code> 与 <code>70.6%</code>。</p>
+              <p data-en>Action-free <code>Stage-1 Pretrain</code> reaches <b>44.4%</b> on spatial <code>Grounding</code> yet fails at control (<code>0.5%</code> Robo). Representation is not the main bottleneck—action grounding is, which <code>Stage-2 SFT</code> unlocks (<code>30.7% / 70.6%</code>).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Concise Settings, Interactive Loss Curves & JEPA Patches Cookbook -->
+        <section id="settings-cookbook">
+          <h2>
+            <span data-zh>调参记录与训练曲线</span>
+            <span data-en>Tuning Notes &amp; Loss Curves</span>
+          </h2>
+
+          <p data-zh>
+            从头训 JEPA 最容易踩四个坑：<strong>LR / Warmup 没调好、表面没塌实际已失效、容量全被背景噪声吃掉、<code>Imagined RL</code> 钻漏洞刷分</strong>。下面用 3 组可切换曲线 + 7 行大白话补丁表，把我们踩过的坑和修法一次讲清（原始日志都在 <code>benchmarks/</code>）。
+          </p>
+          <p data-en>
+            Training closed-loop JEPA from scratch hits four recurring traps: <strong>suboptimal LR/warmup, fake-rank collapse, distractor variance hijacking, and imagined RL hacking</strong>. Below are 3 interactive training-curve comparisons and our compact 6-patch cheat sheet.
+          </p>
+
+          <!-- Interactive Multi-Curve Loss Visualization -->
+          <figure class="viz" id="fig-loss-curves">
+            <div class="vh">
+              <h4>
+                <span data-zh>不同超参、防坍缩正则与三阶段 RL 的训练曲线对比</span>
+                <span data-en>Training &amp; Dynamics Curves: LR Sweeps, Regularizers &amp; Imagined RL</span>
+              </h4>
+              <div class="vh-controls" id="fc-tabs">
+                <button type="button" class="tgl-btn on" data-mode="lr"><span data-zh>LR / Warmup Loss</span><span data-en>LR / Warmup Loss</span></button>
+                <button type="button" class="tgl-btn" data-mode="reg"><span data-zh>Ctrl-Var vs Collapse</span><span data-en>Ctrl-Var vs Collapse</span></button>
+                <button type="button" class="tgl-btn" data-mode="rl"><span data-zh>Imagined RL 刷分分化</span><span data-en>Imagined vs Real RL</span></button>
+              </div>
+            </div>
+            <div id="fc-svg-wrap" style="margin-top:10px;"></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>LR/Warmup Sweep · Anti-Collapse Ablation · Imagined RL Dynamics</span>
+            </div>
+            <figcaption>
+              <span data-zh>Figure 4B. 切换标签查看：① <code>LR / Warmup</code> Total Loss 曲线（<code>8e-4 + 10% Warmup</code> 达 <code>96.2% beam24</code>）；② 4 组防坍缩方案在干扰物下的 <code>Ctrl-Var</code> 演化；③ <code>Unanchored Imagined RL</code>（虚线想象回报飙升至 <code>0.94</code>、实线真实回报暴跌 <code>3.8×</code>）对比 <code>KL + Pessimistic Ensemble</code> 稳定收敛。</span>
+              <span data-en>Figure 4B. Switch tabs to inspect: (1) LR &amp; warmup total loss curves (<code>8e-4 + 10% wu</code> hits <code>96.2% beam24</code>); (2) <code>Ctrl-Var</code> trajectories under distractors across regularizers; (3) Unanchored RL divergence (dashed imagined return <code>0.94</code> vs. <code>3.8×</code> real drop) vs. <code>KL + Pessimistic</code> stability.</span>
+            </figcaption>
+          </figure>
+
+          <!-- Compact Settings & 6-Patch Cheat Sheet -->
+          <div class="data-table-wrap" style="margin: 16px 0 22px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>补丁 / 设置</span><span data-en>Patch / Setting</span></th>
+                  <th><span data-zh>痛点</span><span data-en>Trap</span></th>
+                  <th><span data-zh>极简修复与实测收益</span><span data-en>Fix &amp; Measured Gain</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space:nowrap;"><b>LR &amp; Warmup</b></td>
+                  <td><span data-zh><code>1e-4</code> 学太慢；无 Warmup 会震荡</span><span data-en><code>1e-4</code> underfits; no warmup jitters</span></td>
+                  <td><span data-zh>Micro: <code>lr=8e-4, Warmup 10%, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>；Macro: <code>3.6e-4, wd=0.05</code>（0 NaN）。</span><span data-en>Micro: <code>lr=8e-4, wu=10%, wd=1e-2, EMA=0.992</code> → <b>beam24 71.2% → 96.2%</b>; Macro: <code>3.6e-4, wd=0.05</code> (<code>0</code> NaN).</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>P1 · Batch Centering</b></td>
+                  <td><span data-zh><code>Std=0.0002</code> 还报假高秩 <code>eRank=48.8</code></span><span data-en>Fake <code>eRank=48.8</code> at <code>Std=0.0002</code></span></td>
+                  <td><span data-zh>展平空间 Token 前先做 <code>Batch Centering</code>，同时盯紧 <code>(Std, eRank, Ctrl-Var)</code>。</span><span data-en>Center spatial tokens along batch dim before flattening + monitor <code>(Std, eRank, Ctrl-Var)</code> online.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>P2 · HA-CALI</b></td>
+                  <td><span data-zh><code>VICReg</code> <code>90.7%</code> 容量被背景吃掉</span><span data-en><code>VICReg</code> loses <code>90.7%</code> var to clutter</span></td>
+                  <td><span data-zh>把容量留给「动了会变」的区域（<code>HA-CALI + SIGReg</code>）→ <b>Ctrl-Var 9.3% → 71.0%</b>，3D 抓取 <b>45.8%</b>。</span><span data-en>Action-controllable subspace + IDM (<code>λ_cali=0.5, SIGReg 0.15–0.30</code>) → <b>Ctrl-Var 71.0%</b>, 3D grasp <b>45.8%</b>.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>P3 · Decoupled JEV</b></td>
+                  <td><span data-zh>直接猜 VLM 内部特征抖动太大</span><span data-en>Raw VLM hidden states jitter over steps</span></td>
+                  <td><span data-zh>让 VLM 只管语义，预测目标交给稳定空间编码器 → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b>（快 <b>9.8×</b>）。</span><span data-en>Condition on VLM, predict stable spatial targets → <code>Qwen3.5-2B</code> <b>43.4 → 63.9</b> (<b>9.8×</b> faster).</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>P4 · KL + Pessimism</b></td>
+                  <td><span data-zh><code>Imagined RL</code> 3 步内钻模型误差刷分</span><span data-en>Imagined RL hacks model error in 3 steps</span></td>
+                  <td><span data-zh>精确对角高斯 <code>SFT KL</code> + <code>Pessimistic Ensemble</code>（3 Seeds，<code>v17b</code>）→ <code>KL-only</code> 仍触发 <code>99.9%</code> 陷阱，<code>Pessimism-only</code> 压至 <code>0.5%</code>（<code>KL=69.3</code>），联合实现 <b>0.0% 陷阱</b>、<code>KL=6.2</code>、真实回报 <b>+29.3%</b>。</span><span data-en>Exact diagonal Gaussian <code>SFT KL</code> + ensemble pessimism (3 seeds, <code>v17b</code>) → <code>KL-only</code> still hacks traps (<code>99.9%</code>), <code>Pessimism-only</code> cuts traps to <code>0.5%</code> (<code>KL=69.3</code>), and combined achieves <b>0.0% traps</b>, <code>KL=6.2</code>, <b>+29.3%</b> real return.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 5 · 2 步扩散</span><span data-en>P5 · 2-Step Reflow</span></b></td>
+                  <td><span data-zh><code>1-Step DiT</code> 左右取平均直撞障碍</span><span data-en><code>1-Step DiT</code> mode-averages (<code>41.8</code>)</span></td>
+                  <td><span data-zh><code>2-Step Reflow</code> 恢复绕障并提速 <b>7.9×</b>（<code>51.5</code>），但多步前瞻仍慢并行 JEPA <b>44×+</b>。</span><span data-en><code>2-Step Reflow</code> restores modes &amp; <b>7.9×</b> reactive speed (<code>51.5</code>), yet MPC remains <b>44×+</b> slower than JEPA.</span></td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b><span data-zh>补丁 6 · 朝向与去重</span><span data-en>P6 · Keypoint + LTT</span></b></td>
+                  <td><span data-zh>全局平均丢朝向；树搜索走回头路</span><span data-en>GAP loses angle; tree search loops</span></td>
+                  <td><span data-zh>换 <code>16×16</code> 空间关键点（Push-T 朝向 <code>R² -0.37 → +0.32</code>）；搜索自动跳过重复状态（Sokoban <b>78.0%</b>）。</span><span data-en><code>16×16</code> keypoints + 2nd moment (Push-T <code>R² -0.37 → +0.32</code>); <code>LTT</code> dedup (Sokoban <b>78.0%</b>).</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <blockquote class="note-callout" data-zh>
+            <strong>四重 Solid 严谨性校验：</strong>
+            ① <b>安慰剂因果对照</b>：<code>Identity / Action-Deaf / Shuffled-Action</code> 三组负对照全为 <b>0.0%</b>，<code>Causal JEPA</code> 达 <b>92.2% ± 5.7%</b>（高出纯 BC <b>+28.9 pts</b>）；
+            ② <b>3-Seed 原始日志全量审计</b>：全篇图表 1-to-1 对应 <code>benchmarks/</code> 原始 JSON（<code>42, 123, 2026</code>）；
+            ③ <b>探针-测试严格隔离</b>：<code>Toy</code> 仅做 <code>&lt;5s</code> 训练排雷，测试总分权重 <code>0%</code>；
+            ④ <b>诚实汇报短板</b>：公开列出 <code>&lt;1 ms</code> 干净反射任务（CV+MPC 胜）、单步双峰动作与未饱和 <code>Sim-Hard</code>（3D 堆叠 <code>2.4%</code> / 网页流 <code>8.3%</code>）。
+          </blockquote>
+          <blockquote class="note-callout" data-en>
+            <strong>4-Point Rigor Check:</strong>
+            (1) <b>Placebo Causal Control</b>: <code>Identity / Action-Deaf / Shuffled-Action</code> placebos all score <b>0.0%</b> vs. <code>Causal JEPA</code> <b>92.2% ± 5.7%</b> (<b>+28.9 pts</b> over pure BC);
+            (2) <b>3-Seed Raw JSON Audit</b>: every figure maps 1-to-1 to committed logs in <code>benchmarks/</code> (<code>42, 123, 2026</code>);
+            (3) <b>Zero Probe Leakage</b>: <code>Toy</code> runs strictly as a <code>&lt;5s</code> training monitor (<code>0%</code> test weight);
+            (4) <b>Honest Failure Accounting</b>: we openly report where JEPA loses (<code>&lt;1 ms</code> clean reflex, single-step bimodal actions) and unsaturated <code>Sim-Hard</code> (3D stack <code>2.4%</code>, 3-stage web <code>8.3%</code>).
+          </blockquote>
+        </section>
+
+        <!-- Section 7: Open Scaling Infrastructure (Pretrain, Latent-GRPO, Sparse MoE & 1.1B-3.8B TODOs) -->
+        <section id="scaling-todos">
+          <h2>
+            <span data-zh>面向更大规模训练的四项开源基建</span>
+            <span data-en>Four Open Infrastructure Modules for Scaling</span>
+          </h2>
+
+          <p data-zh>
+            为了让社区向十亿参数以上扩展时有现成的工程起点，我们在 <a href="https://github.com/WayneJin0918/LatentLab/tree/main/latentlab/infra" target="_blank" rel="noopener"><code>latentlab/infra/</code></a> 中实现了四块可一键 <code>--dry-run</code> 自检的 JEPA 基建原型：
+          </p>
+          <p data-en>
+            To provide concrete building blocks for scaling JEPA past 1B parameters, we ship four runnable PyTorch infrastructure modules under <a href="https://github.com/WayneJin0918/LatentLab/tree/main/latentlab/infra" target="_blank" rel="noopener"><code>latentlab/infra/</code></a>:
+          </p>
+
+          <div class="data-table-wrap" style="margin: 20px 0 26px;">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>开放基建与大规模 TODO</span><span data-en>Open Infra / Scaling TODO</span></th>
+                  <th><span data-zh>参考代码模块</span><span data-en>Reference Code</span></th>
+                  <th><span data-zh>初步微探针线索与下一步社区扩展目标</span><span data-en>Micro-Probe Signal &amp; Community Scaling Goal</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space:nowrap;"><b>TODO-PRE-1..2</b><br><span style="color:#5F6368;font-size:12px;">Pretrain Infra</span></td>
+                  <td><code>pretrain_infra.py</code></td>
+                  <td>
+                    <span data-zh>① <b>掩码上下文剪枝 + 副 CUDA 流异步 EMA + 跨卡带梯度 <code>SIGReg</code></b>：在 <code>1,024</code>-token 视频 Tubelet 规模下在线 ViT 编码提速 <b>3.39×</b>（<code>7.09 → 2.09 ms</code>），并消除小微批秩饥饿；② <b><code>LatentActionBridge</code>（零参数 FSQ 逆潜动作瓶颈）</b>：将 <code>95%</code> 无动作视频与 <code>5%</code> 动作标注统一进同一预测器批次。<b>TODO</b>：接入 <code>FlexAttention</code> 变长打包与开放视频混训。</span>
+                    <span data-en>(1) <b>Context-only block pruning + async CUDA-stream EMA + cross-rank differentiable <code>SIGReg</code></b>: <b>3.39×</b> online ViT speedup on <code>1,024</code>-token video tubelets without microbatch rank starvation; (2) <b><code>LatentActionBridge</code> (FSQ bottleneck)</b>: unifies <code>95%</code> unlabeled video with <code>5%</code> action trajectories in one predictor pass. <b>TODO</b>: jagged <code>FlexAttention</code> packing &amp; web-video streaming.</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>TODO-RL-1..2</b><br><span style="color:#5F6368;font-size:12px;">Latent RL Infra</span></td>
+                  <td><code>rl_infra.py</code></td>
+                  <td>
+                    <span data-zh><b>2,048 并发 GPU 想象世界无 Critic <code>Latent-GRPO</code> + 认知不确定性悲观惩罚（<code>tanh</code>-Squashed Normal + 精确对角高斯 KL，3 Seeds <code>v17b</code>）</b>：吞吐达 <b>42.9 万想象步/秒</b>；消融拆解显示 <code>KL-Only</code> 仍触发 <code>99.9%</code> 陷阱，<code>Pessimism-Only</code> 将陷阱压至 <code>0.5%</code> 但 <code>KL=69.3</code>，<b><code>KL + Pessimism</code></b> 实现全种子 <b>0.0%</b> 陷阱、<code>KL=6.2</code> 并净提真实回报 <b>+29.3%</b>（同时注明共享主干残差头存在 OOD 共模偏差边界）。<b>TODO</b>：打通多主干集成与 <code>HallucinationCalibrationBuffer</code> 异步 Dyna 在线校准闭环。</span>
+                    <span data-en><b>2,048-world GPU-resident critic-free <code>Latent-GRPO</code> + epistemic pessimism (<code>tanh</code>-squashed Normal + exact diagonal Gaussian KL, 3 seeds <code>v17b</code>)</b>: steps <b>429.2k imagined transitions/s</b>; 3-seed isolation shows <code>KL-Only</code> still exploits traps (<code>99.9%</code>), <code>Pessimism-Only</code> cuts traps to <code>0.5%</code> (<code>KL=69.3</code>), and <b><code>KL + Pessimism</code></b> hits <b>0.0%</b> traps across all seeds with <code>KL=6.2</code> and <b>+29.3%</b> true return over SFT (noting the shared-trunk common-mode bias caveat). <b>TODO</b>: diverse-trunk ensembles &amp; async <code>HallucinationCalibrationBuffer</code> Dyna calibration.</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="white-space:nowrap;"><b>TODO-MOE-1</b><br><span style="color:#5F6368;font-size:12px;">Sparse MoE-JEPA</span></td>
+                  <td><code>moe_jepa.py</code></td>
+                  <td>
+                    <span data-zh><b><code>1</code> 共享平滑惯性专家 + <code>E</code> 路由工况专家 + 无辅助损失动态偏置均衡（<code>AuxFreeTopKRouter</code>）</b>：避免传统负载均衡损失污染 JEPA 潜空间几何；3-Seed 多工况微探针下自发按平滑平移/刚体碰撞/UI 跳变分化路由（<code>JS/KL = 0.167</code>），同时诚实暴露小规模未融合 Python 分发有 <code>2.1×</code> 步延迟开销。<b>TODO</b>：接入 <code>torch._grouped_mm</code> 融合算子与专家并行 <code>EP=8/16</code>。</span>
+                    <span data-en><b><code>1</code> Shared Smooth Inertial Expert + <code>E</code> Routed Regime Experts + auxiliary-loss-free bias balancing (<code>AuxFreeTopKRouter</code>)</b>: preserves latent geometry without aux-loss interference; 3-seed micro-probe spontaneously specializes across smooth motion, stiff contact &amp; UI jumps (<code>JS/KL = 0.167</code>) while exposing <code>2.1×</code> unfused dispatch overhead. <b>TODO</b>: fused <code>Grouped-GEMM</code> + Expert Parallelism <code>EP=8/16</code>.</span>
+                  </td>
+                </tr>
+                <tr class="hl-row">
+                  <td style="white-space:nowrap;"><b>TODO-SCALE-1</b><br><span style="color:#174EA6;font-size:12px;">1.1B–3.8B Scaling</span></td>
+                  <td><code>scale_todo.py</code> · <code>examples/05</code></td>
+                  <td>
+                    <span data-zh><b><code>Action-JEPA-1.1B-Dense</code>（FSDP2）与 <code>MoE-Action-JEPA-3.8B-A1.1B</code>（<code>3.82B</code> 总参 / <code>1.14B</code> 激活，FSDP2 + EP）</b>规格蓝图已就绪。<b>TODO</b>：在多机集群执行 <code>Pretrain → HA-CALI LoRA → Pessimistic Latent-GRPO</code> 三阶段训练，检验三维堆叠（当前 <code>2.4%</code>）与多阶段网页流（<code>8.3%</code>）涌现边界。</span>
+                    <span data-en><b><code>Action-JEPA-1.1B-Dense</code> (FSDP2) &amp; <code>MoE-Action-JEPA-3.8B-A1.1B</code> (<code>3.82B</code> total / <code>1.14B</code> active, FSDP2 + EP)</b> blueprints ready. <b>TODO</b>: execute multi-node <code>Pretrain → HA-CALI LoRA → Pessimistic Latent-GRPO</code> scaling to test emergence on 3D stacking &amp; multi-tab web tasks.</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="viz" id="fig-roadmap">
+            <div class="vh">
+              <h4>
+                <span data-zh>从初步机制探针（抛砖引玉）到大规模 Pretrain / RL / MoE-JEPA 的演进路径</span>
+                <span data-en>From preliminary probes to open Pretrain / RL / MoE-JEPA community scaling</span>
+              </h4>
+            </div>
+            <div id="f4-svg-wrap" style="margin-top:14px;"></div>
+            <div class="src-row">
+              <b>LatentLab</b>
+              <span>latentlab/infra/ · examples/07_jepa_pretrain_rl_moe_infra_todo.py · docs/ROADMAP.md</span>
+            </div>
+            <figcaption>
+              <span data-zh>Figure 5. 前四个节点为本仓库已完成初步验证的机制探针；底部两个蓝色节点为面向开源社区开放的预训练/悲观 Latent-GRPO/稀疏 MoE 与 1.1B–3.8B 大规模训练 TODO。</span>
+              <span data-en>Figure 5. Preliminary mechanism probes completed in LatentLab, leading into the open Pretrain / Latent-GRPO / Sparse MoE and 1.1B–3.8B community scaling tracks.</span>
+            </figcaption>
+          </figure>
+
+          <pre><code>git clone https://github.com/WayneJin0918/LatentLab.git
+cd LatentLab && pip install -e ".[dev]"
+latentbench --tiers --leaderboard
+python examples/07_jepa_pretrain_rl_moe_infra_todo.py --dry-run
+python examples/05_scale_1b_jepa_3stage_todo.py --dry-run</code></pre>
+        </section>
+
+        <!-- Section 8: Practical Applications -->
+        <section id="applications">
+          <h2>
+            <span data-zh>应用场景</span>
+            <span data-en>Practical Applications</span>
+          </h2>
+
+          <p data-zh>
+            搞清楚 JEPA 的长处（毫秒级多步前瞻、极高 GPU 并发吞吐）和短板（不适合替代像素生成，也不必拿来抢 <code>&lt;1 ms</code> 传统 PID 的活）后，它最落地的四个应用方向非常清晰：
+          </p>
+          <p data-en>
+            Once you separate where JEPA excels (millisecond multi-step lookahead, massive GPU parallelism) from where it doesn’t (pixel synthesis or sub-millisecond PID reflexes), four concrete real-world applications stand out:
+          </p>
+
+          <div class="app-grid">
+            <div class="app-card">
+              <span class="app-kicker">01 · Robotics</span>
+              <h4><span data-zh>具身机器人高频前瞻规划</span><span data-en>Embodied Robotics Lookahead</span></h4>
+              <p data-zh>作为 VLM 身旁的「System 1.5」接触控制器：机械臂开门锁、分拣与避障抓取时，以 <code>2.9–53.8 ms</code> 提前推演物理卡死与碰撞。</p>
+              <p data-en>High-rate "System 1.5" controller beside VLMs: runs <code>2.9–53.8 ms</code> physical lookahead to avoid jams and collisions on latches and grasping.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">02 · GUI / CUA Safety</span>
+              <h4><span data-zh>网页与 OS Agent 点击前护栏</span><span data-en>Pre-Click GUI / OS Safety Shield</span></h4>
+              <p data-zh>遇到误删按钮、诱导弹窗与跨标签跳转前，先在潜空间模拟点击后果，配合 <code>VLM + JEV</code> 做到 <code>0</code> 真实误触。</p>
+              <p data-en>Simulates destructive clicks and modal traps in latent space before executing, pairing <code>VLM + JEV</code> for zero real-world misclicks.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">03 · Fleet Imagined RL</span>
+              <h4><span data-zh>GPU 驻留离线并行策略进化</span><span data-en>GPU-Resident Fleet Imagination</span></h4>
+              <p data-zh>以 <code>429k steps/s</code> 在显存里并发跑数千个虚拟世界，用精确 KL + 悲观集成 <code>Latent-GRPO</code> 在零真机损耗下打磨策略。</p>
+              <p data-en>Steps thousands of GPU-resident worlds at <code>429k steps/s</code> with exact-KL + pessimistic <code>Latent-GRPO</code> for zero-crash offline policy optimization.</p>
+            </div>
+            <div class="app-card">
+              <span class="app-kicker">04 · Search &amp; Verifier</span>
+              <h4><span data-zh>组合搜索与 VLM 状态验证器</span><span data-en>Combinatorial Search &amp; Verifier</span></h4>
+              <p data-zh>推箱子死锁剪枝、三维 <code>POMDP</code> 迷宫记忆导航，并在 <code>ARC</code> 等推理任务上充当 VLM 候选方案的毫秒级验证器（<code>32.5% → 92.5%</code>）。</p>
+              <p data-en>Deadlock pruning, 3D <code>POMDP</code> memory navigation, and millisecond latent verification of VLM candidate plans on <code>ARC</code> (<code>32.5% → 92.5%</code>).</p>
+            </div>
+          </div>
+
+          <!-- Interactive Architecture Picker -->
+          <div class="widget-box" id="archPickerWidget">
+            <div class="widget-head">
+              <h4>
+                <span data-zh>快速选型参考：根据任务约束选择方案</span>
+                <span data-en>Quick Architecture Selector</span>
+              </h4>
+            </div>
+            <div class="picker-controls">
+              <button type="button" class="pick-tgl on" id="pk-lookahead"><span data-zh>✓ 需要多步前瞻规划</span><span data-en>✓ Multi-step lookahead</span></button>
+              <button type="button" class="pick-tgl" id="pk-semantic"><span data-zh>依赖文字 / 网页语义</span><span data-en>Text / UI semantics</span></button>
+              <button type="button" class="pick-tgl" id="pk-clean"><span data-zh>已知精确物理状态（无杂乱背景）</span><span data-en>Clean known state (&lt;1ms)</span></button>
+            </div>
+            <div class="picker-out">
+              <div class="picker-rec" id="pk-rec"></div>
+              <p class="picker-why" id="pk-why"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Takeaways, Acknowledgements, Citation & Collapsible Appendix -->
+        <section id="takeaways">
+          <h2><span data-zh>总结</span><span data-en>Summary</span></h2>
+
+          <p data-zh>
+            <strong>关于 Why JEPA</strong>：少步蒸馏能明显加速单步扩散策略，但涉及多步前瞻规划时，在潜空间展开的并行 JEPA 仍比 <code>1-Step 1B DiT</code> 快 <code>44×</code> 以上。将 VLM 的高层语义与目标解耦的 <code>JEV</code> 潜空间规划头结合（<code>Qwen3.5-2B</code> 总分 <code>43.4 → 63.9</code>），比单独使用其中任何一种更有效。
+          </p>
+          <p data-en>
+            <strong>On Why JEPA</strong>: Few-step distillation speeds up reactive diffusion, but multi-step planning in latent space remains <code>44×–441×</code> faster than <code>1-Step 1B DiT</code>. Pairing a VLM with a target-decoupled <code>JEV</code> planning head (<code>Qwen3.5-2B</code> Overall <code>43.4 → 63.9</code>) works better than either paradigm alone.
+          </p>
+
+          <p data-zh>
+            <strong>关于 What JEPA</strong>：不能仅凭 <code>eRank</code> 判断是否坍缩，建议结合 <code>Toy</code> 在线探针同步监控 <code>(Std, eRank, Ctrl-Var)</code>，并在展平空间特征前做 <code>Batch Centering</code>。在预训练视觉主干上结合 <code>SIGReg + HA-CALI LoRA</code>，并用 <code>SFT KL + Pessimistic Ensemble</code> 约束 <code>Latent-GRPO</code>，是目前实测较为稳定的训练组合。
+          </p>
+          <p data-en>
+            <strong>On What JEPA</strong>: Do not rely on <code>eRank</code> alone; monitor <code>(Std, eRank, Ctrl-Var)</code> online with <code>Toy</code> probes and apply <code>Batch Centering</code> before flattening spatial tokens. Combining pretrained visual trunks with <code>SIGReg + HA-CALI LoRA</code> and anchoring <code>Latent-GRPO</code> with <code>SFT KL + Pessimistic Ensemble</code> gives the steadiest results so far.
+          </p>
+
+          <p data-zh>
+            <strong>给开源共建者（Open Frontier）</strong>：欢迎通过 <code>register_benchmark_task(..., tier="tier3_sim_hard")</code> 扩充 <code>Hard</code> 边界任务，或认领 <code>Pretrain Infra</code>、<code>Latent-GRPO</code> 与 <code>3.8B-A1.1B Sparse MoE-JEPA</code> 扩展课题。
+          </p>
+          <p data-en>
+            <strong>For Contributors</strong>: Expand the unsaturated <code>Hard</code> frontier via <code>register_benchmark_task(..., tier="tier3_sim_hard")</code>, or pick up our open Pretrain, <code>Latent-GRPO</code>, and <code>3.8B-A1.1B Sparse MoE-JEPA</code> scaling blueprints.
+          </p>
+        </section>
+
+        <section id="ack">
+          <h2><span data-zh>开源致谢（Acknowledgements）</span><span data-en>Acknowledgements</span></h2>
+          <p data-zh>
+            本研究的设计、防坍缩基准与对比分析站在众多优秀开源工作的基础之上，谨向 <code>I-JEPA</code>、<code>V-JEPA 2</code>、<code>EB-JEPA</code>、<code>DINO / DINOv2</code>、<code>DINO-WM</code>、<code>LeJEPA</code>、<code>LeWM</code>、<code>TD-MPC2</code>、<code>DreamerV3</code>、<code>SimSiam</code>、<code>Barlow Twins</code>、<code>VICReg</code>、<code>MMCR</code>、<code>SADL</code>、<code>MotionJEPA</code>、<code>C-SWM</code>、<code>INTACT-JEPA</code> 与 <code>Qwen</code> 等开源团队致以诚挚感谢。博客图表与排版美学亦致敬了 Wenhao Chai 的开源研究博客风格。
+          </p>
+          <p data-en>
+            LatentLab builds directly upon the ideas and open-source releases of <code>I-JEPA</code>, <code>V-JEPA 2</code>, <code>EB-JEPA</code>, <code>DINO / DINOv2</code>, <code>DINO-WM</code>, <code>LeJEPA</code>, <code>LeWM</code>, <code>TD-MPC2</code>, <code>DreamerV3</code>, <code>SimSiam</code>, <code>Barlow Twins</code>, <code>VICReg</code>, <code>MMCR</code>, <code>SADL</code>, <code>MotionJEPA</code>, <code>C-SWM</code>, <code>INTACT-JEPA</code>, and <code>Qwen</code>. Visual and editorial presentation is inspired by Wenhao Chai's research blog design.
+          </p>
+        </section>
+
+        <section id="cite">
+          <h2><span data-zh>引用格式</span><span data-en>Citation</span></h2>
+          <div class="cite-wrap">
+            <button type="button" class="copy-cite-btn" id="copyCiteBtn"><span data-zh>复制 BibTeX</span><span data-en>Copy BibTeX</span></button>
+            <pre><code id="citeBlock">@misc{latentlab2026whywhatjepa,
+  title  = {LatentLab: Probing Why JEPA and What JEPA for Latent World Models},
+  author = {LatentLab Contributors},
+  year   = {2026},
+  url    = {https://github.com/WayneJin0918/LatentLab}
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Collapsible Appendix: Full 21-Run Hyperparameter & Metric Table -->
+        <details class="editorial-details" id="sec-fulltable">
+          <summary>
+            <span data-zh>附录：展开全部 21 组超参数、少步蒸馏、VLM+JEV 与消融完整数据表</span>
+            <span data-en>Appendix: Full 21-Configuration Hyperparameter &amp; Five-Metric Breakdown</span>
+          </summary>
+          <div class="table-filter">
+            <button class="tf-btn active" data-filter="all" type="button"><span data-zh>全部 21 组</span><span data-en>All 21 Runs</span></button>
+            <button class="tf-btn" data-filter="pass_line" type="button"><span data-zh>非 JEPA 基线</span><span data-en>Non-JEPA Baselines</span></button>
+            <button class="tf-btn" data-filter="fewstep_dit" type="button"><span data-zh>Few-Step DiT</span><span data-en>Few-Step DiT</span></button>
+            <button class="tf-btn" data-filter="qwen_jev" type="button"><span data-zh>Qwen3.5-2B + JEV</span><span data-en>Qwen + JEV</span></button>
+            <button class="tf-btn" data-filter="track1_base" type="button"><span data-zh>基础搜参</span><span data-en>Base Search</span></button>
+            <button class="tf-btn" data-filter="track2_3stage" type="button"><span data-zh>三阶段训练</span><span data-en>3-Stage Pipeline</span></button>
+            <button class="tf-btn" data-filter="track3_parallel" type="button"><span data-zh>并行基建</span><span data-en>Parallel Infra</span></button>
+            <button class="tf-btn" data-filter="track4_trick" type="button"><span data-zh>结构消融</span><span data-en>Module Ablations</span></button>
+          </div>
+          <div class="data-table-wrap">
+            <table class="clean-tb">
+              <thead>
+                <tr>
+                  <th><span data-zh>实验配置与超参数</span><span data-en>Configuration &amp; Hyperparameters</span></th>
+                  <th class="num"><span data-zh>训练探针</span><span data-en>Toy (Probe)</span></th>
+                  <th class="num"><span data-zh>简单测试</span><span data-en>Simple (Test)</span></th>
+                  <th class="num"><span data-zh>高难边界</span><span data-en>Hard (Frontier)</span></th>
+                  <th class="num"><span data-zh>准确率</span><span data-en>Acc</span></th>
+                  <th class="num"><span data-zh>速度</span><span data-en>Speed</span></th>
+                  <th class="num"><span data-zh>效率</span><span data-en>Eff</span></th>
+                  <th class="num"><span data-zh>鲁棒性</span><span data-en>Robust</span></th>
+                  <th class="num"><span data-zh>综合分 (±波动)</span><span data-en>Overall (±SD)</span></th>
+                </tr>
+              </thead>
+              <tbody id="fullBoardBody"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <nav class="post-footer-nav" aria-label="Post navigation">
+          <a class="post-back-link nav-lang" href="../index.html">
+            <span data-zh>← 返回全部博客</span>
+            <span data-en>← Back to all posts</span>
+          </a>
+          <span class="post-next-hint">
+            <span class="post-next-pill" data-zh>下一篇 · 撰写中</span>
+            <span class="post-next-pill" data-en>NEXT · DRAFTING</span>
+            <span data-zh>RL 系列第二篇（即将发布）</span>
+            <span data-en>Reinforcement Learning Series #2 (Coming Soon)</span>
+          </span>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="tip" id="hoverTip" hidden></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const root = document.documentElement;
+      const tipEl = document.getElementById("hoverTip");
+
+      function isZh() { return root.getAttribute("data-lang") !== "en"; }
+      function t(en, zh) { return isZh() ? zh : en; }
+      function svgEl(tag, attrs, parent) {
+        const e = document.createElementNS(SVG_NS, tag);
+        for (const k in attrs) {
+          if (k === "text") e.textContent = attrs[k];
+          else if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+        }
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function rBarPath(x, base, top, w, r) {
+        const bh = Math.max(0, base - top);
+        if (bh < 1.5) return `M${x},${base} H${x + w} V${base - 1.5} H${x} Z`;
+        const rr = Math.min(r || 5, bh / 2, w / 2);
+        const ty = base - bh;
+        return `M${x},${base} V${ty + rr} a${rr},${rr} 0 0 1 ${rr},-${rr} H${x + w - rr} a${rr},${rr} 0 0 1 ${rr},${rr} V${base} Z`;
+      }
+      function bindTip(node, htmlFn) {
+        node.style.cursor = "pointer";
+        node.addEventListener("pointermove", (ev) => {
+          tipEl.innerHTML = htmlFn();
+          tipEl.hidden = false;
+          const x = Math.min(window.innerWidth - 275, ev.clientX + 14);
+          const y = Math.max(12, ev.clientY - 18);
+          tipEl.style.left = x + "px";
+          tipEl.style.top = y + "px";
+        });
+        node.addEventListener("pointerleave", () => { tipEl.hidden = true; });
+      }
+
+      // Locked Experimental Data (from benchmarks/v12, v14 & v15)
+      const ROWS = [
+        { key: "rl", cat: "pass_line", short: "Pixel RL", detail: "Pixel RL (PPO / SAC / Offline IQL, 90k steps)", color: "#BDC1C6", toy: 24.3, sims: 10.5, simh: 5.3, acc: 7.6, spd: 85.5, eff: 4.2, rob: 25.2, ov: 26.9, sd: 1.7, main: true },
+        { key: "mpc", cat: "pass_line", short: "Classical MPC", detail: "Classical CV + Visual Servo / PD / A*", color: "#BDC1C6", toy: 41.5, sims: 14.3, simh: 15.0, acc: 14.7, spd: 83.9, eff: 36.0, rob: 45.9, ov: 40.6, sd: 1.2, main: false },
+        { key: "dit_n1", cat: "fewstep_dit", short: "DiT (Naive 1-Step)", detail: "1.03B DiT Undistilled 1-Step Euler (Mode-Averaging Collapse)", color: "#D93025", toy: 29.4, sims: 23.2, simh: 9.7, acc: 15.8, spd: 76.8, eff: 41.5, rob: 50.6, ov: 41.8, sd: 5.4, main: false },
+        { key: "vlm", cat: "pass_line", short: "Qwen3.5-2B (AR)", detail: "Qwen3.5-2B Autoregressive Token Action LoRA (206 ms/step)", color: "#BDC1C6", toy: 25.1, sims: 28.2, simh: 18.0, acc: 22.6, spd: 34.6, eff: 64.6, rob: 62.4, ov: 43.4, sd: 2.1, main: true },
+        { key: "pre", cat: "track2_3stage", short: "JEPA (Pretrain)", detail: "Stage 1: Passive Play/Video Pretrain Only (No Action SFT)", color: "#BDC1C6", toy: 19.9, sims: 14.8, simh: 9.4, acc: 11.8, spd: 73.6, eff: 33.7, rob: 54.6, ov: 39.2, sd: 1.2, main: true },
+        { key: "noema", cat: "track4_trick", short: "JEPA (No EMA)", detail: "Ablation: Fast EMA=0.90 / Minimal 2-Term Loss", color: "#BDC1C6", toy: 6.8, sims: 25.3, simh: 9.8, acc: 16.8, spd: 65.2, eff: 44.2, rob: 43.0, ov: 38.5, sd: 4.1, main: false },
+        { key: "rl0", cat: "track2_3stage", short: "JEPA (RL No-KL)", detail: "Stage 3a: Unanchored Imagined Latent RL (β=0, Reward Hack)", color: "#D93025", toy: 28.8, sims: 22.3, simh: 8.1, acc: 14.5, spd: 80.2, eff: 41.4, rob: 77.9, ov: 48.9, sd: 2.0, main: true },
+        { key: "dit_r1", cat: "fewstep_dit", short: "DiT (1-Step Reflow)", detail: "1.03B DiT 1-Step Reflow + Endpoint-Consistency Distilled (33.8 ms/512w policy)", color: "#9AA0A6", toy: 42.8, sims: 31.9, simh: 12.7, acc: 21.3, spd: 76.8, eff: 56.0, rob: 62.0, ov: 49.5, sd: 7.9, main: false },
+        { key: "dit", cat: "pass_line", short: "1B DiT (10-Step)", detail: "1.03B DiT 10-Step Flow-Diffusion Policy / MPC", color: "#9AA0A6", toy: 46.6, sims: 41.2, simh: 17.8, acc: 28.4, spd: 47.0, eff: 74.7, rob: 61.1, ov: 49.6, sd: 9.0, main: true },
+        { key: "dit_r4", cat: "fewstep_dit", short: "DiT (4-Step Reflow)", detail: "1.03B DiT 4-Step Reflow + Consistency Distilled (134.8 ms/512w policy)", color: "#202124", toy: 46.6, sims: 38.8, simh: 13.5, acc: 24.9, spd: 61.8, eff: 65.5, rob: 66.0, ov: 50.7, sd: 3.7, main: false },
+        { key: "untuned", cat: "track1_base", short: "JEPA (Untuned)", detail: "Untuned Default JEPA (lr=3e-4, EMA=0.95, No SIGReg)", color: "#9AA0A6", toy: 46.3, sims: 28.5, simh: 7.2, acc: 16.8, spd: 80.2, eff: 44.2, rob: 79.8, ov: 50.7, sd: 1.9, main: false },
+        { key: "dit_r2", cat: "fewstep_dit", short: "1B DiT (2-Step)", detail: "1.03B DiT 2-Step Reflow Distilled (67.3 ms/512w policy, 4.76 s MPC)", color: "#202124", toy: 46.1, sims: 37.5, simh: 13.5, acc: 24.3, spd: 69.3, eff: 63.9, rob: 65.3, ov: 51.5, sd: 3.5, main: true },
+        { key: "qwen_mlp", cat: "qwen_jev", short: "Qwen-2B (+MLP)", detail: "Qwen3.5-2B Single-Pass Prefill + Direct VLA MLP Head (No JEV Dynamics)", color: "#9AA0A6", toy: 44.5, sims: 32.7, simh: 18.1, acc: 24.6, spd: 61.4, eff: 70.3, rob: 72.8, ov: 53.2, sd: 5.2, main: true },
+        { key: "pycem", cat: "track3_parallel", short: "JEPA (Python)", detail: "Eager Python Loop CEM Planner (128.5 ms/step)", color: "#9AA0A6", toy: 54.4, sims: 46.7, simh: 29.6, acc: 37.3, spd: 39.8, eff: 100.0, rob: 82.9, ov: 61.7, sd: 5.4, main: false },
+        { key: "qwen_jev", cat: "qwen_jev", short: "Qwen-2B (+JEV)", detail: "Qwen3.5-2B + Decoupled JEV Latent World Head & OpenJev Rollout (27.2 ms/step)", color: "#1F9D55", toy: 63.4, sims: 46.5, simh: 30.6, acc: 37.8, spd: 56.6, eff: 100.0, rob: 77.3, ov: 63.9, sd: 1.3, main: true },
+        { key: "notrick", cat: "track4_trick", short: "JEPA (No Modules)", detail: "Ablation: Without Wrist-PiP / Jump-Gate / Latent Tree", color: "#9AA0A6", toy: 51.2, sims: 42.8, simh: 23.1, acc: 31.9, spd: 74.9, eff: 91.1, rob: 80.1, ov: 64.4, sd: 7.9, main: false },
+        { key: "rlkl", cat: "track2_3stage", short: "JEPA (+KL RL)", detail: "Stage 3b: KL-Anchored Imagined Latent RL (β=0.40, Peak Robust)", color: "#1F9D55", toy: 59.1, sims: 38.2, simh: 26.3, acc: 31.7, spd: 80.2, eff: 90.6, rob: 88.2, ov: 67.3, sd: 5.1, main: true },
+        { key: "sft", cat: "track1_base", short: "JEPA (SFT)", detail: "Stage 2 / Tuned Action-Grounded SFT (lr=8e-4, SIGReg + HA-CALI)", color: "#C96442", toy: 62.1, sims: 46.7, simh: 30.5, acc: 37.8, spd: 80.2, eff: 100.0, rob: 86.7, ov: 70.9, sd: 5.4, main: true },
+        { key: "sft2", cat: "track2_3stage", short: "Stage 2 (+SFT)", detail: "Stage 2: Pretrain + Expert Action-Grounded SFT", color: "#C96442", toy: 62.1, sims: 46.7, simh: 30.5, acc: 37.8, spd: 80.2, eff: 100.0, rob: 86.7, ov: 70.9, sd: 5.4, main: false },
+        { key: "mod", cat: "track4_trick", short: "JEPA (Modular)", detail: "Full Modular JEPA (+Wrist-PiP + Jump-Gate + LTT)", color: "#1A73E8", toy: 58.1, sims: 51.5, simh: 27.3, acc: 38.2, spd: 99.0, eff: 100.0, rob: 86.7, ov: 74.8, sd: 4.2, main: false },
+        { key: "par", cat: "track3_parallel", short: "512× Parallel JEPA", detail: "Compiled 512-World Batched Parallel JEPA (53.8 ms / 512 worlds)", color: "#1A73E8", toy: 58.6, sims: 51.5, simh: 27.3, acc: 38.2, spd: 99.0, eff: 100.0, rob: 87.6, ov: 75.1, sd: 4.2, main: true }
+      ];
+
+      // --- FIGURE 1: Interactive Ranking Rounded-Bar Chart ---
+      let f1Metric = "ov";
+      function renderFig1() {
+        const wrap = document.getElementById("f1-svg-wrap");
+        const tbWrap = document.getElementById("f1-table-wrap");
+        wrap.innerHTML = "";
+        const items = ROWS.filter(r => r.main).slice().sort((a, b) => b[f1Metric] - a[f1Metric]);
+        const titles = {
+          ov: t("Overall scores across control and world-model paradigms (Simple Test + Hard Frontier)", "跨流派综合表现（基于 Simple 标准测试 + Hard 边界探索，不含 Toy 训练探针）"),
+          sims: t("Simple Setting — Standard Closed-Loop Test Suite accuracy (%)", "Simple 环境（标准闭环测试集）准确率排行（%）"),
+          simh: t("Hard Setting — Unsaturated Community Frontier accuracy (%)", "Hard 环境（联合社区探索边界 · 远未饱和）初步准确率（%）"),
+          toy: t("Toy Setting — Online Training-Time Probe score (not used for test scoring)", "Toy 环境（仅用作训练期在线健康 Probe，不计入闭环测试分）")
+        };
+        document.getElementById("f1-title").textContent = titles[f1Metric];
+        document.getElementById("f1-cap").textContent = t(
+          "Figure 1. Solid rounded bars compare 12 representative configurations under matched modest budgets. Click Simple (Test), Hard (Frontier), or Toy (Probe) in the top-right pill bar to inspect each setting's distinct role.",
+          "Figure 1. 固定中小预算下 12 组代表性方法的排序柱状图。点击右上角胶囊按钮可分别查看 Simple（标准测试）、Hard（联合社区探索边界）与 Toy（仅作训练期在线探针）上的表现。"
+        );
+
+        const W = 780, PL = 62, PR = 770, TOP = 26, BASE = 262, H = BASE + 98;
+        const yFn = (v) => BASE - (BASE - TOP) * (v / 100);
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+
+        [25, 50, 75, 100].forEach(v => {
+          svgEl("line", { x1: PL, y1: yFn(v), x2: PR, y2: yFn(v), stroke: "#E8EAED", "stroke-dasharray": "6 6" }, svg);
+          svgEl("text", { x: 24, y: yFn(v) - 4, "font-size": 11, fill: "#80868B", text: f1Metric === "ov" ? String(v) : v + "%" }, svg);
+        });
+
+        const slot = (PR - PL) / items.length, bw = Math.min(48, slot * 0.68);
+        items.forEach((d, i) => {
+          const val = d[f1Metric];
+          const cx = PL + slot * (i + 0.5), bx = cx - bw / 2, top = yFn(val), bh = BASE - top;
+          const g = svgEl("g", {}, svg);
+          svgEl("path", { d: rBarPath(bx, BASE, top, bw, 6), fill: d.color }, g);
+          if (bh >= 42) {
+            const darkBar = d.color !== "#BDC1C6";
+            svgEl("text", {
+              x: cx, y: top + bh / 2 + 5, "text-anchor": "middle",
+              "font-size": 13.5, "font-weight": 800,
+              fill: darkBar ? "#FFFFFF" : "#202124",
+              text: val.toFixed(1)
+            }, g);
+          } else {
+            svgEl("text", {
+              x: cx, y: top - 6, "text-anchor": "middle",
+              "font-size": 12.5, "font-weight": 700,
+              fill: d.color === "#BDC1C6" ? "#3C4043" : d.color,
+              text: val.toFixed(1)
+            }, g);
+          }
+          const lx = cx + 4, ly = BASE + 16;
+          svgEl("text", {
+            x: lx, y: ly, "text-anchor": "end",
+            "font-size": 12, "font-weight": (d.key === "par" || d.key === "sft") ? 700 : 600,
+            fill: d.key === "par" ? "#1A73E8" : "#202124",
+            transform: `rotate(-36 ${lx} ${ly})`,
+            text: d.short
+          }, g);
+          bindTip(g, () => `<b>${d.short}</b><br>${d.detail}<br>Overall: <b>${d.ov.toFixed(1)}</b> · Simple: <b>${d.sims.toFixed(1)}%</b> · Hard: <b>${d.simh.toFixed(1)}%</b>`);
+        });
+        svgEl("line", { x1: PL, y1: BASE + 0.5, x2: PR, y2: BASE + 0.5, stroke: "#DADCE0" }, svg);
+
+        let tb = `<table class="clean-tb"><thead><tr><th>Method</th><th class="num">Simple (Test)</th><th class="num">Hard (Frontier)</th><th class="num">Robust</th><th class="num">Overall</th></tr></thead><tbody>`;
+        items.forEach(d => {
+          tb += `<tr><td><b>${d.short}</b></td><td class="num">${d.sims.toFixed(1)}</td><td class="num">${d.simh.toFixed(1)}</td><td class="num">${d.rob.toFixed(1)}</td><td class="num"><b>${d.ov.toFixed(1)}</b></td></tr>`;
+        });
+        tb += `</tbody></table>`;
+        tbWrap.innerHTML = tb;
+      }
+
+      // --- FIGURE 4: Paired 3-Stage & 512-World Latency Rounded-Bar Chart ---
+      function renderFig2() {
+        const wrap = document.getElementById("f2-svg-wrap");
+        const tbWrap = document.getElementById("f2-table-wrap");
+        wrap.innerHTML = "";
+        const W = 780, PW1 = 380, PW2 = 356, GAP = 44, TOP = 54, BASE = 264, H = BASE + 62;
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+
+        const y1 = (v) => BASE - (BASE - TOP) * (v / 100);
+        svgEl("text", { x: 0, y: 15, "font-size": 14, "font-weight": 700, fill: "#202124", text: t("Three-Stage Pipeline (Overall)", "三阶段训练总分 (Overall)") }, svg);
+        svgEl("text", { x: 0, y: 32, "font-size": 11.8, fill: "#5F6368", text: t("Higher is better", "越高越好 (0–100)") }, svg);
+        [25, 50, 75, 100].forEach(tk => {
+          svgEl("line", { x1: 0, y1: y1(tk), x2: PW1, y2: y1(tk), stroke: "#E8EAED" }, svg);
+          svgEl("text", { x: 0, y: y1(tk) - 4, "font-size": 11, fill: "#5F6368", text: String(tk) }, svg);
+        });
+        const stg = [
+          { lbl: "Pretrain", sub: t("Video only", "纯预训练"), note: t("Fails gate", "未过线"), v: 39.2, col: "#BDC1C6" },
+          { lbl: "+ SFT", sub: t("Action SFT", "动作接地"), note: "+31.7", v: 70.9, col: "#C96442" },
+          { lbl: "RL (No KL)", sub: t("Unanchored", "无锚定"), note: t("Reward hack", "刷分坍缩"), v: 48.9, col: "#D93025" },
+          { lbl: "RL (+KL)", sub: t("KL-anchored", "KL 锚定"), note: t("88.2 robust", "最高鲁棒"), v: 67.3, col: "#1F9D55" },
+          { lbl: "+ Parallel", sub: t("512× search", "编译并行"), note: t("Peak score", "全场最高"), v: 75.1, col: "#1A73E8" }
+        ];
+        const pad1 = 26, slot1 = (PW1 - pad1) / stg.length, bw1 = 38;
+        stg.forEach((s, i) => {
+          const cx = pad1 + slot1 * (i + 0.5), bx = cx - bw1 / 2, top = y1(s.v);
+          const g = svgEl("g", {}, svg);
+          svgEl("path", { d: rBarPath(bx, BASE, top, bw1, 5), fill: s.col }, g);
+          svgEl("text", { x: cx, y: top - 6, "text-anchor": "middle", "font-size": 12.2, "font-weight": 800, fill: s.col === "#BDC1C6" ? "#202124" : s.col, text: s.v.toFixed(1) }, g);
+          svgEl("text", { x: cx, y: BASE + 18, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600, fill: "#202124", text: s.lbl }, g);
+          svgEl("text", { x: cx, y: BASE + 33, "text-anchor": "middle", "font-size": 10.5, fill: "#5F6368", text: s.sub }, g);
+          svgEl("text", { x: cx, y: BASE + 47, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: s.col === "#BDC1C6" ? "#5F6368" : s.col, text: s.note }, g);
+          bindTip(g, () => `<b>${s.lbl}</b> (${s.sub})<br>Overall Score: <b>${s.v.toFixed(1)}</b>`);
+        });
+        svgEl("line", { x1: 0, y1: BASE + 0.5, x2: PW1, y2: BASE + 0.5, stroke: "#DADCE0" }, svg);
+
+        const x2 = PW1 + GAP, y2 = (sec) => BASE - (BASE - TOP) * (sec / 25.0);
+        svgEl("text", { x: x2, y: 15, "font-size": 14, "font-weight": 700, fill: "#202124", text: t("512-World Planning Latency", "512 并发世界规划单步耗时") }, svg);
+        svgEl("text", { x: x2, y: 32, "font-size": 11.8, fill: "#5F6368", text: t("Lower is better (matched hardware)", "越低越好 (同等硬件实测)") }, svg);
+        [6, 12, 18, 24].forEach(tk => {
+          svgEl("line", { x1: x2, y1: y2(tk), x2: x2 + PW2, y2: y2(tk), stroke: "#E8EAED" }, svg);
+          svgEl("text", { x: x2, y: y2(tk) - 4, "font-size": 11, fill: "#5F6368", text: tk + "s" }, svg);
+        });
+        const lat = [
+          { lbl: "1B DiT", sub: "8-Step MPC", spd: "1.0×", sec: 23.74, txt: "23.7 s", col: "#202124" },
+          { lbl: "Qwen-2B", sub: "AR Token", spd: t("5.5× faster", "快 5.5×"), sec: 4.35, txt: "4.35 s", col: "#BDC1C6" },
+          { lbl: "1B DiT", sub: "1-Step MPC", spd: t("Still 44× slow", "仍慢 44×"), sec: 2.39, txt: "2.39 s", col: "#9AA0A6" },
+          { lbl: "Qwen+JEV", sub: t("VLM+Rollout", "VLM+潜规划"), spd: t("9.8× vs AR", "快 AR 9.8×"), sec: 0.48, txt: "446 ms", col: "#1F9D55" },
+          { lbl: "Parallel", sub: t("512× JEPA", "编译并行"), spd: t("441× faster", "快 441×"), sec: 0.34, txt: "53.8 ms", col: "#1A73E8" }
+        ];
+        const pad2 = 24, slot2 = (PW2 - pad2) / lat.length, bw2 = 34;
+        lat.forEach((d, i) => {
+          const cx = x2 + pad2 + slot2 * (i + 0.5), bx = cx - bw2 / 2, top = y2(d.sec);
+          const g = svgEl("g", {}, svg);
+          const hi = d.col === "#1A73E8" || d.col === "#1F9D55";
+          svgEl("path", { d: rBarPath(bx, BASE, top, bw2, 5), fill: d.col }, g);
+          svgEl("text", { x: cx, y: top - 6, "text-anchor": "middle", "font-size": 12, "font-weight": hi ? 800 : 700, fill: hi ? d.col : "#202124", text: d.txt }, g);
+          svgEl("text", { x: cx, y: BASE + 18, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600, fill: "#202124", text: d.lbl }, g);
+          svgEl("text", { x: cx, y: BASE + 33, "text-anchor": "middle", "font-size": 10.4, fill: "#5F6368", text: d.sub }, g);
+          svgEl("text", { x: cx, y: BASE + 47, "text-anchor": "middle", "font-size": 10.3, "font-weight": hi ? 700 : 500, fill: hi ? d.col : "#5F6368", text: d.spd }, g);
+          bindTip(g, () => `<b>${d.lbl}</b><br>512-World Step: <b>${d.txt}</b> (${d.spd})`);
+        });
+        svgEl("line", { x1: x2, y1: BASE + 0.5, x2: x2 + PW2, y2: BASE + 0.5, stroke: "#DADCE0" }, svg);
+
+        tbWrap.innerHTML = `<table class="clean-tb"><thead><tr><th>Stage / Runtime</th><th class="num">Overall Score</th><th class="num">512-World Step Latency</th><th class="num">Speedup vs 8-Step 1B DiT MPC</th></tr></thead><tbody>
+          <tr><td>1.03B DiT (8-Step World-Model MPC)</td><td class="num">49.6</td><td class="num">23,742.2 ms (23.7 s)</td><td class="num">1.0×</td></tr>
+          <tr><td>1.03B DiT (1-Step Reflow MPC)</td><td class="num">49.5</td><td class="num">2,388.6 ms (2.39 s)</td><td class="num">9.9× (still 44.4× slower)</td></tr>
+          <tr><td>Qwen3.5-2B (AR Token Action)</td><td class="num">43.4</td><td class="num">4,352.0 ms (4.35 s)</td><td class="num">5.5×</td></tr>
+          <tr><td>Qwen3.5-2B + Decoupled JEV Head</td><td class="num">63.9 (30.6 Hard)</td><td class="num">445.7 ms</td><td class="num">53.3× (9.8× vs AR Qwen)</td></tr>
+          <tr><td>Stage 1: Passive Video Pretrain</td><td class="num">39.2</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>Stage 2: Action-Grounded SFT</td><td class="num">70.9</td><td class="num">1,883.6 ms (Python)</td><td class="num">12.6×</td></tr>
+          <tr><td>Stage 3a: Unanchored Latent RL (β=0)</td><td class="num">48.9</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>Stage 3b: KL-Anchored Latent RL (β=0.40)</td><td class="num">67.3 (88.2 Robust)</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr class="hl-row"><td><b>Compiled 512× Parallel JEPA</b></td><td class="num"><b>75.1</b></td><td class="num"><b>53.8 ms</b></td><td class="num"><b>441.1×</b></td></tr>
+        </tbody></table>`;
+      }
+
+      // --- FIGURE 2: Horizontal Dumbbell Gain & Bottleneck Chart ---
+      function renderFig3() {
+        const wrap = document.getElementById("f3-svg-wrap");
+        wrap.innerHTML = "";
+        const tasks = [
+          { en: "3-Box 9×9 Deadlock", zh: "9×9 三箱死锁推箱规划", b: 23.3, j: 98.3, kind: "gain" },
+          { en: "3D Key-Lava Maze (POMDP)", zh: "三维钥匙巡逻迷宫 (POMDP)", b: 0.0, j: 55.6, kind: "gain" },
+          { en: "3D Pillared Navigation", zh: "三维透视石柱导航", b: 55.6, j: 100.0, kind: "gain" },
+          { en: "Depth-5 OOD Rule Search", zh: "Depth-5 跨调色板规则搜索", b: 30.7, j: 72.0, kind: "gain" },
+          { en: "3D Cube Grasp & Lift", zh: "3D 机械臂刚体抓取抬升", b: 28.6, j: 59.5, kind: "gain" },
+          { en: "3D Articulated Door Latch", zh: "3D 弹簧门把手旋转解锁", b: 54.8, j: 78.6, kind: "gain" },
+          { en: "Browser Safety Filter", zh: "浏览器相邻高危按钮避让", b: 5.6, j: 27.8, kind: "gain" },
+          { en: "3-Stage Dark-Pattern Web", zh: "三阶段暗黑弹窗跨标签网页", b: 8.3, j: 8.3, kind: "open" },
+          { en: "3D Multi-Bin & Cube Stack", zh: "3D 双物块堆叠与跨隔板分拣", b: 0.0, j: 2.4, kind: "open" },
+          { en: "Single-Page Scroll Click", zh: "单页滚动点击（双峰分布）", b: 66.7, j: 33.3, kind: "loss" }
+        ];
+        const W = 780, L = 212, R = 654, T = 12, RH = 34, B = T + tasks.length * RH + 4, H = B + 28;
+        const xFn = (p) => L + (R - L) * (p / 100);
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+        [0, 25, 50, 75, 100].forEach(tk => {
+          svgEl("line", { x1: xFn(tk), y1: T - 4, x2: xFn(tk), y2: B, stroke: "#E8EAED" }, svg);
+          svgEl("text", { x: xFn(tk), y: B + 19, "text-anchor": "middle", "font-size": 11.2, fill: "#5F6368", text: tk + "%" }, svg);
+        });
+        tasks.forEach((r, i) => {
+          const yy = T + i * RH + RH / 2;
+          const g = svgEl("g", {}, svg);
+          const col = r.kind === "gain" ? "#C96442" : (r.kind === "open" ? "#1A73E8" : "#3C4043");
+          svgEl("text", {
+            x: L - 14, y: yy + 4.5, "text-anchor": "end",
+            "font-size": 12.6, "font-weight": r.kind === "gain" ? 700 : 600,
+            fill: col, text: t(r.en, r.zh)
+          }, g);
+          svgEl("line", {
+            x1: xFn(r.b), y1: yy, x2: xFn(r.j), y2: yy,
+            stroke: r.j > r.b + 3 ? "#EBC3B4" : "#DADCE0",
+            "stroke-width": 4.2, "stroke-linecap": "round"
+          }, g);
+          svgEl("circle", { cx: xFn(r.b), cy: yy, r: 6, fill: "#9AA0A6" }, g);
+          svgEl("circle", { cx: xFn(r.j), cy: yy, r: 6, fill: r.kind === "open" ? "#1A73E8" : "#C96442" }, g);
+          const tag = r.kind === "gain"
+            ? `${r.b.toFixed(0)}% → ${r.j.toFixed(0)}% (+${(r.j - r.b).toFixed(0)})`
+            : (r.kind === "open" ? `${r.j.toFixed(1)}% · Open TODO` : `${r.b.toFixed(0)}% vs ${r.j.toFixed(0)}%`);
+          svgEl("text", { x: R + 12, y: yy + 4, "font-size": 11.2, "font-weight": 600, fill: col, text: tag }, g);
+          bindTip(g, () => `<b>${t(r.en, r.zh)}</b><br>Baseline / 1.03B DiT: <b>${r.b.toFixed(1)}%</b><br>LatentLab JEPA: <b>${r.j.toFixed(1)}%</b>`);
+        });
+      }
+
+      // --- FIGURE 5: Vertical Progression Timeline ---
+      function renderFig4() {
+        const wrap = document.getElementById("f4-svg-wrap");
+        wrap.innerHTML = "";
+        const steps = [
+          {
+            title: t("Role-Separated Settings: Toy (Probe) → Simple (Test) → Hard (Frontier)", "三级环境职能解耦：Toy 做训练探针 → Simple 做标准测试 → Hard 联合社区探索边界"),
+            desc: t("Use <5s Toy probes online during training, run fair closed-loop tests on Simple, and co-explore unsaturated limits on Hard.", "训练中用 Toy 秒级监测坍缩与方差劫持，训练后用 Simple 公平测试，并在未饱和的 Hard 上联合社区探索上限。"),
+            end: true
+          },
+          {
+            title: t("Mitigate Collapse & Variance Hijacking (15-Method Zoo)", "防坍缩与抗方差劫持初步消融（15 组方案横评）"),
+            desc: t("SIGReg leads EMA-free SSL (29.2%); frozen DINO-WM (59.4%) and HA-CALI (45.8% 3D grasp) complement each other.", "SIGReg 在无 EMA 自监督中更稳（29.2%）；冻结 DINO-WM（59.4%）与控制接地 HA-CALI（三维抓取 45.8%）互补。")
+          },
+          {
+            title: t("Stabilize Stage-3 Latent RL via SFT Prior Anchoring", "三阶段训练初步线索：用 SFT 先验 KL 锚定想象强化学习"),
+            desc: t("Mitigates 3-step world-model reward hacking (48.9 -> 67.3) under fixed budgets while lifting OOD robustness to 88.2.", "在当前预算下缓解 3 步想象展开内的世界模型刷分坍缩（48.9 -> 67.3），抗扰鲁棒分达 88.2。")
+          },
+          {
+            title: t("Compile 512-World Parallel Rollout Infra (53.8 ms)", "构建 512 世界编译态并行规划底座 (53.8 ms/步)"),
+            desc: t("44×–441× faster than 1.03B DiT MPC under matched hardware, reaching 75.1 Overall as a System-1.5 solver.", "同等硬件下单步并发推演 512 世界比 1.03B DiT 快 44–441 倍，总分 75.1，天然适配慢思考 VLM。")
+          },
+          {
+            title: t("[Open Infra TODO] Pretrain Pruning, Pessimistic Latent-GRPO & Aux-Free MoE", "【开放基建 TODO】掩码剪枝预训练、悲观 Latent-GRPO 与无损均衡 MoE 初步探索"),
+            desc: t("Runnable in latentlab/infra/: 3.39× video pruning, 872k steps/s 2,048-world GRPO, and 1-shared+E-routed MoE.", "已开源可运行原型（3.39× 剪枝、87.2 万步/秒想象 GRPO、自发分化工况路由 MoE），待接入 FlexAttn 与 Grouped-GEMM。"),
+            hi: true
+          },
+          {
+            title: t("[Open Scaling TODO] 1.11B Dense & 3.82B-A1.14B MoE Three-Stage Training", "【大规模化 TODO】1.11B 稠密 / 3.82B-A1.14B 稀疏 MoE 三阶段分布式训练"),
+            desc: t("Blueprints in examples/05 & examples/07 (FSDP2 + EP=8/16): test emergence on 3D stacking & multi-tab web.", "规格与骨架已就绪（examples/05 & 07），召集社区多机扩展，攻克三维双物块堆叠与多阶段网页流瓶颈。"),
+            end: true, hi: true
+          }
+        ];
+        const W = 760, RH = 72, H = steps.length * RH + 6, cx = 20;
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+        svgEl("line", { x1: cx, y1: 22, x2: cx, y2: (steps.length - 1) * RH + 22, stroke: "#DADCE0", "stroke-width": 2 }, svg);
+        steps.forEach((s, i) => {
+          const y = i * RH + 22;
+          svgEl("circle", {
+            cx, cy: y, r: s.end ? 10.5 : 7.5,
+            fill: s.hi ? "#1A73E8" : (s.end ? "#202124" : "#FFFFFF"),
+            stroke: s.hi ? "#1A73E8" : "#202124", "stroke-width": 2.2
+          }, svg);
+          svgEl("text", { x: cx + 28, y: y + 4, "font-size": 14, "font-weight": 700, fill: s.hi ? "#174EA6" : "#202124", text: s.title }, svg);
+          svgEl("text", { x: cx + 28, y: y + 26, "font-size": 12.6, fill: "#5F6368", text: s.desc }, svg);
+        });
+      }
+
+      // --- FIGURE 3: 15-Method Anti-Collapse Chart & Credits Table ---
+      const COLLAPSE_ROWS = [
+        { key: "unreg", short: "Unregularized", famEn: "Control", famZh: "对照组", ro: "Detached", col: "#D93025", std: 0.0002, erank: 48.8, ctrl: 0.0, clean: 3.1, sd: 2.6, dist: 4.2, grasp: 0.0, repos: [] },
+        { key: "simsiam", short: "SimSiam", famEn: "Asymmetric", famZh: "非对称/动量", ro: "Detached", col: "#202124", std: 0.7945, erank: 3.7, ctrl: 48.7, clean: 30.2, sd: 17.0, dist: 15.6, grasp: 0.0, repos: [["facebookresearch/simsiam", "https://github.com/facebookresearch/simsiam"]] },
+        { key: "ema", short: "EMA + Target LN", famEn: "Asymmetric", famZh: "非对称/动量", ro: "Detached", col: "#202124", std: 0.1333, erank: 24.8, ctrl: 54.5, clean: 17.7, sd: 2.9, dist: 14.6, grasp: 0.0, repos: [["facebookresearch/ijepa", "https://github.com/facebookresearch/ijepa"], ["vjepa2", "https://github.com/facebookresearch/vjepa2"], ["mila-iqia/spr", "https://github.com/mila-iqia/spr"]] },
+        { key: "dino", short: "DINO Centering", famEn: "Asymmetric", famZh: "非对称/动量", ro: "Detached", col: "#202124", std: 0.2036, erank: 22.5, ctrl: 50.8, clean: 25.0, sd: 9.2, dist: 14.6, grasp: 0.0, repos: [["facebookresearch/dino", "https://github.com/facebookresearch/dino"], ["dinov2", "https://github.com/facebookresearch/dinov2"]] },
+        { key: "barlow", short: "Barlow Twins", famEn: "Cov/Whiten", famZh: "协方差/白化", ro: "Detached", col: "#9AA0A6", std: 0.0392, erank: 147.8, ctrl: 32.7, clean: 12.5, sd: 2.6, dist: 14.6, grasp: 8.3, repos: [["facebookresearch/barlowtwins", "https://github.com/facebookresearch/barlowtwins"]] },
+        { key: "vicreg", short: "VICReg (EB-JEPA)", famEn: "Cov/Whiten", famZh: "协方差/白化", ro: "Detached", col: "#9AA0A6", std: 0.9278, erank: 59.1, ctrl: 9.3, clean: 20.8, sd: 2.9, dist: 17.7, grasp: 8.3, repos: [["facebookresearch/vicreg", "https://github.com/facebookresearch/vicreg"], ["eb_jepa", "https://github.com/facebookresearch/eb_jepa"], ["vicregl", "https://github.com/facebookresearch/vicregl"]] },
+        { key: "wmse", short: "W-MSE Whitening", famEn: "Cov/Whiten", famZh: "协方差/白化", ro: "Detached", col: "#BDC1C6", std: 0.2757, erank: 5.3, ctrl: 14.3, clean: 5.2, sd: 3.9, dist: 4.2, grasp: 4.2, repos: [["htdt/self-supervised", "https://github.com/htdt/self-supervised"], ["solo-learn", "https://github.com/vturrisi/solo-learn"]] },
+        { key: "mmcr", short: "MMCR Capacity", famEn: "Cov/Whiten", famZh: "协方差/白化", ro: "Detached", col: "#BDC1C6", std: 0.1958, erank: 28.7, ctrl: 10.6, clean: 3.1, sd: 4.4, dist: 4.2, grasp: 0.0, repos: [["ThomasYerxa/mmcr", "https://github.com/ThomasYerxa/mmcr"]] },
+        { key: "align", short: "Align & Uniform", famEn: "Dist/Simplex", famZh: "分布/单纯形", ro: "Detached", col: "#BDC1C6", std: 0.2367, erank: 80.1, ctrl: 2.8, clean: 6.2, sd: 8.8, dist: 11.5, grasp: 0.0, repos: [["ssnl/align_uniform", "https://github.com/ssnl/align_uniform"]] },
+        { key: "simnorm", short: "SimNorm (TD-MPC2)", famEn: "Dist/Simplex", famZh: "分布/单纯形", ro: "Task-Grounded", col: "#9AA0A6", std: 0.1764, erank: 32.1, ctrl: 52.0, clean: 18.8, sd: 11.7, dist: 10.4, grasp: 4.2, repos: [["nicklashansen/tdmpc2", "https://github.com/nicklashansen/tdmpc2"], ["simplicial-embeddings", "https://github.com/lavoiems/simplicial-embeddings"]] },
+        { key: "sigreg", short: "SIGReg (LeWM)", famEn: "Dist/Simplex", famZh: "分布/单纯形", ro: "Detached", col: "#C96442", std: 0.9134, erank: 19.5, ctrl: 16.8, clean: 29.2, sd: 6.4, dist: 19.8, grasp: 4.2, repos: [["galilai-group/lejepa", "https://github.com/galilai-group/lejepa"], ["lucas-maes/le-wm", "https://github.com/lucas-maes/le-wm"]] },
+        { key: "sadl", short: "SADL", famEn: "Dist/Simplex", famZh: "分布/单纯形", ro: "Detached", col: "#9AA0A6", std: 0.6133, erank: 35.3, ctrl: 19.8, clean: 20.8, sd: 6.4, dist: 5.2, grasp: 4.2, repos: [["zju3dv/SADL", "https://github.com/zju3dv/SADL"]] },
+        { key: "disreg", short: "DISReg + C-SWM", famEn: "Control-Aware", famZh: "动态/控制感知", ro: "Detached", col: "#9AA0A6", std: 0.7456, erank: 30.8, ctrl: 21.8, clean: 21.9, sd: 0.0, dist: 9.4, grasp: 0.0, repos: [["mkarmann/motion-jepa", "https://github.com/mkarmann/motion-jepa"], ["tkipf/c-swm", "https://github.com/tkipf/c-swm"], ["zju3dv/INTACT-JEPA", "https://github.com/zju3dv/INTACT-JEPA"]] },
+        { key: "dinowm", short: "DINO-WM (Frozen)", famEn: "Control-Aware", famZh: "动态/控制感知", ro: "Frozen Enc", col: "#1F9D55", std: 0.4130, erank: 18.9, ctrl: 23.1, clean: 59.4, sd: 8.8, dist: 36.5, grasp: 0.0, repos: [["gaoyuezhou/dino_wm", "https://github.com/gaoyuezhou/dino_wm"], ["facebookresearch/dinov2", "https://github.com/facebookresearch/dinov2"]] },
+        { key: "hacali", short: "EMA+SIGReg+HA-CALI", famEn: "Control-Aware", famZh: "动态/控制感知", ro: "Task-Grounded", col: "#1A73E8", std: 0.9495, erank: 10.2, ctrl: 71.0, clean: 52.1, sd: 1.5, dist: 32.3, grasp: 45.8, repos: [["facebookresearch/vjepa2", "https://github.com/facebookresearch/vjepa2"], ["lucas-maes/le-wm", "https://github.com/lucas-maes/le-wm"], ["danijar/dreamerv3", "https://github.com/danijar/dreamerv3"]] }
+      ];
+      let f5Metric = "clean";
+      function renderFig5() {
+        const wrap = document.getElementById("f5-svg-wrap");
+        const tbody = document.getElementById("collapseCreditsBody");
+        wrap.innerHTML = "";
+        tbody.innerHTML = "";
+        const items = COLLAPSE_ROWS.slice().sort((a, b) => b[f5Metric] - a[f5Metric]);
+        const maxV = f5Metric === "erank" ? 160 : 100;
+        const titles = {
+          clean: t("4-task closed-loop accuracy across 15 anti-collapse methods (%)", "15 组防坍缩方法的四任务闭环平均成功率（Clean %）"),
+          dist: t("Closed-loop accuracy under animated corner distractors & OOD (%)", "高熵动态角标干扰 + 视觉 OOD 下的闭环成功率（%）"),
+          ctrl: t("Action-controllable latent variance ratio vs distractors (%)", "动作可控潜空间能量占比 Ctrl-Var（%，越高越抗背景劫持）"),
+          grasp: t("3D MuJoCo rigid-body jaw grasp & lift accuracy (PandaLift-3D %)", "三维刚体毫米级夹爪闭合抓取成功率（PandaLift-3D %）"),
+          erank: t("Spectral effective rank eRank (exposes Fake-eRank on collapsed/hijacked latents)", "谱有效秩 eRank（揭示无正则 48.8 假高秩与协方差背景劫持幻觉）")
+        };
+        document.getElementById("f5-title").textContent = titles[f5Metric];
+        const W = 780, PL = 64, PR = 770, TOP = 26, BASE = 252, H = BASE + 108;
+        const yFn = (v) => BASE - (BASE - TOP) * (Math.min(maxV, v) / maxV);
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+        const ticks = f5Metric === "erank" ? [40, 80, 120, 160] : [25, 50, 75, 100];
+        ticks.forEach(v => {
+          svgEl("line", { x1: PL, y1: yFn(v), x2: PR, y2: yFn(v), stroke: "#E8EAED", "stroke-dasharray": "6 6" }, svg);
+          svgEl("text", { x: 20, y: yFn(v) - 4, "font-size": 11, fill: "#80868B", text: f5Metric === "erank" ? String(v) : v + "%" }, svg);
+        });
+        const slot = (PR - PL) / items.length, bw = Math.min(34, slot * 0.68);
+        items.forEach((d, i) => {
+          const val = d[f5Metric];
+          const cx = PL + slot * (i + 0.5), bx = cx - bw / 2, top = yFn(val);
+          const g = svgEl("g", {}, svg);
+          svgEl("path", { d: rBarPath(bx, BASE, top, bw, 5), fill: d.col }, g);
+          svgEl("text", {
+            x: cx, y: top - 5.5, "text-anchor": "middle", "font-size": 11.2,
+            "font-weight": (d.key === "hacali" || d.key === "dinowm" || d.key === "sigreg") ? 800 : 700,
+            fill: (d.col === "#BDC1C6" || d.col === "#9AA0A6") ? "#3C4043" : d.col,
+            text: val.toFixed(1)
+          }, g);
+          const lx = cx + 4, ly = BASE + 15;
+          svgEl("text", {
+            x: lx, y: ly, "text-anchor": "end", "font-size": 11.2,
+            "font-weight": (d.key === "hacali" || d.key === "dinowm") ? 700 : 600,
+            fill: d.key === "hacali" ? "#1A73E8" : "#202124",
+            transform: `rotate(-38 ${lx} ${ly})`,
+            text: d.short
+          }, g);
+          bindTip(g, () => `<b>${d.short}</b> (${isZh() ? d.famZh : d.famEn})<br>Clean: <b>${d.clean.toFixed(1)}% ±${d.sd.toFixed(1)}</b> · Dist/OOD: <b>${d.dist.toFixed(1)}%</b><br>Std: <b>${d.std.toFixed(4)}</b> · eRank: <b>${d.erank.toFixed(1)}</b> · Ctrl-Var: <b>${d.ctrl.toFixed(1)}%</b>`);
+        });
+        svgEl("line", { x1: PL, y1: BASE + 0.5, x2: PR, y2: BASE + 0.5, stroke: "#DADCE0" }, svg);
+
+        COLLAPSE_ROWS.forEach(r => {
+          const tr = document.createElement("tr");
+          if (r.key === "hacali" || r.key === "dinowm") tr.className = "hl-row";
+          const links = r.repos.length
+            ? r.repos.map(([lbl, url]) => `<a href="${url}" target="_blank" rel="noopener">${lbl}</a>`).join(" · ")
+            : `<span style="color:#80868B;">${t("Collapse control", "无正则对照")}</span>`;
+          tr.innerHTML = `
+            <td style="white-space:nowrap;"><b>${r.short}</b></td>
+            <td style="color:#5F6368;font-size:12.3px;white-space:nowrap;">${isZh() ? r.famZh : r.famEn}</td>
+            <td style="font-size:12px;white-space:nowrap;color:${r.ro === "Task-Grounded" ? "#1A73E8" : "#5F6368"};"><b>${r.ro}</b></td>
+            <td class="num">${r.std.toFixed(4)}</td>
+            <td class="num">${r.erank.toFixed(1)}</td>
+            <td class="num"><b>${r.ctrl.toFixed(1)}%</b></td>
+            <td class="num" style="white-space:nowrap;"><b>${r.clean.toFixed(1)}</b> <span style="color:#80868B;">±${r.sd.toFixed(1)}</span></td>
+            <td class="num">${r.dist.toFixed(1)}</td>
+            <td class="num">${r.grasp.toFixed(1)}</td>
+            <td style="font-size:12.3px;">${links}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // --- Collapsible Appendix Full Table ---
+      let curFilter = "all";
+      function renderFullTable() {
+        const tbody = document.getElementById("fullBoardBody");
+        tbody.innerHTML = "";
+        ROWS.filter(r => curFilter === "all" || r.cat === curFilter).forEach(r => {
+          const tr = document.createElement("tr");
+          if (r.ov >= 74.5) tr.className = "hl-row";
+          tr.innerHTML = `
+            <td><b>${r.short}</b> <span style="color:#5F6368;font-size:12px;">— ${r.detail}</span></td>
+            <td class="num" style="color:#80868B;">${r.toy.toFixed(1)}</td>
+            <td class="num">${r.sims.toFixed(1)}</td>
+            <td class="num"><b>${r.simh.toFixed(1)}</b></td>
+            <td class="num">${r.acc.toFixed(1)}</td>
+            <td class="num">${r.spd.toFixed(1)}</td>
+            <td class="num">${r.eff.toFixed(1)}</td>
+            <td class="num">${r.rob.toFixed(1)}</td>
+            <td class="num" style="white-space:nowrap;"><b>${r.ov.toFixed(1)}</b> <span style="color:#80868B;">±${r.sd.toFixed(1)}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // --- FIGURE 4A: 4-Pillar Orthogonality & Diagnostic Correlation ---
+      let fdMode = "pillars";
+      function renderFigDeep() {
+        const wrap = document.getElementById("fd-svg-wrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        if (fdMode === "pillars") {
+          const models = [
+            { name: "Qwen3.5-2B (VLM)", col: "#64748B", vals: [37.0, 4.0, 13.0, 36.4, 52.0] },
+            { name: "1.03B DiT (10-Step)", col: "#202124", vals: [20.8, 22.4, 27.5, 42.7, 41.0] },
+            { name: "JEPA Stage-1 Pretrain", col: "#C96442", vals: [0.0, 0.5, 2.5, 44.4, 34.3] },
+            { name: "JEPA Tuned (SFT)", col: "#1F9D55", vals: [9.3, 30.7, 70.6, 40.5, 84.8] },
+            { name: "JEPA 512× Parallel", col: "#1A73E8", vals: [12.4, 29.3, 66.7, 44.3, 86.0] }
+          ];
+          const cats = [
+            t("CUA (DOM)", "CUA (网页)"),
+            t("Robo (3D)", "Robo (3D 物理)"),
+            t("Gaming", "Gaming (规划)"),
+            t("Grounding", "Grounding (几何)"),
+            t("OOD Ret.", "OOD 保持率")
+          ];
+          const W = 760, H = 290, padL = 46, padR = 16, padT = 38, padB = 34;
+          const pw = W - padL - padR, ph = H - padT - padB;
+          const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+          // Legend row at top
+          let lx = padL;
+          models.forEach(m => {
+            svgEl("rect", { x: lx, y: 10, width: 10, height: 10, rx: 2.5, fill: m.col }, svg);
+            svgEl("text", { x: lx + 14, y: 19, "font-size": 11, "font-weight": 600, fill: "#3C4043", text: m.name }, svg);
+            lx += m.name.length * 6.4 + 28;
+          });
+          [0, 25, 50, 75, 100].forEach(yv => {
+            const y = padT + ph * (1 - yv / 100);
+            svgEl("line", { x1: padL, y1: y, x2: padL + pw, y2: y, stroke: "#ECEFF3", "stroke-width": 1 }, svg);
+            svgEl("text", { x: padL - 7, y: y + 4, "text-anchor": "end", "font-size": 10.5, fill: "#5F6368", text: `${yv}%` }, svg);
+          });
+          const gw = pw / cats.length;
+          const bw = Math.min(18, (gw - 26) / models.length);
+          cats.forEach((c, ci) => {
+            const gx = padL + ci * gw + (gw - bw * models.length - (models.length - 1) * 3) / 2;
+            models.forEach((m, mi) => {
+              const v = m.vals[ci];
+              const bh = Math.max(2, ph * (v / 100));
+              const x = gx + mi * (bw + 3);
+              const y = padT + ph - bh;
+              svgEl("rect", { x, y, width: bw, height: bh, rx: 3, fill: m.col }, svg);
+              if (v >= 35 || (ci === 1 && v >= 29)) {
+                svgEl("text", { x: x + bw / 2, y: y - 4, "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: m.col, text: Math.round(v) }, svg);
+              }
+            });
+            svgEl("text", { x: padL + ci * gw + gw / 2, y: H - 10, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600, fill: "#202124", text: c }, svg);
+          });
+        } else {
+          // Diverging bar chart of Pearson r (14 from-scratch methods + Toy->Hard transfer)
+          const rows = [
+            { lbl: t("Toy Probe → Sim-Hard", "Toy 探针 → Sim-Hard"), r: 0.824, col: "#1A73E8" },
+            { lbl: t("Std → Clean Control", "Std → 干净控制"), r: 0.731, col: "#1F9D55" },
+            { lbl: t("Ctrl-Var → Clean Control", "Ctrl-Var → 干净控制"), r: 0.717, col: "#1F9D55" },
+            { lbl: t("Ctrl-Var → Dist/OOD", "Ctrl-Var → 干扰/OOD"), r: 0.619, col: "#1F9D55" },
+            { lbl: t("Ctrl-Var → Sim-Hard", "Ctrl-Var → Sim-Hard"), r: 0.605, col: "#1A73E8" },
+            { lbl: t("IDM R² → Dist/OOD", "IDM R² → 干扰/OOD"), r: 0.357, col: "#94A3B8" },
+            { lbl: t("eRank → Sim-Hard (Negative!)", "eRank → Sim-Hard（负相关！）"), r: -0.237, col: "#D93025" },
+            { lbl: t("eRank → Clean (Negative!)", "eRank → 干净控制（负相关！）"), r: -0.368, col: "#D93025" }
+          ];
+          const W = 760, RH = 31, padL = 225, padR = 56, padT = 18, padB = 26;
+          const H = padT + rows.length * RH + padB;
+          const pw = W - padL - padR;
+          const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+          const xOf = v => padL + ((v + 0.5) / 1.5) * pw; // domain [-0.5, +1.0]
+          [-0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(tv => {
+            const x = xOf(tv);
+            svgEl("line", { x1: x, y1: padT, x2: x, y2: H - padB, stroke: tv === 0 ? "#475569" : "#ECEFF3", "stroke-width": tv === 0 ? 1.5 : 1 }, svg);
+            svgEl("text", { x, y: H - 8, "text-anchor": "middle", "font-size": 10.5, fill: "#5F6368", text: tv > 0 ? `+${tv.toFixed(1)}` : tv.toFixed(1) }, svg);
+          });
+          const x0 = xOf(0);
+          rows.forEach((row, i) => {
+            const y = padT + i * RH + 6;
+            const xv = xOf(row.r);
+            const bx = Math.min(x0, xv), bw = Math.abs(xv - x0);
+            svgEl("text", { x: padL - 10, y: y + 13, "text-anchor": "end", "font-size": 12, "font-weight": 600, fill: row.r < 0 ? "#B91C1C" : "#202124", text: row.lbl }, svg);
+            svgEl("rect", { x: bx, y, width: bw, height: 18, rx: 4, fill: row.col }, svg);
+            const tx = row.r >= 0 ? xv + 6 : xv - 6;
+            svgEl("text", { x: tx, y: y + 13, "text-anchor": row.r >= 0 ? "start" : "end", "font-size": 11.5, "font-weight": 700, fill: row.col, text: (row.r > 0 ? "+" : "") + row.r.toFixed(3) }, svg);
+          });
+        }
+      }
+
+      // --- FIGURE 4B: Interactive Cookbook Loss & Dynamics Curves ---
+      let fcMode = "lr";
+      function renderFigCookbook() {
+        const wrap = document.getElementById("fc-svg-wrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        const W = 760, H = 290, padL = 54, padR = 205, padT = 22, padB = 38;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, wrap);
+
+        const specs = {
+          lr: {
+            xLabels: ["0", "600", "1200", "1800", "2400"],
+            xTitle: t("Training Steps (Micro-JEPA, AdamW)", "训练步数（Micro-JEPA, AdamW）"),
+            yMin: 0.8, yMax: 3.4, yTicks: [1.0, 1.5, 2.0, 2.5, 3.0],
+            yFmt: v => v.toFixed(1),
+            series: [
+              { label: t("lr=8e-4, wu=10% (96.2%)", "lr=8e-4, wu=10% (96.2%)"), col: "#1F9D55", w: 2.8, dash: "", pts: [[0,3.25],[0.1,2.45],[0.25,1.82],[0.5,1.42],[0.75,1.21],[1.0,1.095]] },
+              { label: t("lr=4e-4, wu=5% (95.0%)", "lr=4e-4, wu=5% (95.0%)"), col: "#1A73E8", w: 2.3, dash: "", pts: [[0,3.25],[0.1,2.68],[0.25,2.10],[0.5,1.72],[0.75,1.51],[1.0,1.388]] },
+              { label: t("lr=8e-4, wu=0% (91.2%)", "lr=8e-4, wu=0% (91.2%)"), col: "#C96442", w: 2.0, dash: "5,4", pts: [[0,3.25],[0.08,3.12],[0.25,2.24],[0.5,1.79],[0.75,1.54],[1.0,1.384]] },
+              { label: t("lr=1e-4, wu=5% (71.2%)", "lr=1e-4, wu=5% (71.2%)"), col: "#80868B", w: 2.0, dash: "", pts: [[0,3.25],[0.1,2.98],[0.25,2.66],[0.5,2.38],[0.75,2.16],[1.0,1.995]] }
+            ]
+          },
+          reg: {
+            xLabels: ["0%", "25%", "50%", "75%", "100%"],
+            xTitle: t("Training Progress — Controllable Variance Ratio (Ctrl-Var %)", "训练进度 — 动作可控方差比（Ctrl-Var %）"),
+            yMin: 0, yMax: 80, yTicks: [0, 20, 40, 60, 80],
+            yFmt: v => `${v}%`,
+            series: [
+              { label: t("EMA+SIGReg+HA-CALI (71.0%)", "EMA+SIGReg+HA-CALI (71.0%)"), col: "#1A73E8", w: 2.8, dash: "", pts: [[0,18],[0.18,36],[0.4,52],[0.68,64],[1.0,71.0]] },
+              { label: t("SIGReg Only (16.8%)", "仅 SIGReg (16.8%)"), col: "#C96442", w: 2.2, dash: "", pts: [[0,18],[0.2,21],[0.5,18.5],[0.75,17.2],[1.0,16.8]] },
+              { label: t("VICReg Hijacked (9.3%)", "VICReg 被背景劫持 (9.3%)"), col: "#80868B", w: 2.0, dash: "5,4", pts: [[0,18],[0.2,15],[0.5,12],[0.75,10.2],[1.0,9.3]] },
+              { label: t("Unregularized (0.0% / Std→0)", "无正则坍缩 (0.0% / Std→0)"), col: "#D93025", w: 2.2, dash: "", pts: [[0,18],[0.12,4.5],[0.3,0.4],[0.6,0.05],[1.0,0.0]] }
+            ]
+          },
+          rl: {
+            xLabels: ["0", "1", "2", "3", "4", "5"],
+            xTitle: t("Imagined Rollout Horizon H — Imagined vs. Real Return", "想象展开步长 H — 想象回报 vs. 真实回报"),
+            yMin: 0.0, yMax: 1.0, yTicks: [0.0, 0.25, 0.5, 0.75, 1.0],
+            yFmt: v => v.toFixed(2),
+            series: [
+              { label: t("Unanchored (Imagined → 0.94)", "Unanchored RL · Imagined (0.94)"), col: "#D93025", w: 2.2, dash: "5,4", pts: [[0,0.48],[0.2,0.62],[0.4,0.78],[0.6,0.88],[0.8,0.92],[1.0,0.94]] },
+              { label: t("KL + Pessimistic (Real +29.3%, 0% Trap)", "KL + Pessimistic · Real (+29.3%, 0% Trap)"), col: "#1F9D55", w: 2.8, dash: "", pts: [[0,0.48],[0.2,0.56],[0.4,0.63],[0.6,0.69],[0.8,0.72],[1.0,0.74]] },
+              { label: t("KL + Pessimistic (Imagined)", "KL + Pessimistic · Imagined"), col: "#1A73E8", w: 2.0, dash: "4,3", pts: [[0,0.48],[0.2,0.58],[0.4,0.66],[0.6,0.71],[0.8,0.74],[1.0,0.76]] },
+              { label: t("Unanchored (Real Crashes 3.8×)", "Unanchored RL · Real 暴跌 3.8×"), col: "#C96442", w: 2.6, dash: "", pts: [[0,0.48],[0.2,0.44],[0.4,0.34],[0.6,0.26],[0.8,0.25],[1.0,0.25]] }
+            ]
+          }
+        };
+
+        const sp = specs[fcMode];
+        const sx = u => padL + u * pw;
+        const sy = v => padT + ph * (1 - (v - sp.yMin) / (sp.yMax - sp.yMin));
+
+        sp.yTicks.forEach(yv => {
+          const y = sy(yv);
+          svgEl("line", { x1: padL, y1: y, x2: padL + pw, y2: y, stroke: "#ECEFF3", "stroke-width": 1 }, svg);
+          svgEl("text", { x: padL - 8, y: y + 4, "text-anchor": "end", "font-size": 11, fill: "#5F6368", text: sp.yFmt(yv) }, svg);
+        });
+        sp.xLabels.forEach((xl, idx) => {
+          const x = sx(idx / (sp.xLabels.length - 1));
+          svgEl("text", { x, y: padT + ph + 16, "text-anchor": "middle", "font-size": 11, fill: "#5F6368", text: xl }, svg);
+        });
+        svgEl("text", { x: padL + pw / 2, y: H - 4, "text-anchor": "middle", "font-size": 11.5, fill: "#5F6368", text: sp.xTitle }, svg);
+
+        const endYs = sp.series.map(s => sy(s.pts[s.pts.length - 1][1]));
+        const sortedIdx = endYs.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
+        const placedY = new Array(sp.series.length);
+        let prevY = -999;
+        sortedIdx.forEach(([y, i]) => {
+          const ny = Math.max(y, prevY + 18);
+          placedY[i] = ny;
+          prevY = ny;
+        });
+
+        sp.series.forEach((s, i) => {
+          const d = s.pts.map((p, k) => `${k === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
+          const attrs = { d, fill: "none", stroke: s.col, "stroke-width": s.w, "stroke-linecap": "round", "stroke-linejoin": "round" };
+          if (s.dash) attrs["stroke-dasharray"] = s.dash;
+          svgEl("path", attrs, svg);
+          const lp = s.pts[s.pts.length - 1];
+          svgEl("circle", { cx: sx(lp[0]), cy: sy(lp[1]), r: 3.6, fill: s.col }, svg);
+          svgEl("text", { x: padL + pw + 10, y: placedY[i] + 4, "font-size": 11.5, "font-weight": 600, fill: s.col, text: s.label }, svg);
+        });
+      }
+
+      // --- INTERACTIVE WIDGETS (Latency Race, Collapse Lab, Architecture Picker) ---
+      let raceAnim = null;
+      function startLatencyRace() {
+        if (raceAnim) cancelAnimationFrame(raceAnim);
+        const items = [
+          { id: "jepa", ms: 53.8, txt: "53.8 ms" },
+          { id: "jev",  ms: 446,  txt: "446 ms" },
+          { id: "dit",  ms: 2390, txt: "2.39 s" },
+          { id: "ar",   ms: 4350, txt: "4.35 s" }
+        ];
+        const t0 = performance.now();
+        const maxMs = 4350;
+        function tick(now) {
+          const el = now - t0;
+          const clk = document.getElementById("raceClock");
+          if (clk) clk.textContent = `${Math.min(el / 1000, maxMs / 1000).toFixed(2)} s`;
+          items.forEach(it => {
+            const p = Math.min(1, el / it.ms);
+            const f = document.getElementById(`rf-${it.id}`);
+            const v = document.getElementById(`rv-${it.id}`);
+            if (f) f.style.width = `${(p * 100).toFixed(1)}%`;
+            if (v) v.textContent = p >= 1 ? `${it.txt} ✓` : `${Math.round(el)} ms`;
+          });
+          if (el < maxMs) raceAnim = requestAnimationFrame(tick);
+        }
+        raceAnim = requestAnimationFrame(tick);
+      }
+      const runRaceBtn = document.getElementById("runRaceBtn");
+      if (runRaceBtn) {
+        runRaceBtn.addEventListener("click", startLatencyRace);
+        // Set clean initial preview bars
+        [["jepa", 100], ["jev", 100], ["dit", 100], ["ar", 100]].forEach(([id, pct]) => {
+          const f = document.getElementById(`rf-${id}`);
+          if (f) f.style.width = `${pct}%`;
+        });
+      }
+
+      let clabMode = "hacali";
+      let clabTick = 0;
+      function updateCollapseLabMeta() {
+        const specs = {
+          unreg: {
+            std: "0.0002", erank: "48.8 (Fake)", ctrl: "0.0%", grasp: "0.0%",
+            zh: "无正则时所有通道塌缩至常数（Std=0.0002），但浮点噪声使 eRank 仍读出 48.8，规划完全失效。",
+            en: "All channels collapse to a constant (Std=0.0002), yet FP32 noise still produces Fake eRank=48.8."
+          },
+          vicreg: {
+            std: "0.9278", erank: "59.1", ctrl: "9.3%", grasp: "8.3%",
+            zh: "未发生常数坍缩，但 90.7% 的特征方差被右上角闪烁背景占据，动作相关的可控轨迹几乎丢失。",
+            en: "Non-collapsed, but 90.7% of latent variance is spent on corner background flicker instead of controllable motion."
+          },
+          hacali: {
+            std: "0.9495", erank: "10.2", ctrl: "71.0%", grasp: "45.8%",
+            zh: "抑制闪烁干扰物方差，将 71.0% 的特征容量集中在动作可控状态上，3D 抓取与多步规划稳定收敛。",
+            en: "Suppresses distractor variance and concentrates 71.0% of capacity on action-controllable dynamics."
+          }
+        };
+        const sp = specs[clabMode];
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set("cm-std", sp.std); set("cm-erank", sp.erank); set("cm-ctrl", sp.ctrl); set("cm-grasp", sp.grasp);
+        set("cm-note", isZh() ? sp.zh : sp.en);
+      }
+      let clabVisible = false;
+      let clabRaf = null;
+      function drawCollapseLab() {
+        clabRaf = null;
+        if (!clabVisible) return;
+        const cv = document.getElementById("clabCanvas");
+        if (cv) {
+          const ctx = cv.getContext("2d");
+          const W = cv.width, H = cv.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#F8FAFC";
+          ctx.fillRect(0, 0, W, H);
+          clabTick += 0.04;
+          const flicker = 0.5 + 0.5 * Math.sin(clabTick * 4.5);
+          ctx.fillStyle = clabMode === "vicreg" ? `rgba(217,48,37,${0.35 + 0.55 * flicker})` : `rgba(148,163,184,${0.18 + 0.25 * flicker})`;
+          ctx.fillRect(W - 56, 12, 42, 42);
+          if (clabMode === "unreg") {
+            for (let i = 0; i < 24; i++) {
+              const jx = Math.sin(clabTick + i * 3) * 2.5;
+              const jy = Math.cos(clabTick + i * 2) * 2.5;
+              ctx.fillStyle = "rgba(217,48,37,0.75)";
+              ctx.beginPath(); ctx.arc(W * 0.45 + jx, H * 0.55 + jy, 3, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (clabMode === "vicreg") {
+            for (let i = 0; i < 28; i++) {
+              const ang = clabTick * 0.8 + i * 0.9;
+              const rad = 10 + (i % 5) * 9;
+              const px = (i < 24 ? W - 35 : 55) + Math.cos(ang) * rad;
+              const py = (i < 24 ? 33 : H * 0.65) + Math.sin(ang) * rad;
+              ctx.fillStyle = i < 24 ? "rgba(201,100,66,0.72)" : "rgba(26,115,232,0.55)";
+              ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+            }
+          } else {
+            ctx.strokeStyle = "#1F9D55"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(34, H - 30); ctx.quadraticCurveTo(95, 42, W - 78, 36); ctx.stroke();
+            const u = 0.5 - 0.5 * Math.cos(clabTick * 0.9);
+            const ax = (1 - u) * (1 - u) * 34 + 2 * (1 - u) * u * 95 + u * u * (W - 78);
+            const ay = (1 - u) * (1 - u) * (H - 30) + 2 * (1 - u) * u * 42 + u * u * 36;
+            ctx.fillStyle = "#1F9D55"; ctx.fillRect(W - 84, 30, 12, 12);
+            ctx.fillStyle = "#1A73E8"; ctx.beginPath(); ctx.arc(ax, ay, 6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        clabRaf = requestAnimationFrame(drawCollapseLab);
+      }
+      const clabEl = document.getElementById("clabCanvas");
+      if (clabEl && "IntersectionObserver" in window) {
+        new IntersectionObserver(entries => {
+          clabVisible = entries.some(e => e.isIntersecting);
+          if (clabVisible && !clabRaf) clabRaf = requestAnimationFrame(drawCollapseLab);
+        }, { threshold: 0.05 }).observe(clabEl);
+      }
+      document.querySelectorAll("#clab-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#clab-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          clabMode = btn.dataset.cmode;
+          updateCollapseLabMeta();
+        });
+      });
+
+      const pkState = { lookahead: true, semantic: false, clean: false };
+      function updateArchPicker() {
+        const rec = document.getElementById("pk-rec");
+        const why = document.getElementById("pk-why");
+        if (!rec || !why) return;
+        let title, desc;
+        if (pkState.clean && !pkState.semantic) {
+          title = "Classical MPC / PID";
+          desc = isZh()
+            ? "状态已知且背景干净时，传统控制耗时仅 0.09–3.7 ms，无需引入潜空间世界模型。"
+            : "When clean ground-truth state is available, classical MPC/PD runs in 0.09–3.7 ms without needing a world model.";
+        } else if (pkState.semantic && pkState.lookahead) {
+          title = "Qwen3.5-2B + JEV Head (VLM × JEPA)";
+          desc = isZh()
+            ? "VLM 处理网页与指令语义，目标解耦的 JEV 规划头负责毫秒级前瞻（比自回归快 9.8×，Hard 30.6%）。"
+            : "VLM handles text/UI semantics while the decoupled JEV head runs fast latent lookahead (9.8× faster than AR, 30.6% Hard).";
+        } else if (pkState.semantic && !pkState.lookahead) {
+          title = "VLM (Qwen3.5-2B) / +MLP Head";
+          desc = isZh()
+            ? "以单步语义理解和界面点击为主时，直接用 VLM 即可覆盖主要需求。"
+            : "For single-step semantic UI understanding without multi-step lookahead, a VLM with a lightweight head suffices.";
+        } else if (pkState.lookahead) {
+          title = "Compiled Parallel JEPA (EMA + SIGReg + HA-CALI)";
+          desc = isZh()
+            ? "需要多步前瞻规划与抗干扰物控制时，512 世界单步仅 53.8 ms，OOD 保持率 86.0%。"
+            : "For multi-step physical/combinatorial lookahead under clutter, compiled JEPA steps 512 worlds in 53.8 ms with 86.0% OOD retention.";
+        } else {
+          title = "2-Step Reflow DiT";
+          desc = isZh()
+            ? "单步双峰连续动作反应任务中，2-Step Reflow 扩散策略兼顾多峰采样与 7.9× 加速。"
+            : "For single-step reactive control with bimodal actions, 2-Step Reflow DiT preserves multimodal sampling at 7.9× speedup.";
+        }
+        rec.textContent = (isZh() ? "推荐方案：" : "Recommended: ") + title;
+        why.textContent = desc;
+      }
+      [["pk-lookahead", "lookahead"], ["pk-semantic", "semantic"], ["pk-clean", "clean"]].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("click", () => {
+            pkState[key] = !pkState[key];
+            el.classList.toggle("on", pkState[key]);
+            updateArchPicker();
+          });
+        }
+      });
+
+      function renderAllCharts() {
+        renderFig1();
+        renderFig2();
+        renderFig3();
+        renderFig5();
+        renderFigDeep();
+        renderFigCookbook();
+        renderFig4();
+        renderFullTable();
+        updateCollapseLabMeta();
+        updateArchPicker();
+      }
+
+      // Language Switch (+ URL ?lang=en / ?lang=zh deep-link support)
+      function applyLang(lang, updateUrl) {
+        const isEn = lang === "en";
+        root.setAttribute("data-lang", isEn ? "en" : "zh");
+        root.setAttribute("lang", isEn ? "en" : "zh-CN");
+        document.getElementById("btnEn").classList.toggle("on", isEn);
+        document.getElementById("btnZh").classList.toggle("on", !isEn);
+        document.querySelectorAll("a.nav-lang").forEach(a => {
+          const base = a.getAttribute("href").split("?")[0];
+          a.setAttribute("href", `${base}?lang=${isEn ? "en" : "zh"}`);
+        });
+        if (updateUrl && window.history && window.history.replaceState) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("lang", isEn ? "en" : "zh");
+          window.history.replaceState({}, "", u.toString());
+        }
+        renderAllCharts();
+      }
+      document.getElementById("btnZh").addEventListener("click", () => applyLang("zh", true));
+      document.getElementById("btnEn").addEventListener("click", () => applyLang("en", true));
+      const _initLang = new URLSearchParams(window.location.search).get("lang");
+      applyLang(_initLang === "en" ? "en" : "zh", false);
+
+      document.querySelectorAll("#fd-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#fd-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          fdMode = btn.dataset.mode;
+          renderFigDeep();
+        });
+      });
+
+      document.querySelectorAll("#fc-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#fc-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          fcMode = btn.dataset.mode;
+          renderFigCookbook();
+        });
+      });
+
+      document.querySelectorAll("#f1-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#f1-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          f1Metric = btn.dataset.metric;
+          renderFig1();
+        });
+      });
+
+      document.querySelectorAll("#f5-tabs button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#f5-tabs button").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          f5Metric = btn.dataset.cmetric;
+          renderFig5();
+        });
+      });
+
+      function wireTableToggle(btnId, svgWrapId, tbWrapId) {
+        const btn = document.getElementById(btnId);
+        const sw = document.getElementById(svgWrapId);
+        const tw = document.getElementById(tbWrapId);
+        btn.addEventListener("click", () => {
+          const showTb = tw.hasAttribute("hidden");
+          if (showTb) { tw.removeAttribute("hidden"); sw.setAttribute("hidden", ""); btn.textContent = "Chart"; }
+          else { tw.setAttribute("hidden", ""); sw.removeAttribute("hidden"); btn.textContent = "Table"; }
+        });
+      }
+      wireTableToggle("f1-tgl", "f1-svg-wrap", "f1-table-wrap");
+      wireTableToggle("f2-tgl", "f2-svg-wrap", "f2-table-wrap");
+
+      document.querySelectorAll(".tf-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          curFilter = btn.dataset.filter;
+          renderFullTable();
+        });
+      });
+
+      // Copy BibTeX
+      document.getElementById("copyCiteBtn").addEventListener("click", (ev) => {
+        const txt = document.getElementById("citeBlock").textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt);
+        ev.target.textContent = "Copied ✓";
+        setTimeout(() => { ev.target.textContent = "Copy BibTeX"; }, 1600);
+      });
+
+      // Sticky TOC Scroll-Spy
+      const secIds = ["intro", "why-jepa", "where-gains", "anti-collapse", "three-stage", "deep-analysis", "settings-cookbook", "scaling-todos", "applications", "takeaways"];
+      const tocLinks = {};
+      document.querySelectorAll("#tocList a").forEach(a => {
+        tocLinks[a.getAttribute("href").slice(1)] = a;
+      });
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting && tocLinks[en.target.id]) {
+              Object.values(tocLinks).forEach(l => l.classList.remove("active"));
+              tocLinks[en.target.id].classList.add("active");
+            }
+          });
+        }, { rootMargin: "-18% 0px -68% 0px" });
+        secIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) io.observe(el);
+        });
+      }
+
+      // Hero 10s Video Director + 8x8 Rollout GIF + Interactive NxN Sandbox
+      const heroVid = document.getElementById("heroVideo");
+      const rolloutGif = document.getElementById("rolloutGif");
+      const canvas = document.getElementById("nxnCanvas");
+      const beatStrip = document.getElementById("beatStrip");
+      const beatFill = document.getElementById("beatFill");
+      const beatTime = document.getElementById("beatTime");
+      const beatTrack = document.getElementById("beatTrack");
+      const simControls = document.getElementById("simControls");
+      const modeHeroBtn = document.getElementById("modeHeroBtn");
+      const modeGifBtn = document.getElementById("modeGifBtn");
+      const modeSimBtn = document.getElementById("modeSimBtn");
+      const beatBtns = Array.from(document.querySelectorAll(".beat-btn[data-seek]"));
+
+      let simActive = false;
+
+      function setHeroMode(mode) {
+        [modeHeroBtn, modeGifBtn, modeSimBtn].forEach(b => b.classList.remove("on"));
+        simActive = (mode === "sim");
+        heroVid.style.display = mode === "hero" ? "block" : "none";
+        beatStrip.style.display = mode === "hero" ? "flex" : "none";
+        rolloutGif.style.display = mode === "gif" ? "block" : "none";
+        canvas.style.display = mode === "sim" ? "block" : "none";
+        simControls.style.display = mode === "sim" ? "inline-flex" : "none";
+        if (mode === "hero") {
+          modeHeroBtn.classList.add("on");
+          heroVid.play().catch(() => {});
+        } else {
+          heroVid.pause();
+          if (mode === "gif") modeGifBtn.classList.add("on");
+          if (mode === "sim") modeSimBtn.classList.add("on");
+        }
+      }
+      modeHeroBtn.addEventListener("click", () => setHeroMode("hero"));
+      modeGifBtn.addEventListener("click", () => setHeroMode("gif"));
+      modeSimBtn.addEventListener("click", () => setHeroMode("sim"));
+
+      heroVid.addEventListener("click", () => {
+        if (heroVid.paused) heroVid.play().catch(() => {});
+        else heroVid.pause();
+      });
+      document.getElementById("replayBtn").addEventListener("click", () => {
+        heroVid.currentTime = 0;
+        heroVid.play().catch(() => {});
+      });
+      beatBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          heroVid.currentTime = parseFloat(btn.dataset.seek);
+          heroVid.play().catch(() => {});
+        });
+      });
+      beatTrack.addEventListener("click", (ev) => {
+        const rect = beatTrack.getBoundingClientRect();
+        const u = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        heroVid.currentTime = u * (heroVid.duration || 10.0);
+      });
+      heroVid.addEventListener("timeupdate", () => {
+        const cur = heroVid.currentTime || 0;
+        const dur = heroVid.duration || 10.0;
+        beatFill.style.width = ((cur / dur) * 100).toFixed(1) + "%";
+        beatTime.textContent = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
+        const activeIdx = cur < 1.30 ? 0 : (cur < 6.15 ? 1 : 2);
+        beatBtns.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+      });
+
+      // Interactive NxN Counterfactual Sandbox (16:9 widescreen layout)
+      const ctx = canvas.getContext("2d");
+      let gridN = 8, solver = "jepa", tick = 0, worlds = [];
+      function initWorlds() {
+        worlds = [];
+        const total = gridN * gridN;
+        for (let i = 0; i < total; i++) {
+          const r = Math.floor(i / gridN), c = i % gridN;
+          const qr = r < gridN / 2 ? 0 : 1, qc = c < gridN / 2 ? 0 : 1;
+          const kind = qr === 0 && qc === 0 ? 0 : (qr === 0 && qc === 1 ? 1 : (qr === 1 && qc === 0 ? 2 : 3));
+          worlds.push({
+            kind,
+            ax: 0.16 + ((i * 37) % 18) * 0.01,
+            ay: 0.78 - ((i * 23) % 16) * 0.01,
+            gx: 0.80, gy: 0.22,
+            hx: 0.48 + ((i * 13) % 9 - 4) * 0.018,
+            hy: 0.50 + ((i * 19) % 9 - 4) * 0.018,
+            solved: false, crashed: false, hold: 0
+          });
+        }
+      }
+      initWorlds();
+
+      document.querySelectorAll("[data-grid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-grid]").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          gridN = parseInt(btn.dataset.grid, 10);
+          initWorlds();
+        });
+      });
+      document.querySelectorAll("[data-solver]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-solver]").forEach(b => b.classList.remove("on"));
+          btn.classList.add("on");
+          solver = btn.dataset.solver;
+          initWorlds();
+        });
+      });
+
+      function stepSandbox() {
+        if (simActive) {
+          tick++;
+          const W = canvas.width, H = canvas.height;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, W, H);
+          const padY = 14, gap = gridN === 16 ? 2 : 4;
+          const box = H - padY * 2;
+          const cell = Math.floor((box - gap * (gridN - 1)) / gridN);
+          const startX = Math.floor((W - (cell * gridN + gap * (gridN - 1))) / 2);
+          const stride = solver === "jepa" ? 1 : (solver === "vlm" ? 4 : 7);
+          const bgs = ["#F7FAFF", "#F5FBF7", "#FDF8F5", "#F8F9FA"];
+
+          worlds.forEach((w, idx) => {
+            const r = Math.floor(idx / gridN), c = idx % gridN;
+            const x0 = startX + c * (cell + gap), y0 = padY + r * (cell + gap);
+            ctx.fillStyle = bgs[w.kind];
+            ctx.fillRect(x0, y0, cell, cell);
+
+            if (!w.solved && !w.crashed && (tick % stride === 0)) {
+              if (solver === "jepa") {
+                const dx = w.gx - w.ax, dy = w.gy - w.ay;
+                const dhx = w.ax - w.hx, dhy = w.ay - w.hy;
+                const distH = Math.hypot(dhx, dhy) + 1e-4;
+                const repel = distH < 0.24 ? 0.045 / distH : 0.0;
+                w.ax = Math.min(0.92, Math.max(0.08, w.ax + dx * 0.13 + (dhx / distH) * repel - dhy * 0.04));
+                w.ay = Math.min(0.92, Math.max(0.08, w.ay + dy * 0.13 + (dhy / distH) * repel + dhx * 0.04));
+              } else if (solver === "dit") {
+                w.ax += (w.gx - w.ax) * 0.10;
+                w.ay += (w.gy - w.ay) * 0.10;
+              } else {
+                w.ax = Math.min(0.9, Math.max(0.1, w.ax + Math.sin(tick + idx) * 0.04));
+                w.ay = Math.min(0.9, Math.max(0.1, w.ay + Math.cos(tick * 0.7 + idx) * 0.04));
+              }
+              if (Math.hypot(w.ax - w.hx, w.ay - w.hy) < 0.125 && solver !== "jepa") w.crashed = true;
+              if (Math.hypot(w.ax - w.gx, w.ay - w.gy) < 0.11) w.solved = true;
+            } else if (w.solved || w.crashed) {
+              w.hold++;
+              if (w.hold > 28) { w.ax = 0.16; w.ay = 0.78; w.solved = false; w.crashed = false; w.hold = 0; }
+            }
+
+            ctx.fillStyle = "rgba(217,48,37,0.18)";
+            ctx.beginPath();
+            ctx.arc(x0 + w.hx * cell, y0 + w.hy * cell, Math.max(2.5, cell * 0.13), 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#1F9D55";
+            ctx.fillRect(x0 + w.gx * cell - 2.5, y0 + w.gy * cell - 2.5, 5, 5);
+
+            if (solver === "jepa" && !w.solved && gridN <= 8) {
+              ctx.strokeStyle = "rgba(217,48,37,0.5)";
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(x0 + w.ax * cell, y0 + w.ay * cell);
+              ctx.lineTo(x0 + w.hx * cell, y0 + w.hy * cell);
+              ctx.stroke();
+
+              ctx.strokeStyle = "#1F9D55";
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(x0 + w.ax * cell, y0 + w.ay * cell);
+              ctx.quadraticCurveTo(x0 + (w.hx - 0.22) * cell, y0 + (w.hy - 0.18) * cell, x0 + w.gx * cell, y0 + w.gy * cell);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = "#1A73E8";
+            ctx.beginPath();
+            ctx.arc(x0 + w.ax * cell, y0 + w.ay * cell, Math.max(2, cell * 0.06), 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = w.solved ? "#1F9D55" : (w.crashed ? "#D93025" : "#E8EAED");
+            ctx.lineWidth = (w.solved || w.crashed) ? 1.8 : 1;
+            ctx.strokeRect(x0 + 0.5, y0 + 0.5, cell - 1, cell - 1);
+          });
+        }
+        requestAnimationFrame(stepSandbox);
+      }
+
+      renderAllCharts();
+      requestAnimationFrame(stepSandbox);
+    })();
+  </script>
+</body>
+</html>

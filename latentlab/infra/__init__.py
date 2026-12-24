@@ -25,14 +25,21 @@ from latentlab.infra.rl_infra import (
 )
 from latentlab.infra.scale_todo import (
     JEPA_INFRA_AND_SCALING_TODOS,
+    PRETRAIN_CURRICULUM_1B,
+    PRETRAIN_DATA_SOURCES,
     SCALE_BLUEPRINTS,
+    DataSourceSpec,
     LargeScaleJEPASpec,
+    PretrainPhaseSpec,
+    estimate_pretrain_budget,
+    validate_data_curriculum,
 )
 
 __all__ = [
     "AsyncEMATargetUpdater",
     "AuxFreeTopKRouter",
     "BlockMaskBatch",
+    "DataSourceSpec",
     "DistributedIsotropyReducer",
     "GaussianLatentActor",
     "HallucinationCalibrationBuffer",
@@ -44,10 +51,15 @@ __all__ = [
     "MaskedContextViTEncoder",
     "MoEActionJEPA",
     "MoEJEPAConfig",
+    "PRETRAIN_CURRICULUM_1B",
+    "PRETRAIN_DATA_SOURCES",
     "PessimisticEnsemblePredictor",
+    "PretrainPhaseSpec",
     "SCALE_BLUEPRINTS",
     "SparseMoEPredictorBlock",
     "SpatioTemporalBlockMasker",
     "VectorizedLatentImaginationEnv",
+    "estimate_pretrain_budget",
     "gather_tokens",
+    "validate_data_curriculum",
 ]
