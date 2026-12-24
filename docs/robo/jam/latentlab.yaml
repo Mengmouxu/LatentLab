@@ -1,0 +1,133 @@
+# @package _global_
+# JAM-Small on LatentBench-Robo v2. Install as configs/latentlab.yaml in JAM.
+# Use recipe(task, width, seed) to apply task-specific overrides before validation.
+# One GPU, one backward pass for 64 clips. The vision chunk size is 32 images.
+# Encode both image streams with non-reentrant checkpointing after unfreezing.
+# Use a 20 Hz controller and 10 Hz observations. Return four controls and execute two.
+defaults:
+  - common
+  - model: small
+  - _self_
+
+seed: 42
+output_dir: outputs/latentlab
+resume: null
+image_size: 224
+reference_fps: 20.0
+
+data:
+  adapter: latentlab
+  action_space: osc_command
+  validation_enabled: false
+  sources:
+    - name: robo_v2_dual
+      adapter: latentlab
+      weight: 1.0
+      camera_keys: [av, wr]
+      camera_role_ids: [0, 1]
+      native_fps: 20.0
+      action_fps: 20.0
+      sample_stride: 2
+      action_stride: 1
+      sequence_length: 16
+      prediction_horizon: 4
+      action_horizon: 4
+      image_size: 224
+      action_dim: ${model.action_dim}
+      action_entity_dim: ${model.action_entity_dim}
+
+model:
+  embed_dim: 384
+  action_dim: 4             # SE3 = 7, bimanual = 8
+  action_entity_dim: 4      # SE3 = 7, bimanual = 4
+vision_backbone:
+  name_or_path: ${oc.env:JAM_DINO_MODEL,facebook/dinov3-vits16-pretrain-lvd1689m}
+  local_files_only: true
+  finetune_last_layers: 8
+  attn_implementation: sdpa
+  microbatch_size: 32
+instruction_conditioner:
+  name_or_path: ${oc.env:JAM_TEXT_MODEL,google/siglip-base-patch16-224}
+  local_files_only: true
+  max_length: 64
+aggregator:
+  max_num_views: 2
+  hidden_dim: 1536
+predictor:
+  physical_time: true
+  depth: 6
+  heads: 16
+  dim_head: 64
+  mlp_dim: 4096
+  dropout: 0.1
+  condition_dropout: 0.1
+action_head:
+  type: deterministic
+  action_chunk_size: 4
+  attention_mode: bidirectional
+  hidden_dim: 384
+  depth: 4
+  heads: 8
+  time_dim: 64
+  mlp_ratio: 2.0
+  dropout: 0.0
+  loss_type: mse
+  normalization:
+    mode: minmax
+    clip: 5.0             # normalized label guard, not an environment bound
+    eps: 1.0e-6
+motion_alignment:
+  stride: 4
+  hidden_dim: 512
+  rgb_readout: {hidden_dim: 256, max_pairs: 8, lr: 0.001}
+transition_loss: {type: velocity, reference_dt: 0.1}
+loss:
+  world_transition: 1.0
+  policy_transition: 1.0
+  action: 1.0
+  motion_alignment: 1.0
+  state_visreg: 2.0
+  difference_visreg: 4.0
+  gripper_weight: 0.1      # Wipe = 0.0, also zero command slot 3 on input/output
+distribution_regularizer:
+  type: visreg
+  subspace_dim: 24
+  num_proj: 2048
+  num_subspaces: 16
+  max_pool_size: 256    # cap per group, applied separately to valid z and diff
+  init_mode: orthogonal_frozen
+  subspace_chunk_size: 1
+  ddp_gather: false
+  center_weight: 1.0
+  scale_weight: 1.0
+  shape_weight: 0.75
+  eps: 1.0e-6
+
+# Training, freeze and warmup schedules count whole 64-clip batches.
+train:
+  devices: 1
+  epochs: 1
+  steps_per_epoch: 540
+  batch_size: 64
+  context_length: 14
+  freeze_encoder_steps: 34
+  precision: bf16-mixed
+  compile_encoder: false
+  compile_predictor_action_head: false
+  checkpoint_every: 1
+optimizer:
+  lr: 1.0e-4
+  encoder_lr: 5.0e-5
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_steps: 17
+  eta_min: 1.0e-6
+  model_max_norm: 1.0
+  action_max_norm: 1.0
+ema:
+  decay: null
+logging:
+  detailed_metrics: true
+  every_n_steps: 10
+  wandb_project: null
